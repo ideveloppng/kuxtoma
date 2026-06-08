@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { getProductsForStore } from '../../../lib/firestore';
 import type { Product } from '../../../lib/types';
-import { useStore, useCart } from './layout';
+import { useStore, useCart, useWishlist } from './layout';
 import { formatCurrency } from '../../../lib/firestore';
 import Image from 'next/image';
 
@@ -69,6 +69,23 @@ function PriceRangeSlider({
   );
 }
 
+// ─── Heart / wishlist button ──────────────────────────────────────────────────
+function HeartButton({ productId, className = '' }: { productId: string; className?: string }) {
+  const { isWishlisted, toggle } = useWishlist();
+  const saved = isWishlisted(productId);
+  return (
+    <button
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(productId); }}
+      aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+      className={`w-8 h-8 flex items-center justify-center transition-colors ${className}`}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="1.8">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+      </svg>
+    </button>
+  );
+}
+
 // ─── Product card ─────────────────────────────────────────────────────────────
 function ProductCard({ product, onAdd, href }: { product: Product; onAdd: () => void; href: string }) {
   return (
@@ -121,6 +138,7 @@ function ProductCard({ product, onAdd, href }: { product: Product; onAdd: () => 
         </p>
         <div className="flex items-center justify-between mt-auto mb-3">
           <p className="text-base font-bold tracking-tight text-[#0A0A0A]">{formatCurrency(product.price)}</p>
+          <HeartButton productId={product.id} className="text-[#737373] hover:text-[#0A0A0A] -mr-1" />
         </div>
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAdd(); }}
@@ -137,7 +155,7 @@ function ProductCard({ product, onAdd, href }: { product: Product; onAdd: () => 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function StorefrontPage() {
   const params  = useParams();
-  const storeId = params.storeId as string;
+  const slug    = params.slug as string;
   const { store }  = useStore();
   const { addItem } = useCart();
 
@@ -151,7 +169,8 @@ export default function StorefrontPage() {
   const [bannerLoaded, setBannerLoaded] = useState(false);
 
   useEffect(() => {
-    getProductsForStore(storeId).then((p) => {
+    if (!store) return;
+    getProductsForStore(store.id).then((p) => {
       const active = p.filter((pr) => pr.isActive);
       setProducts(active);
       if (active.length) {
@@ -161,7 +180,7 @@ export default function StorefrontPage() {
       }
       setLoading(false);
     });
-  }, [storeId]);
+  }, [store]);
 
   const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[];
 
@@ -316,7 +335,7 @@ export default function StorefrontPage() {
             {filtered.map((p) => (
               <ProductCard key={p.id} product={p}
                 onAdd={() => handleAdd(p)}
-                href={`/store/${storeId}/product/${p.id}`} />
+                href={`/store/${slug}/product/${p.id}`} />
             ))}
           </div>
         )}

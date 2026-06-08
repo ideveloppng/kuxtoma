@@ -14,6 +14,8 @@ import {
   serverTimestamp,
   Timestamp,
   setDoc,
+  arrayUnion,
+  arrayRemove,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import type { Store, Product, Order, UserProfile, OrderStatus, Category } from './types';
@@ -68,10 +70,10 @@ export async function getAllCustomersForStore(storeId: string): Promise<UserProf
   return snap.docs.map((d) => d.data() as UserProfile);
 }
 
-async function upsertStoreCustomer(
+export async function upsertStoreCustomer(
   storeId: string,
   customerId: string,
-  data: { uid: string; displayName: string; email: string }
+  data: { uid: string; displayName: string; email: string; phone?: string; address?: string }
 ) {
   const ref = doc(db, 'stores', storeId, 'customers', customerId);
   const existing = await getDoc(ref);
@@ -113,6 +115,13 @@ export async function getStoreBySlug(slug: string): Promise<Store | null> {
 export async function getAllStores(): Promise<Store[]> {
   const snap = await getDocs(query(collection(db, 'stores'), orderBy('createdAt', 'desc')));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store));
+}
+
+// Returns true if the slug is free (or belongs to excludeStoreId — used when a vendor edits their own slug)
+export async function checkSlugAvailable(slug: string, excludeStoreId?: string): Promise<boolean> {
+  const snap = await getDocs(query(collection(db, 'stores'), where('slug', '==', slug), limit(1)));
+  if (snap.empty) return true;
+  return !!excludeStoreId && snap.docs[0].id === excludeStoreId;
 }
 
 export async function createStore(data: Omit<Store, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
@@ -218,6 +227,9 @@ export async function createOrder(data: Omit<Order, 'id' | 'createdAt' | 'update
     uid: data.customerId,
     displayName: data.customerName,
     email: data.customerEmail,
+    phone: data.shippingAddress.phone,
+    address: [data.shippingAddress.address, data.shippingAddress.city, data.shippingAddress.state]
+      .filter(Boolean).join(', '),
   });
   return ref.id;
 }
@@ -258,4 +270,26 @@ export async function updateCategory(storeId: string, categoryId: string, name: 
 
 export async function deleteCategory(storeId: string, categoryId: string) {
   await deleteDoc(doc(db, 'stores', storeId, 'categories', categoryId));
+}
+
+// ─── Wishlist (stores/{storeId}/customers/{customerId}.wishlist) ───────────────
+
+export async function getWishlist(storeId: string, customerId: string): Promise<string[]> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'customers', customerId));
+  return snap.exists() ? ((snap.data().wishlist as string[]) ?? []) : [];
+}
+
+export async function addToWishlist(storeId: string, customerId: string, productId: string) {
+  await setDoc(
+    doc(db, 'stores', storeId, 'customers', customerId),
+    { wishlist: arrayUnion(productId) },
+    { merge: true }
+  );
+}
+
+export async function removeFromWishlist(storeId: string, customerId: string, productId: string) {
+  await updateDoc(
+    doc(db, 'stores', storeId, 'customers', customerId),
+    { wishlist: arrayRemove(productId) }
+  );
 }

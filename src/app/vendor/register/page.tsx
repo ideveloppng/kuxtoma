@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
-import { createStore, setUser } from '../../../lib/firestore';
+import { createStore, setUser, checkSlugAvailable } from '../../../lib/firestore';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -236,8 +236,13 @@ export default function VendorRegisterPage() {
         registrationDocUrl = await getDownloadURL(docRef);
       }
 
-      // Step 4: create the store document
-      const slug = form.storeName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      // Step 4: create the store document — ensure slug is unique
+      let slug = form.storeName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      if (!(await checkSlugAvailable(slug))) {
+        let n = 2;
+        while (!(await checkSlugAvailable(`${slug}-${n}`))) n++;
+        slug = `${slug}-${n}`;
+      }
       const storeId = await createStore({
         vendorId: uid,
         vendorEmail: form.email,

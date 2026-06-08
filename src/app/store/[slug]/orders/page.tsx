@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../../context/AuthContext';
+import { useStore } from '../layout';
 import { getOrdersForCustomerInStore } from '../../../../lib/firestore';
 import type { Order } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
@@ -130,8 +131,9 @@ function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function CustomerOrdersPage() {
-  const params = useParams();
-  const storeId = params.storeId as string;
+  const params  = useParams();
+  const slug    = params.slug as string;
+  const { store } = useStore();
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
 
@@ -141,12 +143,13 @@ export default function CustomerOrdersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { router.push(`/store/${storeId}/auth`); return; }
-    getOrdersForCustomerInStore(storeId, user.uid).then((o) => {
+    if (!user) { router.push(`/store/${slug}/auth`); return; }
+    if (!store) return;
+    getOrdersForCustomerInStore(store.id, user.uid).then((o) => {
       setOrders(o);
       setLoading(false);
     });
-  }, [user, authLoading, storeId, router]);
+  }, [user, authLoading, store, slug, router]);
 
   if (authLoading || loading) {
     return (
@@ -170,7 +173,7 @@ export default function CustomerOrdersPage() {
       {orders.length === 0 ? (
         <div className="border border-[#E5E5E5] bg-white px-6 py-16 text-center">
           <p className="text-sm text-[#737373] mb-6">You haven&apos;t placed any orders yet.</p>
-          <Link href={`/store/${storeId}`}
+          <Link href={`/store/${slug}`}
             className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
             Start Shopping
           </Link>

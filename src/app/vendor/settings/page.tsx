@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, updateStore } from '../../../lib/firestore';
+import { getStoreByVendorId, updateStore, checkSlugAvailable } from '../../../lib/firestore';
 import type { Store, DeliveryZone } from '../../../lib/types';
 import { formatCurrency } from '../../../lib/firestore';
 import { Input, Textarea } from '../../../components/Input';
@@ -23,6 +23,10 @@ export default function VendorSettingsPage() {
   const [storeForm, setStoreForm] = useState({
     name: '', description: '', contactEmail: '', contactPhone: '', whatsappNumber: '', address: '',
   });
+  const [slugInput, setSlugInput]         = useState('');
+  const [slugStatus, setSlugStatus]       = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [savingSlug, setSavingSlug]       = useState(false);
+  const slugDebounceRef                   = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [paymentForm, setPaymentForm] = useState({
     bankName: '', bankAccountNumber: '', bankAccountName: '',
     stripePublicKey: '', stripeSecretKey: '',
@@ -65,6 +69,7 @@ export default function VendorSettingsPage() {
         setDeliveryZones(s.deliveryZones ?? []);
         setDefaultDeliveryFee(s.defaultDeliveryFee !== undefined ? String(s.defaultDeliveryFee) : '');
         setFreeDeliveryAbove(s.freeDeliveryAbove !== undefined ? String(s.freeDeliveryAbove) : '');
+        setSlugInput(s.slug);
       }
       setLoading(false);
     });
@@ -111,6 +116,35 @@ export default function VendorSettingsPage() {
       toast.error('Failed to save');
     } finally {
       setSaving(false);
+    }
+  }
+
+  function handleSlugChange(raw: string) {
+    const cleaned = raw.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    setSlugInput(cleaned);
+    if (slugDebounceRef.current) clearTimeout(slugDebounceRef.current);
+    if (!cleaned || cleaned === store?.slug) { setSlugStatus('idle'); return; }
+    if (cleaned.length < 2) { setSlugStatus('invalid'); return; }
+    setSlugStatus('checking');
+    slugDebounceRef.current = setTimeout(async () => {
+      const available = await checkSlugAvailable(cleaned, store?.id);
+      setSlugStatus(available ? 'available' : 'taken');
+    }, 500);
+  }
+
+  async function saveSlug() {
+    if (!store || !slugInput || slugInput === store.slug) return;
+    if (slugStatus !== 'available') { toast.error('Choose an available slug first'); return; }
+    setSavingSlug(true);
+    try {
+      await updateStore(store.id, { slug: slugInput });
+      setStore((prev) => prev ? { ...prev, slug: slugInput } : null);
+      setSlugStatus('idle');
+      toast.success('Store URL updated — share the new link with your customers');
+    } catch {
+      toast.error('Failed to update URL');
+    } finally {
+      setSavingSlug(false);
     }
   }
 
@@ -244,6 +278,55 @@ export default function VendorSettingsPage() {
           <Button type="submit" loading={saving}>Save Store Details</Button>
         </div>
       </form>
+
+      {/* Store URL / Slug */}
+      <div className="border border-[#E5E5E5] bg-white">
+        <div className="px-6 py-5 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Store URL</p>
+        </div>
+        <div className="px-6 py-5 space-y-3">
+          <p className="text-[11px] text-[#737373] leading-relaxed">
+            Your store is accessible at <span className="font-mono font-bold text-[#0A0A0A]">/store/{store?.slug}</span>.
+            You can change the URL slug below — only lowercase letters, numbers, and hyphens.
+          </p>
+          <div className="flex gap-2 items-start">
+            <div className="flex-1">
+              <div className="flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
+                <span className="px-3 text-[11px] text-[#AAAAAA] border-r border-[#E5E5E5] py-3 whitespace-nowrap select-none">
+                  /store/
+                </span>
+                <input
+                  value={slugInput}
+                  onChange={(e) => handleSlugChange(e.target.value)}
+                  placeholder="your-store-name"
+                  className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none"
+                />
+                {slugStatus !== 'idle' && (
+                  <span className="px-3 text-[11px] font-bold whitespace-nowrap">
+                    {slugStatus === 'checking' && <span className="text-[#AAAAAA]">checking…</span>}
+                    {slugStatus === 'available' && <span className="text-green-600">✓ available</span>}
+                    {slugStatus === 'taken'     && <span className="text-red-500">✗ taken</span>}
+                    {slugStatus === 'invalid'   && <span className="text-red-500">too short</span>}
+                  </span>
+                )}
+              </div>
+            </div>
+            <Button
+              onClick={saveSlug}
+              loading={savingSlug}
+              disabled={!slugInput || slugInput === store?.slug || slugStatus !== 'available'}
+              type="button"
+            >
+              Save
+            </Button>
+          </div>
+          {slugInput !== store?.slug && slugStatus === 'available' && (
+            <p className="text-[11px] text-amber-600 leading-relaxed">
+              Heads up: changing your URL will break any existing links you have shared. Update your links after saving.
+            </p>
+          )}
+        </div>
+      </div>
 
       {/* Payment Config */}
       <form onSubmit={savePaymentConfig} className="border border-[#E5E5E5] bg-white">

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../../../context/AuthContext';
-import { getOrdersForCustomer, getUser, setUser } from '../../../../lib/firestore';
-import { useStore } from '../layout';
-import type { Order, UserProfile } from '../../../../lib/types';
+import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct } from '../../../../lib/firestore';
+import { useStore, useCart, useWishlist } from '../layout';
+import type { Order, UserProfile, Product } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
 import Link from 'next/link';
@@ -18,7 +18,7 @@ import CopyButton from '../../../../components/CopyButton';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Tab = 'overview' | 'orders' | 'payments' | 'profile' | 'support';
+type Tab = 'overview' | 'orders' | 'wishlist' | 'payments' | 'profile' | 'support';
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   {
@@ -30,6 +30,11 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
     id: 'orders',
     label: 'Orders',
     icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>,
+  },
+  {
+    id: 'wishlist',
+    label: 'Wishlist',
+    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>,
   },
   {
     id: 'payments',
@@ -260,13 +265,119 @@ function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
   );
 }
 
+// ─── Wishlist tab ─────────────────────────────────────────────────────────────
+
+function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
+  const { wishlist, toggle } = useWishlist();
+  const { addItem } = useCart();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [removing, setRemoving] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (wishlist.length === 0) { setProducts([]); setLoading(false); return; }
+    setLoading(true);
+    Promise.all(wishlist.map((id) => getProduct(storeId, id)))
+      .then((results) => { setProducts(results.filter(Boolean) as Product[]); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, [wishlist, storeId]);
+
+  async function handleRemove(productId: string) {
+    setRemoving(productId);
+    await toggle(productId);
+    setRemoving(null);
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (products.length === 0) {
+    return (
+      <div className="border border-[#E5E5E5] bg-white px-8 py-16 text-center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1.5" className="mx-auto mb-4">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+        </svg>
+        <p className="text-sm text-[#737373] mb-5">Your wishlist is empty.</p>
+        <Link href={`/store/${slug}`}
+          className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
+          Browse Products
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {products.map((p) => (
+        <div key={p.id} className="border border-[#E5E5E5] bg-white flex flex-col">
+          {/* Image */}
+          <Link href={`/store/${slug}/product/${p.id}`}>
+            <div className="relative bg-[#F5F5F5] overflow-hidden" style={{ aspectRatio: '4/3' }}>
+              {p.imageUrls[0] ? (
+                <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover hover:scale-[1.03] transition-transform duration-500" />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-[#CCCCCC]">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                    <rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </div>
+              )}
+              {p.stock === 0 && (
+                <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Sold Out</p>
+                </div>
+              )}
+            </div>
+          </Link>
+
+          {/* Info */}
+          <div className="px-4 py-4 flex flex-col flex-1">
+            <Link href={`/store/${slug}/product/${p.id}`}>
+              <p className="text-sm font-bold text-[#0A0A0A] leading-snug mb-1 hover:underline underline-offset-2">{p.name}</p>
+            </Link>
+            <p className="text-base font-bold tracking-tight text-[#0A0A0A] mb-4">{formatCurrency(p.price)}</p>
+            <div className="flex gap-2 mt-auto">
+              <button
+                onClick={() => addItem({ productId: p.id, name: p.name, price: p.price, imageUrl: p.imageUrls[0], stock: p.stock })}
+                disabled={p.stock === 0}
+                className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-200 disabled:opacity-25 disabled:cursor-not-allowed disabled:border-[#E5E5E5]"
+              >
+                {p.stock === 0 ? 'Sold Out' : 'Add to Cart'}
+              </button>
+              <button
+                onClick={() => handleRemove(p.id)}
+                disabled={removing === p.id}
+                className="w-10 border border-[#E5E5E5] flex items-center justify-center hover:border-red-400 hover:text-red-500 transition-colors disabled:opacity-40"
+                aria-label="Remove from wishlist"
+              >
+                {removing === p.id ? (
+                  <span className="w-3 h-3 border-2 border-current border-t-transparent animate-spin" />
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Profile tab ───────────────────────────────────────────────────────────────
 
-function ProfileTab({ profile, userId }: { profile: UserProfile | null; userId: string }) {
-  const [name, setName]     = useState(profile?.displayName ?? '');
-  const [phone, setPhone]   = useState(profile?.phone ?? '');
+function ProfileTab({ profile, userId, storeId }: { profile: UserProfile | null; userId: string; storeId: string }) {
+  const [name, setName]       = useState(profile?.displayName ?? '');
+  const [phone, setPhone]     = useState(profile?.phone ?? '');
   const [address, setAddress] = useState(profile?.savedAddress ?? '');
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving]   = useState(false);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -276,9 +387,17 @@ function ProfileTab({ profile, userId }: { profile: UserProfile | null; userId: 
       if (auth.currentUser) await updateProfile(auth.currentUser, { displayName: name.trim() });
       await setUser(userId, {
         displayName: name.trim(),
-        ...(phone   ? { phone }                          : {}),
-        ...(address ? { savedAddress: address.trim() }   : {}),
+        ...(phone   ? { phone }                        : {}),
+        ...(address ? { savedAddress: address.trim() } : {}),
       } as Partial<UserProfile>, 'customer');
+      // Keep the vendor's customer record in sync
+      await upsertStoreCustomer(storeId, userId, {
+        uid: userId,
+        displayName: name.trim(),
+        email: profile?.email ?? '',
+        ...(phone   ? { phone }                : {}),
+        ...(address ? { address: address.trim() } : {}),
+      });
       toast.success('Profile saved');
     } catch {
       toast.error('Failed to save profile');
@@ -616,33 +735,42 @@ function SupportTab({ store }: { store: ReturnType<typeof useStore>['store'] }) 
 // ─── Main page ─────────────────────────────────────────────────────────────────
 
 export default function CustomerAccountPage() {
-  const params  = useParams();
-  const storeId = params.storeId as string;
-  const router  = useRouter();
+  const params       = useParams();
+  const slug         = params.slug as string;
+  const router       = useRouter();
+  const searchParams = useSearchParams();
   const { user, profile, loading: authLoading, signOut } = useAuth();
   const { store } = useStore();
 
-  const [orders, setOrders]    = useState<Order[]>([]);
-  const [customer, setCustomer] = useState<UserProfile | null>(null);
-  const [loading, setLoading]  = useState(true);
+  const [orders, setOrders]       = useState<Order[]>([]);
+  const [customer, setCustomer]   = useState<UserProfile | null>(null);
+  const [loading, setLoading]     = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+
+  // Honour ?tab=wishlist (or any valid tab) from header links
+  useEffect(() => {
+    const t = searchParams.get('tab') as Tab | null;
+    const valid: Tab[] = ['overview', 'orders', 'wishlist', 'payments', 'profile', 'support'];
+    if (t && valid.includes(t)) setActiveTab(t);
+  }, [searchParams]);
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { router.push(`/store/${storeId}/auth`); return; }
+    if (!user) { router.push(`/store/${slug}/auth`); return; }
+    if (!store) return;
     Promise.all([
-      getOrdersForCustomer(user.uid),
+      getOrdersForCustomerInStore(store.id, user.uid),
       getUser(user.uid),
-    ]).then(([allOrders, customerProfile]) => {
-      setOrders(allOrders.filter((o) => o.storeId === storeId));
+    ]).then(([storeOrders, customerProfile]) => {
+      setOrders(storeOrders);
       setCustomer(customerProfile);
       setLoading(false);
     });
-  }, [user, authLoading, storeId, router]);
+  }, [user, authLoading, store, slug, router]);
 
   async function handleSignOut() {
     await signOut();
-    router.push(`/store/${storeId}`);
+    router.push(`/store/${slug}`);
   }
 
   if (authLoading || loading) {
@@ -665,7 +793,7 @@ export default function CustomerAccountPage() {
 
       {/* ── Back to store ─────────────────────────────────────────────── */}
       <Link
-        href={`/store/${storeId}`}
+        href={`/store/${slug}`}
         className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-6"
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -693,8 +821,12 @@ export default function CustomerAccountPage() {
 
         <button
           onClick={handleSignOut}
-          className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors border border-[#E5E5E5] px-4 py-2 hover:border-black">
-          Sign Out
+          className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors border border-[#E5E5E5] px-3 sm:px-4 py-2 hover:border-black">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:hidden">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span className="hidden sm:inline">Sign Out</span>
+          <span className="sm:hidden text-[9px]">Out</span>
         </button>
       </div>
 
@@ -716,16 +848,19 @@ export default function CustomerAccountPage() {
 
       {/* ── Tab content ───────────────────────────────────────────────── */}
       {activeTab === 'overview' && (
-        <OverviewTab orders={orders} storeId={storeId} onTabChange={setActiveTab} />
+        <OverviewTab orders={orders} storeId={slug} onTabChange={setActiveTab} />
       )}
       {activeTab === 'orders' && (
-        <OrdersTab orders={orders} storeId={storeId} />
+        <OrdersTab orders={orders} storeId={slug} />
+      )}
+      {activeTab === 'wishlist' && (
+        <WishlistTab storeId={store?.id ?? ''} slug={slug} />
       )}
       {activeTab === 'payments' && (
         <PaymentsTab orders={orders} store={store} />
       )}
       {activeTab === 'profile' && user && (
-        <ProfileTab profile={customer} userId={user.uid} />
+        <ProfileTab profile={customer} userId={user.uid} storeId={store?.id ?? ''} />
       )}
       {activeTab === 'support' && (
         <SupportTab store={store} />

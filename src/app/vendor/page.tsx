@@ -52,7 +52,7 @@ export default function VendorDashboard() {
             <Badge variant={storeStatusBadge(store.status)}>{store.status}</Badge>
             {store.status === 'approved' && (
               <Link
-                href={`/store/${store.id}`}
+                href={`/store/${store.slug}`}
                 target="_blank"
                 className="flex items-center gap-2 bg-black text-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors"
               >

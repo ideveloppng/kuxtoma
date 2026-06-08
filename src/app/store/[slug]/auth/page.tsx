@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../../context/AuthContext';
-import { setUser } from '../../../../lib/firestore';
+import { upsertStoreCustomer } from '../../../../lib/firestore';
 import { auth } from '../../../../../config/firebase';
 import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
@@ -15,7 +15,7 @@ type Tab = 'login' | 'register';
 
 export default function StoreAuthPage() {
   const params = useParams();
-  const storeId = params.storeId as string;
+  const slug = params.slug as string;
   const { store } = useStore();
   const { signIn, signUp } = useAuth();
   const router = useRouter();
@@ -33,8 +33,15 @@ export default function StoreAuthPage() {
     setLoading(true);
     try {
       await signIn(loginEmail, loginPassword);
+      if (auth.currentUser && store) {
+        await upsertStoreCustomer(store.id, auth.currentUser.uid, {
+          uid: auth.currentUser.uid,
+          displayName: auth.currentUser.displayName ?? loginEmail.split('@')[0],
+          email: auth.currentUser.email ?? loginEmail,
+        });
+      }
       toast.success('Welcome back!');
-      router.push(`/store/${storeId}`);
+      router.push(`/store/${slug}`);
     } catch {
       toast.error('Invalid email or password');
     } finally {
@@ -47,13 +54,16 @@ export default function StoreAuthPage() {
     if (!regName.trim()) { toast.error('Please enter your name'); return; }
     setLoading(true);
     try {
-      await signUp(regEmail, regPassword, regName, 'customer', storeId);
-      // Ensure storeId is saved on the profile
-      if (auth.currentUser) {
-        await setUser(auth.currentUser.uid, { storeId }, 'customer');
+      const uid = await signUp(regEmail, regPassword, regName.trim(), 'customer', store?.id);
+      if (store) {
+        await upsertStoreCustomer(store.id, uid, {
+          uid,
+          displayName: regName.trim(),
+          email: regEmail,
+        });
       }
       toast.success('Account created!');
-      router.push(`/store/${storeId}`);
+      router.push(`/store/${slug}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Registration failed';
       toast.error(msg);
@@ -112,7 +122,7 @@ export default function StoreAuthPage() {
 
       <div className="mt-6 text-center">
         <Link
-          href={`/store/${storeId}`}
+          href={`/store/${slug}`}
           className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
         >
           ← Back to Store

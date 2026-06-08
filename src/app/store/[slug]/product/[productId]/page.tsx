@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getProduct } from '../../../../../lib/firestore';
 import type { Product } from '../../../../../lib/types';
-import { useStore, useCart } from '../../layout';
+import { useStore, useCart, useWishlist } from '../../layout';
 import { formatCurrency } from '../../../../../lib/firestore';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -12,11 +12,12 @@ import toast from 'react-hot-toast';
 
 export default function ProductPage() {
   const params    = useParams();
-  const storeId   = params.storeId as string;
+  const slug      = params.slug as string;
   const productId = params.productId as string;
   const router    = useRouter();
   const { store } = useStore();
   const { addItem, count } = useCart();
+  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
 
   const [product, setProduct]   = useState<Product | null>(null);
   const [loading, setLoading]   = useState(true);
@@ -25,11 +26,12 @@ export default function ProductPage() {
   const [added, setAdded]       = useState(false);
 
   useEffect(() => {
-    getProduct(storeId, productId).then((p) => {
+    if (!store) return;
+    getProduct(store.id, productId).then((p) => {
       setProduct(p);
       setLoading(false);
     });
-  }, [storeId, productId]);
+  }, [store, productId]);
 
   function handleAdd() {
     if (!product || product.stock === 0) return;
@@ -67,7 +69,7 @@ export default function ProductPage() {
     return (
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20 text-center">
         <p className="text-sm text-[#737373] mb-4">Product not found.</p>
-        <Link href={`/store/${storeId}`}
+        <Link href={`/store/${slug}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
           Back to Store
         </Link>
@@ -84,13 +86,13 @@ export default function ProductPage() {
 
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-8">
-          <Link href={`/store/${storeId}`} className="hover:text-[#0A0A0A] transition-colors">
+          <Link href={`/store/${slug}`} className="hover:text-[#0A0A0A] transition-colors">
             {store?.name ?? 'Store'}
           </Link>
           <span>/</span>
           {product.category && (
             <>
-              <Link href={`/store/${storeId}?category=${encodeURIComponent(product.category)}`}
+              <Link href={`/store/${slug}?category=${encodeURIComponent(product.category)}`}
                 className="hover:text-[#0A0A0A] transition-colors">
                 {product.category}
               </Link>
@@ -223,25 +225,50 @@ export default function ProductPage() {
                   </div>
                 </div>
 
-                {/* Add to cart */}
-                <button
-                  onClick={handleAdd}
-                  className={`w-full py-4 text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-300 ${
-                    added
-                      ? 'bg-green-600 text-white'
-                      : 'bg-black text-white hover:bg-black/80'
-                  }`}
-                >
-                  {added ? '✓ Added to Cart' : 'Add to Cart'}
-                </button>
+                {/* Add to cart + wishlist */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleAdd}
+                    className={`flex-1 py-4 text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-300 ${
+                      added
+                        ? 'bg-green-600 text-white'
+                        : 'bg-black text-white hover:bg-black/80'
+                    }`}
+                  >
+                    {added ? '✓ Added to Cart' : 'Add to Cart'}
+                  </button>
+                  <button
+                    onClick={() => product && toggleWishlist(product.id)}
+                    aria-label={product && isWishlisted(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
+                    className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24"
+                      fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}
+                      stroke="#0A0A0A" strokeWidth="1.8">
+                      <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
             )}
 
             {!inStock && (
-              <button disabled
-                className="w-full py-4 text-[11px] font-bold uppercase tracking-[0.2em] bg-[#F0F0F0] text-[#AAAAAA] cursor-not-allowed mb-6">
-                Out of Stock
-              </button>
+              <div className="flex gap-2 mb-6">
+                <button disabled
+                  className="flex-1 py-4 text-[11px] font-bold uppercase tracking-[0.2em] bg-[#F0F0F0] text-[#AAAAAA] cursor-not-allowed">
+                  Out of Stock
+                </button>
+                <button
+                  onClick={() => product && toggleWishlist(product.id)}
+                  className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24"
+                    fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}
+                    stroke="#0A0A0A" strokeWidth="1.8">
+                    <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                  </svg>
+                </button>
+              </div>
             )}
 
             {/* Meta */}
@@ -256,7 +283,7 @@ export default function ProductPage() {
                 <div className="flex items-center gap-3">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] w-20">Category</p>
                   <Link
-                    href={`/store/${storeId}?category=${encodeURIComponent(product.category)}`}
+                    href={`/store/${slug}?category=${encodeURIComponent(product.category)}`}
                     className="text-sm text-[#737373] hover:text-[#0A0A0A] transition-colors hover:underline underline-offset-2"
                   >
                     {product.category}
@@ -268,7 +295,7 @@ export default function ProductPage() {
             {/* Continue shopping */}
             <div className="mt-8 pt-6 border-t border-[#F0F0F0]">
               <Link
-                href={`/store/${storeId}`}
+                href={`/store/${slug}`}
                 className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

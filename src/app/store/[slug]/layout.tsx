@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getStore } from '../../../lib/firestore';
+import { getStoreBySlug, getWishlist, addToWishlist, removeFromWishlist } from '../../../lib/firestore';
 import type { Store, CartItem } from '../../../lib/types';
 import { useAuth } from '../../../context/AuthContext';
 import { formatCurrency } from '../../../lib/firestore';
@@ -30,6 +30,21 @@ export function useCart() {
   return ctx;
 }
 
+// ─── Wishlist Context ─────────────────────────────────────────────────────────
+
+interface WishlistContextValue {
+  wishlist: string[];
+  toggle: (productId: string) => Promise<void>;
+  isWishlisted: (productId: string) => boolean;
+}
+
+const WishlistContext = createContext<WishlistContextValue>({
+  wishlist: [],
+  toggle: async () => {},
+  isWishlisted: () => false,
+});
+export function useWishlist() { return useContext(WishlistContext); }
+
 // ─── Store Context ─────────────────────────────────────────────────────────────
 
 interface StoreContextValue {
@@ -44,7 +59,7 @@ export function useStore() { return useContext(StoreContext); }
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
   const params = useParams();
-  const storeId = params.storeId as string;
+  const slug = params.slug as string;
   const { user, profile, signOut } = useAuth();
   const router = useRouter();
 
@@ -52,20 +67,43 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   const [storeLoading, setStoreLoading] = useState(true);
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+
+  // Load wishlist whenever auth state or store changes
+  useEffect(() => {
+    if (user && store) {
+      getWishlist(store.id, user.uid).then(setWishlist).catch(() => {});
+    } else if (!user) {
+      setWishlist([]);
+    }
+  }, [user, store]);
+
+  async function toggleWishlist(productId: string) {
+    if (!user || !store) { router.push(`/store/${slug}/auth`); return; }
+    if (wishlist.includes(productId)) {
+      setWishlist((prev) => prev.filter((id) => id !== productId));
+      await removeFromWishlist(store.id, user.uid, productId);
+      toast('Removed from wishlist');
+    } else {
+      setWishlist((prev) => [...prev, productId]);
+      await addToWishlist(store.id, user.uid, productId);
+      toast.success('Saved to wishlist');
+    }
+  }
 
   useEffect(() => {
-    getStore(storeId).then((s) => { setStore(s); setStoreLoading(false); });
-  }, [storeId]);
+    getStoreBySlug(slug).then((s) => { setStore(s); setStoreLoading(false); });
+  }, [slug]);
 
-  // Persist cart to localStorage
+  // Persist cart to localStorage (keyed by slug)
   useEffect(() => {
-    const stored = localStorage.getItem(`cart-${storeId}`);
+    const stored = localStorage.getItem(`cart-${slug}`);
     if (stored) setItems(JSON.parse(stored));
-  }, [storeId]);
+  }, [slug]);
 
   useEffect(() => {
-    localStorage.setItem(`cart-${storeId}`, JSON.stringify(items));
-  }, [items, storeId]);
+    localStorage.setItem(`cart-${slug}`, JSON.stringify(items));
+  }, [items, slug]);
 
   function addItem(item: Omit<CartItem, 'quantity'>) {
     setItems((prev) => {
@@ -133,12 +171,13 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
 
   return (
     <StoreContext.Provider value={{ store, loading: storeLoading }}>
+      <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id) }}>
       <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
         <div className="min-h-screen bg-[#F5F5F5]">
           {/* Store header */}
           <header className="bg-white border-b border-[#E5E5E5] sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3">
-              <Link href={`/store/${storeId}`} className="flex items-center gap-2.5 min-w-0">
+              <Link href={`/store/${slug}`} className="flex items-center gap-2.5 min-w-0">
                 {store.logoUrl && (
                   <div className="relative w-7 h-7 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
                     <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
@@ -149,59 +188,56 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                 </span>
               </Link>
 
-              <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-                {user && profile?.storeId === storeId ? (
-                  <>
-                    <Link
-                      href={`/store/${storeId}/account`}
-                      className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                    >
-                      Account
-                    </Link>
-                    <button
-                      onClick={handleSignOut}
-                      className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                    >
-                      Sign Out
-                    </button>
-                    {/* Mobile: compact account icon */}
-                    <Link
-                      href={`/store/${storeId}/account`}
-                      className="sm:hidden text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                      aria-label="Account"
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                      </svg>
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href={`/store/${storeId}/auth`}
-                      className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                    >
-                      Sign In / Register
-                    </Link>
-                    <Link
-                      href={`/store/${storeId}/auth`}
-                      className="sm:hidden text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                      aria-label="Sign in"
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                      </svg>
-                    </Link>
-                  </>
+              <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                {/* Dashboard / Sign In */}
+                <Link
+                  href={user ? `/store/${slug}/account` : `/store/${slug}/auth`}
+                  className="flex items-center gap-1.5 text-[#737373] hover:text-[#0A0A0A] transition-colors px-2 py-2"
+                  aria-label={user ? 'Dashboard' : 'Sign in'}
+                >
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest">
+                    {user ? 'Dashboard' : 'Sign In'}
+                  </span>
+                </Link>
+
+                {/* Wishlist icon — only when signed in */}
+                {user && (
+                  <Link
+                    href={`/store/${slug}/account?tab=wishlist`}
+                    className="relative p-2 text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                    aria-label="Wishlist"
+                  >
+                    <svg width="19" height="19" viewBox="0 0 24 24"
+                      fill={wishlist.length > 0 ? '#0A0A0A' : 'none'}
+                      stroke="currentColor" strokeWidth="1.5">
+                      <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                    </svg>
+                    {wishlist.length > 0 && (
+                      <span className="absolute top-0.5 right-0.5 bg-black text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
+                        {wishlist.length > 9 ? '9+' : wishlist.length}
+                      </span>
+                    )}
+                  </Link>
                 )}
 
+                {/* Cart icon */}
                 <button
                   onClick={() => setCartOpen(true)}
-                  className="relative bg-black text-white px-3 sm:px-5 py-2 sm:py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors flex items-center gap-1.5"
+                  className="relative p-2 text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                  aria-label="Cart"
                 >
-                  <span>Cart</span>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <path d="M16 10a4 4 0 01-8 0"/>
+                  </svg>
                   {count > 0 && (
-                    <span className="bg-white text-black px-1.5 text-[9px] font-bold">{count}</span>
+                    <span className="absolute top-0.5 right-0.5 bg-black text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
+                      {count > 9 ? '9+' : count}
+                    </span>
                   )}
                 </button>
               </div>
@@ -265,7 +301,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(total)}</p>
                     </div>
                     <button
-                      onClick={() => { setCartOpen(false); router.push(`/store/${storeId}/checkout`); }}
+                      onClick={() => { setCartOpen(false); router.push(`/store/${slug}/checkout`); }}
                       className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
                     >
                       Proceed to Checkout
@@ -277,6 +313,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           )}
         </div>
       </CartContext.Provider>
+      </WishlistContext.Provider>
     </StoreContext.Provider>
   );
 }

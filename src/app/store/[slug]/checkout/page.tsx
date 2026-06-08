@@ -31,7 +31,7 @@ const NIGERIAN_STATES = [
 
 export default function CheckoutPage() {
   const params = useParams();
-  const storeId = params.storeId as string;
+  const slug = params.slug as string;
   const { store } = useStore();
   const { items, total, clearCart } = useCart();
   const { user, profile } = useAuth();
@@ -95,20 +95,21 @@ export default function CheckoutPage() {
   }
 
   async function handlePlaceOrder() {
-    if (!user) { toast.error('Please sign in to complete your order'); router.push(`/store/${storeId}/auth`); return; }
+    if (!user) { toast.error('Please sign in to complete your order'); router.push(`/store/${slug}/auth`); return; }
     if (items.length === 0) { toast.error('Your cart is empty'); return; }
+    if (!store) return;
     setSubmitting(true);
 
     try {
       let receiptUrl: string | undefined;
       if (paymentMethod === 'bank_transfer' && receiptFile) {
-        const r = ref(storage, `receipts/${storeId}/${user.uid}-${Date.now()}`);
+        const r = ref(storage, `receipts/${store.id}/${user.uid}-${Date.now()}`);
         await uploadBytes(r, receiptFile);
         receiptUrl = await getDownloadURL(r);
       }
 
       const id = await createOrder({
-        storeId,
+        storeId: store.id,
         customerId: user.uid,
         customerEmail: user.email!,
         customerName: profile?.displayName ?? user.displayName ?? 'Customer',
@@ -146,7 +147,7 @@ export default function CheckoutPage() {
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Checkout</p>
         <p className="text-sm text-[#737373] mb-6">Your cart is empty.</p>
         <Link
-          href={`/store/${storeId}`}
+          href={`/store/${slug}`}
           className="bg-black text-white px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
         >
           Browse Products
@@ -194,13 +195,13 @@ export default function CheckoutPage() {
           )}
           <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
             <Link
-              href={`/store/${storeId}/orders`}
+              href={`/store/${slug}/orders`}
               className="flex-1 bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors text-center"
             >
               View My Orders
             </Link>
             <Link
-              href={`/store/${storeId}`}
+              href={`/store/${slug}`}
               className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors text-center"
             >
               Continue Shopping
