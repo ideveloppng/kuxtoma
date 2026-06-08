@@ -3,31 +3,72 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --bg: #F5F5F5;
+  --surface: #FFFFFF;
+  --border: #E5E5E5;
+  --text-primary: #0A0A0A;
+  --text-secondary: #737373;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
 }
 
+html,
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background-color: #F5F5F5;
+  color: #0A0A0A;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* ── Dual price range slider ──────────────────────────────────────────────── */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0;
+  background: transparent;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  outline: none;
+}
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #0A0A0A;
+  cursor: pointer;
+  pointer-events: all;
+  border-radius: 0 !important;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #0A0A0A;
+  margin-top: 0;
+}
+.range-thumb::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #0A0A0A;
+  cursor: pointer;
+  pointer-events: all;
+  border-radius: 0 !important;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #0A0A0A;
+}
+.range-thumb:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #0A0A0A;
+}
+.range-thumb::-webkit-slider-runnable-track,
+.range-thumb::-moz-range-track {
+  background: transparent;
 }

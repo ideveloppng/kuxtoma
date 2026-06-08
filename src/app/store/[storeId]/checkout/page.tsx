@@ -1,0 +1,470 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useCart, useStore } from '../layout';
+import { useAuth } from '../../../../context/AuthContext';
+import { createOrder, getUser } from '../../../../lib/firestore';
+import type { ShippingAddress, PaymentMethod, DeliveryZone } from '../../../../lib/types';
+import { Input } from '../../../../components/Input';
+import Button from '../../../../components/Button';
+import CopyButton from '../../../../components/CopyButton';
+import { formatCurrency } from '../../../../lib/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../../../../config/firebase';
+import toast from 'react-hot-toast';
+import Link from 'next/link';
+
+type Step = 'shipping' | 'payment' | 'confirm';
+
+const emptyAddress: ShippingAddress = {
+  fullName: '', address: '', city: '', state: '', postalCode: '', country: 'Nigeria', phone: '',
+};
+
+const NIGERIAN_STATES = [
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue',
+  'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT',
+  'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi',
+  'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo',
+  'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
+];
+
+export default function CheckoutPage() {
+  const params = useParams();
+  const storeId = params.storeId as string;
+  const { store } = useStore();
+  const { items, total, clearCart } = useCart();
+  const { user, profile } = useAuth();
+  const router = useRouter();
+
+  const [step, setStep] = useState<Step>('shipping');
+  const [shippingAddress, setShippingAddress] = useState<ShippingAddress>(emptyAddress);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [addressLoaded, setAddressLoaded]   = useState(false);
+  const [selectedState, setSelectedState]   = useState('');
+
+  // Pre-fill shipping address from saved customer profile
+  useEffect(() => {
+    if (!user || addressLoaded) return;
+    getUser(user.uid).then((p) => {
+      if (!p) return;
+      setShippingAddress((prev) => ({
+        ...prev,
+        fullName: p.displayName ?? prev.fullName,
+        phone:    p.phone       ?? prev.phone,
+        address:  p.savedAddress ?? prev.address,
+      }));
+      setAddressLoaded(true);
+    }).catch(() => {});
+  }, [user, addressLoaded]);
+
+  // ── Delivery fee calculation ──────────────────────────────────────────────
+  function getDeliveryFee(state: string): number | null {
+    if (!store) return null;
+    const zones: DeliveryZone[] = store.deliveryZones ?? [];
+    // Free delivery threshold
+    if (store.freeDeliveryAbove && total >= store.freeDeliveryAbove) return 0;
+    // Match zone
+    if (state) {
+      const match = zones.find((z) => z.states.map((s) => s.toLowerCase()).includes(state.toLowerCase()));
+      if (match) return match.fee;
+    }
+    // Default fee
+    if (store.defaultDeliveryFee !== undefined) return store.defaultDeliveryFee;
+    return null; // no zones configured
+  }
+
+  const deliveryFee = getDeliveryFee(selectedState);
+  const shippingFee = deliveryFee ?? 0;
+  const orderTotal  = total + shippingFee;
+  const hasDeliveryZones = (store?.deliveryZones ?? []).length > 0 || store?.defaultDeliveryFee !== undefined;
+
+  function setAddr(field: keyof ShippingAddress, value: string) {
+    setShippingAddress((p) => ({ ...p, [field]: value }));
+  }
+
+  function validateShipping() {
+    const required: Array<keyof ShippingAddress> = ['fullName', 'address', 'phone'];
+    if (!required.every((f) => shippingAddress[f].trim() !== '')) return false;
+    if (hasDeliveryZones && !selectedState) return false;
+    return true;
+  }
+
+  async function handlePlaceOrder() {
+    if (!user) { toast.error('Please sign in to complete your order'); router.push(`/store/${storeId}/auth`); return; }
+    if (items.length === 0) { toast.error('Your cart is empty'); return; }
+    setSubmitting(true);
+
+    try {
+      let receiptUrl: string | undefined;
+      if (paymentMethod === 'bank_transfer' && receiptFile) {
+        const r = ref(storage, `receipts/${storeId}/${user.uid}-${Date.now()}`);
+        await uploadBytes(r, receiptFile);
+        receiptUrl = await getDownloadURL(r);
+      }
+
+      const id = await createOrder({
+        storeId,
+        customerId: user.uid,
+        customerEmail: user.email!,
+        customerName: profile?.displayName ?? user.displayName ?? 'Customer',
+        items: items.map((i) => ({
+          productId: i.productId,
+          productName: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          imageUrl: i.imageUrl,
+        })),
+        subtotal: total,
+        shippingFee,
+        total: orderTotal,
+        status: paymentMethod === 'bank_transfer' ? 'pending_payment' : 'pending_payment',
+        paymentMethod,
+        shippingAddress: { ...shippingAddress, state: selectedState },
+        receiptUrl,
+      });
+
+      setOrderId(id);
+      setConfirmedTotal(orderTotal); // snapshot before cart is cleared
+      clearCart();
+      setStep('confirm');
+      toast.success('Order placed successfully!');
+    } catch {
+      toast.error('Failed to place order');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (items.length === 0 && step !== 'confirm') {
+    return (
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-16 text-center">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Checkout</p>
+        <p className="text-sm text-[#737373] mb-6">Your cart is empty.</p>
+        <Link
+          href={`/store/${storeId}`}
+          className="bg-black text-white px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+        >
+          Browse Products
+        </Link>
+      </div>
+    );
+  }
+
+  if (step === 'confirm') {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16">
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-6 py-8 text-center border-b border-[#E5E5E5]">
+            <div className="w-12 h-12 bg-black flex items-center justify-center mx-auto mb-4">
+              <span className="text-white text-xl">✓</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">Order Placed</h2>
+            <p className="text-sm text-[#737373]">Thank you for your order!</p>
+          </div>
+          <div className="px-6 py-6 space-y-3">
+            <div className="flex justify-between">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Order ID</p>
+              <p className="text-[11px] font-mono text-[#0A0A0A]">{orderId?.slice(0, 12)}...</p>
+            </div>
+            <div className="flex justify-between">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Total</p>
+              <p className="text-sm font-bold">{formatCurrency(confirmedTotal)}</p>
+            </div>
+            <div className="flex justify-between">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Payment</p>
+              <p className="text-sm">{paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</p>
+            </div>
+          </div>
+          {paymentMethod === 'bank_transfer' && (
+            <div className="px-6 py-4 border-t border-[#E5E5E5] bg-amber-50">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1">
+                Next Step: Complete Payment
+              </p>
+              <p className="text-sm text-amber-800">
+                Transfer {formatCurrency(confirmedTotal)} to{' '}
+                <strong>{store?.bankName}</strong> — {store?.bankAccountNumber} ({store?.bankAccountName}).
+                Your order will be processed once the vendor confirms receipt.
+              </p>
+            </div>
+          )}
+          <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
+            <Link
+              href={`/store/${storeId}/orders`}
+              className="flex-1 bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors text-center"
+            >
+              View My Orders
+            </Link>
+            <Link
+              href={`/store/${storeId}`}
+              className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors text-center"
+            >
+              Continue Shopping
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const stepIndex = ['shipping', 'payment'].indexOf(step);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
+      {/* Step indicator */}
+      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white w-fit mb-8">
+        {['Shipping', 'Payment'].map((label, i) => (
+          <div
+            key={label}
+            className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 ${
+              i === stepIndex ? 'bg-black text-white' : 'text-[#737373]'
+            }`}
+          >
+            {i + 1}. {label}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Form */}
+        <div className="lg:col-span-2">
+          {step === 'shipping' && (
+            <div className="border border-[#E5E5E5] bg-white">
+              <div className="px-6 py-5 border-b border-[#E5E5E5]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Shipping Address</p>
+              </div>
+              <div className="px-6 py-5 space-y-4">
+                <Input
+                  label="Full Name" required
+                  placeholder="Jane Doe"
+                  value={shippingAddress.fullName}
+                  onChange={(e) => setAddr('fullName', e.target.value)}
+                />
+                <Input
+                  label="Delivery Address" required
+                  placeholder="e.g. 15 Allen Avenue, Ikeja"
+                  value={shippingAddress.address}
+                  onChange={(e) => setAddr('address', e.target.value)}
+                />
+
+                {/* State selector — always shown; required when zones are configured */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                    State {hasDeliveryZones ? '' : '(optional)'}
+                  </label>
+                  <select
+                    value={selectedState}
+                    onChange={(e) => setSelectedState(e.target.value)}
+                    className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                  >
+                    <option value="">Select your state</option>
+                    {NIGERIAN_STATES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  {/* Live delivery fee preview */}
+                  {selectedState && (
+                    <div className="flex items-center justify-between border border-[#E5E5E5] bg-[#F9F9F9] px-4 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+                        Delivery to {selectedState}
+                      </p>
+                      {deliveryFee === null ? (
+                        <p className="text-[11px] text-[#737373]">Contact vendor</p>
+                      ) : deliveryFee === 0 ? (
+                        <p className="text-[11px] font-bold text-green-600 uppercase tracking-widest">Free</p>
+                      ) : (
+                        <p className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(deliveryFee)}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <Input
+                  label="Phone Number" required type="tel"
+                  placeholder="+234..."
+                  value={shippingAddress.phone}
+                  onChange={(e) => setAddr('phone', e.target.value)}
+                />
+              </div>
+              <div className="px-6 py-5 border-t border-[#E5E5E5]">
+                <Button
+                  onClick={() => {
+                    if (!validateShipping()) { toast.error('Please fill in all required fields'); return; }
+                    setStep('payment');
+                  }}
+                  className="w-full justify-center"
+                >
+                  Continue to Payment
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {step === 'payment' && (
+            <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-[#E5E5E5]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Method</p>
+              </div>
+
+              <div className="px-4 sm:px-6 py-4 space-y-3">
+                {/* Bank Transfer option */}
+                {store?.enableBankTransfer && (
+                  <label className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${paymentMethod === 'bank_transfer' ? 'border-black' : 'border-[#E5E5E5] hover:border-black'}`}>
+                    <input
+                      type="radio" name="payment" value="bank_transfer"
+                      checked={paymentMethod === 'bank_transfer'}
+                      onChange={() => setPaymentMethod('bank_transfer')}
+                      className="mt-1 accent-black flex-shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-[#0A0A0A]">Bank Transfer</p>
+                      <p className="text-[11px] text-[#737373] mt-0.5 leading-relaxed">
+                        Transfer directly to the vendor. Upload your receipt after payment.
+                      </p>
+
+                      {/* Transfer details — only when selected */}
+                      {paymentMethod === 'bank_transfer' && (
+                        <div className="mt-4 space-y-3">
+
+                          {/* Structured bank details card */}
+                          {store.bankAccountNumber && (
+                            <div className="bg-[#F9F9F9] border border-[#E5E5E5] divide-y divide-[#E5E5E5]">
+                              <div className="px-4 py-2.5">
+                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">Transfer To</p>
+                              </div>
+
+                              {/* Bank */}
+                              <div className="px-4 py-3">
+                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Bank</p>
+                                <p className="text-sm font-bold text-[#0A0A0A]">{store.bankName}</p>
+                              </div>
+
+                              {/* Account number + copy */}
+                              <div className="px-4 py-3">
+                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1.5">Account Number</p>
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <p className="text-base font-mono font-bold text-[#0A0A0A] tracking-wider flex-1 min-w-0 truncate">
+                                    {store.bankAccountNumber}
+                                  </p>
+                                  <CopyButton text={store.bankAccountNumber} />
+                                </div>
+                              </div>
+
+                              {/* Account name */}
+                              <div className="px-4 py-3">
+                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Account Name</p>
+                                <p className="text-sm text-[#0A0A0A]">{store.bankAccountName}</p>
+                              </div>
+
+                              {/* Amount */}
+                              <div className="px-4 py-3 bg-white">
+                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1.5">Amount to Transfer</p>
+                                <div className="flex items-center gap-2">
+                                  <p className="text-lg font-bold tracking-tighter text-[#0A0A0A]">{formatCurrency(orderTotal)}</p>
+                                  <CopyButton text={String(orderTotal)} />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Receipt upload */}
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                              Upload Receipt <span className="text-[#737373] normal-case font-normal tracking-normal">(optional)</span>
+                            </label>
+                            <input
+                              type="file"
+                              accept="image/*,.pdf"
+                              onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+                              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black file:mr-3 file:border-0 file:bg-black file:text-white file:text-[9px] file:font-bold file:uppercase file:tracking-widest file:px-2.5 file:py-1"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                )}
+
+                {/* Online payment option */}
+                {store?.enableOnlinePayments && (
+                  <label className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${paymentMethod === 'online' ? 'border-black' : 'border-[#E5E5E5] hover:border-black'}`}>
+                    <input
+                      type="radio" name="payment" value="online"
+                      checked={paymentMethod === 'online'}
+                      onChange={() => setPaymentMethod('online')}
+                      className="mt-1 accent-black flex-shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#0A0A0A]">Pay Online</p>
+                      <p className="text-[11px] text-[#737373] mt-0.5 leading-relaxed">
+                        Pay securely via Paystack or Stripe. You will be redirected to complete payment.
+                      </p>
+                    </div>
+                  </label>
+                )}
+              </div>
+
+              {/* Action row */}
+              <div className="px-4 sm:px-6 py-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  onClick={() => setStep('shipping')}
+                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors text-left sm:text-center"
+                >
+                  ← Back
+                </button>
+                <Button onClick={handlePlaceOrder} loading={submitting} className="flex-1 justify-center">
+                  Place Order — {formatCurrency(orderTotal)}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Order summary */}
+        <div className="border border-[#E5E5E5] bg-white h-fit">
+          <div className="px-5 py-4 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Order Summary</p>
+          </div>
+          <div className="divide-y divide-[#E5E5E5]">
+            {items.map((item) => (
+              <div key={item.productId} className="px-5 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-[#0A0A0A]">{item.name}</p>
+                  <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                </div>
+                <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
+              </div>
+            ))}
+          </div>
+          <div className="px-5 py-4 border-t border-[#E5E5E5] space-y-2">
+            <div className="flex justify-between">
+              <p className="text-[11px] text-[#737373]">Subtotal</p>
+              <p className="text-sm">{formatCurrency(total)}</p>
+            </div>
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[11px] text-[#737373]">Delivery</p>
+                {selectedState && <p className="text-[10px] text-[#AAAAAA]">to {selectedState}</p>}
+              </div>
+              {deliveryFee === null ? (
+                <p className="text-[11px] text-[#737373]">TBD</p>
+              ) : deliveryFee === 0 ? (
+                <p className="text-[11px] font-bold text-green-600">Free</p>
+              ) : (
+                <p className="text-sm">{formatCurrency(deliveryFee)}</p>
+              )}
+            </div>
+            <div className="flex justify-between border-t border-[#E5E5E5] pt-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Total</p>
+              <p className="text-sm font-bold">{formatCurrency(orderTotal)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

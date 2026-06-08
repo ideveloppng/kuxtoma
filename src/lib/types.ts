@@ -1,0 +1,140 @@
+import { Timestamp } from 'firebase/firestore';
+
+export type UserRole = 'admin' | 'vendor' | 'customer';
+
+export interface Category {
+  id: string;
+  name: string;
+  createdAt: Timestamp;
+}
+
+export interface UserProfile {
+  uid: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  storeId?: string;
+  phone?: string;
+  savedAddress?: string;
+  createdAt: Timestamp;
+}
+
+export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
+
+export interface DeliveryZone {
+  id: string;
+  name: string;       // e.g. "Lagos", "South West", "Rest of Nigeria"
+  states: string[];   // Nigerian states covered by this zone
+  fee: number;        // delivery fee in Naira
+}
+
+export interface Store {
+  id: string;
+  vendorId: string;
+  vendorEmail: string;
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  contactEmail: string;
+  contactPhone?: string;
+  whatsappNumber?: string;
+  address?: string;
+  status: StoreStatus;
+  taxId?: string;
+  registrationDocUrl?: string;
+  // Payment config
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+  stripePublicKey?: string;
+  stripeSecretKey?: string;
+  paystackPublicKey?: string;
+  paystackSecretKey?: string;
+  enableOnlinePayments: boolean;
+  enableBankTransfer: boolean;
+  // Delivery
+  deliveryZones?: DeliveryZone[];
+  defaultDeliveryFee?: number;   // fee for states not in any zone (0 = free)
+  freeDeliveryAbove?: number;    // order subtotal threshold for free delivery
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface Product {
+  id: string;
+  storeId: string;
+  name: string;
+  description: string;
+  price: number;
+  stock: number;
+  imageUrls: string[];
+  category?: string;
+  sku?: string;
+  isActive: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export type OrderStatus =
+  | 'pending_payment'
+  | 'paid'
+  | 'processing'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled';
+
+export type PaymentMethod = 'online' | 'bank_transfer';
+
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  price: number;
+  quantity: number;
+  imageUrl?: string;
+}
+
+export interface ShippingAddress {
+  fullName: string;
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phone: string;
+}
+
+export interface Order {
+  id: string;
+  storeId: string;
+  customerId: string;
+  customerEmail: string;
+  customerName: string;
+  items: OrderItem[];
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  shippingAddress: ShippingAddress;
+  // Bank transfer specific
+  receiptUrl?: string;
+  bankVerifiedAt?: Timestamp;
+  bankVerifiedBy?: string;
+  // Online payment specific
+  paymentReference?: string;
+  paymentGateway?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface CartItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  imageUrl?: string;
+  stock: number;
+}

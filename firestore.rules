@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isStoreVendor(storeId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/stores/$(storeId)).data.vendorId == request.auth.uid;
+    }
+
+    // ─── vendors ──────────────────────────────────────────────────────────────
+
+    match /vendors/{uid} {
+      allow read:   if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ─── customers (global profile — auth / profile data) ─────────────────────
+
+    match /customers/{uid} {
+      allow read:   if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ─── admins ───────────────────────────────────────────────────────────────
+
+    match /admins/{uid} {
+      allow read:   if isOwner(uid) || isAdmin();
+      // Allow first-time create (bootstrap) or by an existing admin
+      allow create: if isAdmin() || !exists(/databases/$(database)/documents/admins/$(uid));
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ─── legacy users (backward compat) ──────────────────────────────────────
+
+    match /users/{userId} {
+      allow read:   if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ─── stores + subcollections ──────────────────────────────────────────────
+
+    match /stores/{storeId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.vendorId == request.auth.uid;
+
+      allow update: if
+        (isSignedIn()
+          && resource.data.vendorId == request.auth.uid
+          && request.resource.data.status == resource.data.status)
+        || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // ── categories ──────────────────────────────────────────────────────────
+      match /categories/{categoryId} {
+        allow read: if true;
+        allow create, update, delete: if isStoreVendor(storeId);
+      }
+
+      // ── products ────────────────────────────────────────────────────────────
+      match /products/{productId} {
+        allow read: if true;
+        allow create, update, delete: if isStoreVendor(storeId);
+        allow write: if isAdmin();
+      }
+
+      // ── orders ──────────────────────────────────────────────────────────────
+      match /orders/{orderId} {
+        allow read: if
+          (isSignedIn() && resource.data.customerId == request.auth.uid)
+          || isStoreVendor(storeId)
+          || isAdmin();
+
+        allow create: if isSignedIn()
+          && request.resource.data.customerId == request.auth.uid;
+
+        allow update: if
+          isStoreVendor(storeId)
+          || isAdmin()
+          || (isSignedIn()
+            && resource.data.customerId == request.auth.uid
+            && resource.data.status == 'pending_payment'
+            && request.resource.data.status == resource.data.status);
+
+        allow delete: if isAdmin();
+      }
+
+      // ── store customer roster (populated when an order is placed) ────────────
+      match /customers/{customerId} {
+        // Customer needs read on their own entry so upsertStoreCustomer can
+        // check existence before writing (to guard createdAt on first write).
+        allow read: if isStoreVendor(storeId) || isAdmin()
+          || (isSignedIn() && request.auth.uid == customerId);
+        allow create, update: if isSignedIn() && request.auth.uid == customerId;
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

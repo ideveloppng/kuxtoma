@@ -1,0 +1,234 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import toast from 'react-hot-toast';
+
+const NAV = [
+  { href: '/admin',              label: 'Dashboard' },
+  { href: '/admin/vendors',      label: 'Vendors' },
+  { href: '/admin/transactions', label: 'Transactions' },
+];
+
+// ─── Admin login ──────────────────────────────────────────────────────────────
+
+function AdminLogin() {
+  const { signIn } = useAuth();
+  const [email, setEmail]     = useState('');
+  const [password, setPassword] = useState('');
+  const [showPw, setShowPw]   = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await signIn(email, password);
+    } catch {
+      toast.error('Invalid email or password');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8">
+          <Link href="/" className="text-[13px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</Link>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mt-6 mb-2">Admin Portal</p>
+          <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Sign in to continue</h1>
+        </div>
+
+        <form onSubmit={handleSubmit} className="border border-[#E5E5E5] bg-white">
+          <div className="px-6 py-5 space-y-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Email Address</label>
+              <input type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
+                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Password</label>
+              <div className="relative">
+                <input type={showPw ? 'text' : 'password'} required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)}
+                  className="w-full border border-[#E5E5E5] px-4 py-3 pr-11 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black" />
+                <button type="button" tabIndex={-1} onClick={() => setShowPw((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#0A0A0A] transition-colors p-1">
+                  {showPw ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="px-6 py-5 border-t border-[#E5E5E5]">
+            <button type="submit" disabled={loading}
+              className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2">
+              {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+              Sign In
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-4 text-center">
+          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] hover:text-[#737373] transition-colors">← Back to Homepage</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Access denied ────────────────────────────────────────────────────────────
+
+function AccessDenied({ email }: { email: string }) {
+  const { signOut } = useAuth();
+  const router = useRouter();
+  return (
+    <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm text-center">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Admin Portal</p>
+        <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A] mb-2">Access Denied</h1>
+        <p className="text-sm text-[#737373] mb-6 leading-relaxed">
+          <strong>{email}</strong> does not have admin privileges.
+        </p>
+        <button
+          onClick={async () => { await signOut(); router.push('/admin'); }}
+          className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+        >
+          Sign Out & Try Again
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dashboard shell ──────────────────────────────────────────────────────────
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { user, profile, loading, signOut } = useAuth();
+  const pathname = usePathname();
+  const router   = useRouter();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Close sidebar on route change
+  useEffect(() => { setSidebarOpen(false); }, [pathname]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
+        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user)                        return <AdminLogin />;
+  if (profile?.role !== 'admin')    return <AccessDenied email={user.email ?? ''} />;
+
+  async function handleSignOut() {
+    await signOut();
+    toast.success('Signed out');
+    router.push('/admin');
+  }
+
+  const currentLabel = NAV.find((n) => n.href === pathname)?.label ?? 'Admin';
+
+  return (
+    <div className="flex h-screen bg-[#F5F5F5] overflow-hidden">
+
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar — fixed drawer on mobile, in-flow on desktop */}
+      <aside
+        className={`
+          fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto
+          w-64 bg-black flex flex-col flex-shrink-0
+          transition-transform duration-[220ms] ease-in-out
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        `}
+      >
+        <div className="h-16 flex items-center justify-between px-6 border-b border-white/10 flex-shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-bold tracking-tighter text-white">KUXTOMA</span>
+            <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">Admin</span>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden text-white/40 hover:text-white transition-colors p-1"
+            aria-label="Close menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+          {NAV.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center px-3 py-2.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                  active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="px-3 py-4 border-t border-white/10 flex-shrink-0">
+          <p className="px-3 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
+          <button
+            onClick={handleSignOut}
+            className="w-full text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <header className="h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
+              aria-label="Open menu"
+            >
+              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
+              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
+              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
+            </button>
+            <h1 className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+              {currentLabel}
+            </h1>
+          </div>
+          <span className="lg:hidden text-[10px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</span>
+        </header>
+
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
