@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 const NAV = [
   { href: '/admin',              label: 'Dashboard' },
   { href: '/admin/vendors',      label: 'Vendors' },
-  { href: '/admin/transactions', label: 'Transactions' },
+  { href: '/admin/pricing',      label: 'Pricing' },
 ];
 
 // ─── Admin login ──────────────────────────────────────────────────────────────

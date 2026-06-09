@@ -89,10 +89,10 @@ export default function AdminDashboard() {
         <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Recent Orders</p>
           <Link
-            href="/admin/transactions"
+            href="/admin/pricing"
             className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
           >
-            View All →
+            Manage Plans →
           </Link>
         </div>
         {loading ? (

@@ -57,10 +57,23 @@ export interface Store {
   enableBankTransfer: boolean;
   // Delivery
   deliveryZones?: DeliveryZone[];
-  defaultDeliveryFee?: number;   // fee for states not in any zone (0 = free)
-  freeDeliveryAbove?: number;    // order subtotal threshold for free delivery
+  defaultDeliveryFee?: number;
+  freeDeliveryAbove?: number;
+  // Subscription plan
+  plan?: string;
+  planStatus?: 'active' | 'overdue' | 'cancelled';
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface PlanDefinition {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  features: string[];
+  highlight: boolean;
+  isActive: boolean;
 }
 
 export interface Product {

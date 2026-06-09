@@ -293,3 +293,16 @@ export async function removeFromWishlist(storeId: string, customerId: string, pr
     { wishlist: arrayRemove(productId) }
   );
 }
+
+// ─── Platform config (pricing plans) ─────────────────────────────────────────
+
+import type { PlanDefinition } from './types';
+
+export async function getPlatformPlans(): Promise<PlanDefinition[] | null> {
+  const snap = await getDoc(doc(db, 'platformConfig', 'plans'));
+  return snap.exists() ? (snap.data().plans as PlanDefinition[]) : null;
+}
+
+export async function savePlatformPlans(plans: PlanDefinition[]) {
+  await setDoc(doc(db, 'platformConfig', 'plans'), { plans });
+}
