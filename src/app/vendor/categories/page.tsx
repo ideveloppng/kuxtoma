@@ -144,7 +144,7 @@ export default function VendorCategoriesPage() {
         ) : (
           <div className="divide-y divide-[#E5E5E5]">
             {categories.map((cat) => (
-              <div key={cat.id} className="px-5 py-3 flex items-center gap-3">
+              <div key={cat.id} className="px-5 py-3 flex items-center gap-2">
                 {editingId === cat.id ? (
                   <>
                     <input
@@ -156,27 +156,55 @@ export default function VendorCategoriesPage() {
                         if (e.key === 'Enter') saveEdit(cat);
                         if (e.key === 'Escape') setEditingId(null);
                       }}
-                      className="flex-1 border border-black px-3 py-2 text-sm bg-white text-[#0A0A0A] focus:outline-none"
+                      className="flex-1 min-w-0 border border-black px-3 py-2 text-sm bg-white text-[#0A0A0A] focus:outline-none"
                     />
-                    <Button size="sm" onClick={() => saveEdit(cat)}>Save</Button>
-                    <Button size="sm" variant="secondary" onClick={() => setEditingId(null)}>Cancel</Button>
+                    <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
+                      <Button size="sm" onClick={() => saveEdit(cat)}>Save</Button>
+                      <Button size="sm" variant="secondary" onClick={() => setEditingId(null)}>Cancel</Button>
+                    </div>
                   </>
                 ) : (
                   <>
                     {/* Drag handle placeholder */}
                     <span className="text-[#CCCCCC] select-none cursor-grab text-lg leading-none">⠿</span>
-                    <p className="flex-1 text-sm text-[#0A0A0A] font-medium">{cat.name}</p>
-                    <Button size="sm" variant="secondary" onClick={() => startEdit(cat)}>
-                      Rename
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDelete(cat)}
-                      loading={deletingId === cat.id}
-                    >
-                      Delete
-                    </Button>
+                    <p className="flex-1 min-w-0 text-sm text-[#0A0A0A] font-medium truncate">{cat.name}</p>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      {/* Desktop text buttons */}
+                      <Button size="sm" variant="secondary" onClick={() => startEdit(cat)} className="hidden sm:inline-flex">
+                        Rename
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDelete(cat)}
+                        loading={deletingId === cat.id}
+                        className="hidden sm:inline-flex"
+                      >
+                        Delete
+                      </Button>
+                      {/* Mobile icon-only buttons */}
+                      <button
+                        type="button"
+                        onClick={() => startEdit(cat)}
+                        className="sm:hidden w-7 h-7 flex items-center justify-center border border-[#E5E5E5] hover:border-black transition-colors"
+                        aria-label="Rename"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(cat)}
+                        disabled={deletingId === cat.id}
+                        className="sm:hidden w-7 h-7 flex items-center justify-center border border-[#E5E5E5] hover:border-red-500 hover:text-red-500 transition-colors disabled:opacity-40"
+                        aria-label="Delete"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                        </svg>
+                      </button>
+                    </div>
                   </>
                 )}
               </div>

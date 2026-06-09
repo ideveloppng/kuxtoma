@@ -74,7 +74,7 @@ export default function VendorOrdersPage() {
           ← Back to Orders
         </button>
 
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">
               Order #{selected.id.slice(0, 10)}
@@ -202,6 +202,7 @@ export default function VendorOrdersPage() {
     {
       key: 'id',
       header: 'Order ID',
+      hideOnMobile: true,
       render: (o: Order) => <span className="text-[11px] font-mono text-[#737373]">{o.id.slice(0, 10)}...</span>,
     },
     {
@@ -217,6 +218,7 @@ export default function VendorOrdersPage() {
     {
       key: 'method',
       header: 'Payment',
+      hideOnMobile: true,
       render: (o: Order) => (
         <Badge variant="neutral">{o.paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</Badge>
       ),
@@ -234,6 +236,7 @@ export default function VendorOrdersPage() {
     {
       key: 'date',
       header: 'Date',
+      hideOnMobile: true,
       render: (o: Order) => <span className="text-[#737373]">{formatDate(o.createdAt)}</span>,
     },
     {
@@ -254,12 +257,12 @@ export default function VendorOrdersPage() {
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Orders</h2>
       </div>
 
-      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white w-fit flex-wrap">
+      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white overflow-x-auto w-full sm:w-fit">
         {filterLabels.map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
+            className={`whitespace-nowrap flex-shrink-0 px-2.5 py-2 sm:px-4 sm:py-2.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
               filter === f ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
@@ -268,7 +271,7 @@ export default function VendorOrdersPage() {
         ))}
       </div>
 
-      <Table columns={columns} data={filtered} loading={loading} emptyMessage="No orders found." />
+      <Table columns={columns} data={filtered} loading={loading} emptyMessage="No orders found." size="relaxed" />
     </div>
   );
 }

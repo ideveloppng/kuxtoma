@@ -40,7 +40,7 @@ export default function VendorDashboard() {
 
   return (
     <div className="space-y-6 w-full">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
@@ -54,9 +54,9 @@ export default function VendorDashboard() {
               <Link
                 href={`/store/${store.slug}`}
                 target="_blank"
-                className="flex items-center gap-2 bg-black text-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors"
+                className="flex items-center gap-2 bg-black text-white px-3 py-2 sm:px-4 sm:py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="hidden sm:inline">
                   <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
                 </svg>
                 Visit Store
@@ -105,7 +105,7 @@ export default function VendorDashboard() {
 
       {/* Bank transfer verification alert */}
       {pendingBankTransfers > 0 && (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-4 flex items-center justify-between">
+        <div className="border border-[#E5E5E5] bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
               {pendingBankTransfers} Bank Transfer{pendingBankTransfers > 1 ? 's' : ''} Awaiting Verification
@@ -137,15 +137,17 @@ export default function VendorDashboard() {
           <div className="divide-y divide-[#E5E5E5]">
             {orders.slice(0, 6).map((order) => (
               <div key={order.id} className="px-5 py-3 flex items-center justify-between hover:bg-[#F5F5F5]">
-                <div>
-                  <p className="text-sm font-bold text-[#0A0A0A]">{order.customerName}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0A0A0A] truncate">{order.customerName}</p>
                   <p className="text-[11px] text-[#737373]">
                     {order.items.length} item{order.items.length > 1 ? 's' : ''} · {formatDate(order.createdAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <p className="text-sm font-bold">{formatCurrency(order.total)}</p>
-                  <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+                  <p className="text-xs sm:text-sm font-bold">{formatCurrency(order.total)}</p>
+                  <div className="flex-shrink-0">
+                    <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                  </div>
                 </div>
               </div>
             ))}

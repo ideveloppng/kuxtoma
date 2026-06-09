@@ -224,13 +224,13 @@ export default function VendorSettingsPage() {
         </div>
         <div className="px-6 py-5 space-y-4">
           {/* Logo preview */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             {store?.logoUrl ? (
-              <div className="relative w-16 h-16 border border-[#E5E5E5]">
+              <div className="relative w-16 h-16 border border-[#E5E5E5] flex-shrink-0">
                 <Image src={store.logoUrl} alt="Logo" fill className="object-cover" />
               </div>
             ) : (
-              <div className="w-16 h-16 border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center">
+              <div className="w-16 h-16 border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center flex-shrink-0">
                 <span className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">Logo</span>
               </div>
             )}

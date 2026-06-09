@@ -43,13 +43,14 @@ export default function VendorCustomersPage() {
       render: (c: UserProfile) => (
         <div>
           <p className="font-bold text-[#0A0A0A]">{c.displayName}</p>
-          <p className="text-[11px] text-[#737373]">{c.email}</p>
+          <p className="text-[11px] text-[#737373] hidden sm:block">{c.email}</p>
         </div>
       ),
     },
     {
       key: 'phone',
       header: 'Phone',
+      hideOnMobile: true,
       render: (c: UserProfile) => (
         <span className="text-sm text-[#737373]">{(c as UserProfile & { phone?: string }).phone ?? '—'}</span>
       ),
@@ -57,6 +58,7 @@ export default function VendorCustomersPage() {
     {
       key: 'joined',
       header: 'Joined',
+      hideOnMobile: true,
       render: (c: UserProfile) => <span className="text-[#737373]">{formatDate(c.createdAt)}</span>,
     },
     {
@@ -90,13 +92,13 @@ export default function VendorCustomersPage() {
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Customers</h2>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <input
           type="text"
           placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black w-full max-w-sm"
+          className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black w-full sm:max-w-sm"
         />
         <div className="border border-[#E5E5E5] bg-white px-4 py-3">
           <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">

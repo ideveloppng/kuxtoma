@@ -188,7 +188,7 @@ function DescriptionForm({ onGenerate, generating }: { onGenerate: (f: Record<st
     <div className="space-y-4">
       <div><label className={lc}>Product Name *</label><input value={f.productName} onChange={(e) => setF(p => ({ ...p, productName: e.target.value }))} placeholder="e.g. Men's Agbada Set" className={ic} /></div>
       <div><label className={lc}>Key Features / Details</label><textarea value={f.features} onChange={(e) => setF(p => ({ ...p, features: e.target.value }))} placeholder="e.g. 100% pure cotton, hand-embroidered, available in sizes S–3XL" rows={3} className={`${ic} resize-none`} /></div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div><label className={lc}>Price (₦) — optional</label><input value={f.price} onChange={(e) => setF(p => ({ ...p, price: e.target.value }))} placeholder="25000" type="number" className={ic} /></div>
         <div><label className={lc}>Target Buyer — optional</label><input value={f.audience} onChange={(e) => setF(p => ({ ...p, audience: e.target.value }))} placeholder="e.g. young professionals" className={ic} /></div>
       </div>
@@ -205,7 +205,7 @@ function MarketingForm({ onGenerate, generating }: { onGenerate: (f: Record<stri
   return (
     <div className="space-y-4">
       <div><label className={lc}>What to Promote *</label><textarea value={f.promote} onChange={(e) => setF(p => ({ ...p, promote: e.target.value }))} placeholder="e.g. 30% off all dresses this weekend, free delivery Lagos" rows={3} className={`${ic} resize-none`} /></div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div><label className={lc}>Platform</label>{sc(['Instagram', 'Facebook', 'X (Twitter)', 'LinkedIn', 'Threads'], f.platform, (v) => setF(p => ({ ...p, platform: v })))}</div>
         <div><label className={lc}>Tone</label>{sc(['Engaging', 'Professional', 'Casual', 'Urgent', 'Playful'], f.tone, (v) => setF(p => ({ ...p, tone: v })))}</div>
       </div>
@@ -222,7 +222,7 @@ function WhatsAppForm({ onGenerate, generating }: { onGenerate: (f: Record<strin
   return (
     <div className="space-y-4">
       <div><label className={lc}>Offer / Announcement *</label><textarea value={f.offer} onChange={(e) => setF(p => ({ ...p, offer: e.target.value }))} placeholder="e.g. Buy 2 get 1 free on all shoes, this week only" rows={3} className={`${ic} resize-none`} /></div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div><label className={lc}>Target Audience</label><input value={f.audience} onChange={(e) => setF(p => ({ ...p, audience: e.target.value }))} placeholder="e.g. loyal customers" className={ic} /></div>
         <div><label className={lc}>Call to Action</label><input value={f.cta} onChange={(e) => setF(p => ({ ...p, cta: e.target.value }))} placeholder="e.g. Reply YES to order" className={ic} /></div>
       </div>
@@ -239,7 +239,7 @@ function PricingForm({ onGenerate, generating }: { onGenerate: (f: Record<string
   return (
     <div className="space-y-4">
       <div><label className={lc}>Product Name *</label><input value={f.productName} onChange={(e) => setF(p => ({ ...p, productName: e.target.value }))} placeholder="e.g. Handmade leather bag" className={ic} /></div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div><label className={lc}>Your Cost Price (₦)</label><input value={f.costPrice} onChange={(e) => setF(p => ({ ...p, costPrice: e.target.value }))} placeholder="5000" type="number" className={ic} /></div>
         <div><label className={lc}>Market Positioning</label>{sc(['Budget', 'Mid-range', 'Premium', 'Luxury'], f.positioning, (v) => setF(p => ({ ...p, positioning: v })))}</div>
       </div>
