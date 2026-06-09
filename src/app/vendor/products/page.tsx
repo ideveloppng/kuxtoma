@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getStoreByVendorId,
@@ -36,10 +36,47 @@ export default function VendorProductsPage() {
   const [mode, setMode] = useState<Mode>('list');
   const [editTarget, setEditTarget] = useState<Product | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  // existing saved URLs (editable in both new and edit)
+  const [existingUrls, setExistingUrls] = useState<string[]>([]);
+  // new files staged for upload
+  const [newFiles, setNewFiles] = useState<File[]>([]);
+  // object-URL previews for newFiles (revoked on cleanup)
+  const [previews, setPreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Revoke object URLs on unmount / when previews change
+  useEffect(() => {
+    return () => { previews.forEach((u) => URL.revokeObjectURL(u)); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previews]);
+
+  const addFiles = useCallback((files: File[]) => {
+    setNewFiles((prev) => {
+      const next = [...prev, ...files];
+      setPreviews((old) => {
+        old.forEach((u) => URL.revokeObjectURL(u));
+        return next.map((f) => URL.createObjectURL(f));
+      });
+      return next;
+    });
+  }, []);
+
+  function removeExisting(idx: number) {
+    setExistingUrls((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  function removeNew(idx: number) {
+    setNewFiles((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      setPreviews((old) => {
+        URL.revokeObjectURL(old[idx]);
+        return old.filter((_, i) => i !== idx);
+      });
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -63,7 +100,9 @@ export default function VendorProductsPage() {
 
   function openNew() {
     setForm(emptyForm);
-    setImageFiles([]);
+    setExistingUrls([]);
+    setNewFiles([]);
+    setPreviews((old) => { old.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setEditTarget(null);
     setMode('new');
   }
@@ -77,7 +116,9 @@ export default function VendorProductsPage() {
       category: product.category ?? '',
       sku: product.sku ?? '',
     });
-    setImageFiles([]);
+    setExistingUrls(product.imageUrls);
+    setNewFiles([]);
+    setPreviews((old) => { old.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setEditTarget(product);
     setMode('edit');
   }
@@ -88,18 +129,18 @@ export default function VendorProductsPage() {
     setSubmitting(true);
 
     try {
-      // Upload new images
-      let imageUrls: string[] = editTarget?.imageUrls ?? [];
-      if (imageFiles.length > 0) {
-        const uploads = await Promise.all(
-          imageFiles.map(async (f) => {
+      // Upload any newly staged files then combine with kept existing URLs
+      let uploadedUrls: string[] = [];
+      if (newFiles.length > 0) {
+        uploadedUrls = await Promise.all(
+          newFiles.map(async (f) => {
             const r = ref(storage, `products/${store.id}/${Date.now()}-${f.name}`);
             await uploadBytes(r, f);
             return getDownloadURL(r);
           })
         );
-        imageUrls = [...imageUrls, ...uploads];
       }
+      const imageUrls = [...existingUrls, ...uploadedUrls];
 
       const data = {
         storeId: store.id,
@@ -154,17 +195,17 @@ export default function VendorProductsPage() {
       key: 'product',
       header: 'Product',
       render: (p: Product) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {p.imageUrls[0] ? (
-            <div className="w-10 h-10 border border-[#E5E5E5] overflow-hidden flex-shrink-0 relative">
+            <div className="w-6 h-6 sm:w-10 sm:h-10 border border-[#E5E5E5] overflow-hidden flex-shrink-0 relative">
               <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover" />
             </div>
           ) : (
-            <div className="w-10 h-10 border border-[#E5E5E5] bg-[#F5F5F5] flex-shrink-0" />
+            <div className="w-6 h-6 sm:w-10 sm:h-10 border border-[#E5E5E5] bg-[#F5F5F5] flex-shrink-0" />
           )}
-          <div>
-            <p className="font-bold text-[#0A0A0A]">{p.name}</p>
-            {p.sku && <p className="text-[11px] text-[#737373]">SKU: {p.sku}</p>}
+          <div className="min-w-0">
+            <p className="font-bold text-[#0A0A0A] text-xs sm:text-sm truncate max-w-[90px] sm:max-w-none">{p.name}</p>
+            {p.sku && <p className="hidden sm:block text-[11px] text-[#737373]">SKU: {p.sku}</p>}
           </div>
         </div>
       ),
@@ -172,7 +213,7 @@ export default function VendorProductsPage() {
     {
       key: 'price',
       header: 'Price',
-      render: (p: Product) => <span className="font-bold">{formatCurrency(p.price)}</span>,
+      render: (p: Product) => <span className="font-bold whitespace-nowrap">{formatCurrency(p.price)}</span>,
     },
     {
       key: 'stock',
@@ -188,26 +229,55 @@ export default function VendorProductsPage() {
       header: 'Status',
       render: (p: Product) => (
         <button onClick={() => toggleActive(p)}>
-          <Badge variant={p.isActive ? 'active' : 'neutral'}>{p.isActive ? 'Active' : 'Inactive'}</Badge>
+          <Badge variant={p.isActive ? 'active' : 'neutral'}>{p.isActive ? 'Active' : 'Off'}</Badge>
         </button>
       ),
     },
     {
       key: 'created',
       header: 'Added',
+      hideOnMobile: true,
       render: (p: Product) => <span className="text-[#737373]">{formatDate(p.createdAt)}</span>,
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: '',
       render: (p: Product) => (
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>Edit</Button>
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Icon-only on mobile */}
+          <button
+            onClick={() => openEdit(p)}
+            aria-label="Edit"
+            className="sm:hidden w-7 h-7 flex items-center justify-center border border-[#E5E5E5] hover:border-black bg-white transition-colors"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button
+            onClick={() => handleDelete(p)}
+            aria-label="Delete"
+            disabled={deletingId === p.id}
+            className="sm:hidden w-7 h-7 flex items-center justify-center border border-red-200 hover:bg-red-50 bg-white text-red-500 transition-colors disabled:opacity-40"
+          >
+            {deletingId === p.id ? (
+              <span className="w-2.5 h-2.5 border border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+                <path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/>
+              </svg>
+            )}
+          </button>
+          {/* Text buttons on sm+ */}
+          <Button size="sm" variant="secondary" onClick={() => openEdit(p)} className="hidden sm:inline-flex">Edit</Button>
           <Button
             size="sm"
             variant="destructive"
             onClick={() => handleDelete(p)}
             loading={deletingId === p.id}
+            className="hidden sm:inline-flex"
           >
             Delete
           </Button>
@@ -274,30 +344,90 @@ export default function VendorProductsPage() {
               <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-                Product Images
-              </label>
-              {editTarget && editTarget.imageUrls.length > 0 && (
-                <div className="flex gap-2 mb-2 flex-wrap">
-                  {editTarget.imageUrls.map((url, i) => (
-                    <div key={i} className="relative w-16 h-16 border border-[#E5E5E5]">
-                      <Image src={url} alt="" fill className="object-cover" />
+            {/* ── Image gallery manager ────────────────────────────────── */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  Product Images
+                </label>
+                <span className="text-[10px] text-[#737373]">
+                  {existingUrls.length + newFiles.length} image{existingUrls.length + newFiles.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+
+              {/* Thumbnail grid */}
+              {(existingUrls.length > 0 || previews.length > 0) && (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {/* Existing saved images */}
+                  {existingUrls.map((url, i) => (
+                    <div key={`existing-${i}`} className="relative group aspect-square border border-[#E5E5E5] bg-[#F5F5F5]">
+                      <Image src={url} alt={`Image ${i + 1}`} fill className="object-cover" />
+                      {i === 0 && existingUrls.length + newFiles.length > 0 && (
+                        <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[7px] font-bold uppercase tracking-widest text-center py-0.5">
+                          Cover
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeExisting(i)}
+                        className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-red-600 text-white flex items-center justify-center text-xs leading-none transition-colors"
+                        aria-label="Remove image"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+
+                  {/* New file previews */}
+                  {previews.map((src, i) => (
+                    <div key={`new-${i}`} className="relative group aspect-square border border-dashed border-[#AAAAAA] bg-[#F5F5F5]">
+                      <Image src={src} alt={`New ${i + 1}`} fill className="object-cover opacity-80" />
+                      <span className="absolute top-1 left-1 bg-black/50 text-white text-[7px] font-bold uppercase tracking-widest px-1 py-0.5">
+                        New
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeNew(i)}
+                        className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-red-600 text-white flex items-center justify-center text-xs leading-none transition-colors"
+                        aria-label="Remove image"
+                      >
+                        ×
+                      </button>
                     </div>
                   ))}
                 </div>
               )}
+
+              {/* Hidden file input */}
               <input
                 ref={fileRef}
                 type="file"
                 multiple
                 accept="image/*"
-                onChange={(e) => setImageFiles(Array.from(e.target.files ?? []))}
-                className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black file:mr-4 file:border-0 file:bg-black file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+                className="hidden"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  if (files.length) addFiles(files);
+                  // reset so same files can be re-selected
+                  if (fileRef.current) fileRef.current.value = '';
+                }}
               />
-              {imageFiles.length > 0 && (
-                <p className="text-[11px] text-[#737373]">{imageFiles.length} file(s) selected</p>
-              )}
+
+              {/* Add images button */}
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="flex items-center justify-center gap-2 border border-dashed border-[#CCCCCC] hover:border-black bg-[#F9F9F9] hover:bg-white py-4 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-all"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Images
+              </button>
+
+              <p className="text-[10px] text-[#AAAAAA]">
+                First image is used as the cover. Click × to remove any image.
+              </p>
             </div>
           </div>
 
@@ -330,7 +460,7 @@ export default function VendorProductsPage() {
         </div>
       )}
 
-      <Table columns={columns} data={products} loading={loading} emptyMessage="No products yet. Add your first product." />
+      <Table columns={columns} data={products} loading={loading} emptyMessage="No products yet. Add your first product." size="relaxed" />
     </div>
   );
 }
