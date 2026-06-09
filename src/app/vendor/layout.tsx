@@ -15,8 +15,7 @@ const NAV = [
   { href: '/vendor/categories',  label: 'Categories' },
   { href: '/vendor/orders',      label: 'Orders' },
   { href: '/vendor/customers',   label: 'Customers' },
-  { href: '/vendor/ai',          label: '✦ AI Assistant' },
-  { href: '/vendor/settings',    label: 'Settings' },
+{ href: '/vendor/settings',    label: 'Settings' },
 ];
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {

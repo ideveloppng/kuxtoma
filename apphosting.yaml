@@ -39,7 +39,3 @@ env:
     availability:
       - BUILD
       - RUNTIME
-
-  # Server-side only — stored as a secret, never exposed to the browser
-  - variable: ANTHROPIC_API_KEY
-    secret: ANTHROPIC_API_KEY
