@@ -123,8 +123,11 @@ service cloud.firestore {
           || isStoreVendor(storeId)
           || isAdmin();
 
-        allow create: if isSignedIn()
-          && request.resource.data.customerId == request.auth.uid;
+        allow create: if
+          // Signed-in users creating their own order
+          (isSignedIn() && request.resource.data.customerId == request.auth.uid)
+          // Guest users — customerId must start with "guest_"
+          || (!isSignedIn() && request.resource.data.customerId.matches('guest_.*'));
 
         allow update: if
           isStoreVendor(storeId)
