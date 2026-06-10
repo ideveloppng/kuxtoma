@@ -12,6 +12,7 @@ const DEFAULT_CONFIG: PlatformPaymentConfig = {
   bankName: '',
   bankAccountNumber: '',
   bankAccountName: '',
+  supportWhatsapp: '',
 };
 
 export default function AdminSettingsPage() {
@@ -52,6 +53,28 @@ export default function AdminSettingsPage() {
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Settings</h2>
+      </div>
+
+      {/* ── Support WhatsApp ──────────────────────────────────────────────────── */}
+      <div className="border border-[#E5E5E5] bg-white">
+        <div className="px-6 py-5 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Support WhatsApp</p>
+          <p className="text-[11px] text-[#737373] mt-1">
+            The number shown in the WhatsApp chat bubble on the homepage and vendor dashboard.
+          </p>
+        </div>
+        <div className="px-6 py-5">
+          <Input
+            label="WhatsApp Number"
+            placeholder="e.g. 2348012345678 (country code, no + or spaces)"
+            hint="Include country code. Digits only — no +, spaces, or dashes."
+            value={config.supportWhatsapp ?? ''}
+            onChange={(e) => set('supportWhatsapp', e.target.value.replace(/\D/g, ''))}
+          />
+        </div>
+        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+          <Button loading={saving} onClick={handleSave as never}>Save Settings</Button>
+        </div>
       </div>
 
       {/* ── Subscription payment methods ──────────────────────────────────────── */}

@@ -13,6 +13,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { sendEmail } from '../../../../../lib/sendEmail';
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -114,6 +115,13 @@ export default function VendorUpgradePage() {
       });
 
       setSubmitted(true);
+      sendEmail('admin_plan_upgrade', {
+        storeName: store.name,
+        vendorEmail: store.vendorEmail,
+        currentPlan: store.plan ?? 'starter',
+        requestedPlan: planId,
+        amount: plan?.price ?? '',
+      });
     } catch {
       toast.error('Failed to submit. Please try again.');
     } finally {

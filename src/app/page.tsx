@@ -11,6 +11,8 @@ import { FadeUp, StaggerGrid, StaggerItem } from '../components/landing/ScrollRe
 import Marquee from '../components/landing/Marquee';
 import DashboardMockup from '../components/landing/DashboardMockup';
 import Testimonials from '../components/landing/Testimonials';
+import WhatsAppWidget from '../components/WhatsAppWidget';
+import ScrollToTop from '../components/ScrollToTop';
 
 // ─── Static data ──────────────────────────────────────────────────────────────
 
@@ -392,6 +394,9 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      <WhatsAppWidget />
+      <ScrollToTop />
 
       <style>{`
         @keyframes heroIn {

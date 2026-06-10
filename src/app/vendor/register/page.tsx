@@ -9,6 +9,7 @@ import Button from '../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../config/firebase';
 import toast from 'react-hot-toast';
+import { sendEmail } from '../../../lib/sendEmail';
 import Link from 'next/link';
 import { z } from 'zod';
 import { auth } from '../../../../config/firebase';
@@ -266,6 +267,11 @@ export default function VendorRegisterPage() {
       await setUser(uid, { storeId }, 'vendor');
 
       toast.success('Application submitted! Pending admin approval.');
+      sendEmail('admin_new_vendor', {
+        storeName: form.storeName,
+        vendorEmail: form.email,
+        category: form.category,
+      });
       router.push('/vendor');
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;

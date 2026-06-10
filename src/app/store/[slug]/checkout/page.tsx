@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
 import { createOrder, getUser } from '../../../../lib/firestore';
+import { sendEmail } from '../../../../lib/sendEmail';
 import type { ShippingAddress, PaymentMethod, DeliveryZone } from '../../../../lib/types';
 import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
@@ -130,10 +131,39 @@ export default function CheckoutPage() {
       });
 
       setOrderId(id);
-      setConfirmedTotal(orderTotal); // snapshot before cart is cleared
+      setConfirmedTotal(orderTotal);
       clearCart();
       setStep('confirm');
       toast.success('Order placed successfully!');
+
+      // Email: customer order confirmation
+      const emailItems = items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price }));
+      sendEmail('order_confirmation', {
+        customerEmail: user!.email,
+        customerName: profile?.displayName ?? user!.displayName ?? 'Customer',
+        orderId: id,
+        storeName: store.name,
+        storeSlug: store.slug,
+        items: emailItems,
+        subtotal: total,
+        shippingFee,
+        total: orderTotal,
+        paymentMethod,
+        bankName: store.bankName,
+        bankAccount: store.bankAccountNumber,
+        bankAccountName: store.bankAccountName,
+      });
+      // Email: vendor new order alert
+      sendEmail('vendor_new_order', {
+        vendorEmail: store.vendorEmail,
+        vendorName: store.name,
+        storeName: store.name,
+        orderId: id,
+        customerName: profile?.displayName ?? user!.displayName ?? 'Customer',
+        total: orderTotal,
+        items: emailItems,
+        paymentMethod,
+      });
     } catch {
       toast.error('Failed to place order');
     } finally {

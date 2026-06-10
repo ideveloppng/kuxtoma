@@ -8,6 +8,7 @@ import Table from '../../../components/Table';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
 import Button from '../../../components/Button';
 import { formatDate } from '../../../lib/firestore';
+import { sendEmail } from '../../../lib/sendEmail';
 import toast from 'react-hot-toast';
 
 type Filter = 'all' | 'pending' | 'approved' | 'suspended' | 'rejected';
@@ -269,6 +270,17 @@ export default function AdminVendorsPage() {
         setStores((prev) => prev.map((s) => s.id === storeId ? { ...s, status } : s));
         setSelected((prev) => prev?.id === storeId ? { ...prev, status } : prev);
         toast.success(`Store ${action}`);
+        // Send email notification to vendor
+        const target = stores.find((s) => s.id === storeId);
+        if (target) {
+          if (status === 'approved') {
+            sendEmail('store_approved', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name, storeSlug: target.slug });
+          } else if (status === 'rejected') {
+            sendEmail('store_rejected', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name });
+          } else if (status === 'suspended') {
+            sendEmail('store_suspended', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name });
+          }
+        }
       }
     } catch {
       toast.error('Action failed. Check Firestore rules.');

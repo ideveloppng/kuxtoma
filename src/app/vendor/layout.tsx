@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId } from '../../lib/firestore';
 import type { Store } from '../../lib/types';
 import toast from 'react-hot-toast';
+import WhatsAppWidget from '../../components/WhatsAppWidget';
 
 const NAV = [
   { href: '/vendor',             label: 'Dashboard' },
@@ -196,6 +197,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
           {children}
+          <WhatsAppWidget />
         </main>
       </div>
     </div>

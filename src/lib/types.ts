@@ -81,6 +81,7 @@ export interface PlatformPaymentConfig {
   bankName: string;
   bankAccountNumber: string;
   bankAccountName: string;
+  supportWhatsapp?: string;
 }
 
 export interface SubscriptionRequest {

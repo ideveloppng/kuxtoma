@@ -9,6 +9,7 @@ import Badge, { orderStatusBadge } from '../../../components/Badge';
 import Button from '../../../components/Button';
 import { formatDate, formatCurrency } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
+import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -38,6 +39,21 @@ export default function VendorOrdersPage() {
       setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status } : o));
       if (selected?.id === orderId) setSelected((prev) => prev ? { ...prev, status } : null);
       toast.success(`Order marked as ${status.replace('_', ' ')}`);
+      // Notify customer of status change (skip pending_payment which has its own flow)
+      if (status !== 'pending_payment') {
+        const order = orders.find((o) => o.id === orderId);
+        if (order) {
+          sendEmail('order_status_update', {
+            customerEmail: order.customerEmail,
+            customerName: order.customerName,
+            storeName: store!.name,
+            storeSlug: store!.slug,
+            orderId,
+            status,
+            total: order.total,
+          });
+        }
+      }
     } catch {
       toast.error('Update failed');
     } finally {
@@ -55,6 +71,15 @@ export default function VendorOrdersPage() {
       setOrders((prev) => prev.map((o) => o.id === order.id ? { ...o, status: 'paid' } : o));
       if (selected?.id === order.id) setSelected((prev) => prev ? { ...prev, status: 'paid' } : null);
       toast.success('Bank transfer confirmed — order marked as Paid');
+      sendEmail('order_status_update', {
+        customerEmail: order.customerEmail,
+        customerName: order.customerName,
+        storeName: store!.name,
+        storeSlug: store!.slug,
+        orderId: order.id,
+        status: 'paid',
+        total: order.total,
+      });
     } catch {
       toast.error('Confirmation failed');
     } finally {

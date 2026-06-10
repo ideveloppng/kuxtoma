@@ -9,6 +9,7 @@ import {
 } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
 import { DEFAULT_PLANS } from '../../../lib/planDefaults';
+import { sendEmail } from '../../../lib/sendEmail';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
 import Button from '../../../components/Button';
 import { formatDate } from '../../../lib/firestore';
@@ -60,6 +61,13 @@ export default function AdminSubscriptionsPage() {
       setNoteId(null);
       setNote('');
       toast.success('Request approved — vendor plan updated');
+      const planName = DEFAULT_PLANS.find((p) => p.id === req.requestedPlan)?.name ?? req.requestedPlan;
+      sendEmail('vendor_plan_approved', {
+        vendorEmail: req.vendorEmail,
+        vendorName: req.storeName,
+        storeName: req.storeName,
+        planName,
+      });
     } catch {
       toast.error('Failed to approve');
     } finally {
@@ -75,6 +83,14 @@ export default function AdminSubscriptionsPage() {
       setNoteId(null);
       setNote('');
       toast.success('Request rejected');
+      const planName = DEFAULT_PLANS.find((p) => p.id === req.requestedPlan)?.name ?? req.requestedPlan;
+      sendEmail('vendor_plan_rejected', {
+        vendorEmail: req.vendorEmail,
+        vendorName: req.storeName,
+        storeName: req.storeName,
+        planName,
+        notes: note || undefined,
+      });
     } catch {
       toast.error('Failed to reject');
     } finally {
