@@ -76,6 +76,30 @@ export interface PlanDefinition {
   isActive: boolean;
 }
 
+export interface PlatformPaymentConfig {
+  bankTransferEnabled: boolean;
+  bankName: string;
+  bankAccountNumber: string;
+  bankAccountName: string;
+}
+
+export interface SubscriptionRequest {
+  id: string;
+  storeId: string;
+  storeName: string;
+  vendorEmail: string;
+  vendorId: string;
+  currentPlan: string;
+  requestedPlan: string;
+  amount: string;
+  paymentMethod: 'bank_transfer';
+  proofUrl?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  notes?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -87,8 +111,23 @@ export interface Product {
   category?: string;
   sku?: string;
   isActive: boolean;
+  avgRating?: number;
+  reviewCount?: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface ProductReview {
+  id: string;
+  storeId: string;
+  productId: string;
+  productName: string;
+  customerId: string;
+  customerName: string;
+  orderId: string;
+  rating: number;
+  comment: string;
+  createdAt: Timestamp;
 }
 
 export type OrderStatus =
@@ -139,6 +178,12 @@ export interface Order {
   // Online payment specific
   paymentReference?: string;
   paymentGateway?: string;
+  // Customer rating (set after delivery)
+  customerRating?: {
+    score: number;
+    comment?: string;
+    ratedAt: Timestamp;
+  };
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

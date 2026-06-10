@@ -7,6 +7,7 @@ import type { Product } from '../../../lib/types';
 import { useStore, useCart, useWishlist } from './layout';
 import { formatCurrency } from '../../../lib/firestore';
 import Image from 'next/image';
+import StarRating from '../../../components/StarRating';
 
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
 
@@ -276,9 +277,16 @@ function ProductCard({ product, onAdd, href }: { product: Product; onAdd: () => 
 
       {/* Bottom overlay – name, price + wishlist, add to cart */}
       <div className="absolute bottom-0 inset-x-0 z-10 p-3 sm:p-4">
-        <p className="text-[11px] sm:text-xs font-medium text-white/85 leading-snug mb-2 line-clamp-2">
+        <p className="text-[11px] sm:text-xs font-medium text-white/85 leading-snug mb-1.5 line-clamp-2">
           {product.name}
         </p>
+
+        {/* Star rating */}
+        {(product.reviewCount ?? 0) > 0 && (
+          <div className="mb-1.5">
+            <StarRating rating={product.avgRating ?? 0} count={product.reviewCount} size="sm" />
+          </div>
+        )}
 
         {/* Price row with wishlist */}
         <div className="flex items-center justify-between mb-2.5">

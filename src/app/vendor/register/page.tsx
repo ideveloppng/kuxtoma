@@ -258,6 +258,8 @@ export default function VendorRegisterPage() {
         logoUrl,
         enableOnlinePayments: false,
         enableBankTransfer: true,
+        plan: 'starter',
+        planStatus: 'active',
       });
 
       // Step 5: link storeId back to the vendor profile

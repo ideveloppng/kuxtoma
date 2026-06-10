@@ -99,7 +99,7 @@ export default function VendorCategoriesPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-xl">
+    <div className="space-y-6 w-full max-w-2xl">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Product Categories</h2>

@@ -16,6 +16,7 @@ import {
   setDoc,
   arrayUnion,
   arrayRemove,
+  runTransaction,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import type { Store, Product, Order, UserProfile, OrderStatus, Category } from './types';
@@ -296,7 +297,7 @@ export async function removeFromWishlist(storeId: string, customerId: string, pr
 
 // ─── Platform config (pricing plans) ─────────────────────────────────────────
 
-import type { PlanDefinition } from './types';
+import type { PlanDefinition, PlatformPaymentConfig, SubscriptionRequest, ProductReview } from './types';
 
 export async function getPlatformPlans(): Promise<PlanDefinition[] | null> {
   const snap = await getDoc(doc(db, 'platformConfig', 'plans'));
@@ -305,4 +306,120 @@ export async function getPlatformPlans(): Promise<PlanDefinition[] | null> {
 
 export async function savePlatformPlans(plans: PlanDefinition[]) {
   await setDoc(doc(db, 'platformConfig', 'plans'), { plans });
+}
+
+export async function getPlatformPaymentConfig(): Promise<PlatformPaymentConfig | null> {
+  const snap = await getDoc(doc(db, 'platformConfig', 'paymentConfig'));
+  return snap.exists() ? (snap.data() as PlatformPaymentConfig) : null;
+}
+
+export async function savePlatformPaymentConfig(config: PlatformPaymentConfig) {
+  await setDoc(doc(db, 'platformConfig', 'paymentConfig'), config);
+}
+
+export async function createSubscriptionRequest(
+  data: Omit<SubscriptionRequest, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'subscriptionRequests'), {
+    ...data,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function getSubscriptionRequests(): Promise<SubscriptionRequest[]> {
+  const snap = await getDocs(
+    query(collection(db, 'subscriptionRequests'), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as SubscriptionRequest));
+}
+
+export async function getVendorSubscriptionRequests(vendorId: string): Promise<SubscriptionRequest[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'subscriptionRequests'),
+      where('vendorId', '==', vendorId),
+      orderBy('createdAt', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as SubscriptionRequest));
+}
+
+export async function updateSubscriptionRequest(
+  requestId: string,
+  data: Partial<Omit<SubscriptionRequest, 'id' | 'createdAt'>>
+) {
+  await updateDoc(doc(db, 'subscriptionRequests', requestId), {
+    ...data,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+// ─── Product reviews ──────────────────────────────────────────────────────────
+
+export async function getProductReviews(storeId: string, productId: string): Promise<ProductReview[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'stores', storeId, 'products', productId, 'reviews'),
+      orderBy('createdAt', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ProductReview));
+}
+
+export async function hasCustomerReviewed(storeId: string, productId: string, customerId: string): Promise<boolean> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'stores', storeId, 'products', productId, 'reviews'),
+      where('customerId', '==', customerId),
+      limit(1)
+    )
+  );
+  return !snap.empty;
+}
+
+export async function createProductReview(
+  storeId: string,
+  productId: string,
+  data: Omit<ProductReview, 'id' | 'createdAt'>
+): Promise<void> {
+  const productRef = doc(db, 'stores', storeId, 'products', productId);
+  const reviewRef  = doc(collection(db, 'stores', storeId, 'products', productId, 'reviews'));
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(productRef);
+    const currentAvg   = (snap.data()?.avgRating   as number) ?? 0;
+    const currentCount = (snap.data()?.reviewCount  as number) ?? 0;
+    const newCount = currentCount + 1;
+    const newAvg   = Math.round(((currentAvg * currentCount + data.rating) / newCount) * 10) / 10;
+
+    tx.update(productRef, { avgRating: newAvg, reviewCount: newCount, updatedAt: serverTimestamp() });
+    tx.set(reviewRef, { ...data, createdAt: serverTimestamp() });
+  });
+}
+
+export async function getStoreProductReviews(storeId: string): Promise<ProductReview[]> {
+  const snap = await getDocs(
+    query(
+      collectionGroup(db, 'reviews'),
+      where('storeId', '==', storeId),
+      orderBy('createdAt', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ProductReview));
+}
+
+// ─── Order rating ─────────────────────────────────────────────────────────────
+
+export async function rateOrder(
+  storeId: string,
+  orderId: string,
+  score: number,
+  comment: string
+): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'orders', orderId), {
+    customerRating: { score, comment, ratedAt: serverTimestamp() },
+    updatedAt: serverTimestamp(),
+  });
 }

@@ -20,18 +20,14 @@ const TRUSTED = [
 ];
 
 const FEATURES = [
-  { label: 'Custom Storefronts',    desc: 'Every vendor gets a dedicated URL, logo, banner, and product catalogue.', icon: 'store' },
-  { label: 'Product Image Gallery', desc: 'Upload multiple photos per product. Preview, remove, and reorder before saving.', icon: 'images' },
-  { label: 'Storefront Hero Slider',desc: 'An auto-advancing product carousel greets shoppers on every store — randomly refreshed each visit.', icon: 'slideshow' },
-  { label: 'Wishlist',              desc: 'Customers save favourite products with a heart button, synced to their account.', icon: 'heart' },
-  { label: 'Order Processing',      desc: 'Real-time order feeds with status updates — Pending to Delivered.', icon: 'clipboard' },
-  { label: 'Bank Transfer',         desc: 'Customers upload receipts; vendors verify and confirm. Zero gateway fees.', icon: 'bank' },
-  { label: 'Online Payments',       desc: 'Plug in Paystack or Stripe keys and accept card payments instantly.', icon: 'card' },
-  { label: 'Delivery Zones',        desc: 'Define custom delivery fees per Nigerian state with free-delivery thresholds.', icon: 'truck' },
-  { label: 'Customer Directory',    desc: 'Every customer who shops with you is logged, searchable, and shows order history.', icon: 'users' },
-  { label: 'Mobile-Optimised',      desc: 'Vendor dashboard and storefront work beautifully on any phone or tablet.', icon: 'mobile' },
-  { label: 'Admin Oversight',       desc: 'Platform-wide vendor approval, plan management, and store suspension.', icon: 'shield' },
-  { label: 'Multi-Tenancy',         desc: 'Hundreds of independent stores — each isolated and independently configured.', icon: 'grid' },
+  { label: 'Custom Storefronts', desc: 'Every vendor gets a dedicated URL, logo, banner, and product catalogue.', icon: 'store' },
+  { label: 'Product Management', desc: 'Create, edit, and organise unlimited products with images and stock tracking.', icon: 'package' },
+  { label: 'Order Processing',   desc: 'Real-time order feeds with status updates — Pending to Delivered.', icon: 'clipboard' },
+  { label: 'Bank Transfer',      desc: 'Customers upload receipts; vendors verify and confirm. Zero gateway fees.', icon: 'bank' },
+  { label: 'Online Payments',    desc: 'Plug in Paystack or Stripe keys and accept card payments instantly.', icon: 'card' },
+  { label: 'Customer Directory', desc: 'Every customer who shops with you is logged and searchable.', icon: 'users' },
+  { label: 'Admin Oversight',    desc: 'Platform-wide vendor approval, suspension, and transaction monitoring.', icon: 'shield' },
+  { label: 'Multi-Tenancy',      desc: 'Hundreds of independent stores — each isolated and independently configured.', icon: 'grid' },
 ];
 
 const STEPS = [
@@ -61,11 +57,6 @@ const ICONS: Record<string, React.ReactNode> = {
   users:     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>,
   shield:    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
   grid:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
-  images:    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
-  slideshow: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>,
-  heart:     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>,
-  truck:     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
-  mobile:    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>,
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -225,21 +216,22 @@ export default function LandingPage() {
       </section>
 
       {/* ── Pricing ──────────────────────────────────────────────────── */}
-      <section id="pricing" className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
-        <div className="max-w-6xl mx-auto">
+      <section id="pricing" className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-10 py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto">
           <FadeUp className="mb-10 sm:mb-14">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Pricing</p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">Simple, transparent plans.</h2>
           </FadeUp>
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#E5E5E5]">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {[
-              { name: 'Starter', price: 'Free', period: 'forever', highlight: false, features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory'], cta: 'Get Started', href: '/vendor/register' },
-              { name: 'Growth', price: '₦9,900', period: '/ month', highlight: true, features: ['Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority vendor approval', 'Custom domain support', 'Analytics dashboard'], cta: 'Coming Soon', href: null },
-              { name: 'Enterprise', price: 'Custom', period: 'contact us', highlight: false, features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us', href: '/contact' },
+              { name: 'Starter',    price: 'Free',     period: 'forever',    highlight: false, badge: null,           features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/store/slug)'], cta: 'Get Started',   href: '/vendor/register' },
+              { name: 'Growth',     price: '₦8,999',   period: '/ month',    highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Coming Soon',   href: null },
+              { name: 'Premium',    price: '₦15,999',  period: '/ month',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain (yourstore.com)', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Coming Soon',   href: null },
+              { name: 'Enterprise', price: 'Custom',   period: 'contact us', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us',    href: '/contact' },
             ].map((plan, i) => (
               <StaggerItem key={plan.name} index={i}>
-                <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full ${plan.highlight ? 'bg-black text-white' : 'bg-white'}`}>
-                  {plan.highlight && <span className="text-[9px] font-bold uppercase tracking-widest text-black bg-white px-3 py-1 mb-6 w-fit">Most Popular</span>}
+                <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full border ${plan.highlight ? 'bg-black text-white border-black' : 'bg-white border-[#E5E5E5]'}`}>
+                  {plan.badge && <span className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1 mb-6 w-fit ${plan.highlight ? 'text-black bg-white' : 'text-white bg-black'}`}>{plan.badge}</span>}
                   <p className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>{plan.name}</p>
                   <div className="flex items-baseline gap-1 mb-1">
                     <span className={`text-3xl sm:text-4xl font-bold tracking-tighter ${plan.highlight ? 'text-white' : 'text-[#0A0A0A]'}`}>{plan.price}</span>

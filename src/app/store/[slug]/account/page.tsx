@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../../../context/AuthContext';
-import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct } from '../../../../lib/firestore';
+import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder } from '../../../../lib/firestore';
 import { useStore, useCart, useWishlist } from '../layout';
 import type { Order, UserProfile, Product } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
+import StarRating from '../../../../components/StarRating';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -118,7 +119,28 @@ function OverviewTab({ orders, storeId, onTabChange }: { orders: Order[]; storeI
 // ─── Orders tab ────────────────────────────────────────────────────────────────
 
 function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
-  const [selected, setSelected] = useState<Order | null>(null);
+  const [selected, setSelected]   = useState<Order | null>(null);
+  const [ratingScore, setRatingScore] = useState(0);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [ratingComment, setRatingComment] = useState('');
+  const [submittingRating, setSubmittingRating] = useState(false);
+  const [localRatings, setLocalRatings] = useState<Record<string, { score: number; comment?: string }>>({});
+
+  async function submitOrderRating(order: Order) {
+    if (ratingScore === 0) return;
+    setSubmittingRating(true);
+    try {
+      await rateOrder(storeId, order.id, ratingScore, ratingComment.trim());
+      setLocalRatings((prev) => ({ ...prev, [order.id]: { score: ratingScore, comment: ratingComment.trim() } }));
+      setRatingScore(0);
+      setRatingComment('');
+      toast.success('Thank you for your rating!');
+    } catch {
+      toast.error('Failed to submit rating');
+    } finally {
+      setSubmittingRating(false);
+    }
+  }
 
   if (selected) {
     // Filter empty address lines (simplified checkout only stores address + phone)
@@ -229,6 +251,53 @@ function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
             </div>
           </div>
         </div>
+
+        {/* Order rating */}
+        {selected.status === 'delivered' && (
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Rate This Order</p>
+            </div>
+            <div className="px-4 sm:px-5 py-4">
+              {(selected.customerRating || localRatings[selected.id]) ? (
+                <div className="flex items-center gap-3">
+                  <StarRating rating={(selected.customerRating?.score ?? localRatings[selected.id]?.score) ?? 0} size="md" />
+                  <p className="text-[11px] text-[#737373]">You rated this order</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">How was your experience?</p>
+                    <StarRating
+                      rating={ratingScore}
+                      size="md"
+                      interactive
+                      hovered={ratingHover}
+                      onHover={setRatingHover}
+                      onLeave={() => setRatingHover(0)}
+                      onRate={setRatingScore}
+                    />
+                  </div>
+                  <textarea
+                    value={ratingComment}
+                    onChange={(e) => setRatingComment(e.target.value)}
+                    placeholder="Tell the vendor about your experience (optional)..."
+                    rows={2}
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+                  />
+                  <button
+                    onClick={() => submitOrderRating(selected)}
+                    disabled={ratingScore === 0 || submittingRating}
+                    className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {submittingRating && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                    Submit Rating
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

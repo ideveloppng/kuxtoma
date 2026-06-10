@@ -1,0 +1,278 @@
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useAuth } from '../../../../../context/AuthContext';
+import {
+  getStoreByVendorId,
+  getPlatformPaymentConfig,
+  createSubscriptionRequest,
+} from '../../../../../lib/firestore';
+import type { Store, PlatformPaymentConfig } from '../../../../../lib/types';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../../../../../config/firebase';
+import toast from 'react-hot-toast';
+import Link from 'next/link';
+
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  function copy() {
+    navigator.clipboard.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label="Copy"
+      className="flex items-center gap-1 px-2 py-1 border border-[#E5E5E5] hover:border-black text-[#737373] hover:text-[#0A0A0A] transition-colors"
+    >
+      {copied ? (
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      ) : (
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+      )}
+      <span className="text-[9px] font-bold uppercase tracking-widest">{copied ? 'Copied' : 'Copy'}</span>
+    </button>
+  );
+}
+
+// Matches the 4 plan definitions
+const PLAN_META: Record<string, { name: string; price: string; period: string }> = {
+  starter:    { name: 'Starter',    price: 'Free',    period: 'forever' },
+  growth:     { name: 'Growth',     price: '₦8,999',  period: '/ month' },
+  premium:    { name: 'Premium',    price: '₦15,999', period: '/ month' },
+  enterprise: { name: 'Enterprise', price: 'Custom',  period: 'contact us' },
+};
+
+export default function VendorUpgradePage() {
+  const params   = useParams();
+  const planId   = params.planId as string;
+  const router   = useRouter();
+  const { user } = useAuth();
+
+  const [store, setStore]     = useState<Store | null>(null);
+  const [config, setConfig]   = useState<PlatformPaymentConfig | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [proofFile, setProofFile]   = useState<File | null>(null);
+  const [proofPreview, setProofPreview] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted]   = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const plan = PLAN_META[planId];
+
+  useEffect(() => {
+    if (!user) return;
+    Promise.all([
+      getStoreByVendorId(user.uid),
+      getPlatformPaymentConfig(),
+    ]).then(([s, c]) => {
+      setStore(s);
+      setConfig(c);
+      setLoading(false);
+    });
+  }, [user]);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setProofFile(file);
+    if (proofPreview) URL.revokeObjectURL(proofPreview);
+    setProofPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!store || !user || !config) return;
+    if (!proofFile) { toast.error('Please upload payment proof'); return; }
+
+    setSubmitting(true);
+    try {
+      // Upload proof
+      const storageRef = ref(storage, `subscriptionProofs/${store.id}/${Date.now()}-${proofFile.name}`);
+      await uploadBytes(storageRef, proofFile);
+      const proofUrl = await getDownloadURL(storageRef);
+
+      await createSubscriptionRequest({
+        storeId:       store.id,
+        storeName:     store.name,
+        vendorEmail:   store.vendorEmail,
+        vendorId:      user.uid,
+        currentPlan:   store.plan ?? 'starter',
+        requestedPlan: planId,
+        amount:        plan?.price ?? '',
+        paymentMethod: 'bank_transfer',
+        proofUrl,
+        status:        'pending',
+      });
+
+      setSubmitted(true);
+    } catch {
+      toast.error('Failed to submit. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (!plan) {
+    return (
+      <div className="max-w-lg space-y-4">
+        <p className="text-sm text-[#737373]">Invalid plan.</p>
+        <Link href="/vendor/plan" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">← Back to Plans</Link>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return <div className="text-sm text-[#737373]">Loading...</div>;
+  }
+
+  if (submitted) {
+    return (
+      <div className="max-w-lg space-y-6">
+        <div className="border border-[#E5E5E5] bg-white px-8 py-10 text-center space-y-4">
+          <div className="w-12 h-12 bg-black flex items-center justify-center mx-auto">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div>
+            <p className="text-lg font-bold tracking-tight text-[#0A0A0A]">Request Submitted</p>
+            <p className="text-sm text-[#737373] mt-1 leading-relaxed">
+              Your upgrade request to the <strong>{plan.name}</strong> plan is under review.
+              We will activate your plan within 24 hours of confirming payment.
+            </p>
+          </div>
+          <Link
+            href="/vendor/plan"
+            className="inline-block bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+          >
+            Back to Plans
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const noBankConfig = !config?.bankTransferEnabled || !config.bankName || !config.bankAccountNumber;
+
+  return (
+    <div className="space-y-6 max-w-lg">
+      <div className="flex items-center gap-3">
+        <Link
+          href="/vendor/plan"
+          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+        >
+          ← Plans
+        </Link>
+        <span className="text-[#E5E5E5]">/</span>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Upgrade to {plan.name}</p>
+      </div>
+
+      {/* Plan summary */}
+      <div className="border border-[#E5E5E5] bg-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-1">Upgrading to</p>
+          <p className="text-xl font-bold tracking-tight text-[#0A0A0A]">{plan.name} Plan</p>
+        </div>
+        <div className="text-right">
+          <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{plan.price}</p>
+          <p className="text-sm text-[#737373]">{plan.period}</p>
+        </div>
+      </div>
+
+      {/* Payment method */}
+      {noBankConfig ? (
+        <div className="border border-amber-400 bg-amber-50 px-5 py-4">
+          <p className="text-sm font-bold text-amber-700 mb-1">Payment not yet configured</p>
+          <p className="text-[11px] text-amber-700">
+            The platform admin hasn&apos;t set up payment methods yet. Please contact support to proceed.
+          </p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Bank transfer details */}
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-6 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Bank Transfer</p>
+              <p className="text-[11px] text-[#737373] mt-0.5">Transfer the exact amount to the account below, then upload your proof of payment.</p>
+            </div>
+            <div className="px-6 py-5 space-y-3">
+              {[
+                { label: 'Bank',           value: config!.bankName,          copy: false },
+                { label: 'Account Number', value: config!.bankAccountNumber, copy: true  },
+                { label: 'Account Name',   value: config!.bankAccountName,   copy: false },
+                { label: 'Amount',         value: plan.price,                copy: false },
+                { label: 'Reference',      value: `${store?.slug}-${planId}`, copy: true },
+              ].map(({ label, value, copy }) => (
+                <div key={label} className="flex items-center justify-between gap-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 w-32">{label}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-[#0A0A0A] font-mono">{value}</p>
+                    {copy && <CopyButton value={value} />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Proof upload */}
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-6 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Proof</p>
+              <p className="text-[11px] text-[#737373] mt-0.5">Upload a screenshot or photo of your transfer receipt.</p>
+            </div>
+            <div className="px-6 py-5 space-y-4">
+              {proofPreview && (
+                <div className="relative w-full max-w-xs border border-[#E5E5E5] overflow-hidden" style={{ aspectRatio: '4/3' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={proofPreview} alt="Proof preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="flex items-center gap-2 border border-dashed border-[#CCCCCC] hover:border-black bg-[#F9F9F9] hover:bg-white px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-all"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                {proofFile ? 'Change File' : 'Upload Receipt'}
+              </button>
+              {proofFile && (
+                <p className="text-[11px] text-[#737373]">{proofFile.name}</p>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={!proofFile || submitting}
+            className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {submitting && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+            Submit Upgrade Request
+          </button>
+
+          <p className="text-[10px] text-center text-[#AAAAAA] leading-relaxed">
+            Your plan will be activated within 24 hours after payment is confirmed by our team.
+          </p>
+        </form>
+      )}
+    </div>
+  );
+}

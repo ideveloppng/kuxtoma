@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { getStoreByVendorId, getOrdersForStore, getProductsForStore } from '../../lib/firestore';
-import type { Store, Order, Product } from '../../lib/types';
+import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests } from '../../lib/firestore';
+import type { Store, Order, Product, SubscriptionRequest } from '../../lib/types';
 import Badge, { orderStatusBadge, storeStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
 import Link from 'next/link';
 
 export default function VendorDashboard() {
   const { user, profile } = useAuth();
-  const [store, setStore] = useState<Store | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [store, setStore]       = useState<Store | null>(null);
+  const [orders, setOrders]     = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading]   = useState(true);
+  const [pendingUpgrade, setPendingUpgrade] = useState<SubscriptionRequest | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -21,9 +22,14 @@ export default function VendorDashboard() {
       const s = await getStoreByVendorId(user!.uid);
       setStore(s);
       if (s) {
-        const [o, p] = await Promise.all([getOrdersForStore(s.id), getProductsForStore(s.id)]);
+        const [o, p, reqs] = await Promise.all([
+          getOrdersForStore(s.id),
+          getProductsForStore(s.id),
+          getVendorSubscriptionRequests(user!.uid),
+        ]);
         setOrders(o);
         setProducts(p);
+        setPendingUpgrade(reqs.find((r) => r.status === 'pending') ?? null);
       }
       setLoading(false);
     }
@@ -81,6 +87,49 @@ export default function VendorDashboard() {
           <p className="text-sm text-red-700">
             Your store has been suspended. Contact platform support to resolve this.
           </p>
+        </div>
+      )}
+
+      {/* Plan banner */}
+      {store && (
+        <div className={`px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
+          pendingUpgrade ? 'border border-amber-400 bg-amber-50' : 'border border-[#E5E5E5] bg-white'
+        }`}>
+          <div className="flex items-center gap-3">
+            <div>
+              <p className={`text-[9px] font-bold uppercase tracking-widest mb-0.5 ${pendingUpgrade ? 'text-amber-700' : 'text-[#737373]'}`}>
+                Current Plan
+              </p>
+              <p className={`text-sm font-bold capitalize ${pendingUpgrade ? 'text-amber-900' : 'text-[#0A0A0A]'}`}>
+                {store.plan ?? 'Starter'}
+              </p>
+            </div>
+            <span className={`px-2 py-1 text-[8px] font-bold uppercase tracking-widest ${
+              pendingUpgrade           ? 'bg-amber-200 text-amber-800' :
+              store.planStatus === 'overdue'   ? 'bg-amber-100 text-amber-700' :
+              store.planStatus === 'cancelled' ? 'bg-red-100 text-red-600' :
+              'bg-black text-white'
+            }`}>
+              {pendingUpgrade ? 'Pending Approval' : (store.planStatus ?? 'Active')}
+            </span>
+          </div>
+          {pendingUpgrade ? (
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <p className="text-[11px] text-amber-700">
+                Upgrade to <span className="font-bold capitalize">{pendingUpgrade.requestedPlan}</span> is awaiting payment confirmation.
+              </p>
+            </div>
+          ) : (store.plan ?? 'starter') !== 'enterprise' && (
+            <Link
+              href="/vendor/plan"
+              className="bg-black text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors whitespace-nowrap"
+            >
+              {(store.plan ?? 'starter') === 'starter' ? 'Upgrade Plan →' : 'Manage Plan →'}
+            </Link>
+          )}
         </div>
       )}
 
