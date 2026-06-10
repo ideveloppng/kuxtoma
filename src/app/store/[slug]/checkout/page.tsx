@@ -39,6 +39,7 @@ export default function CheckoutPage() {
   const router = useRouter();
 
   const [step, setStep] = useState<Step>('shipping');
+  const [guestEmail, setGuestEmail] = useState('');
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>(emptyAddress);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -89,6 +90,7 @@ export default function CheckoutPage() {
   }
 
   function validateShipping() {
+    if (!user && !guestEmail.trim()) return false;
     const required: Array<keyof ShippingAddress> = ['fullName', 'address', 'phone'];
     if (!required.every((f) => shippingAddress[f].trim() !== '')) return false;
     if (hasDeliveryZones && !selectedState) return false;
@@ -96,24 +98,30 @@ export default function CheckoutPage() {
   }
 
   async function handlePlaceOrder() {
-    if (!user) { toast.error('Please sign in to complete your order'); router.push(`/store/${slug}/auth`); return; }
+    if (!user && !guestEmail.trim()) { toast.error('Please enter your email address'); return; }
     if (items.length === 0) { toast.error('Your cart is empty'); return; }
     if (!store) return;
     setSubmitting(true);
 
+    const customerEmail = user ? user.email! : guestEmail.trim();
+    const customerName  = user
+      ? (profile?.displayName ?? user.displayName ?? 'Customer')
+      : (shippingAddress.fullName || 'Guest');
+    const customerId = user ? user.uid : `guest_${Date.now()}`;
+
     try {
       let receiptUrl: string | undefined;
       if (paymentMethod === 'bank_transfer' && receiptFile) {
-        const r = ref(storage, `receipts/${store.id}/${user.uid}-${Date.now()}`);
+        const r = ref(storage, `receipts/${store.id}/${customerId}-${Date.now()}`);
         await uploadBytes(r, receiptFile);
         receiptUrl = await getDownloadURL(r);
       }
 
       const id = await createOrder({
         storeId: store.id,
-        customerId: user.uid,
-        customerEmail: user.email!,
-        customerName: profile?.displayName ?? user.displayName ?? 'Customer',
+        customerId,
+        customerEmail,
+        customerName,
         items: items.map((i) => ({
           productId: i.productId,
           productName: i.name,
@@ -139,8 +147,8 @@ export default function CheckoutPage() {
       // Email: customer order confirmation
       const emailItems = items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price }));
       sendEmail('order_confirmation', {
-        customerEmail: user!.email,
-        customerName: profile?.displayName ?? user!.displayName ?? 'Customer',
+        customerEmail,
+        customerName,
         orderId: id,
         storeName: store.name,
         storeSlug: store.slug,
@@ -159,7 +167,7 @@ export default function CheckoutPage() {
         vendorName: store.name,
         storeName: store.name,
         orderId: id,
-        customerName: profile?.displayName ?? user!.displayName ?? 'Customer',
+        customerName,
         total: orderTotal,
         items: emailItems,
         paymentMethod,
@@ -269,6 +277,15 @@ export default function CheckoutPage() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Shipping Address</p>
               </div>
               <div className="px-6 py-5 space-y-4">
+                {!user && (
+                  <Input
+                    label="Email Address" required type="email"
+                    placeholder="you@example.com"
+                    hint="Your order confirmation will be sent here."
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                  />
+                )}
                 <Input
                   label="Full Name" required
                   placeholder="Jane Doe"
