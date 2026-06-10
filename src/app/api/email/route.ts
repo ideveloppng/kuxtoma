@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Initialised lazily so the constructor runs at request time, not module load time
+let resend: Resend;
 
 const FROM    = process.env.RESEND_FROM_EMAIL ?? 'Kuxtoma <onboarding@resend.dev>';
 const ADMIN   = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
@@ -377,6 +378,8 @@ export async function POST(req: NextRequest) {
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ error: 'Email not configured' }, { status: 503 });
   }
+  // Initialise on first request so the env var is guaranteed to be loaded
+  if (!resend) resend = new Resend(process.env.RESEND_API_KEY);
   try {
     const { type, data } = await req.json();
     if (!type || !data) return NextResponse.json({ error: 'Missing type or data' }, { status: 400 });
