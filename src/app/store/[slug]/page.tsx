@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getProductsForStore } from '../../../lib/firestore';
+import { getProductsForStore, getActiveDiscountCodes } from '../../../lib/firestore';
+import type { DiscountCode } from '../../../lib/types';
 import type { Product } from '../../../lib/types';
 import { useStore, useCart, useWishlist } from './layout';
 import { formatCurrency } from '../../../lib/firestore';
@@ -318,6 +319,7 @@ export default function StorefrontPage() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading]   = useState(true);
+  const [promoCodes, setPromoCodes] = useState<DiscountCode[]>([]);
   const [search, setSearch]     = useState('');
   const [category, setCategory] = useState('');
   const [sort, setSort]         = useState<SortKey>('newest');
@@ -336,6 +338,7 @@ export default function StorefrontPage() {
       }
       setLoading(false);
     });
+    getActiveDiscountCodes(store.id).then(setPromoCodes).catch(() => {});
   }, [store]);
 
   const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[];
@@ -385,6 +388,25 @@ export default function StorefrontPage() {
       {/* Loading hero skeleton */}
       {loading && (
         <div className="w-full bg-[#F0F0F0] animate-pulse" style={{ height: 'min(55vh, 480px)' }} />
+      )}
+
+      {/* ── Promo banner ──────────────────────────────────────────────── */}
+      {promoCodes.length > 0 && (
+        <div className="bg-[#0A0A0A] py-2.5 px-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            {promoCodes.map((c) => (
+              <span key={c.id} className="text-[11px] text-white/80 flex items-center gap-2">
+                <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">Code</span>
+                <span className="font-mono font-bold text-white tracking-wider">{c.code}</span>
+                <span className="text-white/60">—</span>
+                <span>
+                  {c.type === 'percentage' ? `${c.value}% off` : `₦${c.value.toLocaleString('en-NG')} off`}
+                  {c.minOrderAmount ? ` orders above ₦${c.minOrderAmount.toLocaleString('en-NG')}` : ''}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* ── Products section ──────────────────────────────────────────── */}

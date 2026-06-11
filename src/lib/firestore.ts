@@ -20,7 +20,7 @@ import {
   increment,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -242,6 +242,34 @@ export async function createOrder(data: Omit<Order, 'id' | 'createdAt' | 'update
 
 export async function updateOrderStatus(storeId: string, orderId: string, status: OrderStatus, extra?: Record<string, unknown>) {
   await updateDoc(doc(db, 'stores', storeId, 'orders', orderId), { status, ...extra, updatedAt: serverTimestamp() });
+}
+
+export async function decrementProductStock(
+  storeId: string,
+  productId: string,
+  qty: number,
+  variantId?: string,
+): Promise<{ oldStock: number; newStock: number }> {
+  const ref = doc(db, 'stores', storeId, 'products', productId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return { oldStock: 0, newStock: 0 };
+  const p = snap.data() as Product;
+
+  if (variantId && p.variants?.length) {
+    const oldStock = p.variants.find((v) => v.id === variantId)?.stock ?? 0;
+    const updated = p.variants.map((v) =>
+      v.id === variantId ? { ...v, stock: Math.max(0, v.stock - qty) } : v
+    );
+    const totalStock = updated.reduce((s, v) => s + v.stock, 0);
+    const newStock = updated.find((v) => v.id === variantId)?.stock ?? 0;
+    await updateDoc(ref, { variants: updated, stock: totalStock, updatedAt: serverTimestamp() });
+    return { oldStock, newStock };
+  }
+
+  const oldStock = p.stock;
+  const newStock = Math.max(0, p.stock - qty);
+  await updateDoc(ref, { stock: newStock, updatedAt: serverTimestamp() });
+  return { oldStock, newStock };
 }
 
 export function formatCurrency(amount: number): string {
@@ -504,4 +532,79 @@ export async function getAnalytics(storeId: string, days = 30): Promise<DailyAna
     )
   );
   return snap.docs.map((d) => d.data() as DailyAnalytics);
+}
+
+// ─── Discount codes (stores/{storeId}/discountCodes) ─────────────────────────
+
+export async function getDiscountCodes(storeId: string): Promise<DiscountCode[]> {
+  const snap = await getDocs(
+    query(collection(db, 'stores', storeId, 'discountCodes'), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as DiscountCode));
+}
+
+export async function getActiveDiscountCodes(storeId: string): Promise<DiscountCode[]> {
+  const snap = await getDocs(
+    query(collection(db, 'stores', storeId, 'discountCodes'), where('isActive', '==', true))
+  );
+  const now = new Date();
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() } as DiscountCode))
+    .filter((c) => !c.expiresAt || c.expiresAt.toDate() > now)
+    .filter((c) => c.maxUses === undefined || c.usedCount < c.maxUses);
+}
+
+export async function createDiscountCode(
+  storeId: string,
+  data: Omit<DiscountCode, 'id' | 'storeId' | 'usedCount' | 'createdAt'>,
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'discountCodes'), {
+    ...data,
+    code: data.code.trim().toUpperCase(),
+    storeId,
+    usedCount: 0,
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateDiscountCode(
+  storeId: string, codeId: string, data: Partial<DiscountCode>,
+) {
+  await updateDoc(doc(db, 'stores', storeId, 'discountCodes', codeId), data);
+}
+
+export async function deleteDiscountCode(storeId: string, codeId: string) {
+  await deleteDoc(doc(db, 'stores', storeId, 'discountCodes', codeId));
+}
+
+export async function validateDiscountCode(
+  storeId: string,
+  code: string,
+  subtotal: number,
+): Promise<{ id: string; code: string; type: 'percentage' | 'fixed'; value: number; amount: number }> {
+  const normalized = code.trim().toUpperCase();
+  const snap = await getDocs(
+    query(collection(db, 'stores', storeId, 'discountCodes'), where('code', '==', normalized))
+  );
+  if (snap.empty) throw new Error('Invalid discount code');
+
+  const d = { id: snap.docs[0].id, ...snap.docs[0].data() } as DiscountCode;
+
+  if (!d.isActive) throw new Error('This code is no longer active');
+  if (d.expiresAt && d.expiresAt.toDate() < new Date()) throw new Error('This code has expired');
+  if (d.maxUses !== undefined && d.usedCount >= d.maxUses) throw new Error('This code has reached its usage limit');
+  if (d.minOrderAmount && subtotal < d.minOrderAmount) {
+    throw new Error(`Minimum order of ${formatCurrency(d.minOrderAmount)} required for this code`);
+  }
+
+  const amount = d.type === 'percentage'
+    ? Math.round((subtotal * d.value) / 100)
+    : Math.min(d.value, subtotal);
+
+  return { id: d.id, code: d.code, type: d.type, value: d.value, amount };
+}
+
+export async function incrementDiscountCodeUsage(storeId: string, codeId: string) {
+  await updateDoc(doc(db, 'stores', storeId, 'discountCodes', codeId), { usedCount: increment(1) });
 }

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
-import { createOrder, getUser } from '../../../../lib/firestore';
+import { createOrder, getUser, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
 import { sendEmail } from '../../../../lib/sendEmail';
 import type { ShippingAddress, PaymentMethod, DeliveryZone } from '../../../../lib/types';
 import { Input } from '../../../../components/Input';
@@ -63,6 +63,11 @@ export default function CheckoutPage() {
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [addressLoaded, setAddressLoaded]   = useState(false);
   const [selectedState, setSelectedState]   = useState('');
+  const [discountInput, setDiscountInput]   = useState('');
+  const [appliedDiscount, setAppliedDiscount] = useState<{
+    codeId: string; code: string; type: 'percentage' | 'fixed'; value: number; amount: number;
+  } | null>(null);
+  const [applyingCode, setApplyingCode] = useState(false);
   const paystackScriptLoaded = useRef(false);
 
   // Load Paystack inline script once
@@ -110,8 +115,23 @@ export default function CheckoutPage() {
 
   const deliveryFee = getDeliveryFee(selectedState);
   const shippingFee = deliveryFee ?? 0;
-  const orderTotal  = total + shippingFee;
+  const discountAmount = appliedDiscount?.amount ?? 0;
+  const orderTotal  = Math.max(0, total + shippingFee - discountAmount);
   const hasDeliveryZones = (store?.deliveryZones ?? []).length > 0 || store?.defaultDeliveryFee !== undefined;
+
+  async function applyDiscountCode() {
+    if (!store || !discountInput.trim()) return;
+    setApplyingCode(true);
+    try {
+      const { id, ...rest } = await validateDiscountCode(store.id, discountInput, total);
+      setAppliedDiscount({ codeId: id, ...rest });
+      toast.success(`Code "${rest.code}" applied — ${rest.type === 'percentage' ? rest.value + '% off' : '₦' + rest.amount.toLocaleString('en-NG') + ' off'}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Invalid code');
+    } finally {
+      setApplyingCode(false);
+    }
+  }
 
   function setAddr(field: keyof ShippingAddress, value: string) {
     setShippingAddress((p) => ({ ...p, [field]: value }));
@@ -151,10 +171,13 @@ export default function CheckoutPage() {
           storeId: store.id, customerId, customerEmail, customerName,
           items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
           subtotal: total, shippingFee, total: orderTotal,
+          discountCode: appliedDiscount?.code,
+          discountAmount: appliedDiscount?.amount,
           status: 'pending_payment', paymentMethod,
           shippingAddress: { ...shippingAddress, state: selectedState },
           receiptUrl,
         });
+        if (appliedDiscount) incrementDiscountCodeUsage(store.id, appliedDiscount.codeId).catch(() => {});
         setOrderId(id);
         setConfirmedTotal(orderTotal);
         setPaymentConfirmed(false);
@@ -190,6 +213,8 @@ export default function CheckoutPage() {
       orderId_ = await createOrder({
         storeId: store.id, customerId, customerEmail, customerName,
         items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
+        discountCode: appliedDiscount?.code,
+        discountAmount: appliedDiscount?.amount,
         subtotal: total, shippingFee, total: orderTotal,
         status: 'pending_payment', paymentMethod: 'online',
         shippingAddress: { ...shippingAddress, state: selectedState },
@@ -230,6 +255,7 @@ export default function CheckoutPage() {
                 setSubmitting(false);
                 return;
               }
+              if (appliedDiscount) incrementDiscountCodeUsage(capturedStore.id, appliedDiscount.codeId).catch(() => {});
               setOrderId(orderId_);
               setConfirmedTotal(capturedOrderTotal);
               setPaymentConfirmed(true);
@@ -447,6 +473,46 @@ export default function CheckoutPage() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Method</p>
               </div>
 
+              {/* Discount code */}
+              <div className="px-4 sm:px-6 py-4 border-b border-[#E5E5E5]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-3">Discount Code</p>
+                {appliedDiscount ? (
+                  <div className="flex items-center justify-between bg-green-50 border border-green-200 px-4 py-3">
+                    <div>
+                      <p className="text-sm font-bold text-green-800 font-mono">{appliedDiscount.code}</p>
+                      <p className="text-[11px] text-green-700">
+                        {appliedDiscount.type === 'percentage' ? `${appliedDiscount.value}% off` : `₦${appliedDiscount.amount.toLocaleString('en-NG')} off`} applied
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => { setAppliedDiscount(null); setDiscountInput(''); }}
+                      className="text-[10px] font-bold uppercase tracking-widest text-green-700 hover:text-green-900"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Enter code"
+                      value={discountInput}
+                      onChange={(e) => setDiscountInput(e.target.value.toUpperCase())}
+                      onKeyDown={(e) => e.key === 'Enter' && applyDiscountCode()}
+                      className="flex-1 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] font-mono uppercase focus:outline-none focus:border-black"
+                    />
+                    <button
+                      onClick={applyDiscountCode}
+                      disabled={!discountInput.trim() || applyingCode}
+                      className="px-4 py-2.5 bg-black text-white text-[10px] font-bold uppercase tracking-widest hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                      {applyingCode && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                      Apply
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div className="px-4 sm:px-6 py-4 space-y-3">
                 {/* Bank Transfer option */}
                 {store?.enableBankTransfer && (
@@ -582,6 +648,12 @@ export default function CheckoutPage() {
               <p className="text-[11px] text-[#737373]">Subtotal</p>
               <p className="text-sm">{formatCurrency(total)}</p>
             </div>
+            {appliedDiscount && (
+              <div className="flex justify-between text-green-700">
+                <p className="text-[11px] font-mono">{appliedDiscount.code}</p>
+                <p className="text-sm font-bold">− {formatCurrency(appliedDiscount.amount)}</p>
+              </div>
+            )}
             <div className="flex justify-between">
               <div>
                 <p className="text-[11px] text-[#737373]">Delivery</p>

@@ -231,6 +231,22 @@ function storeSuspendedHtml(d: { vendorName: string; storeName: string }) {
   `);
 }
 
+function vendorLowStockHtml(d: {
+  vendorName: string; storeName: string; productName: string; stock: number;
+}) {
+  return layout('Low Stock Alert', `
+    ${heading('Low Stock Alert')}
+    ${para(`Hi ${d.vendorName}, a product in <strong>${d.storeName}</strong> is running low and may need restocking.`)}
+    ${table([
+      ['Product', d.productName],
+      ['Remaining Stock', `${d.stock} unit${d.stock !== 1 ? 's' : ''}`],
+    ])}
+    ${para('Restock soon to avoid missing orders.', true)}
+    ${divider}
+    ${btn('Manage Products', `${BASE_URL}/vendor/products`)}
+  `);
+}
+
 function adminNewVendorHtml(d: { storeName: string; vendorEmail: string; category: string }) {
   return layout('New Vendor Application', `
     ${heading('New Vendor Application')}
@@ -337,6 +353,13 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: data.vendorEmail as string,
         subject: `Your Kuxtoma store has been suspended`,
         html: storeSuspendedHtml(data as Parameters<typeof storeSuspendedHtml>[0]),
+      });
+
+    case 'vendor_low_stock':
+      return resend.emails.send({
+        from: FROM, to: data.vendorEmail as string,
+        subject: `Low Stock: ${(data as { productName: string }).productName} — ${(data as { storeName: string }).storeName}`,
+        html: vendorLowStockHtml(data as Parameters<typeof vendorLowStockHtml>[0]),
       });
 
     case 'admin_new_vendor':

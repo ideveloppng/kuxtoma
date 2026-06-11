@@ -2,7 +2,9 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, getOrdersForStore, updateOrderStatus } from '../../../lib/firestore';
+import { getStoreByVendorId, getOrdersForStore, updateOrderStatus, decrementProductStock } from '../../../lib/firestore';
+
+const LOW_STOCK_THRESHOLD = 3;
 import type { Store, Order, OrderStatus } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Badge, { orderStatusBadge } from '../../../components/Badge';
@@ -50,20 +52,36 @@ function VendorOrdersContent() {
       setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status } : o));
       if (selected?.id === orderId) setSelected((prev) => prev ? { ...prev, status } : null);
       toast.success(`Order marked as ${status.replace('_', ' ')}`);
+      const order = orders.find((o) => o.id === orderId);
       // Notify customer of status change (skip pending_payment which has its own flow)
-      if (status !== 'pending_payment') {
-        const order = orders.find((o) => o.id === orderId);
-        if (order) {
-          sendEmail('order_status_update', {
-            customerEmail: order.customerEmail,
-            customerName: order.customerName,
-            storeName: store!.name,
-            storeSlug: store!.slug,
-            orderId,
-            status,
-            total: order.total,
-          });
-        }
+      if (status !== 'pending_payment' && order) {
+        sendEmail('order_status_update', {
+          customerEmail: order.customerEmail,
+          customerName: order.customerName,
+          storeName: store!.name,
+          storeSlug: store!.slug,
+          orderId,
+          status,
+          total: order.total,
+        });
+      }
+      // Decrement stock and alert vendor on low stock when order enters processing
+      if (status === 'processing' && order) {
+        order.items.forEach((item) => {
+          decrementProductStock(store!.id, item.productId, item.quantity, item.variantId)
+            .then(({ oldStock, newStock }) => {
+              if (oldStock > LOW_STOCK_THRESHOLD && newStock > 0 && newStock <= LOW_STOCK_THRESHOLD) {
+                sendEmail('vendor_low_stock', {
+                  vendorEmail: store!.vendorEmail,
+                  vendorName: store!.name,
+                  storeName: store!.name,
+                  productName: item.productName + (item.variantLabel ? ` (${item.variantLabel})` : ''),
+                  stock: newStock,
+                });
+              }
+            })
+            .catch(() => {}); // non-fatal — order already updated
+        });
       }
     } catch {
       toast.error('Update failed');

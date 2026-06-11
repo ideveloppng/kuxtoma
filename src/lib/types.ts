@@ -135,6 +135,20 @@ export interface Product {
   updatedAt: Timestamp;
 }
 
+export interface DiscountCode {
+  id: string;
+  storeId: string;
+  code: string;
+  type: 'percentage' | 'fixed';
+  value: number;
+  minOrderAmount?: number;
+  maxUses?: number;
+  usedCount: number;
+  isActive: boolean;
+  expiresAt?: Timestamp;
+  createdAt: Timestamp;
+}
+
 export interface ProductReview {
   id: string;
   storeId: string;
@@ -198,6 +212,8 @@ export interface Order {
   // Online payment specific
   paymentReference?: string;
   paymentGateway?: string;
+  discountCode?: string;
+  discountAmount?: number;
   // Customer rating (set after delivery)
   customerRating?: {
     score: number;
