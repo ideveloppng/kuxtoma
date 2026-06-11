@@ -155,6 +155,12 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
 
+      // ── discount codes ──────────────────────────────────────────────────────
+      match /discountCodes/{codeId} {
+        allow read: if true; // customers validate codes at checkout
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
       // ── analytics (daily event counters) ────────────────────────────────────
       match /analytics/{day} {
         allow read: if isStoreVendor(storeId) || isAdmin();

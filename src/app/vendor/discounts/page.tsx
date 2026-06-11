@@ -36,8 +36,7 @@ export default function VendorDiscountsPage() {
     getStoreByVendorId(user.uid).then(async (s) => {
       setStore(s);
       if (s) setCodes(await getDiscountCodes(s.id));
-      setLoading(false);
-    });
+    }).catch(() => {}).finally(() => setLoading(false));
   }, [user]);
 
   function setF(field: string, value: string) {
