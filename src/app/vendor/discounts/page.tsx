@@ -69,8 +69,8 @@ export default function VendorDiscountsPage() {
       setCodes((prev) => [{ id, storeId: store.id, usedCount: 0, createdAt: null as never, ...data, code } as DiscountCode, ...prev]);
       setForm(emptyForm);
       toast.success(`Code "${code}" created`);
-    } catch {
-      toast.error('Failed to create code');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create code');
     } finally {
       setAdding(false);
     }

@@ -559,7 +559,7 @@ export async function createDiscountCode(
   data: Omit<DiscountCode, 'id' | 'storeId' | 'usedCount' | 'createdAt'>,
 ): Promise<string> {
   const ref = await addDoc(collection(db, 'stores', storeId, 'discountCodes'), {
-    ...data,
+    ...clean(data),
     code: data.code.trim().toUpperCase(),
     storeId,
     usedCount: 0,
