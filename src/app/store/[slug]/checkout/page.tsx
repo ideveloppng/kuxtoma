@@ -251,7 +251,8 @@ export default function CheckoutPage() {
       }).openIframe();
     } catch (err) {
       console.error('[Paystack openIframe]', err);
-      toast.error('Could not open payment window. Please try again.');
+      const msg = err instanceof Error ? err.message : String(err);
+      toast.error(msg || 'Could not open payment window. Please try again.');
       setSubmitting(false);
     }
   }
