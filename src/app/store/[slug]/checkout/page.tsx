@@ -203,6 +203,10 @@ export default function CheckoutPage() {
       amount:   Math.round(capturedOrderTotal * 100), // kobo
       currency: 'NGN',
       ref:      orderId_,
+      // Route payment through vendor's subaccount when connected
+      ...(capturedStore.paystackSubaccountCode
+        ? { subaccount: capturedStore.paystackSubaccountCode, bearer: 'subaccount' }
+        : {}),
       metadata: { orderId: orderId_, customerName, storeId: capturedStore.id },
 
       callback: async (response) => {

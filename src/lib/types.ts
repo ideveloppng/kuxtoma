@@ -53,6 +53,7 @@ export interface Store {
   stripeSecretKey?: string;
   paystackPublicKey?: string;
   paystackSecretKey?: string;
+  paystackSubaccountCode?: string;
   enableOnlinePayments: boolean;
   enableBankTransfer: boolean;
   // Delivery
