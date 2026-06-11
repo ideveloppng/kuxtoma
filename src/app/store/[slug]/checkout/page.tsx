@@ -172,8 +172,15 @@ export default function CheckoutPage() {
     }
 
     // ── Online payment via Paystack ──────────────────────────────────────────
+    const paystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
+
     if (!window.PaystackPop) {
-      toast.error('Payment provider not ready. Please try again in a moment.');
+      toast.error('Payment provider is still loading. Please wait a moment and try again.');
+      setSubmitting(false);
+      return;
+    }
+    if (!paystackKey) {
+      toast.error('Online payments are not configured yet. Please use bank transfer.');
       setSubmitting(false);
       return;
     }
@@ -193,55 +200,60 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Capture closure values for Paystack callbacks
+    // Capture closure values — these are referenced inside Paystack callbacks
     const capturedStore      = store;
     const capturedOrderTotal = orderTotal;
 
-    window.PaystackPop.setup({
-      key:      process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ?? '',
-      email:    customerEmail,
-      amount:   Math.round(capturedOrderTotal * 100), // kobo
-      currency: 'NGN',
-      ref:      orderId_,
-      // Route payment through vendor's subaccount when connected
-      ...(capturedStore.paystackSubaccountCode
-        ? { subaccount: capturedStore.paystackSubaccountCode, bearer: 'subaccount' }
-        : {}),
-      metadata: { orderId: orderId_, customerName, storeId: capturedStore.id },
+    try {
+      window.PaystackPop.setup({
+        key:      paystackKey,
+        email:    customerEmail,
+        amount:   Math.round(capturedOrderTotal * 100), // kobo
+        currency: 'NGN',
+        ref:      orderId_,
+        ...(capturedStore.paystackSubaccountCode
+          ? { subaccount: capturedStore.paystackSubaccountCode, bearer: 'subaccount' }
+          : {}),
+        metadata: { orderId: orderId_, customerName, storeId: capturedStore.id },
 
-      callback: async (response) => {
-        try {
-          const res = await fetch('/api/paystack/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ reference: response.reference, orderId: orderId_, storeId: capturedStore.id }),
-          });
-          if (!res.ok) {
-            const body = await res.json().catch(() => ({}));
-            toast.error(body.error ?? 'Payment verification failed. Contact support.');
+        callback: async (response) => {
+          try {
+            const res = await fetch('/api/paystack/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ reference: response.reference, orderId: orderId_, storeId: capturedStore.id }),
+            });
+            if (!res.ok) {
+              const body = await res.json().catch(() => ({}));
+              toast.error(body.error ?? 'Payment verification failed. Contact support.');
+              setSubmitting(false);
+              return;
+            }
+            setOrderId(orderId_);
+            setConfirmedTotal(capturedOrderTotal);
+            setPaymentConfirmed(true);
+            clearCart();
+            setStep('confirm');
+            toast.success('Payment successful! Order confirmed.');
+            sendEmail('order_confirmation', { customerEmail, customerName, orderId: orderId_, storeName: capturedStore.name, storeSlug: capturedStore.slug, items: emailItems, subtotal: total, shippingFee, total: capturedOrderTotal, paymentMethod: 'online' });
+            sendEmail('vendor_new_order', { vendorEmail: capturedStore.vendorEmail, vendorName: capturedStore.name, storeName: capturedStore.name, orderId: orderId_, customerName, total: capturedOrderTotal, items: emailItems, paymentMethod: 'online' });
+          } catch {
+            toast.error('Payment verification failed. Contact support.');
+          } finally {
             setSubmitting(false);
-            return;
           }
-          setOrderId(orderId_);
-          setConfirmedTotal(capturedOrderTotal);
-          setPaymentConfirmed(true);
-          clearCart();
-          setStep('confirm');
-          toast.success('Payment successful! Order confirmed.');
-          sendEmail('order_confirmation', { customerEmail, customerName, orderId: orderId_, storeName: capturedStore.name, storeSlug: capturedStore.slug, items: emailItems, subtotal: total, shippingFee, total: capturedOrderTotal, paymentMethod: 'online' });
-          sendEmail('vendor_new_order', { vendorEmail: capturedStore.vendorEmail, vendorName: capturedStore.name, storeName: capturedStore.name, orderId: orderId_, customerName, total: capturedOrderTotal, items: emailItems, paymentMethod: 'online' });
-        } catch {
-          toast.error('Payment verification failed. Contact support.');
-        } finally {
-          setSubmitting(false);
-        }
-      },
+        },
 
-      onClose: () => {
-        toast('Payment cancelled. Your order has not been placed.', { icon: '⚠️' });
-        setSubmitting(false);
-      },
-    }).openIframe();
+        onClose: () => {
+          toast('Payment cancelled. Your order has not been placed.', { icon: '⚠️' });
+          setSubmitting(false);
+        },
+      }).openIframe();
+    } catch (err) {
+      console.error('[Paystack openIframe]', err);
+      toast.error('Could not open payment window. Please try again.');
+      setSubmitting(false);
+    }
   }
 
   if (items.length === 0 && step !== 'confirm') {
