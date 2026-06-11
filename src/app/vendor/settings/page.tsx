@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, updateStore, checkSlugAvailable } from '../../../lib/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '../../../../config/firebase';
 import type { Store, DeliveryZone } from '../../../lib/types';
 import { formatCurrency } from '../../../lib/firestore';
 import { Input, Textarea } from '../../../components/Input';
@@ -204,11 +206,11 @@ export default function VendorSettingsPage() {
     }
     setSubConnecting(true);
     try {
+      // Step 1: Get subaccount code from Paystack (creates or reuses existing)
       const res = await fetch('/api/paystack/subaccount', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          storeId:       store.id,
           bankCode:      subBankCode,
           accountNumber: subAccountNo,
           businessName:  store.name,
@@ -216,10 +218,17 @@ export default function VendorSettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) { toast.error(data.error ?? 'Connection failed'); return; }
+
+      // Step 2: Save code to Firestore using the client SDK (no Admin SDK needed)
+      await updateDoc(doc(db, 'stores', store.id), {
+        paystackSubaccountCode: data.subaccountCode,
+      });
+
       setConnectedCode(data.subaccountCode);
       setStore((prev) => prev ? { ...prev, paystackSubaccountCode: data.subaccountCode } : null);
-      toast.success('Paystack account connected! Online payments are now active.');
-    } catch {
+      toast.success('Bank account connected! Online payments are now active.');
+    } catch (err) {
+      console.error('[connectPaystack]', err);
       toast.error('Connection failed. Please try again.');
     } finally {
       setSubConnecting(false);

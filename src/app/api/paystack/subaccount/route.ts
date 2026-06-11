@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminDb } from '../../../../../config/firebase-admin';
-import { FieldValue } from 'firebase-admin/firestore';
 
 const PLATFORM_FEE = parseFloat(process.env.PAYSTACK_PLATFORM_FEE_PERCENT ?? '0');
 
 // GET /api/paystack/subaccount?account_number=XXX&bank_code=XXX
-// Resolves an account number to get the account holder name (for live preview)
+// Resolves an account number to get the account holder name (live preview)
 export async function GET(req: NextRequest) {
   if (!process.env.PAYSTACK_SECRET_KEY) {
     return NextResponse.json({ error: 'Not configured' }, { status: 503 });
@@ -35,31 +33,54 @@ export async function GET(req: NextRequest) {
 }
 
 // POST /api/paystack/subaccount
-// Creates a Paystack subaccount and stores the code on the vendor's store
+// Finds existing OR creates a new Paystack subaccount for the vendor.
+// Returns the subaccount code — the client saves it to Firestore using the
+// regular SDK (avoids Admin SDK dependency for this operation).
 export async function POST(req: NextRequest) {
   if (!process.env.PAYSTACK_SECRET_KEY) {
     return NextResponse.json({ error: 'Not configured' }, { status: 503 });
   }
 
-  let storeId: string, bankCode: string, accountNumber: string, businessName: string;
+  let bankCode: string, accountNumber: string, businessName: string;
   try {
-    ({ storeId, bankCode, accountNumber, businessName } = await req.json());
+    ({ bankCode, accountNumber, businessName } = await req.json());
   } catch {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
-  if (!storeId || !bankCode || !accountNumber || !businessName) {
+  if (!bankCode || !accountNumber || !businessName) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
+  const headers = {
+    Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+    'Content-Type': 'application/json',
+  };
+
   try {
-    // Create subaccount on Kuxtoma's Paystack account
-    const res = await fetch('https://api.paystack.co/subaccount', {
+    // 1. Check if a subaccount already exists for this account number + bank
+    //    to prevent duplicates when the vendor retries.
+    const listRes  = await fetch(
+      'https://api.paystack.co/subaccount?perPage=100&page=1',
+      { headers }
+    );
+    const listData = await listRes.json();
+    const existing = (listData.data as Array<{
+      account_number: string;
+      settlement_bank: string;
+      subaccount_code: string;
+    }> ?? []).find(
+      (s) => s.account_number === accountNumber && s.settlement_bank === bankCode
+    );
+
+    if (existing) {
+      return NextResponse.json({ subaccountCode: existing.subaccount_code });
+    }
+
+    // 2. No existing subaccount — create one
+    const createRes  = await fetch('https://api.paystack.co/subaccount', {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         business_name:     businessName,
         settlement_bank:   bankCode,
@@ -67,23 +88,18 @@ export async function POST(req: NextRequest) {
         percentage_charge: PLATFORM_FEE,
       }),
     });
+    const createData = await createRes.json();
 
-    const data = await res.json();
-    if (!data.status) {
-      return NextResponse.json({ error: data.message ?? 'Failed to create subaccount' }, { status: 422 });
+    if (!createData.status) {
+      return NextResponse.json(
+        { error: createData.message ?? 'Failed to create subaccount' },
+        { status: 422 }
+      );
     }
 
-    const subaccountCode: string = data.data.subaccount_code;
-
-    // Persist the subaccount code on the store document
-    await getAdminDb().doc(`stores/${storeId}`).update({
-      paystackSubaccountCode: subaccountCode,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-
-    return NextResponse.json({ subaccountCode });
+    return NextResponse.json({ subaccountCode: createData.data.subaccount_code });
   } catch (err) {
-    console.error('[paystack/subaccount create]', err);
-    return NextResponse.json({ error: 'Subaccount creation failed' }, { status: 500 });
+    console.error('[paystack/subaccount]', err);
+    return NextResponse.json({ error: 'Subaccount request failed' }, { status: 500 });
   }
 }
