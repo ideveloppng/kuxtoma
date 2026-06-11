@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
@@ -15,6 +15,20 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+
+// Paystack inline popup global type
+declare global {
+  interface Window {
+    PaystackPop: {
+      setup: (config: {
+        key: string; email: string; amount: number; currency: string; ref: string;
+        metadata?: Record<string, unknown>;
+        callback: (response: { reference: string }) => void;
+        onClose: () => void;
+      }) => { openIframe: () => void };
+    };
+  }
+}
 
 type Step = 'shipping' | 'payment' | 'confirm';
 
@@ -46,8 +60,22 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [addressLoaded, setAddressLoaded]   = useState(false);
   const [selectedState, setSelectedState]   = useState('');
+  const paystackScriptLoaded = useRef(false);
+
+  // Load Paystack inline script once
+  useEffect(() => {
+    if (paystackScriptLoaded.current || document.querySelector('script[src*="paystack"]')) {
+      paystackScriptLoaded.current = true;
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://js.paystack.co/v1/inline.js';
+    script.onload = () => { paystackScriptLoaded.current = true; };
+    document.head.appendChild(script);
+  }, []);
 
   // Pre-fill shipping address from saved customer profile
   useEffect(() => {
@@ -108,75 +136,108 @@ export default function CheckoutPage() {
       ? (profile?.displayName ?? user.displayName ?? 'Customer')
       : (shippingAddress.fullName || 'Guest');
     const customerId = user ? user.uid : `guest_${Date.now()}`;
+    const emailItems  = items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price }));
 
-    try {
-      let receiptUrl: string | undefined;
-      if (paymentMethod === 'bank_transfer' && receiptFile) {
-        const r = ref(storage, `receipts/${store.id}/${customerId}-${Date.now()}`);
-        await uploadBytes(r, receiptFile);
-        receiptUrl = await getDownloadURL(r);
+    // ── Bank transfer ────────────────────────────────────────────────────────
+    if (paymentMethod === 'bank_transfer') {
+      try {
+        let receiptUrl: string | undefined;
+        if (receiptFile) {
+          const r = ref(storage, `receipts/${store.id}/${customerId}-${Date.now()}`);
+          await uploadBytes(r, receiptFile);
+          receiptUrl = await getDownloadURL(r);
+        }
+        const id = await createOrder({
+          storeId: store.id, customerId, customerEmail, customerName,
+          items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl })),
+          subtotal: total, shippingFee, total: orderTotal,
+          status: 'pending_payment', paymentMethod,
+          shippingAddress: { ...shippingAddress, state: selectedState },
+          receiptUrl,
+        });
+        setOrderId(id);
+        setConfirmedTotal(orderTotal);
+        setPaymentConfirmed(false);
+        clearCart();
+        setStep('confirm');
+        toast.success('Order placed successfully!');
+        sendEmail('order_confirmation', { customerEmail, customerName, orderId: id, storeName: store.name, storeSlug: store.slug, items: emailItems, subtotal: total, shippingFee, total: orderTotal, paymentMethod, bankName: store.bankName, bankAccount: store.bankAccountNumber, bankAccountName: store.bankAccountName });
+        sendEmail('vendor_new_order', { vendorEmail: store.vendorEmail, vendorName: store.name, storeName: store.name, orderId: id, customerName, total: orderTotal, items: emailItems, paymentMethod });
+      } catch {
+        toast.error('Failed to place order');
+      } finally {
+        setSubmitting(false);
       }
+      return;
+    }
 
-      const id = await createOrder({
-        storeId: store.id,
-        customerId,
-        customerEmail,
-        customerName,
-        items: items.map((i) => ({
-          productId: i.productId,
-          productName: i.name,
-          price: i.price,
-          quantity: i.quantity,
-          imageUrl: i.imageUrl,
-        })),
-        subtotal: total,
-        shippingFee,
-        total: orderTotal,
-        status: paymentMethod === 'bank_transfer' ? 'pending_payment' : 'pending_payment',
-        paymentMethod,
+    // ── Online payment via Paystack ──────────────────────────────────────────
+    if (!window.PaystackPop) {
+      toast.error('Payment provider not ready. Please try again in a moment.');
+      setSubmitting(false);
+      return;
+    }
+
+    let orderId_: string;
+    try {
+      orderId_ = await createOrder({
+        storeId: store.id, customerId, customerEmail, customerName,
+        items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl })),
+        subtotal: total, shippingFee, total: orderTotal,
+        status: 'pending_payment', paymentMethod: 'online',
         shippingAddress: { ...shippingAddress, state: selectedState },
-        receiptUrl,
-      });
-
-      setOrderId(id);
-      setConfirmedTotal(orderTotal);
-      clearCart();
-      setStep('confirm');
-      toast.success('Order placed successfully!');
-
-      // Email: customer order confirmation
-      const emailItems = items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price }));
-      sendEmail('order_confirmation', {
-        customerEmail,
-        customerName,
-        orderId: id,
-        storeName: store.name,
-        storeSlug: store.slug,
-        items: emailItems,
-        subtotal: total,
-        shippingFee,
-        total: orderTotal,
-        paymentMethod,
-        bankName: store.bankName,
-        bankAccount: store.bankAccountNumber,
-        bankAccountName: store.bankAccountName,
-      });
-      // Email: vendor new order alert
-      sendEmail('vendor_new_order', {
-        vendorEmail: store.vendorEmail,
-        vendorName: store.name,
-        storeName: store.name,
-        orderId: id,
-        customerName,
-        total: orderTotal,
-        items: emailItems,
-        paymentMethod,
       });
     } catch {
-      toast.error('Failed to place order');
-    } finally {
+      toast.error('Failed to create order. Please try again.');
       setSubmitting(false);
+      return;
     }
+
+    // Capture closure values for Paystack callbacks
+    const capturedStore      = store;
+    const capturedOrderTotal = orderTotal;
+
+    window.PaystackPop.setup({
+      key:      process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ?? '',
+      email:    customerEmail,
+      amount:   Math.round(capturedOrderTotal * 100), // kobo
+      currency: 'NGN',
+      ref:      orderId_,
+      metadata: { orderId: orderId_, customerName, storeId: capturedStore.id },
+
+      callback: async (response) => {
+        try {
+          const res = await fetch('/api/paystack/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: response.reference, orderId: orderId_, storeId: capturedStore.id }),
+          });
+          if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            toast.error(body.error ?? 'Payment verification failed. Contact support.');
+            setSubmitting(false);
+            return;
+          }
+          setOrderId(orderId_);
+          setConfirmedTotal(capturedOrderTotal);
+          setPaymentConfirmed(true);
+          clearCart();
+          setStep('confirm');
+          toast.success('Payment successful! Order confirmed.');
+          sendEmail('order_confirmation', { customerEmail, customerName, orderId: orderId_, storeName: capturedStore.name, storeSlug: capturedStore.slug, items: emailItems, subtotal: total, shippingFee, total: capturedOrderTotal, paymentMethod: 'online' });
+          sendEmail('vendor_new_order', { vendorEmail: capturedStore.vendorEmail, vendorName: capturedStore.name, storeName: capturedStore.name, orderId: orderId_, customerName, total: capturedOrderTotal, items: emailItems, paymentMethod: 'online' });
+        } catch {
+          toast.error('Payment verification failed. Contact support.');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+
+      onClose: () => {
+        toast('Payment cancelled. Your order has not been placed.', { icon: '⚠️' });
+        setSubmitting(false);
+      },
+    }).openIframe();
   }
 
   if (items.length === 0 && step !== 'confirm') {
@@ -219,7 +280,16 @@ export default function CheckoutPage() {
               <p className="text-sm">{paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</p>
             </div>
           </div>
-          {paymentMethod === 'bank_transfer' && (
+          {paymentConfirmed ? (
+            <div className="px-6 py-4 border-t border-[#E5E5E5] bg-green-50">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-green-700 mb-1">
+                Payment Confirmed
+              </p>
+              <p className="text-sm text-green-800">
+                Your payment of {formatCurrency(confirmedTotal)} was received. The vendor will process your order shortly.
+              </p>
+            </div>
+          ) : paymentMethod === 'bank_transfer' ? (
             <div className="px-6 py-4 border-t border-[#E5E5E5] bg-amber-50">
               <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1">
                 Next Step: Complete Payment
@@ -230,7 +300,7 @@ export default function CheckoutPage() {
                 Your order will be processed once the vendor confirms receipt.
               </p>
             </div>
-          )}
+          ) : null}
           <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
             <Link
               href={user ? `/store/${slug}/orders` : `/store/${slug}/track?orderId=${orderId}`}
