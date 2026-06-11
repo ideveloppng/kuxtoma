@@ -10,7 +10,7 @@ import {
   deleteProduct,
   getCategories,
 } from '../../../lib/firestore';
-import type { Store, Product, Category } from '../../../lib/types';
+import type { Store, Product, Category, ProductVariantOption, ProductVariant } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Button from '../../../components/Button';
 import { Input, Textarea } from '../../../components/Input';
@@ -26,6 +26,26 @@ type Mode = 'list' | 'new' | 'edit';
 const emptyForm = {
   name: '', description: '', price: '', stock: '', category: '', sku: '', videoUrl: '',
 };
+
+interface OptionDraft { name: string; values: string; }
+
+function buildVariantOptions(drafts: OptionDraft[]): ProductVariantOption[] {
+  return drafts
+    .filter((d) => d.name.trim() && d.values.trim())
+    .map((d) => ({
+      name: d.name.trim(),
+      values: d.values.split(',').map((v) => v.trim()).filter(Boolean),
+    }))
+    .filter((o) => o.values.length > 0);
+}
+
+function generateCombinations(options: ProductVariantOption[]): Record<string, string>[] {
+  if (!options.length) return [];
+  return options.reduce<Record<string, string>[]>((acc, opt) => {
+    if (!acc.length) return opt.values.map((v) => ({ [opt.name]: v }));
+    return acc.flatMap((combo) => opt.values.map((v) => ({ ...combo, [opt.name]: v })));
+  }, []);
+}
 
 export default function VendorProductsPage() {
   const { user } = useAuth();
@@ -45,6 +65,12 @@ export default function VendorProductsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Variant state
+  const [hasVariants, setHasVariants] = useState(false);
+  const [optionDrafts, setOptionDrafts] = useState<OptionDraft[]>([{ name: '', values: '' }]);
+  const [variantStock, setVariantStock] = useState<Record<string, number>>({});
+  const [variantPrice, setVariantPrice] = useState<Record<string, string>>({});
 
   // Revoke object URLs on unmount / when previews change
   useEffect(() => {
@@ -112,6 +138,10 @@ export default function VendorProductsPage() {
     setNewFiles([]);
     setPreviews((old) => { old.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setEditTarget(null);
+    setHasVariants(false);
+    setOptionDrafts([{ name: '', values: '' }]);
+    setVariantStock({});
+    setVariantPrice({});
     setMode('new');
   }
 
@@ -129,6 +159,28 @@ export default function VendorProductsPage() {
     setNewFiles([]);
     setPreviews((old) => { old.forEach((u) => URL.revokeObjectURL(u)); return []; });
     setEditTarget(product);
+
+    if ((product.variants?.length ?? 0) > 0) {
+      setHasVariants(true);
+      setOptionDrafts(
+        product.variantOptions?.map((o) => ({ name: o.name, values: o.values.join(', ') })) ??
+        [{ name: '', values: '' }]
+      );
+      const stockMap: Record<string, number> = {};
+      const priceMap: Record<string, string> = {};
+      product.variants!.forEach((v) => {
+        stockMap[v.id] = v.stock;
+        if (v.price !== undefined) priceMap[v.id] = String(v.price);
+      });
+      setVariantStock(stockMap);
+      setVariantPrice(priceMap);
+    } else {
+      setHasVariants(false);
+      setOptionDrafts([{ name: '', values: '' }]);
+      setVariantStock({});
+      setVariantPrice({});
+    }
+
     setMode('edit');
   }
 
@@ -151,17 +203,41 @@ export default function VendorProductsPage() {
       }
       const imageUrls = [...existingUrls, ...uploadedUrls];
 
+      let variantOptionsSaved: ProductVariantOption[] | undefined;
+      let variantsSaved: ProductVariant[] | undefined;
+      let stockValue: number;
+
+      if (hasVariants) {
+        variantOptionsSaved = buildVariantOptions(optionDrafts);
+        const combinations = generateCombinations(variantOptionsSaved);
+        variantsSaved = combinations.map((combo) => {
+          const id = Object.entries(combo).map(([k, v]) => `${k}:${v}`).join('|');
+          const priceOverride = variantPrice[id];
+          return {
+            id,
+            options: combo,
+            stock: variantStock[id] ?? 0,
+            price: priceOverride ? parseFloat(priceOverride) : undefined,
+          };
+        });
+        stockValue = variantsSaved.reduce((s, v) => s + v.stock, 0);
+      } else {
+        stockValue = parseInt(form.stock, 10);
+      }
+
       const data = {
         storeId: store.id,
         name: form.name,
         description: form.description,
         price: parseFloat(form.price),
-        stock: parseInt(form.stock, 10),
+        stock: stockValue,
         imageUrls,
         category: form.category,
         sku: form.sku,
         videoUrl: form.videoUrl.trim() || undefined,
         isActive: true,
+        variantOptions: variantOptionsSaved,
+        variants: variantsSaved,
       };
 
       if (mode === 'edit' && editTarget) {
@@ -216,6 +292,11 @@ export default function VendorProductsPage() {
           <div className="min-w-0">
             <p className="font-bold text-[#0A0A0A] text-xs sm:text-sm truncate max-w-[90px] sm:max-w-none">{p.name}</p>
             {p.sku && <p className="hidden sm:block text-[11px] text-[#737373]">SKU: {p.sku}</p>}
+            {(p.variants?.length ?? 0) > 0 && (
+              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+                {p.variants!.length} variant{p.variants!.length !== 1 ? 's' : ''}
+              </p>
+            )}
           </div>
         </div>
       ),
@@ -320,7 +401,9 @@ export default function VendorProductsPage() {
             <Textarea label="Description" placeholder="Describe your product..." value={form.description} onChange={(e) => set('description', e.target.value)} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
-              <Input label="Stock Quantity" type="number" min="0" required placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+              {!hasVariants && (
+                <Input label="Stock Quantity" type="number" min="0" required placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+              )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
@@ -361,6 +444,124 @@ export default function VendorProductsPage() {
               value={form.videoUrl}
               onChange={(e) => set('videoUrl', e.target.value)}
             />
+
+            {/* ── Variants ─────────────────────────────────────────────── */}
+            <div className="border-t border-[#F0F0F0] pt-5">
+              <label className="flex items-center gap-3 cursor-pointer w-fit">
+                <input
+                  type="checkbox"
+                  checked={hasVariants}
+                  onChange={(e) => {
+                    setHasVariants(e.target.checked);
+                    if (!e.target.checked) {
+                      setOptionDrafts([{ name: '', values: '' }]);
+                      setVariantStock({});
+                      setVariantPrice({});
+                    }
+                  }}
+                  className="w-4 h-4 accent-black"
+                />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  This product has variants (sizes, colors, etc.)
+                </span>
+              </label>
+
+              {hasVariants && (
+                <div className="mt-4 space-y-5">
+                  {/* Option group builder */}
+                  <div className="space-y-3">
+                    {optionDrafts.map((draft, idx) => (
+                      <div key={idx} className="flex items-start gap-2">
+                        <div className="flex-1 grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Option name (e.g. Size)"
+                            value={draft.name}
+                            onChange={(e) => setOptionDrafts((prev) => prev.map((d, i) => i === idx ? { ...d, name: e.target.value } : d))}
+                            className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Values, comma-separated (e.g. S, M, L, XL)"
+                            value={draft.values}
+                            onChange={(e) => setOptionDrafts((prev) => prev.map((d, i) => i === idx ? { ...d, values: e.target.value } : d))}
+                            className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        {optionDrafts.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setOptionDrafts((prev) => prev.filter((_, i) => i !== idx))}
+                            className="mt-0.5 w-9 h-9 flex items-center justify-center border border-red-200 text-red-400 hover:bg-red-50 flex-shrink-0"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {optionDrafts.length < 3 && (
+                      <button
+                        type="button"
+                        onClick={() => setOptionDrafts((prev) => [...prev, { name: '', values: '' }])}
+                        className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
+                      >
+                        <span className="text-base leading-none">+</span> Add another option
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Variant stock grid */}
+                  {(() => {
+                    const opts = buildVariantOptions(optionDrafts);
+                    const combos = generateCombinations(opts);
+                    if (!combos.length) return null;
+                    return (
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">
+                          Variant Stock &amp; Price
+                        </p>
+                        <div className="border border-[#E5E5E5] divide-y divide-[#E5E5E5]">
+                          <div className="grid grid-cols-[1fr_80px_110px] px-4 py-2 bg-[#F5F5F5]">
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">Variant</p>
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">Stock</p>
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">Price (₦) override</p>
+                          </div>
+                          {combos.map((combo) => {
+                            const id = Object.entries(combo).map(([k, v]) => `${k}:${v}`).join('|');
+                            const label = Object.values(combo).join(' / ');
+                            return (
+                              <div key={id} className="grid grid-cols-[1fr_80px_110px] items-center px-4 py-2.5 gap-2">
+                                <p className="text-sm text-[#0A0A0A]">{label}</p>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  placeholder="0"
+                                  value={variantStock[id] ?? ''}
+                                  onChange={(e) => setVariantStock((prev) => ({ ...prev, [id]: parseInt(e.target.value, 10) || 0 }))}
+                                  className="border border-[#E5E5E5] px-2 py-1.5 text-sm bg-[#F9F9F9] focus:outline-none focus:border-black w-full"
+                                />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  placeholder={form.price || 'Base'}
+                                  value={variantPrice[id] ?? ''}
+                                  onChange={(e) => setVariantPrice((prev) => ({ ...prev, [id]: e.target.value }))}
+                                  className="border border-[#E5E5E5] px-2 py-1.5 text-sm bg-[#F9F9F9] focus:outline-none focus:border-black w-full"
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[10px] text-[#AAAAAA] mt-1.5">
+                          Leave price blank to use the base price above.
+                        </p>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
 
             {/* ── Image gallery manager ────────────────────────────────── */}
             <div className="flex flex-col gap-2">

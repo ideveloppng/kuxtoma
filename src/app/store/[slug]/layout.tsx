@@ -16,8 +16,8 @@ import toast from 'react-hot-toast';
 interface CartContextValue {
   items: CartItem[];
   addItem: (item: Omit<CartItem, 'quantity'>) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, qty: number) => void;
+  removeItem: (productId: string, variantId?: string) => void;
+  updateQuantity: (productId: string, qty: number, variantId?: string) => void;
   clearCart: () => void;
   total: number;
   count: number;
@@ -112,13 +112,17 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
 
   function addItem(item: Omit<CartItem, 'quantity'>) {
     setItems((prev) => {
-      const existing = prev.find((i) => i.productId === item.productId);
+      const existing = prev.find((i) => i.productId === item.productId && i.variantId === item.variantId);
       if (existing) {
         if (existing.quantity >= item.stock) {
           toast.error('Not enough stock');
           return prev;
         }
-        return prev.map((i) => i.productId === item.productId ? { ...i, quantity: i.quantity + 1 } : i);
+        return prev.map((i) =>
+          i.productId === item.productId && i.variantId === item.variantId
+            ? { ...i, quantity: i.quantity + 1 }
+            : i
+        );
       }
       return [...prev, { ...item, quantity: 1 }];
     });
@@ -126,13 +130,15 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     toast.success('Added to cart');
   }
 
-  function removeItem(productId: string) {
-    setItems((prev) => prev.filter((i) => i.productId !== productId));
+  function removeItem(productId: string, variantId?: string) {
+    setItems((prev) => prev.filter((i) => !(i.productId === productId && i.variantId === variantId)));
   }
 
-  function updateQuantity(productId: string, qty: number) {
-    if (qty <= 0) { removeItem(productId); return; }
-    setItems((prev) => prev.map((i) => i.productId === productId ? { ...i, quantity: qty } : i));
+  function updateQuantity(productId: string, qty: number, variantId?: string) {
+    if (qty <= 0) { removeItem(productId, variantId); return; }
+    setItems((prev) => prev.map((i) =>
+      i.productId === productId && i.variantId === variantId ? { ...i, quantity: qty } : i
+    ));
   }
 
   function clearCart() { setItems([]); }
@@ -271,24 +277,27 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                     </div>
                   ) : (
                     items.map((item) => (
-                      <div key={item.productId} className="px-6 py-4 flex items-center gap-4">
-                        <div className="flex-1">
-                          <p className="text-sm font-bold text-[#0A0A0A]">{item.name}</p>
+                      <div key={`${item.productId}:${item.variantId ?? ''}`} className="px-6 py-4 flex items-center gap-4">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.name}</p>
+                          {item.variantLabel && (
+                            <p className="text-[10px] text-[#737373]">{item.variantLabel}</p>
+                          )}
                           <p className="text-[11px] text-[#737373]">{formatCurrency(item.price)}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                            onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
                             className="w-7 h-7 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
                           >−</button>
                           <span className="text-sm font-bold w-4 text-center">{item.quantity}</span>
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
                             className="w-7 h-7 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
                           >+</button>
                         </div>
                         <button
-                          onClick={() => removeItem(item.productId)}
+                          onClick={() => removeItem(item.productId, item.variantId)}
                           className="text-[#737373] hover:text-red-600 text-sm ml-1"
                         >✕</button>
                       </div>

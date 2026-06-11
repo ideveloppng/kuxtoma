@@ -103,6 +103,7 @@ export default function ProductPage() {
   const [activeImg, setActiveImg]   = useState(0);
   const [qty, setQty]               = useState(1);
   const [added, setAdded]           = useState(false);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
 
   // Reviews
   const [reviews, setReviews]               = useState<ProductReview[]>([]);
@@ -117,6 +118,8 @@ export default function ProductPage() {
   useEffect(() => {
     if (!store) return;
     setActiveImg(0);
+    setQty(1);
+    setSelectedOptions({});
     setReviews([]);
     setCanReview(false);
     setAlreadyReviewed(false);
@@ -189,19 +192,43 @@ export default function ProductPage() {
     }
   }
 
+  const hasVariants = (product?.variantOptions?.length ?? 0) > 0;
+  const allOptionsSelected = hasVariants && product !== null &&
+    product.variantOptions!.every((opt) => selectedOptions[opt.name]);
+  const selectedVariant = (hasVariants && allOptionsSelected && product)
+    ? (product.variants?.find((v) =>
+        Object.entries(selectedOptions).every(([k, sv]) => v.options[k] === sv)
+      ) ?? null)
+    : null;
+
+  const effectiveStock = selectedVariant
+    ? selectedVariant.stock
+    : hasVariants ? 0 : (product?.stock ?? 0);
+  const effectivePrice = selectedVariant?.price ?? product?.price ?? 0;
+
   function handleAdd() {
-    if (!product || product.stock === 0) return;
+    if (!product) return;
+    if (hasVariants && !allOptionsSelected) {
+      toast.error('Please select all options');
+      return;
+    }
+    if (effectiveStock === 0) return;
+    const cartLabel = selectedVariant
+      ? Object.entries(selectedVariant.options).map(([k, v]) => `${k}: ${v}`).join(', ')
+      : undefined;
     for (let i = 0; i < qty; i++) {
       addItem({
         productId: product.id,
         name: product.name,
-        price: product.price,
+        price: effectivePrice,
         imageUrl: product.imageUrls[0],
-        stock: product.stock,
+        stock: effectiveStock,
+        variantId: selectedVariant?.id,
+        variantLabel: cartLabel,
       });
     }
     setAdded(true);
-    toast.success(`${qty > 1 ? qty + '× ' : ''}${product.name} added to cart`);
+    toast.success(`${qty > 1 ? qty + '× ' : ''}${product.name}${cartLabel ? ` (${cartLabel})` : ''} added to cart`);
     setTimeout(() => setAdded(false), 2500);
   }
 
@@ -233,8 +260,8 @@ export default function ProductPage() {
     );
   }
 
-  const inStock = product.stock > 0;
-  const lowStock = product.stock > 0 && product.stock <= 5;
+  const inStock = effectiveStock > 0 || (hasVariants && !allOptionsSelected);
+  const lowStock = effectiveStock > 0 && effectiveStock <= 5 && allOptionsSelected;
 
   return (
     <div className="bg-white min-h-screen">
@@ -322,7 +349,7 @@ export default function ProductPage() {
 
             {/* Price */}
             <p className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-2">
-              {formatCurrency(product.price)}
+              {formatCurrency(effectivePrice)}
             </p>
 
             {/* Rating summary */}
@@ -330,29 +357,97 @@ export default function ProductPage() {
               <StarRating rating={product.avgRating ?? 0} count={product.reviewCount ?? 0} size="md" />
             </div>
 
-            {/* Stock status */}
-            <div className="mb-6">
-              {!inStock ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-red-400" />
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">Out of Stock</p>
-                </div>
-              ) : lowStock ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-amber-400" />
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600">
-                    Only {product.stock} left
-                  </p>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-400" />
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#AAAAAA]">
-                    In Stock
-                  </p>
-                </div>
-              )}
-            </div>
+            {/* Stock status — only for non-variant products (variants show status in the selector) */}
+            {!hasVariants && (
+              <div className="mb-6">
+                {!inStock ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-red-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">Out of Stock</p>
+                  </div>
+                ) : lowStock ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-amber-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600">
+                      Only {effectiveStock} left
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-green-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#AAAAAA]">In Stock</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Variant selectors */}
+            {hasVariants && product.variantOptions && (
+              <div className="mb-6 space-y-4">
+                {product.variantOptions.map((opt) => (
+                  <div key={opt.name}>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">
+                      {opt.name}
+                      {selectedOptions[opt.name] && (
+                        <span className="ml-2 normal-case font-normal tracking-normal text-[#0A0A0A]">
+                          — {selectedOptions[opt.name]}
+                        </span>
+                      )}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {opt.values.map((val) => {
+                        const isSelected = selectedOptions[opt.name] === val;
+                        const available = product.variants?.some((v) => {
+                          if (v.stock === 0) return false;
+                          if (v.options[opt.name] !== val) return false;
+                          return Object.entries(selectedOptions).every(
+                            ([k, sv]) => k === opt.name || v.options[k] === sv
+                          );
+                        }) ?? true;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => {
+                              setSelectedOptions((prev) => ({ ...prev, [opt.name]: val }));
+                              setQty(1);
+                            }}
+                            className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                              isSelected
+                                ? 'bg-black text-white border-black'
+                                : available
+                                  ? 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-black'
+                                  : 'bg-[#F5F5F5] text-[#CCCCCC] border-[#E5E5E5] cursor-not-allowed line-through'
+                            }`}
+                          >
+                            {val}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                {/* Show selected variant stock status */}
+                {allOptionsSelected && selectedVariant && selectedVariant.stock > 0 && selectedVariant.stock <= 5 && (
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-amber-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600">
+                      Only {selectedVariant.stock} left
+                    </p>
+                  </div>
+                )}
+                {allOptionsSelected && selectedVariant && selectedVariant.stock === 0 && (
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-red-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">This combination is out of stock</p>
+                  </div>
+                )}
+                {hasVariants && !allOptionsSelected && (
+                  <p className="text-[11px] text-[#AAAAAA]">Select all options to see availability</p>
+                )}
+              </div>
+            )}
 
             {/* Description */}
             {product.description && (
@@ -381,7 +476,7 @@ export default function ProductPage() {
                       {qty}
                     </span>
                     <button
-                      onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
+                      onClick={() => setQty((q) => Math.min(effectiveStock || 1, q + 1))}
                       className="w-9 h-9 flex items-center justify-center text-[#737373] hover:text-black hover:bg-[#F9F9F9] transition-colors border-l border-[#E5E5E5] text-lg leading-none"
                     >
                       +

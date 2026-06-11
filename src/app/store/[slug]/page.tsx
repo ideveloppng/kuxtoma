@@ -300,7 +300,7 @@ function ProductCard({ product, onAdd, href }: { product: Product; onAdd: () => 
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAdd(); }}
             className="w-full bg-white text-black py-2 text-[9px] font-bold uppercase tracking-[0.15em] hover:bg-black hover:text-white transition-colors duration-200"
           >
-            Add to Cart
+            {(product.variants?.length ?? 0) > 0 ? 'Select Options' : 'Add to Cart'}
           </button>
         )}
       </div>
@@ -314,6 +314,7 @@ export default function StorefrontPage() {
   const slug    = params.slug as string;
   const { store }  = useStore();
   const { addItem } = useCart();
+  const router = useRouter();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -362,6 +363,10 @@ export default function StorefrontPage() {
   }
 
   function handleAdd(p: Product) {
+    if ((p.variants?.length ?? 0) > 0) {
+      router.push(`/store/${slug}/product/${p.id}`);
+      return;
+    }
     addItem({ productId: p.id, name: p.name, price: p.price, imageUrl: p.imageUrls[0], stock: p.stock });
   }
 

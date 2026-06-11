@@ -149,7 +149,7 @@ export default function CheckoutPage() {
         }
         const id = await createOrder({
           storeId: store.id, customerId, customerEmail, customerName,
-          items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl })),
+          items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
           subtotal: total, shippingFee, total: orderTotal,
           status: 'pending_payment', paymentMethod,
           shippingAddress: { ...shippingAddress, state: selectedState },
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
     try {
       orderId_ = await createOrder({
         storeId: store.id, customerId, customerEmail, customerName,
-        items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl })),
+        items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
         subtotal: total, shippingFee, total: orderTotal,
         status: 'pending_payment', paymentMethod: 'online',
         shippingAddress: { ...shippingAddress, state: selectedState },

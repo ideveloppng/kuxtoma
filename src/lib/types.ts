@@ -102,6 +102,19 @@ export interface SubscriptionRequest {
   updatedAt: Timestamp;
 }
 
+export interface ProductVariantOption {
+  name: string;
+  values: string[];
+}
+
+export interface ProductVariant {
+  id: string;
+  options: Record<string, string>;
+  price?: number;
+  stock: number;
+  sku?: string;
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -116,6 +129,8 @@ export interface Product {
   isActive: boolean;
   avgRating?: number;
   reviewCount?: number;
+  variantOptions?: ProductVariantOption[];
+  variants?: ProductVariant[];
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -149,6 +164,8 @@ export interface OrderItem {
   price: number;
   quantity: number;
   imageUrl?: string;
+  variantId?: string;
+  variantLabel?: string;
 }
 
 export interface ShippingAddress {
@@ -198,4 +215,6 @@ export interface CartItem {
   quantity: number;
   imageUrl?: string;
   stock: number;
+  variantId?: string;
+  variantLabel?: string;
 }
