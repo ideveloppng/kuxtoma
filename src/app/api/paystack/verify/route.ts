@@ -18,19 +18,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
+  // 1. Verify with Paystack
+  let paystackData: { status: boolean; data?: { status: string; amount: number } };
   try {
-    // 1. Verify with Paystack
     const paystackRes = await fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
       { headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` } }
     );
-    const paystackData = await paystackRes.json();
+    paystackData = await paystackRes.json();
+  } catch (err) {
+    console.error('[paystack/verify] Paystack API call failed:', err);
+    return NextResponse.json({ error: 'Could not reach payment provider. Please contact support.' }, { status: 502 });
+  }
 
-    if (!paystackData.status || paystackData.data?.status !== 'success') {
-      return NextResponse.json({ error: 'Payment not successful' }, { status: 402 });
-    }
+  if (!paystackData.status || paystackData.data?.status !== 'success') {
+    return NextResponse.json({ error: 'Payment not confirmed by Paystack.' }, { status: 402 });
+  }
 
-    // 2. Fetch order to verify amount (prevents underpayment fraud)
+  // 2. Fetch order and update status via Firebase Admin
+  try {
     const orderRef = getAdminDb().doc(`stores/${storeId}/orders/${orderId}`);
     const orderSnap = await orderRef.get();
 
@@ -40,20 +46,18 @@ export async function POST(req: NextRequest) {
 
     const order = orderSnap.data()!;
 
-    // Guard against double-processing
     if (order.status === 'paid') {
       return NextResponse.json({ ok: true, alreadyPaid: true });
     }
 
     const expectedKobo = Math.round(order.total * 100);
-    const paidKobo     = paystackData.data.amount as number;
+    const paidKobo     = paystackData.data!.amount;
 
     if (paidKobo < expectedKobo) {
       console.error(`[paystack/verify] Underpayment on order ${orderId}: expected ${expectedKobo}, got ${paidKobo}`);
-      return NextResponse.json({ error: 'Payment amount does not match order total' }, { status: 402 });
+      return NextResponse.json({ error: 'Payment amount does not match order total.' }, { status: 402 });
     }
 
-    // 3. Mark order as paid
     await orderRef.update({
       status:           'paid',
       paymentReference: reference,
@@ -63,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[paystack/verify]', err);
-    return NextResponse.json({ error: 'Verification failed' }, { status: 500 });
+    console.error('[paystack/verify] Firebase Admin error:', err);
+    return NextResponse.json({ error: 'Order update failed. Your payment was received — please contact support with your reference: ' + reference }, { status: 500 });
   }
 }
