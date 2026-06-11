@@ -169,7 +169,7 @@ function LogoUpload({
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function VendorRegisterPage() {
-  const { signUp, signIn } = useAuth();
+  const { signUp, signIn, sendPasswordReset } = useAuth();
   const router = useRouter();
 
   const [tab, setTab]         = useState<Tab>('register');
@@ -181,6 +181,25 @@ export default function VendorRegisterPage() {
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPw, setLoginPw]       = useState('');
+
+  const [showForgot,    setShowForgot]    = useState(false);
+  const [resetEmail,    setResetEmail]    = useState('');
+  const [resetSent,     setResetSent]     = useState(false);
+  const [resetLoading,  setResetLoading]  = useState(false);
+
+  async function handlePasswordReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetLoading(true);
+    try {
+      await sendPasswordReset(resetEmail.trim());
+      setResetSent(true);
+    } catch {
+      toast.error('Could not send reset email. Check the address and try again.');
+    } finally {
+      setResetLoading(false);
+    }
+  }
 
   const [form, setForm] = useState({
     email: '', password: '', displayName: '', storeName: '',
@@ -499,36 +518,79 @@ export default function VendorRegisterPage() {
             ) : (
 
               /* ── Login form ── */
-              <form onSubmit={handleLogin} className="border border-[#E5E5E5] bg-white">
-                <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Vendor Sign In</p>
-                </div>
-                <div className="px-6 py-5 space-y-4">
-                  <Input
-                    label="Email Address" type="email" placeholder="you@example.com"
-                    value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
-                  />
-                  <PasswordInput
-                    label="Password" placeholder="Your password"
-                    value={loginPw} onChange={(e) => setLoginPw(e.target.value)}
-                  />
-                </div>
-                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                  <Button type="submit" loading={loading} className="w-full justify-center">
-                    Sign In
-                  </Button>
-                  <p className="text-[11px] text-[#737373]">
-                    Don&apos;t have a store yet?{' '}
-                    <button
-                      type="button"
-                      onClick={() => setTab('register')}
-                      className="font-bold text-[#0A0A0A] hover:underline"
-                    >
-                      Register here
-                    </button>
-                  </p>
-                </div>
-              </form>
+              <div className="border border-[#E5E5E5] bg-white">
+                <form onSubmit={handleLogin}>
+                  <div className="px-6 py-4 border-b border-[#E5E5E5]">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Vendor Sign In</p>
+                  </div>
+                  <div className="px-6 py-5 space-y-4">
+                    <Input
+                      label="Email Address" type="email" placeholder="you@example.com"
+                      value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
+                    />
+                    <div className="space-y-1.5">
+                      <PasswordInput
+                        label="Password" placeholder="Your password"
+                        value={loginPw} onChange={(e) => setLoginPw(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
+                        className="text-sm text-[#737373] hover:text-[#0A0A0A] underline underline-offset-2 transition-colors"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                  </div>
+                  <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
+                    <Button type="submit" loading={loading} className="w-full justify-center">
+                      Sign In
+                    </Button>
+                    <p className="text-[11px] text-[#737373]">
+                      Don&apos;t have a store yet?{' '}
+                      <button
+                        type="button"
+                        onClick={() => setTab('register')}
+                        className="font-bold text-[#0A0A0A] hover:underline"
+                      >
+                        Register here
+                      </button>
+                    </p>
+                  </div>
+                </form>
+
+                {showForgot && (
+                  <div className="border-t border-[#E5E5E5] px-6 py-5 bg-[#F9F9F9]">
+                    {resetSent ? (
+                      <div className="space-y-2">
+                        <p className="text-sm font-bold text-[#0A0A0A]">Check your inbox</p>
+                        <p className="text-[11px] text-[#737373]">
+                          A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
+                        </p>
+                        <button
+                          onClick={() => { setShowForgot(false); setResetSent(false); }}
+                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                        >
+                          ← Back to sign in
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handlePasswordReset} className="space-y-3">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reset Password</p>
+                        <Input
+                          type="email" required
+                          placeholder="Enter your email address"
+                          value={resetEmail}
+                          onChange={(e) => setResetEmail(e.target.value)}
+                        />
+                        <Button type="submit" loading={resetLoading} size="sm" className="w-full justify-center">
+                          Send Reset Link
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Footer links */}

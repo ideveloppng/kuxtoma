@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
 
 const WA_ICON = (
@@ -9,22 +9,99 @@ const WA_ICON = (
   </svg>
 );
 
-export default function WhatsAppWidget() {
-  const [phone, setPhone]     = useState<string | null>(null);
-  const [open, setOpen]       = useState(false);
-  const [message, setMessage] = useState('');
+interface WhatsAppWidgetProps {
+  phone?: string;
+  name?: string;
+  tagline?: string;
+  greeting?: string;
+  defaultMessage?: string;
+}
+
+export default function WhatsAppWidget({
+  phone: phoneProp,
+  name           = 'Kuxtoma Support',
+  tagline        = 'Typically replies in minutes',
+  greeting       = "👋 Hi there! Have a question about Kuxtoma or need help with your store? We're happy to help.",
+  defaultMessage = '',
+}: WhatsAppWidgetProps) {
+  const [phone,   setPhone]   = useState<string | null>(phoneProp ?? null);
+  const [open,    setOpen]    = useState(false);
+  const [message, setMessage] = useState(defaultMessage);
+
+  // Position state — null means "use default CSS bottom-right"
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
+  const dragging   = useRef(false);
+  const didMove    = useRef(false);
+  const startPt    = useRef({ mx: 0, my: 0, bx: 0, by: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (phoneProp) return;
     getPlatformPaymentConfig().then((c) => {
       if (c?.supportWhatsapp) setPhone(c.supportWhatsapp);
     });
+  }, [phoneProp]);
+
+  // ── Drag logic ────────────────────────────────────────────────────────────
+
+  const onMove = useCallback((clientX: number, clientY: number) => {
+    if (!dragging.current) return;
+    const dx = clientX - startPt.current.mx;
+    const dy = clientY - startPt.current.my;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didMove.current = true;
+
+    const bw = window.innerWidth;
+    const bh = window.innerHeight;
+    const el = containerRef.current;
+    const w  = el?.offsetWidth  ?? 60;
+    const h  = el?.offsetHeight ?? 60;
+
+    const newX = Math.min(Math.max(startPt.current.bx + dx, 0), bw - w);
+    const newY = Math.min(Math.max(startPt.current.by + dy, 0), bh - h);
+    setPos({ x: newX, y: newY });
   }, []);
 
-  // Don't render if no number configured
+  const onEnd = useCallback(() => { dragging.current = false; }, []);
+
+  useEffect(() => {
+    const onMouseMove  = (e: MouseEvent)  => onMove(e.clientX, e.clientY);
+    const onTouchMove  = (e: TouchEvent)  => onMove(e.touches[0].clientX, e.touches[0].clientY);
+    window.addEventListener('mousemove',  onMouseMove);
+    window.addEventListener('mouseup',    onEnd);
+    window.addEventListener('touchmove',  onTouchMove, { passive: true });
+    window.addEventListener('touchend',   onEnd);
+    return () => {
+      window.removeEventListener('mousemove',  onMouseMove);
+      window.removeEventListener('mouseup',    onEnd);
+      window.removeEventListener('touchmove',  onTouchMove);
+      window.removeEventListener('touchend',   onEnd);
+    };
+  }, [onMove, onEnd]);
+
+  function startDrag(clientX: number, clientY: number) {
+    dragging.current = true;
+    didMove.current  = false;
+    const rect = containerRef.current?.getBoundingClientRect();
+    startPt.current = {
+      mx: clientX,
+      my: clientY,
+      bx: rect?.left ?? (window.innerWidth  - 80),
+      by: rect?.top  ?? (window.innerHeight - 80),
+    };
+  }
+
+  function handleBubbleClick() {
+    if (didMove.current) return; // was a drag, not a tap
+    setOpen((v) => !v);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+
   if (!phone) return null;
 
   function startChat() {
-    const text = message.trim() || "Hi! 👋 I have a question about Kuxtoma.";
+    const text = message.trim() || greeting;
     window.open(
       `https://wa.me/${phone}?text=${encodeURIComponent(text)}`,
       '_blank',
@@ -32,22 +109,27 @@ export default function WhatsAppWidget() {
     );
   }
 
-  return (
-    <div className="fixed bottom-6 right-5 sm:right-6 z-50 flex flex-col items-end gap-3">
+  const posStyle: React.CSSProperties = pos
+    ? { position: 'fixed', left: pos.x, top: pos.y, bottom: 'auto', right: 'auto' }
+    : { position: 'fixed', bottom: '1.5rem', right: '1.25rem' };
 
+  return (
+    <div
+      ref={containerRef}
+      style={{ ...posStyle, zIndex: 50 }}
+      className="flex flex-col items-end gap-3 select-none"
+    >
       {/* Chat panel */}
       {open && (
         <div className="w-[300px] sm:w-[320px] border border-[#E5E5E5] bg-white shadow-2xl overflow-hidden">
-
-          {/* Header */}
           <div className="bg-[#0A0A0A] px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 border border-white/20 flex items-center justify-center flex-shrink-0 text-white p-1.5">
                 {WA_ICON}
               </div>
               <div>
-                <p className="text-[12px] font-bold text-white leading-tight">Kuxtoma Support</p>
-                <p className="text-[10px] text-white/50">Typically replies in minutes</p>
+                <p className="text-[12px] font-bold text-white leading-tight">{name}</p>
+                <p className="text-[10px] text-white/50">{tagline}</p>
               </div>
             </div>
             <button
@@ -61,17 +143,13 @@ export default function WhatsAppWidget() {
             </button>
           </div>
 
-          {/* Chat bubble */}
           <div className="px-4 py-5 bg-[#F5F5F5]">
             <div className="bg-white border border-[#E5E5E5] px-3 py-2.5 max-w-[85%]">
-              <p className="text-sm text-[#0A0A0A] leading-relaxed">
-                👋 Hi there! Have a question about Kuxtoma or need help with your store? We&apos;re happy to help.
-              </p>
-              <p className="text-[9px] text-[#AAAAAA] mt-1 text-right">Kuxtoma</p>
+              <p className="text-sm text-[#0A0A0A] leading-relaxed">{greeting}</p>
+              <p className="text-[9px] text-[#AAAAAA] mt-1 text-right">{name}</p>
             </div>
           </div>
 
-          {/* Input */}
           <div className="px-3 py-3 border-t border-[#E5E5E5] space-y-2.5 bg-white">
             <textarea
               value={message}
@@ -88,17 +166,19 @@ export default function WhatsAppWidget() {
               className="w-full bg-black hover:bg-black/80 text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2"
             >
               <span className="w-4 h-4 flex-shrink-0">{WA_ICON}</span>
-              Start Chat on WhatsApp
+              Chat on WhatsApp
             </button>
           </div>
         </div>
       )}
 
-      {/* Floating bubble */}
+      {/* Floating bubble — drag to move, tap to open */}
       <button
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Close chat' : 'Chat with us on WhatsApp'}
-        className="w-14 h-14 bg-[#0A0A0A] hover:bg-black/80 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center"
+        onMouseDown={(e) => startDrag(e.clientX, e.clientY)}
+        onTouchStart={(e) => startDrag(e.touches[0].clientX, e.touches[0].clientY)}
+        onClick={handleBubbleClick}
+        aria-label={open ? 'Close chat' : 'Chat on WhatsApp'}
+        className="w-14 h-14 bg-[#0A0A0A] hover:bg-black/80 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center cursor-grab active:cursor-grabbing"
       >
         {open ? (
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

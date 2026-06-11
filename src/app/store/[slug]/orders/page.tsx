@@ -4,17 +4,28 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../../context/AuthContext';
 import { useStore } from '../layout';
-import { getOrdersForCustomerInStore } from '../../../../lib/firestore';
+import { getOrdersForCustomerInStore, rateOrder } from '../../../../lib/firestore';
 import type { Order } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
+import StarRating from '../../../../components/StarRating';
 import Link from 'next/link';
 import Image from 'next/image';
+import toast from 'react-hot-toast';
 
 // ─── Order detail view ────────────────────────────────────────────────────────
 
-function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
-  // Filter out empty address lines (simplified checkout only stores address + phone)
+function OrderDetail({
+  order,
+  storeId,
+  onBack,
+  onRated,
+}: {
+  order: Order;
+  storeId: string;
+  onBack: () => void;
+  onRated: (orderId: string, score: number, comment: string) => void;
+}) {
   const addressLines = [
     order.shippingAddress.fullName,
     order.shippingAddress.address,
@@ -25,6 +36,31 @@ function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
     order.shippingAddress.country || null,
     order.shippingAddress.phone,
   ].filter(Boolean) as string[];
+
+  const [ratingScore,     setRatingScore]     = useState(0);
+  const [ratingHover,     setRatingHover]     = useState(0);
+  const [ratingComment,   setRatingComment]   = useState('');
+  const [submitting,      setSubmitting]      = useState(false);
+  const [submitted,       setSubmitted]       = useState(false);
+
+  const existingRating = order.customerRating;
+  const showRatingForm = order.status === 'delivered' && !existingRating && !submitted;
+  const showRatingDone = order.status === 'delivered' && (existingRating || submitted);
+
+  async function submitRating() {
+    if (ratingScore === 0) { toast.error('Please select a star rating'); return; }
+    setSubmitting(true);
+    try {
+      await rateOrder(storeId, order.id, ratingScore, ratingComment.trim());
+      onRated(order.id, ratingScore, ratingComment.trim());
+      setSubmitted(true);
+      toast.success('Thanks for your feedback!');
+    } catch {
+      toast.error('Failed to submit rating');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 space-y-5">
@@ -41,7 +77,7 @@ function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
           <p className="text-sm text-[#737373] mt-0.5">{formatDate(order.createdAt)}</p>
         </div>
         <Badge variant={orderStatusBadge(order.status)} className="flex-shrink-0">
-          {order.status.replace('_', ' ')}
+          {order.status.replace(/_/g, ' ')}
         </Badge>
       </div>
 
@@ -111,7 +147,7 @@ function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Status</p>
-            <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
+            <Badge variant={orderStatusBadge(order.status)}>{order.status.replace(/_/g, ' ')}</Badge>
           </div>
           {order.receiptUrl && (
             <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer"
@@ -124,6 +160,62 @@ function OrderDetail({ order, onBack }: { order: Order; onBack: () => void }) {
           )}
         </div>
       </div>
+
+      {/* ── Order rating ── */}
+      {showRatingForm && (
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Rate Your Experience</p>
+          </div>
+          <div className="px-4 sm:px-5 py-5 space-y-4">
+            <p className="text-sm text-[#737373]">How was your overall experience with this order?</p>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Your Rating</p>
+              <StarRating
+                rating={ratingScore}
+                size="md"
+                interactive
+                hovered={ratingHover}
+                onHover={setRatingHover}
+                onLeave={() => setRatingHover(0)}
+                onRate={setRatingScore}
+              />
+            </div>
+            <textarea
+              value={ratingComment}
+              onChange={(e) => setRatingComment(e.target.value)}
+              placeholder="Share any comments about your order (optional)..."
+              rows={3}
+              className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+            />
+            <button
+              onClick={submitRating}
+              disabled={ratingScore === 0 || submitting}
+              className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {submitting && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+              Submit Rating
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showRatingDone && (
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Your Rating</p>
+          </div>
+          <div className="px-4 sm:px-5 py-4 space-y-2">
+            <StarRating
+              rating={existingRating?.score ?? ratingScore}
+              size="md"
+            />
+            {(existingRating?.comment || ratingComment) && (
+              <p className="text-sm text-[#737373]">{existingRating?.comment ?? ratingComment}</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -137,8 +229,8 @@ export default function CustomerOrdersPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
 
-  const [orders, setOrders]   = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [orders, setOrders]     = useState<Order[]>([]);
+  const [loading, setLoading]   = useState(true);
   const [selected, setSelected] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -151,6 +243,15 @@ export default function CustomerOrdersPage() {
     });
   }, [user, authLoading, store, slug, router]);
 
+  function handleRated(orderId: string, score: number, comment: string) {
+    const update = (o: Order): Order =>
+      o.id === orderId
+        ? { ...o, customerRating: { score, comment, ratedAt: o.createdAt } }
+        : o;
+    setOrders((prev) => prev.map(update));
+    setSelected((prev) => prev ? update(prev) : null);
+  }
+
   if (authLoading || loading) {
     return (
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 flex items-center justify-center">
@@ -159,8 +260,15 @@ export default function CustomerOrdersPage() {
     );
   }
 
-  if (selected) {
-    return <OrderDetail order={selected} onBack={() => setSelected(null)} />;
+  if (selected && store) {
+    return (
+      <OrderDetail
+        order={selected}
+        storeId={store.id}
+        onBack={() => setSelected(null)}
+        onRated={handleRated}
+      />
+    );
   }
 
   return (
@@ -183,18 +291,19 @@ export default function CustomerOrdersPage() {
           {orders.map((order) => (
             <div key={order.id} onClick={() => setSelected(order)}
               className="px-4 sm:px-5 py-4 flex items-start justify-between gap-3 hover:bg-[#F9F9F9] cursor-pointer transition-colors">
-              {/* Left */}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#0A0A0A] truncate">#{order.id.slice(0, 12)}</p>
                 <p className="text-[11px] text-[#737373] mt-0.5">
                   {formatDate(order.createdAt)} · {order.items.length} item{order.items.length !== 1 ? 's' : ''}
                 </p>
+                {order.status === 'delivered' && !order.customerRating && (
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600 mt-1">Rate this order</p>
+                )}
               </div>
-              {/* Right */}
               <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                 <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(order.total)}</p>
                 <Badge variant={orderStatusBadge(order.status)}>
-                  {order.status.replace('_', ' ')}
+                  {order.status.replace(/_/g, ' ')}
                 </Badge>
               </div>
             </div>

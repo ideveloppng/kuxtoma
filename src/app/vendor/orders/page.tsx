@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore, updateOrderStatus } from '../../../lib/firestore';
 import type { Store, Order, OrderStatus } from '../../../lib/types';
@@ -11,11 +11,15 @@ import { formatDate, formatCurrency } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
 import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
-export default function VendorOrdersPage() {
+function VendorOrdersContent() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const deepLinkId = searchParams.get('id');
+
   const [store, setStore] = useState<Store | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,10 +31,17 @@ export default function VendorOrdersPage() {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
       setStore(s);
-      if (s) setOrders(await getOrdersForStore(s.id));
+      if (s) {
+        const loaded = await getOrdersForStore(s.id);
+        setOrders(loaded);
+        if (deepLinkId) {
+          const match = loaded.find((o) => o.id === deepLinkId);
+          if (match) setSelected(match);
+        }
+      }
       setLoading(false);
     });
-  }, [user]);
+  }, [user, deepLinkId]);
 
   async function handleStatusChange(orderId: string, status: OrderStatus) {
     setUpdatingId(orderId);
@@ -298,5 +309,13 @@ export default function VendorOrdersPage() {
 
       <Table columns={columns} data={filtered} loading={loading} emptyMessage="No orders found." size="relaxed" />
     </div>
+  );
+}
+
+export default function VendorOrdersPage() {
+  return (
+    <Suspense>
+      <VendorOrdersContent />
+    </Suspense>
   );
 }

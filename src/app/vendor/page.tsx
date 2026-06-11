@@ -185,7 +185,11 @@ export default function VendorDashboard() {
         ) : (
           <div className="divide-y divide-[#E5E5E5]">
             {orders.slice(0, 6).map((order) => (
-              <div key={order.id} className="px-5 py-3 flex items-center justify-between hover:bg-[#F5F5F5]">
+              <Link
+                key={order.id}
+                href={`/vendor/orders?id=${order.id}`}
+                className="px-5 py-3 flex items-center justify-between hover:bg-[#F5F5F5] transition-colors cursor-pointer"
+              >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#0A0A0A] truncate">{order.customerName}</p>
                   <p className="text-[11px] text-[#737373]">
@@ -198,7 +202,7 @@ export default function VendorDashboard() {
                     <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

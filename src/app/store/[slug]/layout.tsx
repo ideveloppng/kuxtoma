@@ -4,10 +4,11 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getStoreBySlug, getWishlist, addToWishlist, removeFromWishlist } from '../../../lib/firestore';
+import { getStoreBySlug, getWishlist, addToWishlist, removeFromWishlist, trackEvent } from '../../../lib/firestore';
 import type { Store, CartItem } from '../../../lib/types';
 import { useAuth } from '../../../context/AuthContext';
 import { formatCurrency } from '../../../lib/firestore';
+import WhatsAppWidget from '../../../components/WhatsAppWidget';
 import toast from 'react-hot-toast';
 
 // ─── Cart Context ──────────────────────────────────────────────────────────────
@@ -92,7 +93,11 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    getStoreBySlug(slug).then((s) => { setStore(s); setStoreLoading(false); });
+    getStoreBySlug(slug).then((s) => {
+      setStore(s);
+      setStoreLoading(false);
+      if (s) trackEvent(s.id, 'store_view').catch(() => {});
+    });
   }, [slug]);
 
   // Persist cart to localStorage (keyed by slug)
@@ -117,6 +122,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       }
       return [...prev, { ...item, quantity: 1 }];
     });
+    if (store) trackEvent(store.id, 'cart_add', { id: item.productId, name: item.name }).catch(() => {});
     toast.success('Added to cart');
   }
 
@@ -139,15 +145,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     toast.success('Signed out');
   }
 
-  if (storeLoading) {
-    return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
-        <p className="text-[11px] uppercase tracking-widest text-[#737373]">Loading store...</p>
-      </div>
-    );
-  }
-
-  if (!store) {
+  if (!storeLoading && !store) {
     return (
       <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
         <div className="text-center">
@@ -158,7 +156,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (store.status !== 'approved') {
+  if (!storeLoading && store && store.status !== 'approved') {
     return (
       <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
         <div className="text-center">
@@ -178,14 +176,18 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           <header className="bg-white border-b border-[#E5E5E5] sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3">
               <Link href={`/store/${slug}`} className="flex items-center gap-2.5 min-w-0">
-                {store.logoUrl && (
+                {store?.logoUrl && (
                   <div className="relative w-7 h-7 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
                     <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
                   </div>
                 )}
-                <span className="text-[13px] font-bold tracking-tighter text-[#0A0A0A] truncate max-w-[120px] sm:max-w-xs">
-                  {store.name.toUpperCase()}
-                </span>
+                {store ? (
+                  <span className="text-[13px] font-bold tracking-tighter text-[#0A0A0A] truncate max-w-[120px] sm:max-w-xs">
+                    {store.name.toUpperCase()}
+                  </span>
+                ) : (
+                  <div className="h-4 w-24 bg-[#F0F0F0] animate-pulse" />
+                )}
               </Link>
 
               <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
@@ -312,6 +314,16 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
             </div>
           )}
         </div>
+
+        {/* Vendor WhatsApp widget — only rendered when the store has a number set */}
+        {store?.whatsappNumber && (
+          <WhatsAppWidget
+            phone={store.whatsappNumber}
+            name={store.name}
+            tagline="Chat with us on WhatsApp"
+            greeting={`👋 Hi! I have a question about ${store.name}.`}
+          />
+        )}
       </CartContext.Provider>
       </WishlistContext.Provider>
     </StoreContext.Provider>

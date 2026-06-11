@@ -78,6 +78,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ─── collection group: reviews (required for collectionGroup queries) ────
+    match /{path=**}/reviews/{reviewId} {
+      allow read: if true;
+    }
+
     // ─── stores + subcollections ──────────────────────────────────────────────
 
     match /stores/{storeId} {
@@ -144,6 +149,12 @@ service cloud.firestore {
                .hasOnly(['customerRating', 'updatedAt']));
 
         allow delete: if isAdmin();
+      }
+
+      // ── analytics (daily event counters) ────────────────────────────────────
+      match /analytics/{day} {
+        allow read: if isStoreVendor(storeId) || isAdmin();
+        allow write: if true; // unauthenticated visitors increment counters
       }
 
       // ── store customer roster (populated when an order is placed) ────────────

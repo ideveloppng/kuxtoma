@@ -24,7 +24,7 @@ import Image from 'next/image';
 type Mode = 'list' | 'new' | 'edit';
 
 const emptyForm = {
-  name: '', description: '', price: '', stock: '', category: '', sku: '',
+  name: '', description: '', price: '', stock: '', category: '', sku: '', videoUrl: '',
 };
 
 export default function VendorProductsPage() {
@@ -98,7 +98,15 @@ export default function VendorProductsPage() {
     setForm((p) => ({ ...p, [field]: value }));
   }
 
+  const STARTER_LIMIT = 20;
+  const isStarter     = !store?.plan || store.plan === 'starter';
+  const atLimit       = isStarter && products.length >= STARTER_LIMIT;
+
   function openNew() {
+    if (atLimit) {
+      toast.error(`Starter plan is limited to ${STARTER_LIMIT} products. Upgrade to add more.`);
+      return;
+    }
     setForm(emptyForm);
     setExistingUrls([]);
     setNewFiles([]);
@@ -115,6 +123,7 @@ export default function VendorProductsPage() {
       stock: String(product.stock),
       category: product.category ?? '',
       sku: product.sku ?? '',
+      videoUrl: product.videoUrl ?? '',
     });
     setExistingUrls(product.imageUrls);
     setNewFiles([]);
@@ -151,6 +160,7 @@ export default function VendorProductsPage() {
         imageUrls,
         category: form.category,
         sku: form.sku,
+        videoUrl: form.videoUrl.trim() || undefined,
         isActive: true,
       };
 
@@ -343,6 +353,14 @@ export default function VendorProductsPage() {
               </div>
               <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />
             </div>
+            <Input
+              label="Product Video (optional)"
+              type="url"
+              placeholder="https://www.tiktok.com/@user/video/... or YouTube, Instagram..."
+              hint="Paste a TikTok, YouTube, Instagram or any video link. Customers will see a Watch Video button on the product page."
+              value={form.videoUrl}
+              onChange={(e) => set('videoUrl', e.target.value)}
+            />
 
             {/* ── Image gallery manager ────────────────────────────────── */}
             <div className="flex flex-col gap-2">
@@ -451,12 +469,23 @@ export default function VendorProductsPage() {
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Products</h2>
         </div>
-        <Button onClick={openNew} disabled={store?.status !== 'approved'}>+ Add Product</Button>
+        <Button onClick={openNew} disabled={store?.status !== 'approved' || atLimit}>+ Add Product</Button>
       </div>
 
       {store?.status !== 'approved' && (
         <div className="border border-amber-400 bg-amber-50 px-5 py-3">
           <p className="text-sm text-amber-700">Your store must be approved before you can add products.</p>
+        </div>
+      )}
+
+      {atLimit && (
+        <div className="border border-amber-400 bg-amber-50 px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
+          <p className="text-sm text-amber-700">
+            You&apos;ve reached the <strong>20-product limit</strong> on the Starter plan.
+          </p>
+          <a href="/vendor/plan" className="text-[10px] font-bold uppercase tracking-widest text-amber-700 hover:text-amber-900 whitespace-nowrap">
+            Upgrade Plan →
+          </a>
         </div>
       )}
 

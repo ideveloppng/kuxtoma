@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import {
   getProduct, getProductsForStore,
   getProductReviews, createProductReview, hasCustomerReviewed,
-  getOrdersForCustomerInStore,
+  getOrdersForCustomerInStore, trackEvent,
 } from '../../../../../lib/firestore';
 import type { Product, ProductReview } from '../../../../../lib/types';
 import { useStore, useCart, useWishlist } from '../../layout';
@@ -15,6 +15,77 @@ import Image from 'next/image';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import StarRating from '../../../../../components/StarRating';
+
+// ─── Video helper ─────────────────────────────────────────────────────────────
+
+function getYouTubeId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
+    if (u.hostname.includes('youtube.com')) return u.searchParams.get('v');
+  } catch { /* ignore */ }
+  return null;
+}
+
+function getPlatformName(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace('www.', '');
+    if (host.includes('tiktok'))    return 'TikTok';
+    if (host.includes('instagram')) return 'Instagram';
+    if (host.includes('youtube') || host.includes('youtu.be')) return 'YouTube';
+    if (host.includes('twitter') || host.includes('x.com'))    return 'X / Twitter';
+    if (host.includes('facebook'))  return 'Facebook';
+    if (host.includes('vimeo'))     return 'Vimeo';
+    return 'Video';
+  } catch { return 'Video'; }
+}
+
+function ProductVideo({ url }: { url: string }) {
+  const youtubeId = getYouTubeId(url);
+  const platform  = getPlatformName(url);
+
+  if (youtubeId) {
+    return (
+      <div className="mb-8 border-t border-[#F0F0F0] pt-6">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Product Video</p>
+        <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+          <iframe
+            src={`https://www.youtube.com/embed/${youtubeId}`}
+            title="Product video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 w-full h-full border border-[#E5E5E5]"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-8 border-t border-[#F0F0F0] pt-6">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Product Video</p>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-3 border border-[#E5E5E5] bg-[#F9F9F9] hover:bg-[#F0F0F0] px-4 py-3.5 transition-colors group w-fit"
+      >
+        {/* Play icon */}
+        <span className="w-8 h-8 bg-black flex items-center justify-center flex-shrink-0 group-hover:bg-black/80 transition-colors">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+        </span>
+        <span className="text-sm font-bold text-[#0A0A0A]">Watch on {platform}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" className="ml-1">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </a>
+    </div>
+  );
+}
+
+// ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProductPage() {
   const params    = useParams();
@@ -34,9 +105,10 @@ export default function ProductPage() {
   const [added, setAdded]           = useState(false);
 
   // Reviews
-  const [reviews, setReviews]           = useState<ProductReview[]>([]);
-  const [canReview, setCanReview]       = useState(false);
+  const [reviews, setReviews]               = useState<ProductReview[]>([]);
+  const [canReview, setCanReview]           = useState(false);
   const [alreadyReviewed, setAlreadyReviewed] = useState(false);
+  const [reviewCheckDone, setReviewCheckDone] = useState(false);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewHover, setReviewHover]   = useState(0);
   const [reviewComment, setReviewComment] = useState('');
@@ -57,6 +129,7 @@ export default function ProductPage() {
       getProductReviews(store.id, productId),
     ]).then(([p, all, revs]) => {
       setProduct(p);
+      if (p) trackEvent(store.id, 'product_view', { id: p.id, name: p.name }).catch(() => {});
       setReviews(revs);
       if (p) {
         const others = all.filter((x) => x.id !== productId && x.isActive);
@@ -80,6 +153,7 @@ export default function ProductPage() {
       );
       setCanReview(hasPurchased);
       setAlreadyReviewed(reviewed);
+      setReviewCheckDone(true);
     });
   }, [user, store, product]);
 
@@ -287,6 +361,9 @@ export default function ProductPage() {
               </p>
             )}
 
+            {/* Product video */}
+            {product.videoUrl && <ProductVideo url={product.videoUrl} />}
+
             {/* Quantity + Add to Cart */}
             {inStock && (
               <div className="space-y-3 mb-6">
@@ -479,7 +556,15 @@ export default function ProductPage() {
             <div className="border border-[#E5E5E5] bg-white px-5 py-4 mb-6">
               <p className="text-sm text-[#737373]">
                 <Link href={`/store/${slug}/auth`} className="font-bold text-[#0A0A0A] hover:underline underline-offset-2">Sign in</Link>
-                {' '}to leave a review. Only customers who have purchased this product can review it.
+                {' '}to leave a review. Only customers who have received this product can review it.
+              </p>
+            </div>
+          )}
+
+          {user && reviewCheckDone && !canReview && !alreadyReviewed && (
+            <div className="border border-[#E5E5E5] bg-white px-5 py-4 mb-6">
+              <p className="text-sm text-[#737373]">
+                Reviews are available once your order has been delivered. Purchase this product and reviews will unlock after delivery.
               </p>
             </div>
           )}

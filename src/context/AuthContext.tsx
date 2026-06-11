@@ -8,6 +8,7 @@ import {
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   updateProfile,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from '../../config/firebase';
 import { getUser, setUser } from '../lib/firestore';
@@ -22,6 +23,7 @@ interface AuthContextValue {
   signUp: (email: string, password: string, displayName: string, role: UserRole, storeId?: string) => Promise<string>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -90,8 +92,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) await loadProfile(user);
   }
 
+  async function sendPasswordReset(email: string) {
+    await sendPasswordResetEmail(auth, email);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, profile, role: profile?.role ?? null, loading, signIn, signUp, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, role: profile?.role ?? null, loading, signIn, signUp, signOut, refreshProfile, sendPasswordReset }}>
       {children}
     </AuthContext.Provider>
   );

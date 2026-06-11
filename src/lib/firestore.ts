@@ -17,6 +17,7 @@ import {
   arrayUnion,
   arrayRemove,
   runTransaction,
+  increment,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import type { Store, Product, Order, UserProfile, OrderStatus, Category } from './types';
@@ -426,4 +427,81 @@ export async function rateOrder(
     customerRating: { score, comment, ratedAt: serverTimestamp() },
     updatedAt: serverTimestamp(),
   });
+}
+
+// ─── Analytics ────────────────────────────────────────────────────────────────
+
+export interface DailyAnalytics {
+  date: string;
+  storeViews: number;
+  productViews: Record<string, { count: number; name: string }>;
+  cartAdds:     Record<string, { count: number; name: string }>;
+}
+
+// In-memory dedup set — lives for the tab session, resets on refresh.
+// Key is only added after a successful write, so a failed write is retryable.
+const _trackedEvents = new Set<string>();
+
+export async function trackEvent(
+  storeId: string,
+  event: 'store_view' | 'product_view' | 'cart_add',
+  product?: { id: string; name: string }
+): Promise<void> {
+  if (typeof window === 'undefined') return;
+
+  // Deduplicate store_view and product_view — count each once per tab session
+  const dedupKey = event !== 'cart_add'
+    ? `${storeId}_${event}_${product?.id ?? ''}`
+    : null;
+  if (dedupKey && _trackedEvents.has(dedupKey)) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  const ref   = doc(db, 'stores', storeId, 'analytics', today);
+
+  if (event === 'store_view') {
+    await setDoc(ref, { date: today, storeViews: increment(1) }, { merge: true });
+  } else if (product) {
+    // updateDoc required for dot-notation nested paths
+    const ns = event === 'product_view' ? 'productViews' : 'cartAdds';
+    const updates: Record<string, unknown> = {
+      date: today,
+      [`${ns}.${product.id}.count`]: increment(1),
+      [`${ns}.${product.id}.name`]:  product.name,
+    };
+    try {
+      await updateDoc(ref, updates);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'not-found') {
+        const map = { [product.id]: { count: 1, name: product.name } };
+        await setDoc(ref, {
+          date: today,
+          storeViews:   0,
+          productViews: event === 'product_view' ? map : {},
+          cartAdds:     event === 'cart_add'     ? map : {},
+        });
+      } else {
+        console.error('[trackEvent]', event, code, err);
+        return; // don't mark as tracked — allow retry on next visit
+      }
+    }
+  }
+
+  // Mark as tracked only after a successful write
+  if (dedupKey) _trackedEvents.add(dedupKey);
+}
+
+export async function getAnalytics(storeId: string, days = 30): Promise<DailyAnalytics[]> {
+  const start = new Date();
+  start.setDate(start.getDate() - (days - 1));
+  const startStr = start.toISOString().split('T')[0];
+
+  const snap = await getDocs(
+    query(
+      collection(db, 'stores', storeId, 'analytics'),
+      where('date', '>=', startStr),
+      orderBy('date', 'asc')
+    )
+  );
+  return snap.docs.map((d) => d.data() as DailyAnalytics);
 }

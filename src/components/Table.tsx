@@ -25,7 +25,7 @@ export default function Table<T>({ columns, data, emptyMessage = 'No records fou
     : 'px-2 py-3 sm:px-4 sm:py-4';
 
   return (
-    <div className="border border-[#E5E5E5] bg-white overflow-x-auto -mx-4 sm:mx-0">
+    <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
       <table className="w-full">
         <thead>
           <tr className="border-b border-[#E5E5E5]">

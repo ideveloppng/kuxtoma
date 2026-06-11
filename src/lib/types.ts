@@ -111,6 +111,7 @@ export interface Product {
   imageUrls: string[];
   category?: string;
   sku?: string;
+  videoUrl?: string;
   isActive: boolean;
   avgRating?: number;
   reviewCount?: number;
