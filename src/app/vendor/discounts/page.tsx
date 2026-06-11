@@ -240,27 +240,31 @@ export default function VendorDiscountsPage() {
               const exhausted = c.maxUses !== undefined && c.usedCount >= c.maxUses;
               const effectivelyInactive = !c.isActive || expired || exhausted;
               return (
-                <div key={c.id} className="px-5 py-3.5 flex items-center gap-3 flex-wrap sm:flex-nowrap">
-                  <p className="font-mono font-bold text-sm text-[#0A0A0A] w-28 flex-shrink-0">{c.code}</p>
-                  <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <span className="text-sm text-[#0A0A0A]">{discountLabel(c)}</span>
-                    {c.minOrderAmount && (
-                      <span className="text-[11px] text-[#737373]">min {formatCurrency(c.minOrderAmount)}</span>
-                    )}
-                    <span className="text-[11px] text-[#737373]">
-                      {c.usedCount} / {c.maxUses !== undefined ? c.maxUses : '∞'} uses
-                    </span>
-                    {c.expiresAt && (
+                <div key={c.id} className="px-5 py-4 flex items-start justify-between gap-4">
+                  {/* Left: code + details */}
+                  <div className="min-w-0">
+                    <p className="font-mono font-bold text-sm text-[#0A0A0A] tracking-wider">{c.code}</p>
+                    <p className="text-sm text-[#0A0A0A] mt-0.5">{discountLabel(c)}</p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
+                      {c.minOrderAmount && (
+                        <span className="text-[11px] text-[#737373]">min {formatCurrency(c.minOrderAmount)}</span>
+                      )}
                       <span className="text-[11px] text-[#737373]">
-                        {expired ? 'expired' : `expires ${formatDate(c.expiresAt)}`}
+                        {c.usedCount} / {c.maxUses !== undefined ? c.maxUses : '∞'} uses
                       </span>
-                    )}
+                      {c.expiresAt && (
+                        <span className="text-[11px] text-[#737373]">
+                          {expired ? 'expired' : `expires ${formatDate(c.expiresAt)}`}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+
+                  {/* Right: status + delete */}
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
                     <button
                       onClick={() => toggleActive(c)}
                       disabled={!!togglingId || expired || exhausted}
-                      className="flex-shrink-0"
                     >
                       <Badge variant={effectivelyInactive ? 'neutral' : 'active'}>
                         {expired ? 'Expired' : exhausted ? 'Exhausted' : c.isActive ? 'Active' : 'Off'}
