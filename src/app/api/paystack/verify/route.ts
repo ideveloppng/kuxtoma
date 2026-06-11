@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { adminDb } from '../../../../../config/firebase-admin';
+import { getAdminDb } from '../../../../../config/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 export async function POST(req: NextRequest) {
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Fetch order to verify amount (prevents underpayment fraud)
-    const orderRef = adminDb.doc(`stores/${storeId}/orders/${orderId}`);
+    const orderRef = getAdminDb().doc(`stores/${storeId}/orders/${orderId}`);
     const orderSnap = await orderRef.get();
 
     if (!orderSnap.exists) {

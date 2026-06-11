@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { adminDb } from '../../../../../config/firebase-admin';
+import { getAdminDb } from '../../../../../config/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const PLATFORM_FEE = parseFloat(process.env.PAYSTACK_PLATFORM_FEE_PERCENT ?? '0');
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     const subaccountCode: string = data.data.subaccount_code;
 
     // Persist the subaccount code on the store document
-    await adminDb.doc(`stores/${storeId}`).update({
+    await getAdminDb().doc(`stores/${storeId}`).update({
       paystackSubaccountCode: subaccountCode,
       updatedAt: FieldValue.serverTimestamp(),
     });
