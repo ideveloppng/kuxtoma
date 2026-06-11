@@ -179,8 +179,8 @@ export default function CheckoutPage() {
       setSubmitting(false);
       return;
     }
-    if (!paystackKey) {
-      toast.error('Online payments are not configured yet. Please use bank transfer.');
+    if (!paystackKey || !/^pk_(test|live)_[A-Za-z0-9]{10,}$/.test(paystackKey)) {
+      toast.error('Online payments are not configured. Please use bank transfer or contact support.');
       setSubmitting(false);
       return;
     }
