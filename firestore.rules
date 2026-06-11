@@ -108,8 +108,12 @@ service cloud.firestore {
       // ── products ────────────────────────────────────────────────────────────
       match /products/{productId} {
         allow read: if true;
-        allow create, update, delete: if isStoreVendor(storeId);
+        allow create, delete: if isStoreVendor(storeId);
         allow write: if isAdmin();
+        allow update: if isStoreVendor(storeId)
+          // Customers can update only the rating aggregate fields (set by the review transaction)
+          || (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['avgRating', 'reviewCount', 'updatedAt']));
 
         // ── product reviews ────────────────────────────────────────────────
         match /reviews/{reviewId} {
