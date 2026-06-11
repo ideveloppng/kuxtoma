@@ -216,32 +216,34 @@ export default function CheckoutPage() {
           : {}),
         metadata: { orderId: orderId_, customerName, storeId: capturedStore.id },
 
-        callback: async (response) => {
-          try {
-            const res = await fetch('/api/paystack/verify', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ reference: response.reference, orderId: orderId_, storeId: capturedStore.id }),
-            });
-            if (!res.ok) {
-              const body = await res.json().catch(() => ({}));
-              toast.error(body.error ?? 'Payment verification failed. Contact support.');
+        callback: (response) => {
+          (async () => {
+            try {
+              const res = await fetch('/api/paystack/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reference: response.reference, orderId: orderId_, storeId: capturedStore.id }),
+              });
+              if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                toast.error(body.error ?? 'Payment verification failed. Contact support.');
+                setSubmitting(false);
+                return;
+              }
+              setOrderId(orderId_);
+              setConfirmedTotal(capturedOrderTotal);
+              setPaymentConfirmed(true);
+              clearCart();
+              setStep('confirm');
+              toast.success('Payment successful! Order confirmed.');
+              sendEmail('order_confirmation', { customerEmail, customerName, orderId: orderId_, storeName: capturedStore.name, storeSlug: capturedStore.slug, items: emailItems, subtotal: total, shippingFee, total: capturedOrderTotal, paymentMethod: 'online' });
+              sendEmail('vendor_new_order', { vendorEmail: capturedStore.vendorEmail, vendorName: capturedStore.name, storeName: capturedStore.name, orderId: orderId_, customerName, total: capturedOrderTotal, items: emailItems, paymentMethod: 'online' });
+            } catch {
+              toast.error('Payment verification failed. Contact support.');
+            } finally {
               setSubmitting(false);
-              return;
             }
-            setOrderId(orderId_);
-            setConfirmedTotal(capturedOrderTotal);
-            setPaymentConfirmed(true);
-            clearCart();
-            setStep('confirm');
-            toast.success('Payment successful! Order confirmed.');
-            sendEmail('order_confirmation', { customerEmail, customerName, orderId: orderId_, storeName: capturedStore.name, storeSlug: capturedStore.slug, items: emailItems, subtotal: total, shippingFee, total: capturedOrderTotal, paymentMethod: 'online' });
-            sendEmail('vendor_new_order', { vendorEmail: capturedStore.vendorEmail, vendorName: capturedStore.name, storeName: capturedStore.name, orderId: orderId_, customerName, total: capturedOrderTotal, items: emailItems, paymentMethod: 'online' });
-          } catch {
-            toast.error('Payment verification failed. Contact support.');
-          } finally {
-            setSubmitting(false);
-          }
+          })();
         },
 
         onClose: () => {
