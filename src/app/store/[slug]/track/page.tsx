@@ -1,0 +1,313 @@
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useStore } from '../layout';
+import { getOrder, formatCurrency, formatDate } from '../../../../lib/firestore';
+import type { Order } from '../../../../lib/types';
+import Badge, { orderStatusBadge } from '../../../../components/Badge';
+import { Input } from '../../../../components/Input';
+import Button from '../../../../components/Button';
+import Image from 'next/image';
+import Link from 'next/link';
+
+// ─── Status timeline ──────────────────────────────────────────────────────────
+
+const STATUS_STEPS = [
+  { key: 'pending_payment', label: 'Order Placed' },
+  { key: 'processing',      label: 'Processing' },
+  { key: 'shipped',         label: 'Shipped' },
+  { key: 'delivered',       label: 'Delivered' },
+];
+
+function StatusTimeline({ status }: { status: string }) {
+  if (status === 'cancelled') {
+    return (
+      <div className="border border-red-200 bg-red-50 px-4 py-3">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-red-600">Order Cancelled</p>
+      </div>
+    );
+  }
+
+  const currentIndex = STATUS_STEPS.findIndex((s) => s.key === status);
+  const activeIndex = currentIndex === -1 ? 0 : currentIndex;
+
+  return (
+    <div className="flex items-start gap-0">
+      {STATUS_STEPS.map((step, i) => {
+        const done    = i < activeIndex;
+        const current = i === activeIndex;
+        return (
+          <div key={step.key} className="flex-1 flex flex-col items-center gap-1.5">
+            {/* Connector + dot row */}
+            <div className="w-full flex items-center">
+              {/* Left connector */}
+              <div className={`flex-1 h-0.5 ${i === 0 ? 'invisible' : done || current ? 'bg-black' : 'bg-[#E5E5E5]'}`} />
+              {/* Dot */}
+              <div className={`w-3 h-3 rounded-full flex-shrink-0 border-2 ${
+                done    ? 'bg-black border-black' :
+                current ? 'bg-white border-black' :
+                          'bg-white border-[#E5E5E5]'
+              }`} />
+              {/* Right connector */}
+              <div className={`flex-1 h-0.5 ${i === STATUS_STEPS.length - 1 ? 'invisible' : done ? 'bg-black' : 'bg-[#E5E5E5]'}`} />
+            </div>
+            <p className={`text-[9px] font-bold uppercase tracking-wider text-center leading-tight ${
+              done || current ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
+            }`}>
+              {step.label}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Order detail ─────────────────────────────────────────────────────────────
+
+function OrderDetail({ order, slug }: { order: Order; slug: string }) {
+  const addressLines = [
+    order.shippingAddress.fullName,
+    order.shippingAddress.address,
+    order.shippingAddress.city && order.shippingAddress.state
+      ? `${order.shippingAddress.city}, ${order.shippingAddress.state}`
+      : order.shippingAddress.city || order.shippingAddress.state || null,
+    order.shippingAddress.phone,
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order</p>
+          <h2 className="text-lg font-bold tracking-tighter text-[#0A0A0A]">#{order.id.slice(0, 14)}</h2>
+          <p className="text-sm text-[#737373] mt-0.5">{formatDate(order.createdAt)}</p>
+        </div>
+        <Badge variant={orderStatusBadge(order.status)} className="flex-shrink-0">
+          {order.status.replace(/_/g, ' ')}
+        </Badge>
+      </div>
+
+      {/* Status timeline */}
+      <div className="border border-[#E5E5E5] bg-white px-4 py-5">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">Order Status</p>
+        <StatusTimeline status={order.status} />
+      </div>
+
+      {/* Pending payment notice */}
+      {order.status === 'pending_payment' && order.paymentMethod === 'bank_transfer' && (
+        <div className="border border-amber-300 bg-amber-50 px-4 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1">Payment Pending</p>
+          <p className="text-sm text-amber-800 leading-relaxed">
+            Please transfer {formatCurrency(order.total)} to the vendor&apos;s bank account.
+            Your order will be processed once payment is confirmed.
+          </p>
+        </div>
+      )}
+
+      {/* Items */}
+      <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
+        </div>
+        <div className="divide-y divide-[#E5E5E5]">
+          {order.items.map((item) => (
+            <div key={item.productId} className="px-4 sm:px-5 py-3 flex items-center gap-3">
+              {item.imageUrl ? (
+                <div className="relative w-11 h-11 border border-[#E5E5E5] flex-shrink-0">
+                  <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
+                </div>
+              ) : (
+                <div className="w-11 h-11 border border-[#E5E5E5] bg-[#F5F5F5] flex-shrink-0" />
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.productName}</p>
+                <p className="text-[11px] text-[#737373]">Qty {item.quantity} × {formatCurrency(item.price)}</p>
+              </div>
+              <p className="text-sm font-bold flex-shrink-0">{formatCurrency(item.price * item.quantity)}</p>
+            </div>
+          ))}
+          <div className="px-4 sm:px-5 py-3 space-y-1.5 bg-[#F9F9F9]">
+            <div className="flex justify-between text-[11px] text-[#737373]">
+              <span>Subtotal</span><span>{formatCurrency(order.subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-[11px] text-[#737373]">
+              <span>Delivery</span><span>{formatCurrency(order.shippingFee)}</span>
+            </div>
+            <div className="flex justify-between text-sm font-bold text-[#0A0A0A] pt-1 border-t border-[#E5E5E5]">
+              <span>Total</span><span>{formatCurrency(order.total)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Delivery address */}
+      <div className="border border-[#E5E5E5] bg-white">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Delivery Address</p>
+        </div>
+        <div className="px-4 sm:px-5 py-4 space-y-0.5">
+          {addressLines.map((line, i) => (
+            <p key={i} className="text-sm text-[#737373]">{line}</p>
+          ))}
+        </div>
+      </div>
+
+      {/* Payment */}
+      <div className="border border-[#E5E5E5] bg-white">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment</p>
+        </div>
+        <div className="px-4 sm:px-5 py-4 space-y-3">
+          <div className="flex justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Method</p>
+            <p className="text-sm text-[#0A0A0A]">
+              {order.paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online Payment'}
+            </p>
+          </div>
+          <div className="flex justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Status</p>
+            <Badge variant={orderStatusBadge(order.status)}>{order.status.replace(/_/g, ' ')}</Badge>
+          </div>
+          {order.receiptUrl && (
+            <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+              View Receipt
+            </a>
+          )}
+        </div>
+      </div>
+
+      <Link
+        href={`/store/${slug}`}
+        className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+      >
+        ← Continue Shopping
+      </Link>
+    </div>
+  );
+}
+
+// ─── Lookup form ──────────────────────────────────────────────────────────────
+
+function TrackForm({
+  initialOrderId,
+  onFound,
+}: {
+  initialOrderId: string;
+  onFound: (order: Order) => void;
+}) {
+  const { store } = useStore();
+  const [orderId, setOrderId] = useState(initialOrderId);
+  const [email,   setEmail]   = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error,   setError]   = useState('');
+
+  // Auto-lookup when orderId is pre-filled from URL and store is ready
+  useEffect(() => {
+    if (initialOrderId && store && !loading) {
+      // Don't auto-submit — we still need the email for verification
+    }
+  }, [initialOrderId, store]);
+
+  async function handleLookup(e: React.FormEvent) {
+    e.preventDefault();
+    if (!store) return;
+    if (!orderId.trim() || !email.trim()) { setError('Please enter both your Order ID and email.'); return; }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const order = await getOrder(store.id, orderId.trim());
+      if (!order) { setError('Order not found. Please check the Order ID and try again.'); return; }
+      if (order.customerEmail.toLowerCase() !== email.trim().toLowerCase()) {
+        setError('The email address does not match the order. Please check and try again.');
+        return;
+      }
+      onFound(order);
+    } catch {
+      setError('Could not look up order. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleLookup} className="border border-[#E5E5E5] bg-white">
+      <div className="px-6 py-5 border-b border-[#E5E5E5]">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Track Your Order</p>
+      </div>
+      <div className="px-6 py-5 space-y-4">
+        <p className="text-sm text-[#737373]">
+          Enter the Order ID from your confirmation email and the email address you used at checkout.
+        </p>
+        <Input
+          label="Order ID" required
+          placeholder="e.g. GvgtZvEXQndo..."
+          value={orderId}
+          onChange={(e) => setOrderId(e.target.value)}
+        />
+        <Input
+          label="Email Address" required type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        {error && <p className="text-[11px] text-red-600">{error}</p>}
+      </div>
+      <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <Button type="submit" loading={loading} className="w-full justify-center">
+          Track Order
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+function TrackPageInner() {
+  const params       = useParams();
+  const slug         = params.slug as string;
+  const searchParams = useSearchParams();
+  const initialOrderId = searchParams.get('orderId') ?? '';
+
+  const [foundOrder, setFoundOrder] = useState<Order | null>(null);
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order Tracking</p>
+        <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Track Your Order</h1>
+      </div>
+
+      {!foundOrder ? (
+        <TrackForm
+          initialOrderId={initialOrderId}
+          onFound={setFoundOrder}
+        />
+      ) : (
+        <>
+          <button
+            onClick={() => setFoundOrder(null)}
+            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
+          >
+            ← Track Another Order
+          </button>
+          <OrderDetail order={foundOrder} slug={slug} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function TrackPage() {
+  return (
+    <Suspense>
+      <TrackPageInner />
+    </Suspense>
+  );
+}

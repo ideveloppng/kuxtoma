@@ -121,7 +121,8 @@ service cloud.firestore {
         allow read: if
           (isSignedIn() && resource.data.customerId == request.auth.uid)
           || isStoreVendor(storeId)
-          || isAdmin();
+          || isAdmin()
+          || (!isSignedIn() && resource.data.customerId.matches('guest_.*'));
 
         allow create: if
           // Signed-in users creating their own order

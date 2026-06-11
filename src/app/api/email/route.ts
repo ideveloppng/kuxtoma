@@ -121,7 +121,7 @@ function orderConfirmationHtml(d: {
     </table>
     ${bankSection}
     ${divider}
-    ${btn('Track Your Order', `${BASE_URL}/store/${d.storeSlug}/account?tab=orders`)}
+    ${btn('Track Your Order', `${BASE_URL}/store/${d.storeSlug}/track?orderId=${d.orderId}`)}
   `);
 }
 
