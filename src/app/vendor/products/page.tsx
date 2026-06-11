@@ -24,7 +24,7 @@ import Image from 'next/image';
 type Mode = 'list' | 'new' | 'edit';
 
 const emptyForm = {
-  name: '', description: '', price: '', stock: '', category: '', sku: '', videoUrl: '',
+  name: '', description: '', price: '', stock: '', category: '', sku: '', videoUrl: '', isFeatured: false,
 };
 
 interface OptionDraft { name: string; values: string; }
@@ -154,6 +154,7 @@ export default function VendorProductsPage() {
       category: product.category ?? '',
       sku: product.sku ?? '',
       videoUrl: product.videoUrl ?? '',
+      isFeatured: product.isFeatured ?? false,
     });
     setExistingUrls(product.imageUrls);
     setNewFiles([]);
@@ -217,7 +218,7 @@ export default function VendorProductsPage() {
             id,
             options: combo,
             stock: variantStock[id] ?? 0,
-            price: priceOverride ? parseFloat(priceOverride) : undefined,
+            ...(priceOverride ? { price: parseFloat(priceOverride) } : {}),
           };
         });
         stockValue = variantsSaved.reduce((s, v) => s + v.stock, 0);
@@ -236,6 +237,7 @@ export default function VendorProductsPage() {
         sku: form.sku,
         videoUrl: form.videoUrl.trim() || undefined,
         isActive: true,
+        isFeatured: form.isFeatured,
         variantOptions: variantOptionsSaved,
         variants: variantsSaved,
       };
@@ -436,6 +438,18 @@ export default function VendorProductsPage() {
               </div>
               <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />
             </div>
+            <label className="flex items-center gap-3 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                checked={form.isFeatured}
+                onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))}
+                className="w-4 h-4 accent-black"
+              />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                Feature this product on the storefront
+              </span>
+            </label>
+
             <Input
               label="Product Video (optional)"
               type="url"

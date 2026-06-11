@@ -21,6 +21,21 @@ export interface UserProfile {
 
 export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 
+export interface StoreSection {
+  id: string;
+  title: string;
+  type: 'new_arrivals' | 'featured' | 'category';
+  category?: string;
+  limit: number;
+}
+
+export interface PromoBanner {
+  id: string;
+  url: string;
+  shape: 'rectangular' | 'square';
+  link?: string;
+}
+
 export interface DeliveryZone {
   id: string;
   name: string;       // e.g. "Lagos", "South West", "Rest of Nigeria"
@@ -60,6 +75,19 @@ export interface Store {
   deliveryZones?: DeliveryZone[];
   defaultDeliveryFee?: number;
   freeDeliveryAbove?: number;
+  // Storefront sections & social
+  sections?: StoreSection[];
+  socialLinks?: {
+    instagram?: string;
+    tiktok?: string;
+    facebook?: string;
+    twitter?: string;
+    youtube?: string;
+  };
+  // Storefront promotions
+  announcementText?: string;
+  announcementColor?: 'black' | 'red' | 'green' | 'amber' | 'blue';
+  promoBanners?: PromoBanner[];
   // Subscription plan
   plan?: string;
   planStatus?: 'active' | 'overdue' | 'cancelled';
@@ -129,6 +157,7 @@ export interface Product {
   isActive: boolean;
   avgRating?: number;
   reviewCount?: number;
+  isFeatured?: boolean;
   variantOptions?: ProductVariantOption[];
   variants?: ProductVariant[];
   createdAt: Timestamp;
