@@ -224,14 +224,18 @@ export async function createOrder(data: Omit<Order, 'id' | 'createdAt' | 'update
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  await upsertStoreCustomer(data.storeId, data.customerId, {
-    uid: data.customerId,
-    displayName: data.customerName,
-    email: data.customerEmail,
-    phone: data.shippingAddress.phone,
-    address: [data.shippingAddress.address, data.shippingAddress.city, data.shippingAddress.state]
-      .filter(Boolean).join(', '),
-  });
+  try {
+    await upsertStoreCustomer(data.storeId, data.customerId, {
+      uid: data.customerId,
+      displayName: data.customerName,
+      email: data.customerEmail,
+      phone: data.shippingAddress.phone,
+      address: [data.shippingAddress.address, data.shippingAddress.city, data.shippingAddress.state]
+        .filter(Boolean).join(', '),
+    });
+  } catch {
+    // Non-fatal: order already persisted; customer profile update is best-effort
+  }
   return ref.id;
 }
 

@@ -150,8 +150,11 @@ service cloud.firestore {
         // Customer needs read on their own entry so upsertStoreCustomer can
         // check existence before writing (to guard createdAt on first write).
         allow read: if isStoreVendor(storeId) || isAdmin()
-          || (isSignedIn() && request.auth.uid == customerId);
-        allow create, update: if isSignedIn() && request.auth.uid == customerId;
+          || (isSignedIn() && request.auth.uid == customerId)
+          || (!isSignedIn() && customerId.matches('guest_.*'));
+        allow create, update: if
+          (isSignedIn() && request.auth.uid == customerId)
+          || (!isSignedIn() && customerId.matches('guest_.*'));
         allow delete: if isAdmin();
       }
     }
