@@ -129,14 +129,24 @@ export default function AdminSettingsPage() {
             )}
           </div>
 
-          <div className="border-t border-[#E5E5E5] pt-4">
-            <div className="flex items-center gap-3 opacity-40 cursor-not-allowed select-none">
-              <input type="checkbox" disabled className="w-4 h-4" />
+          <div className="border-t border-[#E5E5E5] pt-4 space-y-3">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.paystackEnabled ?? false}
+                onChange={(e) => set('paystackEnabled', e.target.checked)}
+                className="w-4 h-4 accent-black"
+              />
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">Online Payment (Paystack / Stripe)</p>
-                <p className="text-[11px] text-[#737373]">Coming soon — automated subscription billing.</p>
+                <p className="text-sm font-bold text-[#0A0A0A]">Online Payment (Paystack)</p>
+                <p className="text-[11px] text-[#737373]">Vendors pay via card or bank account. Plans activate instantly after payment.</p>
               </div>
-            </div>
+            </label>
+            {config.paystackEnabled && !process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && (
+              <p className="ml-7 text-[11px] text-amber-600">
+                NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY is not set in your environment — Paystack will not appear to vendors until it is configured.
+              </p>
+            )}
           </div>
         </div>
 

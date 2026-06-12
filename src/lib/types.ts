@@ -111,6 +111,7 @@ export interface PlatformPaymentConfig {
   bankAccountNumber: string;
   bankAccountName: string;
   supportWhatsapp?: string;
+  paystackEnabled?: boolean;
 }
 
 export interface SubscriptionRequest {
