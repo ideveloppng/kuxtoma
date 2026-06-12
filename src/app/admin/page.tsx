@@ -34,9 +34,7 @@ export default function AdminDashboard() {
     .filter((r) => r.status === 'approved')
     .reduce((acc, r) => acc + parseAmount(r.amount), 0);
 
-  const recentPlanPayments = subscriptions
-    .filter((r) => r.status === 'approved')
-    .slice(0, 8);
+  const recentPlanPayments = subscriptions.slice(0, 8); // all statuses, sorted by date desc
 
   const stats = [
     { label: 'Total Vendors',     value: loading ? '—' : stores.length },

@@ -15,6 +15,20 @@ import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { sendEmail } from '../../../../../lib/sendEmail';
 
+// Paystack inline popup global type
+declare global {
+  interface Window {
+    PaystackPop: {
+      setup: (config: {
+        key: string; email: string; amount: number; currency: string; ref: string;
+        metadata?: Record<string, unknown>;
+        callback: (response: { reference: string }) => void;
+        onClose: () => void;
+      }) => { openIframe: () => void };
+    };
+  }
+}
+
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   function copy() {
@@ -44,13 +58,14 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-// Matches the 4 plan definitions
-const PLAN_META: Record<string, { name: string; price: string; period: string }> = {
-  starter:    { name: 'Starter',    price: 'Free',    period: 'forever' },
-  growth:     { name: 'Growth',     price: '₦8,999',  period: '/ month' },
-  premium:    { name: 'Premium',    price: '₦15,999', period: '/ month' },
-  enterprise: { name: 'Enterprise', price: 'Custom',  period: 'contact us' },
+const PLAN_META: Record<string, { name: string; price: string; period: string; amountNGN: number }> = {
+  starter:    { name: 'Starter',    price: 'Free',    period: 'forever',     amountNGN: 0 },
+  growth:     { name: 'Growth',     price: '₦8,999',  period: '/ month',     amountNGN: 8999 },
+  premium:    { name: 'Premium',    price: '₦15,999', period: '/ month',     amountNGN: 15999 },
+  enterprise: { name: 'Enterprise', price: 'Custom',  period: 'contact us',  amountNGN: 0 },
 };
+
+type PaymentMethod = 'paystack' | 'bank_transfer';
 
 export default function VendorUpgradePage() {
   const params   = useParams();
@@ -62,13 +77,22 @@ export default function VendorUpgradePage() {
   const [config, setConfig]   = useState<PlatformPaymentConfig | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const [proofFile, setProofFile]   = useState<File | null>(null);
+  // Payment method tab
+  const [method, setMethod] = useState<PaymentMethod>('paystack');
+
+  // Bank transfer state
+  const [proofFile, setProofFile]       = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted]   = useState(false);
+  const [submitting, setSubmitting]     = useState(false);
+  const [submitted, setSubmitted]       = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Paystack script
+  const paystackLoaded = useRef(false);
+
   const plan = PLAN_META[planId];
+  const paystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
+  const paystackAvailable = !!paystackKey && /^pk_(test|live)_[A-Za-z0-9]{10,}$/.test(paystackKey) && plan?.amountNGN > 0;
 
   useEffect(() => {
     if (!user) return;
@@ -82,6 +106,23 @@ export default function VendorUpgradePage() {
     });
   }, [user]);
 
+  // Load Paystack inline script
+  useEffect(() => {
+    if (!paystackAvailable || paystackLoaded.current || document.querySelector('script[src*="paystack"]')) {
+      paystackLoaded.current = true;
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://js.paystack.co/v1/inline.js';
+    script.onload = () => { paystackLoaded.current = true; };
+    document.head.appendChild(script);
+  }, [paystackAvailable]);
+
+  // Default to bank transfer if Paystack is not available
+  useEffect(() => {
+    if (!paystackAvailable) setMethod('bank_transfer');
+  }, [paystackAvailable]);
+
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
     setProofFile(file);
@@ -89,14 +130,87 @@ export default function VendorUpgradePage() {
     setProofPreview(file ? URL.createObjectURL(file) : null);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  // ── Paystack checkout ───────────────────────────────────────────────────────
+  function handlePaystack() {
+    if (!store || !user || !plan) return;
+
+    if (!window.PaystackPop) {
+      toast.error('Payment provider is still loading. Please wait a moment and try again.');
+      return;
+    }
+    if (!paystackKey) {
+      toast.error('Online payments are not configured.');
+      return;
+    }
+
+    const reference = `plan-${store.slug}-${planId}-${Date.now()}`;
+
+    setSubmitting(true);
+    try {
+      window.PaystackPop.setup({
+        key:      paystackKey,
+        email:    store.vendorEmail,
+        amount:   plan.amountNGN * 100, // kobo
+        currency: 'NGN',
+        ref:      reference,
+        metadata: { storeId: store.id, vendorId: user.uid, planId },
+
+        callback: (response) => {
+          (async () => {
+            try {
+              const res = await fetch('/api/paystack/verify-plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  reference: response.reference,
+                  storeId:   store.id,
+                  vendorId:  user.uid,
+                  planId,
+                }),
+              });
+
+              if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                toast.error(body.error ?? 'Payment verification failed. Contact support.');
+                setSubmitting(false);
+                return;
+              }
+
+              setSubmitted(true);
+              toast.success('Payment successful! Your plan is now active.');
+              sendEmail('admin_plan_upgrade', {
+                storeName:     store.name,
+                vendorEmail:   store.vendorEmail,
+                currentPlan:   store.plan ?? 'starter',
+                requestedPlan: planId,
+                amount:        plan.price,
+              });
+            } catch {
+              toast.error('Payment verification failed. Contact support.');
+              setSubmitting(false);
+            }
+          })();
+        },
+
+        onClose: () => {
+          toast('Payment cancelled.', { icon: '⚠️' });
+          setSubmitting(false);
+        },
+      }).openIframe();
+    } catch {
+      toast.error('Failed to open payment. Please try again.');
+      setSubmitting(false);
+    }
+  }
+
+  // ── Bank transfer submit ────────────────────────────────────────────────────
+  async function handleBankSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!store || !user || !config) return;
     if (!proofFile) { toast.error('Please upload payment proof'); return; }
 
     setSubmitting(true);
     try {
-      // Upload proof
       const storageRef = ref(storage, `subscriptionProofs/${store.id}/${Date.now()}-${proofFile.name}`);
       await uploadBytes(storageRef, proofFile);
       const proofUrl = await getDownloadURL(storageRef);
@@ -116,11 +230,11 @@ export default function VendorUpgradePage() {
 
       setSubmitted(true);
       sendEmail('admin_plan_upgrade', {
-        storeName: store.name,
-        vendorEmail: store.vendorEmail,
-        currentPlan: store.plan ?? 'starter',
+        storeName:     store.name,
+        vendorEmail:   store.vendorEmail,
+        currentPlan:   store.plan ?? 'starter',
         requestedPlan: planId,
-        amount: plan?.price ?? '',
+        amount:        plan?.price ?? '',
       });
     } catch {
       toast.error('Failed to submit. Please try again.');
@@ -143,6 +257,7 @@ export default function VendorUpgradePage() {
   }
 
   if (submitted) {
+    const isPaysack = method === 'paystack';
     return (
       <div className="max-w-lg space-y-6">
         <div className="border border-[#E5E5E5] bg-white px-8 py-10 text-center space-y-4">
@@ -152,10 +267,13 @@ export default function VendorUpgradePage() {
             </svg>
           </div>
           <div>
-            <p className="text-lg font-bold tracking-tight text-[#0A0A0A]">Request Submitted</p>
+            <p className="text-lg font-bold tracking-tight text-[#0A0A0A]">
+              {isPaysack ? 'Plan Activated' : 'Request Submitted'}
+            </p>
             <p className="text-sm text-[#737373] mt-1 leading-relaxed">
-              Your upgrade request to the <strong>{plan.name}</strong> plan is under review.
-              We will activate your plan within 24 hours of confirming payment.
+              {isPaysack
+                ? `Your ${plan.name} plan is now active. Enjoy your new features!`
+                : `Your upgrade request to the ${plan.name} plan is under review. We will activate your plan within 24 hours of confirming payment.`}
             </p>
           </div>
           <Link
@@ -169,7 +287,7 @@ export default function VendorUpgradePage() {
     );
   }
 
-  const noBankConfig = !config?.bankTransferEnabled || !config.bankName || !config.bankAccountNumber;
+  const hasBankConfig = config?.bankTransferEnabled && config.bankName && config.bankAccountNumber;
 
   return (
     <div className="space-y-6 max-w-lg">
@@ -196,17 +314,70 @@ export default function VendorUpgradePage() {
         </div>
       </div>
 
-      {/* Payment method */}
-      {noBankConfig ? (
+      {/* Payment method tabs — only show if both options exist */}
+      {paystackAvailable && hasBankConfig && (
+        <div className="flex border border-[#E5E5E5] bg-white">
+          {(['paystack', 'bank_transfer'] as PaymentMethod[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMethod(m)}
+              className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                method === m
+                  ? 'bg-black text-white'
+                  : 'text-[#737373] hover:text-[#0A0A0A]'
+              }`}
+            >
+              {m === 'paystack' ? 'Pay with Card' : 'Bank Transfer'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* No payment configured */}
+      {!paystackAvailable && !hasBankConfig && (
         <div className="border border-amber-400 bg-amber-50 px-5 py-4">
           <p className="text-sm font-bold text-amber-700 mb-1">Payment not yet configured</p>
           <p className="text-[11px] text-amber-700">
             The platform admin hasn&apos;t set up payment methods yet. Please contact support to proceed.
           </p>
         </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Bank transfer details */}
+      )}
+
+      {/* Paystack */}
+      {method === 'paystack' && paystackAvailable && (
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-6 py-5 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Online Payment</p>
+            <p className="text-[11px] text-[#737373] mt-0.5">
+              Pay securely with your debit card, credit card, or bank account via Paystack.
+              Your plan activates instantly after payment.
+            </p>
+          </div>
+          <div className="px-6 py-6 space-y-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-[#737373]">{plan.name} Plan</span>
+              <span className="font-bold text-[#0A0A0A]">{plan.price} / month</span>
+            </div>
+            <button
+              type="button"
+              onClick={handlePaystack}
+              disabled={submitting}
+              className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {submitting && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+              {submitting ? 'Processing...' : `Pay ${plan.price}`}
+            </button>
+            <p className="text-[10px] text-center text-[#AAAAAA]">
+              Secured by Paystack · Your plan activates immediately
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Bank transfer */}
+      {method === 'bank_transfer' && hasBankConfig && (
+        <form onSubmit={handleBankSubmit} className="space-y-5">
           <div className="border border-[#E5E5E5] bg-white">
             <div className="px-6 py-4 border-b border-[#E5E5E5]">
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Bank Transfer</p>
@@ -214,11 +385,11 @@ export default function VendorUpgradePage() {
             </div>
             <div className="px-6 py-5 space-y-3">
               {[
-                { label: 'Bank',           value: config!.bankName,          copy: false },
-                { label: 'Account Number', value: config!.bankAccountNumber, copy: true  },
-                { label: 'Account Name',   value: config!.bankAccountName,   copy: false },
-                { label: 'Amount',         value: plan.price,                copy: false },
-                { label: 'Reference',      value: `${store?.slug}-${planId}`, copy: true },
+                { label: 'Bank',           value: config!.bankName,           copy: false },
+                { label: 'Account Number', value: config!.bankAccountNumber,  copy: true  },
+                { label: 'Account Name',   value: config!.bankAccountName,    copy: false },
+                { label: 'Amount',         value: plan.price,                 copy: false },
+                { label: 'Reference',      value: `${store?.slug}-${planId}`, copy: true  },
               ].map(({ label, value, copy }) => (
                 <div key={label} className="flex items-center justify-between gap-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 w-32">{label}</p>
@@ -231,7 +402,6 @@ export default function VendorUpgradePage() {
             </div>
           </div>
 
-          {/* Proof upload */}
           <div className="border border-[#E5E5E5] bg-white">
             <div className="px-6 py-4 border-b border-[#E5E5E5]">
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Proof</p>
@@ -244,13 +414,7 @@ export default function VendorUpgradePage() {
                   <img src={proofPreview} alt="Proof preview" className="w-full h-full object-cover" />
                 </div>
               )}
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileChange}
-              />
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -261,9 +425,7 @@ export default function VendorUpgradePage() {
                 </svg>
                 {proofFile ? 'Change File' : 'Upload Receipt'}
               </button>
-              {proofFile && (
-                <p className="text-[11px] text-[#737373]">{proofFile.name}</p>
-              )}
+              {proofFile && <p className="text-[11px] text-[#737373]">{proofFile.name}</p>}
             </div>
           </div>
 

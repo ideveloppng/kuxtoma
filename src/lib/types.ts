@@ -122,8 +122,9 @@ export interface SubscriptionRequest {
   currentPlan: string;
   requestedPlan: string;
   amount: string;
-  paymentMethod: 'bank_transfer';
+  paymentMethod: 'bank_transfer' | 'paystack';
   proofUrl?: string;
+  paymentReference?: string;
   status: 'pending' | 'approved' | 'rejected';
   notes?: string;
   createdAt: Timestamp;
