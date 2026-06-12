@@ -576,19 +576,28 @@ export default function StorefrontPage() {
 
       {/* ── Shop CTA ──────────────────────────────────────────────────── */}
       {!loading && products.length > 0 && (
-        <div className={`${CONTAINER} py-10`}>
-          <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-8">
-            <p className="text-sm text-[#737373]">
-              {products.length} product{products.length !== 1 ? 's' : ''} available
-            </p>
+        <section className="bg-[#0A0A0A] mt-10">
+          <div className={`${CONTAINER} py-16 sm:py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8`}>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-3">
+                {products.length} product{products.length !== 1 ? 's' : ''} available
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tighter text-white leading-none">
+                Browse the full<br className="hidden sm:block" /> collection
+              </h2>
+            </div>
             <Link
               href={`/store/${slug}/shop`}
-              className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+              className="group flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors flex-shrink-0"
             >
-              Shop All Products →
+              Shop All Products
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                className="group-hover:translate-x-1 transition-transform">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
             </Link>
           </div>
-        </div>
+        </section>
       )}
 
       {/* ── Footer ────────────────────────────────────────────────────── */}

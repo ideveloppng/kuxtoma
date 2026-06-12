@@ -154,6 +154,37 @@ export default function AdminSettingsPage() {
           <Button type="submit" loading={saving}>Save Settings</Button>
         </div>
       </form>
+
+      {/* ── Social links ─────────────────────────────────────────────────────── */}
+      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
+        <div className="px-6 py-5 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Homepage Social Links</p>
+          <p className="text-[11px] text-[#737373] mt-1">
+            Icons appear in the footer of the main Kuxtoma landing page. Leave blank to hide.
+          </p>
+        </div>
+        <div className="px-6 py-5 space-y-4">
+          {([
+            ['socialInstagram', 'Instagram', 'https://instagram.com/yourhandle'],
+            ['socialTiktok',    'TikTok',    'https://tiktok.com/@yourhandle'],
+            ['socialTwitter',   'X / Twitter','https://x.com/yourhandle'],
+            ['socialFacebook',  'Facebook',  'https://facebook.com/yourpage'],
+            ['socialYoutube',   'YouTube',   'https://youtube.com/@yourchannel'],
+            ['socialLinkedin',  'LinkedIn',  'https://linkedin.com/company/yourcompany'],
+          ] as [keyof PlatformPaymentConfig, string, string][]).map(([field, label, placeholder]) => (
+            <Input
+              key={field}
+              label={label}
+              placeholder={placeholder}
+              value={(config[field] as string) ?? ''}
+              onChange={(e) => set(field, e.target.value)}
+            />
+          ))}
+        </div>
+        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+          <Button type="submit" loading={saving}>Save Social Links</Button>
+        </div>
+      </form>
     </div>
   );
 }

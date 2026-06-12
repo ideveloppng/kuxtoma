@@ -12,9 +12,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Payment not configured' }, { status: 503 });
   }
 
-  let reference: string, storeId: string, vendorId: string, planId: string;
+  let reference: string, storeId: string, vendorId: string, planId: string, promoCode: string | undefined;
   try {
-    ({ reference, storeId, vendorId, planId } = await req.json());
+    ({ reference, storeId, vendorId, planId, promoCode } = await req.json());
   } catch {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
@@ -23,8 +23,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
-  const expectedAmount = PLAN_AMOUNTS[planId];
-  if (expectedAmount === undefined) {
+  const baseAmount = PLAN_AMOUNTS[planId];
+  if (baseAmount === undefined) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
   }
 
@@ -45,48 +45,85 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Payment not confirmed by Paystack.' }, { status: 402 });
   }
 
-  const paidKobo     = paystackData.data!.amount;
-  const expectedKobo = expectedAmount * 100;
-
-  if (paidKobo < expectedKobo) {
-    console.error(`[paystack/verify-plan] Underpayment: expected ${expectedKobo}, got ${paidKobo}`);
-    return NextResponse.json({ error: 'Payment amount does not match plan price.' }, { status: 402 });
-  }
+  const paidKobo = paystackData.data!.amount;
 
   try {
     const db = getAdminDb();
-    const storeRef = db.doc(`stores/${storeId}`);
-    const storeSnap = await storeRef.get();
 
+    // ── Resolve promo discount server-side ────────────────────────────────────
+    let discountedAmount = baseAmount;
+    let promoSnap: FirebaseFirestore.QueryDocumentSnapshot | null = null;
+
+    if (promoCode) {
+      const code = promoCode.toUpperCase().trim();
+      const promoQuery = await db.collection('planPromos')
+        .where('code', '==', code)
+        .where('isActive', '==', true)
+        .limit(1)
+        .get();
+
+      if (!promoQuery.empty) {
+        const promoDoc = promoQuery.docs[0];
+        const promo = promoDoc.data();
+        const now = new Date();
+        const expired = promo.expiresAt && promo.expiresAt.toDate() < now;
+        const exhausted = promo.maxUses !== undefined && promo.usedCount >= promo.maxUses;
+        const wrongPlan = promo.applicablePlans?.length > 0 && !promo.applicablePlans.includes(planId);
+
+        if (!expired && !exhausted && !wrongPlan) {
+          promoSnap = promoDoc;
+          if (promo.type === 'percentage') {
+            discountedAmount = Math.max(0, baseAmount * (1 - promo.value / 100));
+          } else {
+            discountedAmount = Math.max(0, baseAmount - promo.value);
+          }
+        }
+      }
+    }
+
+    // Allow up to 1% tolerance for floating-point kobo rounding
+    const expectedKobo = Math.round(discountedAmount * 100);
+    const tolerance    = Math.ceil(expectedKobo * 0.01);
+    if (paidKobo < expectedKobo - tolerance) {
+      console.error(`[paystack/verify-plan] Underpayment: expected ${expectedKobo}, got ${paidKobo}`);
+      return NextResponse.json({ error: 'Payment amount does not match plan price.' }, { status: 402 });
+    }
+
+    const storeRef  = db.doc(`stores/${storeId}`);
+    const storeSnap = await storeRef.get();
     if (!storeSnap.exists) {
       return NextResponse.json({ error: 'Store not found' }, { status: 404 });
     }
 
-    const store = storeSnap.data()!;
-    const amountLabel = `₦${expectedAmount.toLocaleString('en-NG')}`;
+    const store       = storeSnap.data()!;
+    const amountLabel = `₦${Math.round(discountedAmount).toLocaleString('en-NG')}`;
 
-    // Create an auto-approved subscription request so it appears on admin dashboard
     await db.collection('subscriptionRequests').add({
       storeId,
-      storeName:      store.name,
-      vendorEmail:    store.vendorEmail,
+      storeName:        store.name,
+      vendorEmail:      store.vendorEmail,
       vendorId,
-      currentPlan:    store.plan ?? 'starter',
-      requestedPlan:  planId,
-      amount:         amountLabel,
-      paymentMethod:  'paystack',
+      currentPlan:      store.plan ?? 'starter',
+      requestedPlan:    planId,
+      amount:           amountLabel,
+      paymentMethod:    'paystack',
       paymentReference: reference,
-      status:         'approved',
-      createdAt:      FieldValue.serverTimestamp(),
-      updatedAt:      FieldValue.serverTimestamp(),
+      promoCode:        promoSnap ? promoSnap.data().code : null,
+      status:           'approved',
+      createdAt:        FieldValue.serverTimestamp(),
+      updatedAt:        FieldValue.serverTimestamp(),
     });
 
-    // Activate the plan immediately
     await storeRef.update({
       plan:       planId,
       planStatus: 'active',
       updatedAt:  FieldValue.serverTimestamp(),
     });
+
+    // Increment promo usage after everything else succeeds
+    if (promoSnap) {
+      await promoSnap.ref.update({ usedCount: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

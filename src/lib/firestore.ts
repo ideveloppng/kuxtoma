@@ -408,7 +408,7 @@ export async function removeFromWishlist(storeId: string, customerId: string, pr
 
 // ─── Platform config (pricing plans) ─────────────────────────────────────────
 
-import type { PlanDefinition, PlatformPaymentConfig, SubscriptionRequest, ProductReview, ReturnRequest } from './types';
+import type { PlanDefinition, PlatformPaymentConfig, SubscriptionRequest, ProductReview, ReturnRequest, PlanPromo } from './types';
 
 export async function getPlatformPlans(): Promise<PlanDefinition[] | null> {
   const snap = await getDoc(doc(db, 'platformConfig', 'plans'));
@@ -578,6 +578,51 @@ export async function updateReturnRequest(
     ...data,
     updatedAt: serverTimestamp(),
   });
+}
+
+// ─── Plan promo codes ─────────────────────────────────────────────────────────
+
+export async function getPlanPromos(): Promise<PlanPromo[]> {
+  const snap = await getDocs(query(collection(db, 'planPromos'), orderBy('createdAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as PlanPromo));
+}
+
+export async function createPlanPromo(
+  data: Omit<PlanPromo, 'id' | 'usedCount' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'planPromos'), {
+    ...data,
+    code: data.code.toUpperCase().trim(),
+    usedCount: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updatePlanPromo(id: string, data: Partial<Omit<PlanPromo, 'id' | 'createdAt'>>): Promise<void> {
+  await updateDoc(doc(db, 'planPromos', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function deletePlanPromo(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'planPromos', id));
+}
+
+export async function validatePlanPromo(code: string, planId: string): Promise<PlanPromo | null> {
+  const snap = await getDocs(
+    query(collection(db, 'planPromos'), where('code', '==', code.toUpperCase().trim()), where('isActive', '==', true), limit(1))
+  );
+  if (snap.empty) return null;
+  const promo = { id: snap.docs[0].id, ...snap.docs[0].data() } as PlanPromo;
+  if (promo.maxUses !== undefined && promo.usedCount >= promo.maxUses) return null;
+  if (promo.expiresAt && promo.expiresAt.toDate() < new Date()) return null;
+  if (promo.applicablePlans.length > 0 && !promo.applicablePlans.includes(planId)) return null;
+  return promo;
+}
+
+export function applyPromoDiscount(originalNGN: number, promo: PlanPromo): number {
+  if (promo.type === 'percentage') return Math.max(0, originalNGN * (1 - promo.value / 100));
+  return Math.max(0, originalNGN - promo.value);
 }
 
 // ─── Analytics ────────────────────────────────────────────────────────────────

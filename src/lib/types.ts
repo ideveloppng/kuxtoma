@@ -112,6 +112,28 @@ export interface PlatformPaymentConfig {
   bankAccountName: string;
   supportWhatsapp?: string;
   paystackEnabled?: boolean;
+  // Homepage footer social links (set by admin)
+  socialInstagram?: string;
+  socialTwitter?: string;
+  socialFacebook?: string;
+  socialTiktok?: string;
+  socialYoutube?: string;
+  socialLinkedin?: string;
+}
+
+export interface PlanPromo {
+  id: string;
+  code: string;
+  description?: string;
+  type: 'percentage' | 'fixed';
+  value: number;              // percent (0–100) or NGN amount
+  applicablePlans: string[];  // empty array = all plans
+  maxUses?: number;           // undefined = unlimited
+  usedCount: number;
+  expiresAt?: Timestamp;
+  isActive: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
 }
 
 export interface SubscriptionRequest {

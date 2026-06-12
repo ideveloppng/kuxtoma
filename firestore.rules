@@ -78,6 +78,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ─── planPromos ───────────────────────────────────────────────────────────
+
+    match /planPromos/{promoId} {
+      // Signed-in vendors need to read active promos to validate codes client-side
+      allow read: if isAdmin() || isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
     // ─── returnRequests ───────────────────────────────────────────────────────
 
     match /returnRequests/{requestId} {

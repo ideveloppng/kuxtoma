@@ -7,8 +7,10 @@ import {
   getStoreByVendorId,
   getPlatformPaymentConfig,
   createSubscriptionRequest,
+  validatePlanPromo,
+  applyPromoDiscount,
 } from '../../../../../lib/firestore';
-import type { Store, PlatformPaymentConfig } from '../../../../../lib/types';
+import type { Store, PlatformPaymentConfig, PlanPromo } from '../../../../../lib/types';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
@@ -87,6 +89,11 @@ export default function VendorUpgradePage() {
   const [submitted, setSubmitted]       = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Promo code
+  const [promoInput,     setPromoInput]     = useState('');
+  const [promoApplying,  setPromoApplying]  = useState(false);
+  const [appliedPromo,   setAppliedPromo]   = useState<PlanPromo | null>(null);
+
   // Paystack script
   const paystackLoaded = useRef(false);
 
@@ -130,6 +137,26 @@ export default function VendorUpgradePage() {
     setProofPreview(file ? URL.createObjectURL(file) : null);
   }
 
+  const finalAmountNGN = appliedPromo && plan
+    ? applyPromoDiscount(plan.amountNGN, appliedPromo)
+    : plan?.amountNGN ?? 0;
+
+  async function handleApplyPromo() {
+    const code = promoInput.trim();
+    if (!code) { toast.error('Enter a promo code'); return; }
+    setPromoApplying(true);
+    try {
+      const promo = await validatePlanPromo(code, planId);
+      if (!promo) { toast.error('Invalid, expired, or inapplicable promo code'); return; }
+      setAppliedPromo(promo);
+      toast.success(`Promo applied: ${promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`}`);
+    } catch {
+      toast.error('Failed to validate code. Please try again.');
+    } finally {
+      setPromoApplying(false);
+    }
+  }
+
   // ── Paystack checkout ───────────────────────────────────────────────────────
   function handlePaystack() {
     if (!store || !user || !plan) return;
@@ -150,7 +177,7 @@ export default function VendorUpgradePage() {
       window.PaystackPop.setup({
         key:      paystackKey,
         email:    store.vendorEmail,
-        amount:   plan.amountNGN * 100, // kobo
+        amount:   Math.round(finalAmountNGN * 100), // kobo — discounted if promo applied
         currency: 'NGN',
         ref:      reference,
         metadata: { storeId: store.id, vendorId: user.uid, planId },
@@ -162,9 +189,10 @@ export default function VendorUpgradePage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  reference: response.reference,
-                  storeId:   store.id,
-                  vendorId:  user.uid,
+                  reference:   response.reference,
+                  storeId:     store.id,
+                  vendorId:    user.uid,
+                  promoCode:   appliedPromo?.code,
                   planId,
                 }),
               });
@@ -355,10 +383,56 @@ export default function VendorUpgradePage() {
             </p>
           </div>
           <div className="px-6 py-6 space-y-4">
+            {/* Price row */}
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#737373]">{plan.name} Plan</span>
-              <span className="font-bold text-[#0A0A0A]">{plan.price} / month</span>
+              <div className="text-right">
+                {appliedPromo && finalAmountNGN < plan.amountNGN ? (
+                  <div>
+                    <span className="line-through text-[#AAAAAA] mr-2">{plan.price}</span>
+                    <span className="font-bold text-[#0A0A0A]">₦{finalAmountNGN.toLocaleString('en-NG')}</span>
+                  </div>
+                ) : (
+                  <span className="font-bold text-[#0A0A0A]">{plan.price} / month</span>
+                )}
+              </div>
             </div>
+
+            {/* Promo code */}
+            {!appliedPromo ? (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Promo code (optional)"
+                  className="flex-1 border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  disabled={promoApplying || !promoInput.trim()}
+                  className="px-4 py-2.5 border border-[#E5E5E5] text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {promoApplying ? '...' : 'Apply'}
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between bg-green-50 border border-green-200 px-4 py-2.5">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-green-700">{appliedPromo.code}</p>
+                  {appliedPromo.description && <p className="text-[11px] text-green-600">{appliedPromo.description}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setAppliedPromo(null); setPromoInput(''); }}
+                  className="text-[10px] font-bold uppercase tracking-widest text-green-700 hover:text-red-600 transition-colors"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={handlePaystack}
@@ -366,7 +440,7 @@ export default function VendorUpgradePage() {
               className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {submitting && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-              {submitting ? 'Processing...' : `Pay ${plan.price}`}
+              {submitting ? 'Processing...' : `Pay ₦${finalAmountNGN.toLocaleString('en-NG')}`}
             </button>
             <p className="text-[10px] text-center text-[#AAAAAA]">
               Secured by Paystack · Your plan activates immediately
