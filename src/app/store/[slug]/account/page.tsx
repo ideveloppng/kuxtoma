@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../../../context/AuthContext';
-import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder } from '../../../../lib/firestore';
+import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder, createReturnRequest } from '../../../../lib/firestore';
 import { useStore, useCart, useWishlist } from '../layout';
 import type { Order, UserProfile, Product } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
@@ -118,13 +118,75 @@ function OverviewTab({ orders, storeId, onTabChange }: { orders: Order[]; storeI
 
 // ─── Orders tab ────────────────────────────────────────────────────────────────
 
-function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
+function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
+  orders: Order[];
+  storeId: string;
+  vendorEmail: string;
+  storeName: string;
+}) {
   const [selected, setSelected]   = useState<Order | null>(null);
   const [ratingScore, setRatingScore] = useState(0);
   const [ratingHover, setRatingHover] = useState(0);
   const [ratingComment, setRatingComment] = useState('');
   const [submittingRating, setSubmittingRating] = useState(false);
   const [localRatings, setLocalRatings] = useState<Record<string, { score: number; comment?: string }>>({});
+
+  // Return request state — reset whenever selected order changes
+  const [returnReason,    setReturnReason]    = useState('');
+  const [returnWhatsapp,  setReturnWhatsapp]  = useState('');
+  const [returnSubmitting, setReturnSubmitting] = useState(false);
+  const [returnSubmitted, setReturnSubmitted]   = useState(false);
+  const [returnedOrderIds, setReturnedOrderIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setReturnReason('');
+    setReturnWhatsapp('');
+    setReturnSubmitting(false);
+    setReturnSubmitted(!!selected?.returnRequestedAt || (selected ? returnedOrderIds.has(selected.id) : false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.id]);
+
+  async function submitReturn() {
+    if (!selected) return;
+    if (!returnReason.trim()) { toast.error('Please describe the reason for your return'); return; }
+    setReturnSubmitting(true);
+    try {
+      await createReturnRequest({
+        storeId:          selected.storeId,
+        orderId:          selected.id,
+        storeName,
+        vendorEmail,
+        customerName:     selected.customerName,
+        customerEmail:    selected.customerEmail,
+        customerWhatsapp: returnWhatsapp.trim() || undefined,
+        reason:           returnReason.trim(),
+      });
+      setReturnSubmitted(true);
+      setReturnedOrderIds((prev) => { const s = new Set(prev); s.add(selected.id); return s; });
+      toast.success('Return request submitted. The vendor will be in touch.');
+      fetch('/api/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'vendor_return_request',
+          data: {
+            vendorName:       storeName,
+            storeName,
+            vendorEmail,
+            orderId:          selected.id,
+            customerName:     selected.customerName,
+            customerEmail:    selected.customerEmail,
+            customerWhatsapp: returnWhatsapp.trim() || undefined,
+            reason:           returnReason.trim(),
+          },
+        }),
+      }).catch(() => {});
+    } catch {
+      toast.error('Failed to submit. Please try again.');
+    } finally {
+      setReturnSubmitting(false);
+    }
+  }
 
   async function submitOrderRating(order: Order) {
     if (ratingScore === 0) return;
@@ -298,6 +360,57 @@ function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
             </div>
           </div>
         )}
+
+        {/* Return / Refund */}
+        {selected.status === 'delivered' && (
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Return / Refund</p>
+            </div>
+            {returnSubmitted ? (
+              <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
+                <div className="w-7 h-7 bg-black flex items-center justify-center flex-shrink-0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#0A0A0A]">Return Request Submitted</p>
+                  <p className="text-[11px] text-[#737373] mt-0.5">The vendor has been notified and will contact you shortly.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="px-4 sm:px-5 py-5 space-y-3">
+                <p className="text-sm text-[#737373]">Not satisfied? Describe the issue and we&apos;ll notify the vendor to arrange a return or refund.</p>
+                <textarea
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                  placeholder="e.g. wrong item received, damaged, not as described..."
+                  rows={3}
+                  className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+                />
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional — so vendor can reach you directly)</span></p>
+                  <input
+                    type="tel"
+                    value={returnWhatsapp}
+                    onChange={(e) => setReturnWhatsapp(e.target.value.replace(/[^\d+\s()-]/g, ''))}
+                    placeholder="e.g. +2348012345678"
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black"
+                  />
+                </div>
+                <button
+                  onClick={submitReturn}
+                  disabled={!returnReason.trim() || returnSubmitting}
+                  className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  {returnSubmitting && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                  Request Return
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -322,6 +435,12 @@ function OrdersTab({ orders, storeId }: { orders: Order[]; storeId: string }) {
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#0A0A0A]">#{o.id.slice(0, 12)}</p>
             <p className="text-[11px] text-[#737373] mt-0.5">{formatDate(o.createdAt)} · {o.items.length} item{o.items.length !== 1 ? 's' : ''}</p>
+            {o.status === 'delivered' && !o.returnRequestedAt && !returnedOrderIds.has(o.id) && (
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mt-0.5">Request return →</p>
+            )}
+            {(o.returnRequestedAt || returnedOrderIds.has(o.id)) && (
+              <p className="text-[10px] font-bold uppercase tracking-widest text-green-700 mt-0.5">Return requested</p>
+            )}
           </div>
           <div className="flex items-center gap-4 flex-shrink-0">
             <p className="text-sm font-bold hidden sm:block">{formatCurrency(o.total)}</p>
@@ -920,7 +1039,12 @@ export default function CustomerAccountPage() {
         <OverviewTab orders={orders} storeId={slug} onTabChange={setActiveTab} />
       )}
       {activeTab === 'orders' && (
-        <OrdersTab orders={orders} storeId={slug} />
+        <OrdersTab
+          orders={orders}
+          storeId={slug}
+          vendorEmail={store?.vendorEmail ?? ''}
+          storeName={store?.name ?? ''}
+        />
       )}
       {activeTab === 'wishlist' && (
         <WishlistTab storeId={store?.id ?? ''} slug={slug} />

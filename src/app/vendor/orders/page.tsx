@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, getOrdersForStore, updateOrderStatus, decrementProductStock } from '../../../lib/firestore';
+import { getStoreByVendorId, getOrdersForStore, updateOrderStatus, getProduct } from '../../../lib/firestore';
 
 const LOW_STOCK_THRESHOLD = 3;
 import type { Store, Order, OrderStatus } from '../../../lib/types';
@@ -65,22 +65,27 @@ function VendorOrdersContent() {
           total: order.total,
         });
       }
-      // Decrement stock and alert vendor on low stock when order enters processing
+      // Check current stock for low-stock alerts when order enters processing.
+      // Stock was already decremented atomically at checkout — do NOT decrement again.
       if (status === 'processing' && order) {
         order.items.forEach((item) => {
-          decrementProductStock(store!.id, item.productId, item.quantity, item.variantId)
-            .then(({ oldStock, newStock }) => {
-              if (oldStock > LOW_STOCK_THRESHOLD && newStock > 0 && newStock <= LOW_STOCK_THRESHOLD) {
+          getProduct(store!.id, item.productId)
+            .then((product) => {
+              if (!product) return;
+              const currentStock = item.variantId && product.variants?.length
+                ? (product.variants.find((v) => v.id === item.variantId)?.stock ?? product.stock)
+                : product.stock;
+              if (currentStock > 0 && currentStock <= LOW_STOCK_THRESHOLD) {
                 sendEmail('vendor_low_stock', {
                   vendorEmail: store!.vendorEmail,
                   vendorName: store!.name,
                   storeName: store!.name,
                   productName: item.productName + (item.variantLabel ? ` (${item.variantLabel})` : ''),
-                  stock: newStock,
+                  stock: currentStock,
                 });
               }
             })
-            .catch(() => {}); // non-fatal — order already updated
+            .catch(() => {});
         });
       }
     } catch {

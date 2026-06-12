@@ -301,6 +301,29 @@ function vendorPlanRejectedHtml(d: { vendorName: string; planName: string; store
   `);
 }
 
+function vendorReturnRequestHtml(d: {
+  vendorName: string; storeName: string; orderId: string;
+  customerName: string; customerEmail: string; customerWhatsapp?: string; reason: string;
+}) {
+  const contactRows: [string, string][] = [
+    ['Order ID', `#${d.orderId.slice(0, 12)}`],
+    ['Customer', d.customerName],
+    ['Email',    d.customerEmail],
+  ];
+  if (d.customerWhatsapp) contactRows.push(['WhatsApp', d.customerWhatsapp]);
+  return layout('Return Request Received', `
+    ${heading('Return Request')}
+    ${para(`Hi ${d.vendorName}, a customer has requested a return for an order in <strong>${d.storeName}</strong>.`)}
+    ${table(contactRows)}
+    <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#737373;margin:0 0 8px;">Reason for Return</p>
+    <div style="background:#F5F5F5;border-left:3px solid #0A0A0A;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#737373;line-height:1.6;">${d.reason}</div>
+    ${para('Please reach out to the customer to arrange the return or issue a refund.', true)}
+    ${d.customerWhatsapp ? `<p style="font-size:13px;margin:8px 0 16px;"><a href="https://wa.me/${d.customerWhatsapp.replace(/\D/g, '')}" style="color:#0A0A0A;font-weight:700;">Chat on WhatsApp →</a></p>` : ''}
+    ${divider}
+    ${btn('View Return Request', `${BASE_URL}/vendor/returns`)}
+  `);
+}
+
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
@@ -388,6 +411,13 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: data.vendorEmail as string,
         subject: `Update on your plan upgrade request`,
         html: vendorPlanRejectedHtml(data as Parameters<typeof vendorPlanRejectedHtml>[0]),
+      });
+
+    case 'vendor_return_request':
+      return resend.emails.send({
+        from: FROM, to: data.vendorEmail as string,
+        subject: `Return Request — Order #${String(data.orderId).slice(0, 12)} in ${data.storeName}`,
+        html: vendorReturnRequestHtml(data as Parameters<typeof vendorReturnRequestHtml>[0]),
       });
 
     default:

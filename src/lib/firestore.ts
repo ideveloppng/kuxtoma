@@ -240,6 +240,79 @@ export async function createOrder(data: Omit<Order, 'id' | 'createdAt' | 'update
   return ref.id;
 }
 
+// Atomic order creation: checks stock, decrements it, and creates the order all in
+// one Firestore transaction. If any item is out of stock the whole thing aborts and
+// the error message names the specific product. Use this instead of createOrder for
+// all customer-facing checkouts.
+export async function createOrderAtomic(
+  data: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const productRefs = data.items.map((item) =>
+    doc(db, 'stores', data.storeId, 'products', item.productId)
+  );
+  const orderRef = doc(collection(db, 'stores', data.storeId, 'orders'));
+
+  await runTransaction(db, async (tx) => {
+    const snaps = await Promise.all(productRefs.map((r) => tx.get(r)));
+
+    for (let i = 0; i < data.items.length; i++) {
+      const item = data.items[i];
+      const snap = snaps[i];
+      if (!snap.exists()) throw new Error(`"${item.productName}" is no longer available`);
+      const p = snap.data() as Product;
+
+      if (item.variantId && p.variants?.length) {
+        const variant = p.variants.find((v) => v.id === item.variantId);
+        if (!variant || variant.stock < item.quantity) {
+          throw new Error(`"${item.productName}"${item.variantLabel ? ` (${item.variantLabel})` : ''} is out of stock`);
+        }
+      } else {
+        if (p.stock < item.quantity) {
+          throw new Error(`"${item.productName}" is out of stock`);
+        }
+      }
+    }
+
+    tx.set(orderRef, {
+      ...clean(data),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    for (let i = 0; i < data.items.length; i++) {
+      const item = data.items[i];
+      const p = snaps[i].data() as Product;
+      const ref = productRefs[i];
+
+      if (item.variantId && p.variants?.length) {
+        const updated = p.variants.map((v) =>
+          v.id === item.variantId ? { ...v, stock: v.stock - item.quantity } : v
+        );
+        tx.update(ref, {
+          variants: updated,
+          stock: updated.reduce((s, v) => s + v.stock, 0),
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        tx.update(ref, { stock: p.stock - item.quantity, updatedAt: serverTimestamp() });
+      }
+    }
+  });
+
+  try {
+    await upsertStoreCustomer(data.storeId, data.customerId, {
+      uid: data.customerId,
+      displayName: data.customerName,
+      email: data.customerEmail,
+      phone: data.shippingAddress.phone,
+      address: [data.shippingAddress.address, data.shippingAddress.city, data.shippingAddress.state]
+        .filter(Boolean).join(', '),
+    });
+  } catch {}
+
+  return orderRef.id;
+}
+
 export async function updateOrderStatus(storeId: string, orderId: string, status: OrderStatus, extra?: Record<string, unknown>) {
   await updateDoc(doc(db, 'stores', storeId, 'orders', orderId), { status, ...extra, updatedAt: serverTimestamp() });
 }
@@ -251,25 +324,30 @@ export async function decrementProductStock(
   variantId?: string,
 ): Promise<{ oldStock: number; newStock: number }> {
   const ref = doc(db, 'stores', storeId, 'products', productId);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return { oldStock: 0, newStock: 0 };
-  const p = snap.data() as Product;
+  let result = { oldStock: 0, newStock: 0 };
 
-  if (variantId && p.variants?.length) {
-    const oldStock = p.variants.find((v) => v.id === variantId)?.stock ?? 0;
-    const updated = p.variants.map((v) =>
-      v.id === variantId ? { ...v, stock: Math.max(0, v.stock - qty) } : v
-    );
-    const totalStock = updated.reduce((s, v) => s + v.stock, 0);
-    const newStock = updated.find((v) => v.id === variantId)?.stock ?? 0;
-    await updateDoc(ref, { variants: updated, stock: totalStock, updatedAt: serverTimestamp() });
-    return { oldStock, newStock };
-  }
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists()) return;
+    const p = snap.data() as Product;
 
-  const oldStock = p.stock;
-  const newStock = Math.max(0, p.stock - qty);
-  await updateDoc(ref, { stock: newStock, updatedAt: serverTimestamp() });
-  return { oldStock, newStock };
+    if (variantId && p.variants?.length) {
+      const oldStock = p.variants.find((v) => v.id === variantId)?.stock ?? 0;
+      const updated = p.variants.map((v) =>
+        v.id === variantId ? { ...v, stock: Math.max(0, v.stock - qty) } : v
+      );
+      const newStock = updated.find((v) => v.id === variantId)?.stock ?? 0;
+      tx.update(ref, { variants: updated, stock: updated.reduce((s, v) => s + v.stock, 0), updatedAt: serverTimestamp() });
+      result = { oldStock, newStock };
+    } else {
+      const oldStock = p.stock;
+      const newStock = Math.max(0, oldStock - qty);
+      tx.update(ref, { stock: newStock, updatedAt: serverTimestamp() });
+      result = { oldStock, newStock };
+    }
+  });
+
+  return result;
 }
 
 export function formatCurrency(amount: number): string {
@@ -330,7 +408,7 @@ export async function removeFromWishlist(storeId: string, customerId: string, pr
 
 // ─── Platform config (pricing plans) ─────────────────────────────────────────
 
-import type { PlanDefinition, PlatformPaymentConfig, SubscriptionRequest, ProductReview } from './types';
+import type { PlanDefinition, PlatformPaymentConfig, SubscriptionRequest, ProductReview, ReturnRequest } from './types';
 
 export async function getPlatformPlans(): Promise<PlanDefinition[] | null> {
   const snap = await getDoc(doc(db, 'platformConfig', 'plans'));
@@ -453,6 +531,51 @@ export async function rateOrder(
 ): Promise<void> {
   await updateDoc(doc(db, 'stores', storeId, 'orders', orderId), {
     customerRating: { score, comment, ratedAt: serverTimestamp() },
+    updatedAt: serverTimestamp(),
+  });
+}
+
+// ─── Return requests ──────────────────────────────────────────────────────────
+
+export async function createReturnRequest(data: {
+  storeId: string;
+  orderId: string;
+  storeName: string;
+  vendorEmail: string;
+  customerName: string;
+  customerEmail: string;
+  customerWhatsapp?: string;
+  reason: string;
+}): Promise<void> {
+  await addDoc(collection(db, 'returnRequests'), {
+    ...data,
+    status: 'open',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  await updateDoc(doc(db, 'stores', data.storeId, 'orders', data.orderId), {
+    returnRequestedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function getReturnRequestsForStore(storeId: string): Promise<ReturnRequest[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'returnRequests'),
+      where('storeId', '==', storeId),
+      orderBy('createdAt', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ReturnRequest));
+}
+
+export async function updateReturnRequest(
+  requestId: string,
+  data: { status?: 'open' | 'resolved'; notes?: string }
+) {
+  await updateDoc(doc(db, 'returnRequests', requestId), {
+    ...data,
     updatedAt: serverTimestamp(),
   });
 }

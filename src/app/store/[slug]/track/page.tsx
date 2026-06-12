@@ -3,8 +3,9 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useStore } from '../layout';
-import { getOrder, formatCurrency, formatDate } from '../../../../lib/firestore';
+import { getOrder, formatCurrency, formatDate, createReturnRequest } from '../../../../lib/firestore';
 import type { Order } from '../../../../lib/types';
+import toast from 'react-hot-toast';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
@@ -66,7 +67,65 @@ function StatusTimeline({ status }: { status: string }) {
 
 // ─── Order detail ─────────────────────────────────────────────────────────────
 
-function OrderDetail({ order, slug }: { order: Order; slug: string }) {
+function OrderDetail({
+  order,
+  slug,
+  customerEmail,
+  storeId,
+  vendorEmail,
+  storeName,
+}: {
+  order: Order;
+  slug: string;
+  customerEmail: string;
+  storeId: string;
+  vendorEmail: string;
+  storeName: string;
+}) {
+  const [returnReason,     setReturnReason]     = useState('');
+  const [returnWhatsapp,   setReturnWhatsapp]   = useState('');
+  const [returnSubmitting, setReturnSubmitting] = useState(false);
+  const [returnSubmitted,  setReturnSubmitted]  = useState(!!order.returnRequestedAt);
+
+  async function submitReturn() {
+    if (!returnReason.trim()) { toast.error('Please describe your reason for the return'); return; }
+    setReturnSubmitting(true);
+    try {
+      await createReturnRequest({
+        storeId,
+        orderId:          order.id,
+        storeName,
+        vendorEmail,
+        customerName:     order.customerName,
+        customerEmail:    order.customerEmail,
+        customerWhatsapp: returnWhatsapp.trim() || undefined,
+        reason:           returnReason.trim(),
+      });
+      setReturnSubmitted(true);
+      toast.success('Return request submitted. The vendor will be in touch.');
+      fetch('/api/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'vendor_return_request',
+          data: {
+            vendorName:       storeName,
+            storeName,
+            vendorEmail,
+            orderId:          order.id,
+            customerName:     order.customerName,
+            customerEmail:    order.customerEmail,
+            customerWhatsapp: returnWhatsapp.trim() || undefined,
+            reason:           returnReason.trim(),
+          },
+        }),
+      }).catch(() => {});
+    } catch {
+      toast.error('Failed to submit. Please try again.');
+    } finally {
+      setReturnSubmitting(false);
+    }
+  }
   const addressLines = [
     order.shippingAddress.fullName,
     order.shippingAddress.address,
@@ -180,6 +239,57 @@ function OrderDetail({ order, slug }: { order: Order; slug: string }) {
         </div>
       </div>
 
+      {/* Return request */}
+      {order.status === 'delivered' && (
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Return / Refund</p>
+          </div>
+          {returnSubmitted ? (
+            <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
+              <div className="w-7 h-7 bg-black flex items-center justify-center flex-shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0A0A0A]">Return Request Submitted</p>
+                <p className="text-[11px] text-[#737373] mt-0.5">The vendor has been notified and will contact you shortly.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="px-4 sm:px-5 py-5 space-y-4">
+              <p className="text-sm text-[#737373]">Not satisfied with your order? Describe the issue and we&apos;ll notify the vendor to arrange a return or refund.</p>
+              <textarea
+                value={returnReason}
+                onChange={(e) => setReturnReason(e.target.value)}
+                placeholder="Describe the reason for your return (e.g. wrong item, damaged, not as described)..."
+                rows={3}
+                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+              />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional — so vendor can reach you directly)</span></p>
+                <input
+                  type="tel"
+                  value={returnWhatsapp}
+                  onChange={(e) => setReturnWhatsapp(e.target.value.replace(/[^\d+\s()-]/g, ''))}
+                  placeholder="e.g. +2348012345678"
+                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black"
+                />
+              </div>
+              <button
+                onClick={submitReturn}
+                disabled={!returnReason.trim() || returnSubmitting}
+                className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {returnSubmitting && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                Request Return
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <Link
         href={`/store/${slug}`}
         className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
@@ -197,7 +307,7 @@ function TrackForm({
   onFound,
 }: {
   initialOrderId: string;
-  onFound: (order: Order) => void;
+  onFound: (order: Order, email: string) => void;
 }) {
   const { store } = useStore();
   const [orderId, setOrderId] = useState(initialOrderId);
@@ -227,7 +337,7 @@ function TrackForm({
         setError('The email address does not match the order. Please check and try again.');
         return;
       }
-      onFound(order);
+      onFound(order, email.trim());
     } catch {
       setError('Could not look up order. Please try again.');
     } finally {
@@ -274,8 +384,10 @@ function TrackPageInner() {
   const slug         = params.slug as string;
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get('orderId') ?? '';
+  const { store } = useStore();
 
   const [foundOrder, setFoundOrder] = useState<Order | null>(null);
+  const [foundEmail, setFoundEmail] = useState('');
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 space-y-6">
@@ -287,17 +399,24 @@ function TrackPageInner() {
       {!foundOrder ? (
         <TrackForm
           initialOrderId={initialOrderId}
-          onFound={setFoundOrder}
+          onFound={(order, email) => { setFoundOrder(order); setFoundEmail(email); }}
         />
       ) : (
         <>
           <button
-            onClick={() => setFoundOrder(null)}
+            onClick={() => { setFoundOrder(null); setFoundEmail(''); }}
             className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
           >
             ← Track Another Order
           </button>
-          <OrderDetail order={foundOrder} slug={slug} />
+          <OrderDetail
+            order={foundOrder}
+            slug={slug}
+            customerEmail={foundEmail}
+            storeId={store?.id ?? ''}
+            vendorEmail={store?.vendorEmail ?? ''}
+            storeName={store?.name ?? ''}
+          />
         </>
       )}
     </div>

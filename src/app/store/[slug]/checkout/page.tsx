@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
-import { createOrder, getUser, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
+import { createOrderAtomic, getUser, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
 import { sendEmail } from '../../../../lib/sendEmail';
 import type { ShippingAddress, PaymentMethod, DeliveryZone } from '../../../../lib/types';
 import { Input } from '../../../../components/Input';
@@ -69,6 +69,7 @@ export default function CheckoutPage() {
   } | null>(null);
   const [applyingCode, setApplyingCode] = useState(false);
   const paystackScriptLoaded = useRef(false);
+  const orderInProgress = useRef(false); // sync guard — prevents double-submit even before React re-renders
 
   // Load Paystack inline script once
   useEffect(() => {
@@ -146,16 +147,18 @@ export default function CheckoutPage() {
   }
 
   async function handlePlaceOrder() {
+    if (orderInProgress.current) return; // catch rapid double-clicks before React re-renders
     if (!user && !guestEmail.trim()) { toast.error('Please enter your email address'); return; }
     if (items.length === 0) { toast.error('Your cart is empty'); return; }
     if (!store) return;
+    orderInProgress.current = true;
     setSubmitting(true);
 
     const customerEmail = user ? user.email! : guestEmail.trim();
     const customerName  = user
       ? (profile?.displayName ?? user.displayName ?? 'Customer')
       : (shippingAddress.fullName || 'Guest');
-    const customerId = user ? user.uid : `guest_${Date.now()}`;
+    const customerId = user ? user.uid : `guest_${crypto.randomUUID()}`;
     const emailItems  = items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price }));
 
     // ── Bank transfer ────────────────────────────────────────────────────────
@@ -167,7 +170,7 @@ export default function CheckoutPage() {
           await uploadBytes(r, receiptFile);
           receiptUrl = await getDownloadURL(r);
         }
-        const id = await createOrder({
+        const id = await createOrderAtomic({
           storeId: store.id, customerId, customerEmail, customerName,
           items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
           subtotal: total, shippingFee, total: orderTotal,
@@ -186,9 +189,10 @@ export default function CheckoutPage() {
         toast.success('Order placed successfully!');
         sendEmail('order_confirmation', { customerEmail, customerName, orderId: id, storeName: store.name, storeSlug: store.slug, items: emailItems, subtotal: total, shippingFee, total: orderTotal, paymentMethod, bankName: store.bankName, bankAccount: store.bankAccountNumber, bankAccountName: store.bankAccountName });
         sendEmail('vendor_new_order', { vendorEmail: store.vendorEmail, vendorName: store.name, storeName: store.name, orderId: id, customerName, total: orderTotal, items: emailItems, paymentMethod });
-      } catch {
-        toast.error('Failed to place order');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to place order');
       } finally {
+        orderInProgress.current = false;
         setSubmitting(false);
       }
       return;
@@ -199,18 +203,20 @@ export default function CheckoutPage() {
 
     if (!window.PaystackPop) {
       toast.error('Payment provider is still loading. Please wait a moment and try again.');
+      orderInProgress.current = false;
       setSubmitting(false);
       return;
     }
     if (!paystackKey || !/^pk_(test|live)_[A-Za-z0-9]{10,}$/.test(paystackKey)) {
       toast.error('Online payments are not configured. Please use bank transfer or contact support.');
+      orderInProgress.current = false;
       setSubmitting(false);
       return;
     }
 
     let orderId_: string;
     try {
-      orderId_ = await createOrder({
+      orderId_ = await createOrderAtomic({
         storeId: store.id, customerId, customerEmail, customerName,
         items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
         discountCode: appliedDiscount?.code,
@@ -219,8 +225,9 @@ export default function CheckoutPage() {
         status: 'pending_payment', paymentMethod: 'online',
         shippingAddress: { ...shippingAddress, state: selectedState },
       });
-    } catch {
-      toast.error('Failed to create order. Please try again.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create order. Please try again.');
+      orderInProgress.current = false;
       setSubmitting(false);
       return;
     }
@@ -267,6 +274,7 @@ export default function CheckoutPage() {
             } catch {
               toast.error('Payment verification failed. Contact support.');
             } finally {
+              orderInProgress.current = false;
               setSubmitting(false);
             }
           })();
@@ -274,6 +282,7 @@ export default function CheckoutPage() {
 
         onClose: () => {
           toast('Payment cancelled. Your order has not been placed.', { icon: '⚠️' });
+          orderInProgress.current = false;
           setSubmitting(false);
         },
       }).openIframe();
@@ -281,6 +290,7 @@ export default function CheckoutPage() {
       console.error('[Paystack openIframe]', err);
       const msg = err instanceof Error ? err.message : String(err);
       toast.error(msg || 'Could not open payment window. Please try again.');
+      orderInProgress.current = false;
       setSubmitting(false);
     }
   }

@@ -251,6 +251,23 @@ export interface Order {
     comment?: string;
     ratedAt: Timestamp;
   };
+  // Return/refund request
+  returnRequestedAt?: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface ReturnRequest {
+  id: string;
+  storeId: string;
+  orderId: string;
+  storeName: string;
+  vendorEmail: string;
+  customerName: string;
+  customerEmail: string;
+  customerWhatsapp?: string;
+  reason: string;
+  status: 'open' | 'resolved';
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

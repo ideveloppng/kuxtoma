@@ -15,6 +15,7 @@ const NAV = [
   { href: '/vendor/products',    label: 'Products' },
   { href: '/vendor/categories',  label: 'Categories' },
   { href: '/vendor/orders',      label: 'Orders' },
+  { href: '/vendor/returns',     label: 'Returns' },
   { href: '/vendor/customers',   label: 'Customers' },
   { href: '/vendor/reviews',     label: 'Reviews' },
   { href: '/vendor/discounts',   label: 'Discounts' },

@@ -78,6 +78,28 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ─── returnRequests ───────────────────────────────────────────────────────
+
+    match /returnRequests/{requestId} {
+      // Vendors can read return requests for their store
+      allow read: if isAdmin()
+        || isStoreVendor(resource.data.storeId);
+
+      // Any client can create — the worst abuse is a spam notification to a vendor.
+      // The UI enforces delivered status and dedup before this write is reached.
+      allow create: if request.resource.data.status == 'open'
+        && request.resource.data.orderId != null
+        && request.resource.data.customerEmail != null;
+
+      // Vendors can mark a request as resolved (status + updatedAt only)
+      allow update: if isAdmin()
+        || (isStoreVendor(resource.data.storeId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
     // ─── collection group: reviews (required for collectionGroup queries) ────
     match /{path=**}/reviews/{reviewId} {
       allow read: if true;
@@ -150,7 +172,17 @@ service cloud.firestore {
             && resource.data.customerId == request.auth.uid
             && resource.data.status == 'delivered'
             && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['customerRating', 'updatedAt']));
+               .hasOnly(['customerRating', 'updatedAt']))
+          || (isSignedIn()
+            && resource.data.customerId == request.auth.uid
+            && resource.data.status == 'delivered'
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['returnRequestedAt', 'updatedAt']))
+          || (!isSignedIn()
+            && resource.data.customerId.matches('guest_.*')
+            && resource.data.status == 'delivered'
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['returnRequestedAt', 'updatedAt']));
 
         allow delete: if isAdmin();
       }
