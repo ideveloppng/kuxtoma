@@ -18,6 +18,7 @@ import {
   arrayRemove,
   runTransaction,
   increment,
+  onSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode } from './types';
@@ -117,6 +118,13 @@ export async function getStoreBySlug(slug: string): Promise<Store | null> {
 export async function getAllStores(): Promise<Store[]> {
   const snap = await getDocs(query(collection(db, 'stores'), orderBy('createdAt', 'desc')));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store));
+}
+
+export function subscribeToAllStores(callback: (stores: Store[]) => void): () => void {
+  const q = query(collection(db, 'stores'), orderBy('createdAt', 'desc'));
+  return onSnapshot(q, (snap) => {
+    callback(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store)));
+  });
 }
 
 // Returns true if the slug is free (or belongs to excludeStoreId — used when a vendor edits their own slug)

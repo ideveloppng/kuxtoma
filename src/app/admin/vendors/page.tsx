@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { getAllStores, updateStore, deleteStore, getUser } from '../../../lib/firestore';
+import { subscribeToAllStores, updateStore, deleteStore, getUser } from '../../../lib/firestore';
 import type { Store, UserProfile } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
@@ -250,7 +250,8 @@ export default function AdminVendorsPage() {
   const [selected, setSelected]         = useState<Store | null>(null);
 
   useEffect(() => {
-    getAllStores().then((s) => { setStores(s); setLoading(false); });
+    const unsubscribe = subscribeToAllStores((s) => { setStores(s); setLoading(false); });
+    return unsubscribe;
   }, []);
 
   async function handleAction(

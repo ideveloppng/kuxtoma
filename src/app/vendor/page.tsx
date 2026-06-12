@@ -2,11 +2,139 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests } from '../../lib/firestore';
+import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests, createStore, checkSlugAvailable, setUser } from '../../lib/firestore';
 import type { Store, Order, Product, SubscriptionRequest } from '../../lib/types';
 import Badge, { orderStatusBadge, storeStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
 import Link from 'next/link';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../../config/firebase';
+import Button from '../../components/Button';
+import { Input } from '../../components/Input';
+import toast from 'react-hot-toast';
+
+const CATEGORIES = [
+  'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
+  'Home & Garden', 'Sports & Outdoors', 'Books & Education', 'Arts & Crafts', 'Other',
+];
+
+function CompleteSetup({ onDone }: { onDone: (store: Store) => void }) {
+  const { user, profile } = useAuth();
+  const [form, setForm] = useState({ storeName: '', category: '', contactPhone: '', taxId: '' });
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.storeName.trim() || !form.category || !form.contactPhone.trim()) {
+      toast.error('Please fill in all required fields.');
+      return;
+    }
+    if (!user || !profile) return;
+    setSubmitting(true);
+    try {
+      let logoUrl: string | undefined;
+      if (logoFile) {
+        const logoRef = ref(storage, `vendor-logos/${user.uid}/logo`);
+        await uploadBytes(logoRef, logoFile);
+        logoUrl = await getDownloadURL(logoRef);
+      }
+
+      let slug = form.storeName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      if (!(await checkSlugAvailable(slug))) {
+        let n = 2;
+        while (!(await checkSlugAvailable(`${slug}-${n}`))) n++;
+        slug = `${slug}-${n}`;
+      }
+
+      const storeId = await createStore({
+        vendorId: user.uid,
+        vendorEmail: profile.email ?? '',
+        name: form.storeName.trim(),
+        slug,
+        description: '',
+        category: form.category,
+        contactEmail: profile.email ?? '',
+        contactPhone: form.contactPhone.trim(),
+        status: 'pending',
+        taxId: form.taxId || undefined,
+        logoUrl,
+        enableOnlinePayments: false,
+        enableBankTransfer: true,
+        plan: 'starter',
+        planStatus: 'active',
+      });
+
+      await setUser(user.uid, { storeId }, 'vendor');
+
+      const newStore = await import('../../lib/firestore').then((m) => m.getStore(storeId));
+      toast.success('Store application submitted! Pending admin approval.');
+      if (newStore) onDone(newStore);
+    } catch (err) {
+      console.error('[complete-setup]', err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="max-w-lg">
+      <div className="border border-amber-400 bg-amber-50 px-5 py-4 mb-6">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-amber-700 mb-1">Store Setup Incomplete</p>
+        <p className="text-sm text-amber-800">
+          Your account was created but your store was not set up. Complete the form below to submit your store for approval.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="border border-[#E5E5E5] bg-white">
+        <div className="px-6 py-4 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Store Details</p>
+        </div>
+        <div className="px-6 py-5 space-y-4">
+          <Input
+            label="Store Name" placeholder="My Awesome Store" required
+            value={form.storeName} onChange={(e) => setForm((p) => ({ ...p, storeName: e.target.value }))}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
+            <select
+              value={form.category} required
+              onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+              className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+            >
+              <option value="">Select category</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <Input
+            label="Phone Number" type="tel" placeholder="+234..." required
+            value={form.contactPhone} onChange={(e) => setForm((p) => ({ ...p, contactPhone: e.target.value }))}
+          />
+          <Input
+            label="Tax ID / RC Number (optional)" placeholder="RC123456"
+            value={form.taxId} onChange={(e) => setForm((p) => ({ ...p, taxId: e.target.value }))}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+              Store Logo <span className="text-[#737373] normal-case tracking-normal font-normal text-[11px]">(optional)</span>
+            </label>
+            <input
+              type="file" accept="image/*"
+              onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
+              className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black file:mr-4 file:border-0 file:bg-black file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+            />
+          </div>
+        </div>
+        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+          <Button type="submit" loading={submitting} className="w-full justify-center">
+            Submit Store Application
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 export default function VendorDashboard() {
   const { user, profile } = useAuth();
@@ -43,6 +171,18 @@ export default function VendorDashboard() {
   const pendingBankTransfers = orders.filter(
     (o) => o.status === 'pending_payment' && o.paymentMethod === 'bank_transfer'
   ).length;
+
+  if (!loading && !store) {
+    return (
+      <div className="space-y-6 w-full">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Complete Setup</h2>
+        </div>
+        <CompleteSetup onDone={(s) => setStore(s)} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 w-full">
