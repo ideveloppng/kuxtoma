@@ -172,13 +172,17 @@ export default function CheckoutPage() {
         }
         const id = await createOrderAtomic({
           storeId: store.id, customerId, customerEmail, customerName,
-          items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
+          items: items.map((i) => ({
+            productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity,
+            ...(i.imageUrl    !== undefined && { imageUrl:     i.imageUrl }),
+            ...(i.variantId   !== undefined && { variantId:   i.variantId }),
+            ...(i.variantLabel !== undefined && { variantLabel: i.variantLabel }),
+          })),
           subtotal: total, shippingFee, total: orderTotal,
-          discountCode: appliedDiscount?.code,
-          discountAmount: appliedDiscount?.amount,
+          ...(appliedDiscount && { discountCode: appliedDiscount.code, discountAmount: appliedDiscount.amount }),
           status: 'pending_payment', paymentMethod,
           shippingAddress: { ...shippingAddress, state: selectedState },
-          receiptUrl,
+          ...(receiptUrl !== undefined && { receiptUrl }),
         });
         if (appliedDiscount) incrementDiscountCodeUsage(store.id, appliedDiscount.codeId).catch(() => {});
         setOrderId(id);
@@ -218,9 +222,13 @@ export default function CheckoutPage() {
     try {
       orderId_ = await createOrderAtomic({
         storeId: store.id, customerId, customerEmail, customerName,
-        items: items.map((i) => ({ productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity, imageUrl: i.imageUrl, variantId: i.variantId, variantLabel: i.variantLabel })),
-        discountCode: appliedDiscount?.code,
-        discountAmount: appliedDiscount?.amount,
+        items: items.map((i) => ({
+          productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity,
+          ...(i.imageUrl     !== undefined && { imageUrl:     i.imageUrl }),
+          ...(i.variantId    !== undefined && { variantId:   i.variantId }),
+          ...(i.variantLabel !== undefined && { variantLabel: i.variantLabel }),
+        })),
+        ...(appliedDiscount && { discountCode: appliedDiscount.code, discountAmount: appliedDiscount.amount }),
         subtotal: total, shippingFee, total: orderTotal,
         status: 'pending_payment', paymentMethod: 'online',
         shippingAddress: { ...shippingAddress, state: selectedState },
