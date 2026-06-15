@@ -28,7 +28,7 @@ export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 export interface StoreSection {
   id: string;
   title: string;
-  type: 'new_arrivals' | 'featured' | 'category';
+  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers';
   category?: string;
   limit: number;
 }
@@ -185,6 +185,7 @@ export interface Product {
   isActive: boolean;
   avgRating?: number;
   reviewCount?: number;
+  salePrice?: number;
   isFeatured?: boolean;
   variantOptions?: ProductVariantOption[];
   variants?: ProductVariant[];

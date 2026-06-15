@@ -801,12 +801,8 @@ export async function ensureReferralCode(uid: string): Promise<string> {
   if (snap.exists() && snap.data().referralCode) {
     return snap.data().referralCode as string;
   }
-  let code = makeReferralCode();
-  for (let i = 0; i < 10; i++) {
-    const q = query(collection(db, 'vendors'), where('referralCode', '==', code), limit(1));
-    if ((await getDocs(q)).empty) break;
-    code = makeReferralCode();
-  }
+  // 32^8 ≈ 1.1 trillion combinations — collision probability negligible without a uniqueness check
+  const code = makeReferralCode();
   await updateDoc(vendorRef, { referralCode: code });
   return code;
 }

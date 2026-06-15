@@ -19,10 +19,12 @@ const SORT_LABELS: Record<SortKey, string> = {
   'name-asc':   'Name: A → Z',
 };
 
+const effectivePrice = (p: Product) => p.salePrice ?? p.price;
+
 function sortProducts(arr: Product[], s: SortKey) {
   return [...arr].sort((a, b) => {
-    if (s === 'price-asc')  return a.price - b.price;
-    if (s === 'price-desc') return b.price - a.price;
+    if (s === 'price-asc')  return effectivePrice(a) - effectivePrice(b);
+    if (s === 'price-desc') return effectivePrice(b) - effectivePrice(a);
     if (s === 'name-asc')   return a.name.localeCompare(b.name);
     return 0;
   });
@@ -96,7 +98,7 @@ export default function ShopClient() {
       const active = p.filter((pr) => pr.isActive);
       setProducts(active);
       if (active.length) {
-        const max = Math.ceil(Math.max(...active.map((x) => x.price)) / 1000) * 1000;
+        const max = Math.ceil(Math.max(...active.map((x) => effectivePrice(x))) / 1000) * 1000;
         setPriceMax(max);
         setPriceRange([0, max]);
       }
@@ -109,11 +111,12 @@ export default function ShopClient() {
   const filtered = sortProducts(
     products.filter((p) => {
       const q = search.toLowerCase();
+      const ep = effectivePrice(p);
       return (
         (!search || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) &&
         (!category || p.category === category) &&
-        p.price >= priceRange[0] &&
-        p.price <= priceRange[1]
+        ep >= priceRange[0] &&
+        ep <= priceRange[1]
       );
     }),
     sort
@@ -133,7 +136,7 @@ export default function ShopClient() {
       router.push(`/store/${slug}/product/${p.id}`);
       return;
     }
-    addItem({ productId: p.id, name: p.name, price: p.price, imageUrl: p.imageUrls[0], stock: p.stock });
+    addItem({ productId: p.id, name: p.name, price: p.salePrice ?? p.price, imageUrl: p.imageUrls[0], stock: p.stock });
   }
 
   return (

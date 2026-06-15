@@ -217,6 +217,13 @@ export default function CheckoutPage() {
       setSubmitting(false);
       return;
     }
+    if (!store.plan || store.plan === 'starter') {
+      toast.error('Online payments are not available for this store. Please use bank transfer.');
+      setPaymentMethod('bank_transfer');
+      orderInProgress.current = false;
+      setSubmitting(false);
+      return;
+    }
 
     let orderId_: string;
     try {
@@ -610,8 +617,8 @@ export default function CheckoutPage() {
                   </label>
                 )}
 
-                {/* Online payment option */}
-                {store?.enableOnlinePayments && (
+                {/* Online payment option — hidden for starter/free plan vendors */}
+                {store?.enableOnlinePayments && store.plan && store.plan !== 'starter' && (
                   <label className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${paymentMethod === 'online' ? 'border-black' : 'border-[#E5E5E5] hover:border-black'}`}>
                     <input
                       type="radio" name="payment" value="online"

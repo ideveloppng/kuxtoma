@@ -378,6 +378,10 @@ export default function VendorSettingsPage() {
     const title = newSection.title.trim();
     if (!title) { toast.error('Enter a section title'); return; }
     if (newSection.type === 'category' && !newSection.category) { toast.error('Select a category'); return; }
+    if (sections.some((s) => s.type === newSection.type && s.type !== 'category')) {
+      toast.error('A section of this type already exists');
+      return;
+    }
     const s: StoreSection = {
       id: Date.now().toString(),
       title,
@@ -817,7 +821,11 @@ export default function VendorSettingsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-[#0A0A0A] truncate">{s.title}</p>
                     <p className="text-[10px] text-[#737373]">
-                      {s.type === 'new_arrivals' ? 'New Arrivals' : s.type === 'featured' ? 'Featured Products' : `Category: ${s.category}`}
+                      {s.type === 'new_arrivals' ? 'New Arrivals' :
+                       s.type === 'featured'     ? 'Featured Products' :
+                       s.type === 'on_sale'      ? 'On Sale' :
+                       s.type === 'best_sellers' ? 'Best Sellers' :
+                       `Category: ${s.category}`}
                       {' · '}{s.limit} products
                     </p>
                   </div>
@@ -843,11 +851,22 @@ export default function VendorSettingsPage() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Type</label>
                 <select
                   value={newSection.type}
-                  onChange={(e) => setNewSection((p) => ({ ...p, type: e.target.value as StoreSection['type'], title: e.target.value === 'new_arrivals' ? 'New Arrivals' : e.target.value === 'featured' ? 'Featured Products' : p.title }))}
+                  onChange={(e) => {
+                    const t = e.target.value as StoreSection['type'];
+                    const autoTitle: Record<string, string> = {
+                      new_arrivals: 'New Arrivals',
+                      featured: 'Featured Products',
+                      on_sale: 'On Sale',
+                      best_sellers: 'Best Sellers',
+                    };
+                    setNewSection((p) => ({ ...p, type: t, title: autoTitle[t] ?? p.title }));
+                  }}
                   className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
                 >
                   <option value="new_arrivals">New Arrivals</option>
                   <option value="featured">Featured Products</option>
+                  <option value="on_sale">On Sale</option>
+                  <option value="best_sellers">Best Sellers</option>
                   <option value="category">By Category</option>
                 </select>
               </div>

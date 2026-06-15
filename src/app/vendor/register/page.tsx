@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
-import { createStore, setUser, checkSlugAvailable, getVendorByReferralCode } from '../../../lib/firestore';
+import { createStore, setUser, checkSlugAvailable } from '../../../lib/firestore';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -206,6 +206,7 @@ function VendorRegisterPageInner() {
   const [form, setForm] = useState({
     email: '', password: '', displayName: '', storeName: '',
     category: '', taxId: '', contactPhone: '',
+    referralCode: refCode ?? '',
   });
 
   // Revoke preview URL on unmount to avoid memory leaks
@@ -239,11 +240,17 @@ function VendorRegisterPageInner() {
     }
 
     try {
-      // Step 1: resolve referral code → referrer UID (best-effort, non-blocking)
+      // Step 1: resolve referral code → referrer UID via server route (bypasses Firestore rules)
       let referredById: string | undefined;
-      if (refCode) {
-        const referrer = await getVendorByReferralCode(refCode).catch(() => null);
-        if (referrer) referredById = referrer.uid;
+      const enteredCode = form.referralCode.trim().toUpperCase();
+      if (enteredCode) {
+        try {
+          const res = await fetch(`/api/referral/lookup?code=${encodeURIComponent(enteredCode)}`);
+          const { vendorId } = await res.json();
+          if (vendorId) referredById = vendorId;
+        } catch {
+          // non-fatal — registration proceeds without referral credit
+        }
       }
 
       // Step 2: create auth account + vendor profile — returns the new UID directly
@@ -498,6 +505,13 @@ function VendorRegisterPageInner() {
                   <Input
                     label="Tax ID / RC Number (optional)" placeholder="RC123456"
                     value={form.taxId} onChange={(e) => set('taxId', e.target.value)}
+                  />
+
+                  <Input
+                    label="Referral Code (optional)"
+                    placeholder="e.g. A1B2C3D4"
+                    value={form.referralCode}
+                    onChange={(e) => set('referralCode', e.target.value.toUpperCase())}
                   />
 
                   <div className="flex flex-col gap-1.5">

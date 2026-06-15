@@ -22,10 +22,17 @@ function getSectionProducts(products: Product[], section: StoreSection): Product
     pool = [...products].sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
   } else if (section.type === 'featured') {
     pool = products.filter((p) => p.isFeatured);
+  } else if (section.type === 'on_sale') {
+    pool = products.filter((p) => p.salePrice !== undefined);
+  } else if (section.type === 'best_sellers') {
+    pool = [...products].sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0)).filter((p) => (p.reviewCount ?? 0) > 0);
+    if (!pool.length) pool = shuffleArray(products); // fallback: show random products if no reviews yet
   } else {
     pool = products.filter((p) => p.category === section.category);
   }
-  return shuffleArray(pool).slice(0, section.limit ?? 8);
+  const limit = section.limit ?? 8;
+  if (section.type === 'new_arrivals' || section.type === 'best_sellers') return pool.slice(0, limit);
+  return shuffleArray(pool).slice(0, limit);
 }
 import { useStore, useCart } from './layout';
 import Image from 'next/image';
@@ -127,9 +134,14 @@ function HeroSlider({ products, storeName, slug }: {
             <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight mb-2 max-w-lg">
               {slide.name}
             </h2>
-            <p className="text-lg sm:text-2xl font-bold text-white/90">
-              {formatCurrency(slide.price)}
-            </p>
+            {slide.salePrice !== undefined ? (
+              <div className="flex items-baseline gap-3">
+                <p className="text-lg sm:text-2xl font-bold text-white">{formatCurrency(slide.salePrice)}</p>
+                <p className="text-sm sm:text-base text-white/50 line-through">{formatCurrency(slide.price)}</p>
+              </div>
+            ) : (
+              <p className="text-lg sm:text-2xl font-bold text-white/90">{formatCurrency(slide.price)}</p>
+            )}
           </div>
 
           {/* Dot navigation */}
@@ -311,7 +323,7 @@ export default function StorefrontPage() {
       router.push(`/store/${slug}/product/${p.id}`);
       return;
     }
-    addItem({ productId: p.id, name: p.name, price: p.price, imageUrl: p.imageUrls[0], stock: p.stock });
+    addItem({ productId: p.id, name: p.name, price: p.salePrice ?? p.price, imageUrl: p.imageUrls[0], stock: p.stock });
   }
 
   function goToShop(params: Record<string, string> = {}) {
@@ -394,6 +406,35 @@ export default function StorefrontPage() {
       {loading && (
         <div className="w-full bg-[#F0F0F0] animate-pulse" style={{ height: 'min(55vh, 480px)' }} />
       )}
+
+      {/* ── Category pills slider ─────────────────────────────────────── */}
+      {!loading && (() => {
+        const cats = Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[];
+        if (!cats.length) return null;
+        return (
+          <div className="border-b border-[#E5E5E5] bg-white">
+            <div className={`${CONTAINER} py-3`}>
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                {cats.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => goToShop({ category: cat })}
+                    className="flex-none px-4 py-2 border border-[#E5E5E5] text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors whitespace-nowrap bg-white"
+                  >
+                    {cat}
+                  </button>
+                ))}
+                <button
+                  onClick={() => goToShop()}
+                  className="flex-none px-4 py-2 border border-[#E5E5E5] text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors whitespace-nowrap bg-white"
+                >
+                  All →
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── Promo image banners ───────────────────────────────────────── */}
       {(rectBanners.length > 0 || sqBanners.length > 0) && (
@@ -567,6 +608,7 @@ export default function StorefrontPage() {
                 else if (type === 'category' && category) goToShop({ category });
                 else goToShop();
               }}
+              // on_sale and best_sellers just go to shop; no special filter URL needed
               slug={slug}
               onAdd={handleAdd}
             />

@@ -49,8 +49,15 @@ export default function ProductCard({ product, onAdd, href }: {
           </div>
         )}
 
-        {/* Low-stock badge — top left */}
-        {product.stock > 0 && product.stock <= 5 && (
+        {/* SALE badge — top left */}
+        {product.salePrice !== undefined && product.stock > 0 && (
+          <span className="absolute top-2 left-2 bg-red-600 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest">
+            Sale
+          </span>
+        )}
+
+        {/* Low-stock badge — top left (only if not on sale) */}
+        {product.salePrice === undefined && product.stock > 0 && product.stock <= 5 && (
           <span className="absolute top-2 left-2 bg-amber-500 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest">
             {product.stock} left
           </span>
@@ -82,9 +89,14 @@ export default function ProductCard({ product, onAdd, href }: {
         </div>
 
         {/* Price */}
-        <p className="text-sm font-bold text-[#0A0A0A]">
-          {formatCurrency(product.price)}
-        </p>
+        {product.salePrice !== undefined ? (
+          <div className="flex items-baseline gap-2">
+            <p className="text-sm font-bold text-red-600">{formatCurrency(product.salePrice)}</p>
+            <p className="text-xs text-[#AAAAAA] line-through">{formatCurrency(product.price)}</p>
+          </div>
+        ) : (
+          <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(product.price)}</p>
+        )}
       </div>
 
       {/* ── Add to cart ───────────────────────────────────────────── */}

@@ -24,7 +24,7 @@ import Image from 'next/image';
 type Mode = 'list' | 'new' | 'edit';
 
 const emptyForm = {
-  name: '', description: '', price: '', stock: '', category: '', sku: '', videoUrl: '', isFeatured: false,
+  name: '', description: '', price: '', salePrice: '', stock: '', category: '', sku: '', videoUrl: '', isFeatured: false,
 };
 
 interface OptionDraft { name: string; values: string; }
@@ -150,6 +150,7 @@ export default function VendorProductsPage() {
       name: product.name,
       description: product.description,
       price: String(product.price),
+      salePrice: product.salePrice !== undefined ? String(product.salePrice) : '',
       stock: String(product.stock),
       category: product.category ?? '',
       sku: product.sku ?? '',
@@ -226,11 +227,17 @@ export default function VendorProductsPage() {
         stockValue = parseInt(form.stock, 10);
       }
 
+      const parsedSalePrice = form.salePrice.trim() ? parseFloat(form.salePrice) : undefined;
+      const parsedPrice = parseFloat(form.price);
+
       const data = {
         storeId: store.id,
         name: form.name,
         description: form.description,
-        price: parseFloat(form.price),
+        price: parsedPrice,
+        ...(parsedSalePrice !== undefined && parsedSalePrice < parsedPrice
+          ? { salePrice: parsedSalePrice }
+          : { salePrice: undefined }),
         stock: stockValue,
         imageUrls,
         category: form.category,
@@ -306,7 +313,14 @@ export default function VendorProductsPage() {
     {
       key: 'price',
       header: 'Price',
-      render: (p: Product) => <span className="font-bold whitespace-nowrap">{formatCurrency(p.price)}</span>,
+      render: (p: Product) => p.salePrice !== undefined ? (
+        <span className="flex flex-col">
+          <span className="font-bold text-red-600 whitespace-nowrap">{formatCurrency(p.salePrice)}</span>
+          <span className="text-[11px] text-[#AAAAAA] line-through whitespace-nowrap">{formatCurrency(p.price)}</span>
+        </span>
+      ) : (
+        <span className="font-bold whitespace-nowrap">{formatCurrency(p.price)}</span>
+      ),
     },
     {
       key: 'stock',
@@ -405,6 +419,19 @@ export default function VendorProductsPage() {
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
               {!hasVariants && (
                 <Input label="Stock Quantity" type="number" min="0" required placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Input
+                label="Sale Price (₦) — optional"
+                type="number" min="0" step="0.01"
+                placeholder="Leave blank if not on sale"
+                hint="Must be lower than the regular price. Customers will see the original price struck through."
+                value={form.salePrice}
+                onChange={(e) => set('salePrice', e.target.value)}
+              />
+              {form.salePrice && parseFloat(form.salePrice) >= parseFloat(form.price || '0') && (
+                <p className="text-[11px] text-red-600">Sale price must be lower than the regular price</p>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
