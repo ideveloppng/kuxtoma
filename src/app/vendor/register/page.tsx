@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
-import { createStore, setUser, checkSlugAvailable } from '../../../lib/firestore';
+import { createStore, setUser, checkSlugAvailable, getVendorByReferralCode } from '../../../lib/firestore';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -168,9 +168,11 @@ function LogoUpload({
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
-export default function VendorRegisterPage() {
+function VendorRegisterPageInner() {
   const { signUp, signIn, sendPasswordReset } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const refCode = searchParams.get('ref');
 
   const [tab, setTab]         = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
@@ -237,7 +239,14 @@ export default function VendorRegisterPage() {
     }
 
     try {
-      // Step 1: create auth account + vendor profile — returns the new UID directly
+      // Step 1: resolve referral code → referrer UID (best-effort, non-blocking)
+      let referredById: string | undefined;
+      if (refCode) {
+        const referrer = await getVendorByReferralCode(refCode).catch(() => null);
+        if (referrer) referredById = referrer.uid;
+      }
+
+      // Step 2: create auth account + vendor profile — returns the new UID directly
       const uid = await signUp(form.email, form.password, form.displayName, 'vendor');
 
       // Step 2: upload logo (optional)
@@ -282,8 +291,8 @@ export default function VendorRegisterPage() {
         planStatus: 'active',
       });
 
-      // Step 5: link storeId back to the vendor profile
-      await setUser(uid, { storeId }, 'vendor');
+      // Step 5: link storeId (and referredById if applicable) back to the vendor profile
+      await setUser(uid, { storeId, ...(referredById ? { referredById } : {}) }, 'vendor');
 
       toast.success('Application submitted! Pending admin approval.');
       sendEmail('admin_new_vendor', {
@@ -603,5 +612,13 @@ export default function VendorRegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function VendorRegisterPage() {
+  return (
+    <Suspense>
+      <VendorRegisterPageInner />
+    </Suspense>
   );
 }

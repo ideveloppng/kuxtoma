@@ -113,6 +113,24 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    // ─── referrals ────────────────────────────────────────────────────────────
+    match /referrals/{referralId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.referrerId == request.auth.uid);
+      // Only server (Admin SDK) or admin writes referral records
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ─── referralWithdrawals ──────────────────────────────────────────────────
+    match /referralWithdrawals/{withdrawalId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.vendorId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.vendorId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
     // ─── stores + subcollections ──────────────────────────────────────────────
 
     match /stores/{storeId} {

@@ -21,7 +21,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -783,4 +783,111 @@ export async function validateDiscountCode(
 
 export async function incrementDiscountCodeUsage(storeId: string, codeId: string) {
   await updateDoc(doc(db, 'stores', storeId, 'discountCodes', codeId), { usedCount: increment(1) });
+}
+
+// ─── Referrals ────────────────────────────────────────────────────────────────
+
+const REFERRAL_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1
+
+function makeReferralCode(): string {
+  return Array.from({ length: 8 }, () =>
+    REFERRAL_CHARS[Math.floor(Math.random() * REFERRAL_CHARS.length)]
+  ).join('');
+}
+
+export async function ensureReferralCode(uid: string): Promise<string> {
+  const vendorRef = doc(db, 'vendors', uid);
+  const snap = await getDoc(vendorRef);
+  if (snap.exists() && snap.data().referralCode) {
+    return snap.data().referralCode as string;
+  }
+  let code = makeReferralCode();
+  for (let i = 0; i < 10; i++) {
+    const q = query(collection(db, 'vendors'), where('referralCode', '==', code), limit(1));
+    if ((await getDocs(q)).empty) break;
+    code = makeReferralCode();
+  }
+  await updateDoc(vendorRef, { referralCode: code });
+  return code;
+}
+
+export async function getVendorByReferralCode(code: string): Promise<UserProfile | null> {
+  const q = query(collection(db, 'vendors'), where('referralCode', '==', code.toUpperCase().trim()), limit(1));
+  const snap = await getDocs(q);
+  if (snap.empty) return null;
+  return { uid: snap.docs[0].id, ...snap.docs[0].data() } as UserProfile;
+}
+
+export async function getReferralsByVendor(vendorId: string): Promise<Referral[]> {
+  const snap = await getDocs(
+    query(collection(db, 'referrals'), where('referrerId', '==', vendorId), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Referral));
+}
+
+// Called client-side by the admin subscriptions page when approving a bank-transfer plan upgrade.
+// For Paystack upgrades this is handled server-side in the verify-plan API route.
+export async function creditReferralForPlan(
+  referredVendorId: string,
+  referredStoreName: string,
+  planId: string,
+  planAmount: number
+): Promise<void> {
+  const vendorSnap = await getDoc(doc(db, 'vendors', referredVendorId));
+  if (!vendorSnap.exists()) return;
+  const referredById = vendorSnap.data().referredById as string | undefined;
+  if (!referredById) return;
+
+  const commission = Math.round(planAmount * 0.15);
+  await updateDoc(doc(db, 'vendors', referredById), { referralBalance: increment(commission) });
+  await addDoc(collection(db, 'referrals'), {
+    referrerId: referredById,
+    referredVendorId,
+    referredStoreName,
+    planId,
+    planAmount,
+    commission,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function createReferralWithdrawal(
+  data: Omit<ReferralWithdrawal, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'referralWithdrawals'), {
+    ...data,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function getReferralWithdrawals(): Promise<ReferralWithdrawal[]> {
+  const snap = await getDocs(
+    query(collection(db, 'referralWithdrawals'), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ReferralWithdrawal));
+}
+
+export async function getReferralWithdrawalsByVendor(vendorId: string): Promise<ReferralWithdrawal[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'referralWithdrawals'),
+      where('vendorId', '==', vendorId),
+      orderBy('createdAt', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ReferralWithdrawal));
+}
+
+export async function updateReferralWithdrawal(
+  id: string,
+  data: Partial<Omit<ReferralWithdrawal, 'id' | 'createdAt'>>
+): Promise<void> {
+  await updateDoc(doc(db, 'referralWithdrawals', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+// Deduct referral balance for a vendor (called after server confirms plan redemption).
+export async function deductReferralBalance(vendorId: string, amount: number): Promise<void> {
+  await updateDoc(doc(db, 'vendors', vendorId), { referralBalance: increment(-amount) });
 }

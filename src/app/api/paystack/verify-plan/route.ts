@@ -125,6 +125,32 @@ export async function POST(req: NextRequest) {
       await promoSnap.ref.update({ usedCount: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
     }
 
+    // Credit referral commission (15%) to whoever referred this vendor, best-effort
+    try {
+      const REFERRAL_PLANS: Record<string, number> = { growth: 8999, premium: 15999 };
+      if (REFERRAL_PLANS[planId]) {
+        const vendorSnap = await db.collection('vendors').doc(vendorId).get();
+        const referredById = vendorSnap.exists ? (vendorSnap.data()?.referredById as string | undefined) : undefined;
+        if (referredById) {
+          const commission = Math.round(discountedAmount * 0.15);
+          await db.collection('vendors').doc(referredById).update({
+            referralBalance: FieldValue.increment(commission),
+          });
+          await db.collection('referrals').add({
+            referrerId:        referredById,
+            referredVendorId:  vendorId,
+            referredStoreName: store.name,
+            planId,
+            planAmount:  Math.round(discountedAmount),
+            commission,
+            createdAt: FieldValue.serverTimestamp(),
+          });
+        }
+      }
+    } catch (refErr) {
+      console.error('[verify-plan] Referral credit failed (non-fatal):', refErr);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[paystack/verify-plan] Firebase error:', err);

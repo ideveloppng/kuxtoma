@@ -16,6 +16,10 @@ export interface UserProfile {
   storeId?: string;
   phone?: string;
   savedAddress?: string;
+  // Referral
+  referralCode?: string;
+  referralBalance?: number;  // available commission in NGN
+  referredById?: string;     // UID of vendor who referred this vendor
   createdAt: Timestamp;
 }
 
@@ -290,6 +294,32 @@ export interface ReturnRequest {
   customerWhatsapp?: string;
   reason: string;
   status: 'open' | 'resolved';
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface Referral {
+  id: string;
+  referrerId: string;        // UID of the vendor who referred
+  referredVendorId: string;
+  referredStoreName: string;
+  planId: string;
+  planAmount: number;        // price paid in NGN
+  commission: number;        // 15% of planAmount, rounded
+  createdAt: Timestamp;
+}
+
+export interface ReferralWithdrawal {
+  id: string;
+  vendorId: string;
+  vendorEmail: string;
+  storeName: string;
+  amount: number;            // amount requested in NGN
+  bankName: string;
+  bankAccountNumber: string;
+  bankAccountName: string;
+  status: 'pending' | 'paid' | 'rejected';
+  notes?: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

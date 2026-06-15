@@ -20,6 +20,7 @@ const NAV = [
   { href: '/vendor/reviews',     label: 'Reviews' },
   { href: '/vendor/discounts',   label: 'Discounts' },
   { href: '/vendor/analytics',   label: 'Analytics' },
+  { href: '/vendor/referrals',   label: 'Referrals' },
   { href: '/vendor/plan',        label: 'Plan & Billing' },
   { href: '/vendor/settings',    label: 'Settings' },
 ];

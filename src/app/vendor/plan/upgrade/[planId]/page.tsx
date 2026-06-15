@@ -9,6 +9,7 @@ import {
   createSubscriptionRequest,
   validatePlanPromo,
   applyPromoDiscount,
+  getUser,
 } from '../../../../../lib/firestore';
 import type { Store, PlatformPaymentConfig, PlanPromo } from '../../../../../lib/types';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -75,9 +76,11 @@ export default function VendorUpgradePage() {
   const router   = useRouter();
   const { user } = useAuth();
 
-  const [store, setStore]     = useState<Store | null>(null);
-  const [config, setConfig]   = useState<PlatformPaymentConfig | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [store, setStore]           = useState<Store | null>(null);
+  const [config, setConfig]         = useState<PlatformPaymentConfig | null>(null);
+  const [referralBalance, setReferralBalance] = useState(0);
+  const [redeemingCredit, setRedeemingCredit] = useState(false);
+  const [loading, setLoading]       = useState(true);
 
   // Payment method tab
   const [method, setMethod] = useState<PaymentMethod>('paystack');
@@ -106,9 +109,11 @@ export default function VendorUpgradePage() {
     Promise.all([
       getStoreByVendorId(user.uid),
       getPlatformPaymentConfig(),
-    ]).then(([s, c]) => {
+      getUser(user.uid),
+    ]).then(([s, c, profile]) => {
       setStore(s);
       setConfig(c);
+      setReferralBalance(profile?.referralBalance ?? 0);
       setLoading(false);
     });
   }, [user]);
@@ -231,6 +236,35 @@ export default function VendorUpgradePage() {
     }
   }
 
+  // ── Redeem referral commission ──────────────────────────────────────────────
+  async function handleRedeemCredit() {
+    if (!store || !user || !plan) return;
+    if (referralBalance < plan.amountNGN) {
+      toast.error('Insufficient commission balance for this plan');
+      return;
+    }
+    setRedeemingCredit(true);
+    try {
+      const idToken = await user.getIdToken();
+      const res = await fetch('/api/referral/redeem-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ vendorId: user.uid, storeId: store.id, planId }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast.error(body.error ?? 'Failed to redeem. Please try again.');
+        return;
+      }
+      setSubmitted(true);
+      toast.success(`Plan upgraded to ${plan.name} using your commission balance!`);
+    } catch {
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setRedeemingCredit(false);
+    }
+  }
+
   // ── Bank transfer submit ────────────────────────────────────────────────────
   async function handleBankSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -285,7 +319,7 @@ export default function VendorUpgradePage() {
   }
 
   if (submitted) {
-    const isPaysack = method === 'paystack';
+    const isPaysack = method === 'paystack' || redeemingCredit === false;
     return (
       <div className="max-w-lg space-y-6">
         <div className="border border-[#E5E5E5] bg-white px-8 py-10 text-center space-y-4">
@@ -341,6 +375,40 @@ export default function VendorUpgradePage() {
           <p className="text-sm text-[#737373]">{plan.period}</p>
         </div>
       </div>
+
+      {/* Commission balance option */}
+      {plan.amountNGN > 0 && referralBalance > 0 && (
+        <div className={`border px-5 py-5 space-y-3 ${referralBalance >= plan.amountNGN ? 'border-green-400 bg-green-50' : 'border-[#E5E5E5] bg-white'}`}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Referral Commission Balance</p>
+              <p className="text-sm font-bold text-green-700 mt-0.5">
+                {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(referralBalance)}
+              </p>
+            </div>
+            {referralBalance >= plan.amountNGN ? (
+              <button
+                type="button"
+                onClick={handleRedeemCredit}
+                disabled={redeemingCredit}
+                className="flex items-center gap-2 bg-green-700 text-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-green-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {redeemingCredit && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                Use Commission
+              </button>
+            ) : (
+              <p className="text-[11px] text-[#737373] text-right">
+                Need {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(plan.amountNGN - referralBalance)} more
+              </p>
+            )}
+          </div>
+          {referralBalance >= plan.amountNGN && (
+            <p className="text-[11px] text-green-700 leading-relaxed">
+              Your commission balance covers this plan. Click <strong>Use Commission</strong> to upgrade instantly with no payment needed.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Payment method tabs — only show if both options exist */}
       {paystackAvailable && hasBankConfig && (
