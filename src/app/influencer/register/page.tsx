@@ -100,6 +100,9 @@ export default function InfluencerRegisterPage() {
   const [resetSent,    setResetSent]    = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
+  // Agreement
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
   // Email verification step
   const [verifyStep,    setVerifyStep]    = useState(false);
   const [verifyUid,     setVerifyUid]     = useState('');
@@ -123,6 +126,10 @@ export default function InfluencerRegisterPage() {
 
   async function handleRegister(e: FormEvent) {
     e.preventDefault();
+    if (!agreedToTerms) {
+      toast.error('Please read and accept the Partner Agreement to continue.');
+      return;
+    }
     if (password.length < 8) {
       toast.error('Password must be at least 8 characters.');
       return;
@@ -453,10 +460,46 @@ export default function InfluencerRegisterPage() {
                   />
                 </div>
 
-                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
+                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
+                  {/* Agreement checkbox */}
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="relative flex-shrink-0 mt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={agreedToTerms}
+                        onChange={(e) => setAgreedToTerms(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div
+                        className={`w-4 h-4 border flex items-center justify-center transition-colors ${
+                          agreedToTerms ? 'bg-black border-black' : 'bg-white border-[#CCCCCC] group-hover:border-black'
+                        }`}
+                      >
+                        {agreedToTerms && (
+                          <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+                            <path d="M1 3.5l2.5 2.5L8 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-[11px] text-[#737373] leading-relaxed">
+                      I have read and agree to the{' '}
+                      <Link
+                        href="/partners/agreement"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#0A0A0A] underline underline-offset-2 hover:no-underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Partner Agreement
+                      </Link>
+                      . I understand the commission structure, hold period, payout terms, and partner obligations.
+                    </span>
+                  </label>
+
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || !agreedToTerms}
                     className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
                   >
                     {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}

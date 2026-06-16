@@ -362,10 +362,10 @@ export default function LandingPage() {
                   Become a Partner
                 </Link>
                 <Link
-                  href="/influencer"
+                  href="/partners"
                   className="inline-flex items-center justify-center border border-[#E5E5E5] text-[#737373] px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-black hover:text-[#0A0A0A] transition-colors"
                 >
-                  Partner Login →
+                  Learn More →
                 </Link>
               </div>
             </FadeUp>
@@ -445,7 +445,8 @@ export default function LandingPage() {
                 {[
                   ['Open a Store', '/vendor/register'],
                   ['Vendor Login', '/vendor'],
-                  ['Partner Programme', '/influencer/register'],
+                  ['Partner Programme', '/partners'],
+                  ['Become a Partner', '/influencer/register'],
                   ['Partner Login', '/influencer'],
                 ].map(([l, h]) => (
                   <li key={l}><Link href={h} className="text-[11px] text-white/50 hover:text-white transition-colors">{l}</Link></li>
