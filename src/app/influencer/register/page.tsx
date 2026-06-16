@@ -99,6 +99,13 @@ export default function InfluencerRegisterPage() {
   const [resetSent,    setResetSent]    = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
+  // Email verification step
+  const [verifyStep,    setVerifyStep]    = useState(false);
+  const [verifyUid,     setVerifyUid]     = useState('');
+  const [verifyEmail,   setVerifyEmail]   = useState('');
+  const [verifyCode,    setVerifyCode]    = useState('');
+  const [verifyLoading, setVerifyLoading] = useState(false);
+
   async function handlePasswordReset(e: FormEvent) {
     e.preventDefault();
     if (!resetEmail.trim()) return;
@@ -123,22 +130,23 @@ export default function InfluencerRegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: name.trim() });
-      // setDoc to influencers/{uid} is allowed by isOwner — only the uniqueness
-      // collection query was blocked, so we generate the code locally instead.
       const referralCode = await createInfluencerAccount(cred.user.uid, email.trim(), name.trim());
-      // Refresh profile so the layout sees the new Firestore doc before navigation.
       await refreshProfile();
-      // Send verification email (fire-and-forget)
-      fetch('/api/send-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: cred.user.uid, email: email.trim(), displayName: name.trim() }),
-      }).catch(() => {});
-      // Notify admin and welcome the influencer (fire-and-forget)
       sendEmail('admin_new_influencer', { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
       sendEmail('influencer_welcome',   { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
-      toast.success('Welcome! Check your email to verify your account.');
-      router.push('/influencer');
+      // Send verification code — await so the code is in-flight before we show the step
+      try {
+        await fetch('/api/send-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: cred.user.uid, email: email.trim(), displayName: name.trim(), role: 'influencer' }),
+        });
+      } catch {
+        toast.error('Could not send verification email — use Resend code below.');
+      }
+      setVerifyUid(cred.user.uid);
+      setVerifyEmail(email.trim());
+      setVerifyStep(true);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       if (code === 'auth/email-already-in-use') {
@@ -154,6 +162,45 @@ export default function InfluencerRegisterPage() {
       }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleVerify(e: FormEvent) {
+    e.preventDefault();
+    if (verifyCode.length !== 6) { toast.error('Enter the 6-digit code from your email.'); return; }
+    setVerifyLoading(true);
+    try {
+      const res = await fetch('/api/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: verifyUid, code: verifyCode }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json();
+        toast.error(error === 'expired_code' ? 'Code expired. Click "Resend code" to get a new one.' : 'Incorrect code. Please try again.');
+        return;
+      }
+      toast.success('Email verified!');
+      router.push('/influencer');
+    } catch {
+      toast.error('Verification failed. Please try again.');
+    } finally {
+      setVerifyLoading(false);
+    }
+  }
+
+  async function handleResendCode() {
+    if (!verifyUid || !verifyEmail) return;
+    try {
+      await fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: verifyUid, email: verifyEmail, displayName: name.trim(), role: 'influencer' }),
+      });
+      setVerifyCode('');
+      toast.success('New code sent. Check your inbox.');
+    } catch {
+      toast.error('Could not resend. Please try again.');
     }
   }
 
@@ -188,6 +235,66 @@ export default function InfluencerRegisterPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (verifyStep) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-5">
+        <div className="w-full max-w-md">
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-6 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Verify your email</p>
+            </div>
+            <form onSubmit={handleVerify}>
+              <div className="px-6 py-8 space-y-5">
+                <div className="w-12 h-12 bg-black flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">Check your inbox</h2>
+                  <p className="text-sm text-[#737373] leading-relaxed">
+                    We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Verification Code</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="000000"
+                    value={verifyCode}
+                    onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors"
+                    autoFocus
+                  />
+                </div>
+              </div>
+              <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
+                <button
+                  type="submit"
+                  disabled={verifyLoading || verifyCode.length !== 6}
+                  className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                >
+                  {verifyLoading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+                  Verify & Continue
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendCode}
+                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                >
+                  Resend code
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

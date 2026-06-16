@@ -33,6 +33,12 @@ export default function StoreAuthPage() {
   const [resetSent,  setResetSent]    = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
+  const [verifyStep,    setVerifyStep]    = useState(false);
+  const [verifyUid,     setVerifyUid]     = useState('');
+  const [verifyEmail,   setVerifyEmail]   = useState('');
+  const [verifyCode,    setVerifyCode]    = useState('');
+  const [verifyLoading, setVerifyLoading] = useState(false);
+
   async function handlePasswordReset(e: React.FormEvent) {
     e.preventDefault();
     if (!resetEmail.trim()) return;
@@ -81,19 +87,108 @@ export default function StoreAuthPage() {
           email: regEmail,
         });
       }
-      fetch('/api/send-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid, email: regEmail, displayName: regName.trim() }),
-      }).catch(() => {});
-      toast.success('Account created! Check your email to verify your address.');
-      router.push(`/store/${slug}`);
+      try {
+        await fetch('/api/send-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid, email: regEmail, displayName: regName.trim(), role: 'customer' }),
+        });
+      } catch {
+        toast.error('Could not send verification email — use Resend code below.');
+      }
+      setVerifyUid(uid);
+      setVerifyEmail(regEmail);
+      setVerifyStep(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Registration failed';
       toast.error(msg);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    if (verifyCode.length !== 6) { toast.error('Enter the 6-digit code from your email.'); return; }
+    setVerifyLoading(true);
+    try {
+      const res = await fetch('/api/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: verifyUid, code: verifyCode }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json();
+        toast.error(error === 'expired_code' ? 'Code expired. Click "Resend code" to get a new one.' : 'Incorrect code. Please try again.');
+        return;
+      }
+      toast.success('Email verified!');
+      router.push(`/store/${slug}`);
+    } catch {
+      toast.error('Verification failed. Please try again.');
+    } finally {
+      setVerifyLoading(false);
+    }
+  }
+
+  async function handleResendCode() {
+    if (!verifyUid || !verifyEmail) return;
+    try {
+      await fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: verifyUid, email: verifyEmail, displayName: regName.trim(), role: 'customer' }),
+      });
+      setVerifyCode('');
+      toast.success('New code sent. Check your inbox.');
+    } catch {
+      toast.error('Could not resend. Please try again.');
+    }
+  }
+
+  if (verifyStep) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-12">
+        <div className="mb-6">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">{store?.name}</p>
+          <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Verify your email</h1>
+        </div>
+        <div className="border border-[#E5E5E5] bg-white">
+          <form onSubmit={handleVerify}>
+            <div className="px-6 py-8 space-y-5">
+              <p className="text-sm text-[#737373] leading-relaxed">
+                We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below. The code expires in 10 minutes.
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Verification Code</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={verifyCode}
+                  onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors"
+                  autoFocus
+                />
+              </div>
+            </div>
+            <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
+              <Button type="submit" loading={verifyLoading} disabled={verifyCode.length !== 6} className="w-full justify-center">
+                Verify & Continue
+              </Button>
+              <button
+                type="button"
+                onClick={handleResendCode}
+                className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+              >
+                Resend code
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
   }
 
   return (

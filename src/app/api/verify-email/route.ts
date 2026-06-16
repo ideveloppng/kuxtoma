@@ -1,36 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../config/firebase-admin';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://www.kuxtoma.com';
-
-export async function GET(req: NextRequest) {
-  const token = req.nextUrl.searchParams.get('token');
-
-  if (!token) {
-    return NextResponse.redirect(`${BASE_URL}/vendor/register?error=invalid_token`);
-  }
-
+export async function POST(req: NextRequest) {
   try {
+    const { uid, code } = await req.json();
+    if (!uid || !code) {
+      return NextResponse.json({ error: 'Missing uid or code' }, { status: 400 });
+    }
+
     const db = getAdminDb();
-    const tokenDoc = await db.collection('emailVerifications').doc(token).get();
+    const verifyDoc = await db.collection('emailVerifications').doc(uid).get();
 
-    if (!tokenDoc.exists) {
-      return NextResponse.redirect(`${BASE_URL}/vendor/register?error=invalid_token`);
+    if (!verifyDoc.exists) {
+      return NextResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
 
-    const { uid, expiresAt } = tokenDoc.data()!;
+    const data = verifyDoc.data()!;
 
-    if (new Date() > expiresAt.toDate()) {
-      await tokenDoc.ref.delete();
-      return NextResponse.redirect(`${BASE_URL}/vendor/register?error=expired_token`);
+    if (data.code !== String(code)) {
+      return NextResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
 
-    await db.collection('vendors').doc(uid).update({ emailVerified: true });
-    await tokenDoc.ref.delete();
+    if (new Date() > data.expiresAt.toDate()) {
+      await verifyDoc.ref.delete();
+      return NextResponse.json({ error: 'expired_code' }, { status: 400 });
+    }
 
-    return NextResponse.redirect(`${BASE_URL}/vendor?verified=1`);
+    const { role } = data;
+    const collectionName =
+      role === 'vendor' ? 'vendors' : role === 'influencer' ? 'influencers' : 'users';
+
+    try {
+      await db.collection(collectionName).doc(uid).update({ emailVerified: true });
+    } catch {
+      // Document may not yet exist (e.g. vendor pending approval) — non-fatal
+    }
+
+    await verifyDoc.ref.delete();
+    return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[verify-email]', err);
-    return NextResponse.redirect(`${BASE_URL}/vendor/register?error=invalid_token`);
+    return NextResponse.json({ error: 'server_error' }, { status: 500 });
   }
 }
