@@ -89,7 +89,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function refreshProfile() {
-    if (user) await loadProfile(user);
+    // After createUserWithEmailAndPassword or signInWithEmailAndPassword, React state
+    // may not have been updated yet (stale closure). Fall back to auth.currentUser.
+    const u = user ?? auth.currentUser;
+    if (u) await loadProfile(u);
   }
 
   async function sendPasswordReset(email: string) {

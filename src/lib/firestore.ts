@@ -1000,12 +1000,18 @@ export async function autoConfirmElapsedCommissions(): Promise<number> {
 
 // Called from the influencer self-registration page after Firebase Auth account creation.
 // Stores the full influencer profile at influencers/{uid} (keyed by Auth UID).
+// The code is generated locally — 32^8 ≈ 1.1 trillion combinations makes collision negligible,
+// and the collection-level query needed for uniqueness checking is not permitted from the client.
 export async function createInfluencerAccount(uid: string, email: string, name: string): Promise<string> {
-  const referralCode = await generateUniqueInfluencerCode();
+  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const referralCode = Array.from({ length: 8 }, () =>
+    CHARS[Math.floor(Math.random() * CHARS.length)]
+  ).join('');
   await setDoc(doc(db, 'influencers', uid), {
     uid,
     email,
     name,
+    displayName: name,
     referralCode,
     status: 'active',
     role: 'influencer',

@@ -251,6 +251,14 @@ export default function VendorSettingsPage() {
     if (slugStatus !== 'available') { toast.error('Choose an available slug first'); return; }
     setSavingSlug(true);
     try {
+      // Re-verify at save time — another vendor may have taken the slug between
+      // the debounced check and now.
+      const stillAvailable = await checkSlugAvailable(slugInput, store.id);
+      if (!stillAvailable) {
+        setSlugStatus('taken');
+        toast.error('This slug was just taken. Please choose another.');
+        return;
+      }
       await updateStore(store.id, { slug: slugInput });
       setStore((prev) => prev ? { ...prev, slug: slugInput } : null);
       setSlugStatus('idle');
@@ -293,6 +301,13 @@ export default function VendorSettingsPage() {
     if (subdomainStatus !== 'available') { toast.error('Choose an available subdomain first'); return; }
     setSavingSubdomain(true);
     try {
+      // Re-verify at save time — another vendor may have taken the subdomain since the check.
+      const stillAvailable = await checkSubdomainAvailable(val, store.id);
+      if (!stillAvailable) {
+        setSubdomainStatus('taken');
+        toast.error('This subdomain was just taken. Please choose another.');
+        return;
+      }
       await updateStore(store.id, { subdomain: val });
       setStore((prev) => prev ? { ...prev, subdomain: val } : null);
       setSubdomainStatus('idle');

@@ -10,7 +10,8 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { auth } from '../../../../config/firebase';
-import { createInfluencerAccount } from '../../../lib/firestore';
+import { createInfluencerAccount, getUser } from '../../../lib/firestore';
+import { useAuth } from '../../../context/AuthContext';
 import { sendEmail } from '../../../lib/sendEmail';
 import toast from 'react-hot-toast';
 
@@ -79,6 +80,7 @@ function PasswordInput({
 
 export default function InfluencerRegisterPage() {
   const router = useRouter();
+  const { refreshProfile } = useAuth();
   const [tab, setTab]       = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
 
@@ -101,7 +103,11 @@ export default function InfluencerRegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: name.trim() });
+      // setDoc to influencers/{uid} is allowed by isOwner — only the uniqueness
+      // collection query was blocked, so we generate the code locally instead.
       const referralCode = await createInfluencerAccount(cred.user.uid, email.trim(), name.trim());
+      // Refresh profile so the layout sees the new Firestore doc before navigation.
+      await refreshProfile();
       sendEmail('admin_new_influencer', {
         influencerName:  name.trim(),
         influencerEmail: email.trim(),
@@ -131,10 +137,30 @@ export default function InfluencerRegisterPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
+      const cred = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
+
+      // If auth succeeded but there's no Firestore profile (e.g. the Firestore write
+      // failed during a previous registration attempt), recreate it now.
+      const existingProfile = await getUser(cred.user.uid);
+      if (!existingProfile) {
+        await createInfluencerAccount(
+          cred.user.uid,
+          cred.user.email ?? loginEmail.trim(),
+          cred.user.displayName ?? loginEmail.trim(),
+        );
+      }
+
+      // Ensure AuthContext has the latest profile before navigating so the layout
+      // doesn't see profile=null and immediately sign the user out.
+      await refreshProfile();
       router.push('/influencer');
-    } catch {
-      toast.error('Invalid email or password.');
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      if (code?.startsWith('auth/')) {
+        toast.error('Invalid email or password.');
+      } else {
+        toast.error('Sign in failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
