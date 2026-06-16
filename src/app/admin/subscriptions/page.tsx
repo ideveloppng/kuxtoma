@@ -7,6 +7,7 @@ import {
   getSubscriptionRequests,
   updateSubscriptionRequest,
   creditReferralForPlan,
+  creditInfluencerCommissionForPlan,
 } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
 import { DEFAULT_PLANS } from '../../../lib/planDefaults';
@@ -57,10 +58,16 @@ export default function AdminSubscriptionsPage() {
     try {
       await updateSubscriptionRequest(req.id, { status: 'approved', notes: note || undefined });
       await updateStore(req.storeId, { plan: req.requestedPlan, planStatus: 'active' });
-      // Credit 15% referral commission for growth/premium upgrades
+      // Credit vendor-to-vendor referral commission and influencer commission
       const PLAN_AMOUNTS: Record<string, number> = { growth: 8999, premium: 15999 };
       if (PLAN_AMOUNTS[req.requestedPlan]) {
-        creditReferralForPlan(req.vendorId, req.storeName, req.requestedPlan, PLAN_AMOUNTS[req.requestedPlan]).catch(() => {});
+        const listPrice = PLAN_AMOUNTS[req.requestedPlan];
+        // Bank transfers never have a promo discount (promo UI is Paystack-only)
+        creditReferralForPlan(req.vendorId, req.storeName, req.requestedPlan, listPrice).catch(() => {});
+        creditInfluencerCommissionForPlan(
+          req.vendorId, req.vendorEmail, req.storeName, req.requestedPlan,
+          listPrice, 0, req.id
+        ).catch(() => {});
       }
       setRequests((prev) => prev.map((r) => r.id === req.id ? { ...r, status: 'approved' } : r));
       setStores((prev) => prev.map((s) => s.id === req.storeId ? { ...s, plan: req.requestedPlan, planStatus: 'active' } : s));

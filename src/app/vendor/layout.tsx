@@ -31,6 +31,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const router   = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
+  const [resendingVerification, setResendingVerification] = useState(false);
 
   useEffect(() => {
     if (user && profile?.role === 'vendor') {
@@ -81,6 +82,23 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     await signOut();
     toast.success('Signed out');
     router.push('/');
+  }
+
+  async function handleResendVerification() {
+    if (!user) return;
+    setResendingVerification(true);
+    try {
+      await fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: user.uid, email: profile?.email, displayName: profile?.displayName }),
+      });
+      toast.success('Verification email sent. Check your inbox.');
+    } catch {
+      toast.error('Could not send verification email. Try again.');
+    } finally {
+      setResendingVerification(false);
+    }
   }
 
   const currentLabel = NAV.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
@@ -200,6 +218,25 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
+          {profile && !profile.emailVerified && (
+            <div className="mb-6 border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <svg className="flex-shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <p className="text-[12px] text-amber-800 leading-relaxed">
+                  <strong>Verify your email address.</strong> Check <span className="font-mono">{profile.email}</span> for a verification link.
+                </p>
+              </div>
+              <button
+                onClick={handleResendVerification}
+                disabled={resendingVerification}
+                className="text-[10px] font-bold uppercase tracking-widest text-amber-800 hover:text-amber-900 border border-amber-300 px-3 py-1.5 flex-shrink-0 transition-colors disabled:opacity-50"
+              >
+                {resendingVerification ? 'Sending…' : 'Resend email'}
+              </button>
+            </div>
+          )}
           {children}
           <WhatsAppWidget />
         </main>

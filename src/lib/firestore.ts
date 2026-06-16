@@ -21,26 +21,28 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
 // The legacy 'users' collection is checked last so existing dev data still loads.
 
 function roleCollection(role?: string | null): string {
-  if (role === 'admin')    return 'admins';
-  if (role === 'customer') return 'customers';
+  if (role === 'admin')      return 'admins';
+  if (role === 'customer')   return 'customers';
+  if (role === 'influencer') return 'influencers';
   return 'vendors'; // default for vendor role
 }
 
 const COLLECTION_ROLE: Record<string, string> = {
-  vendors:   'vendor',
-  customers: 'customer',
-  admins:    'admin',
+  vendors:     'vendor',
+  customers:   'customer',
+  admins:      'admin',
+  influencers: 'influencer',
 };
 
 export async function getUser(uid: string): Promise<UserProfile | null> {
-  for (const col of ['vendors', 'customers', 'admins', 'users']) {
+  for (const col of ['vendors', 'customers', 'admins', 'influencers', 'users']) {
     const snap = await getDoc(doc(db, col, uid));
     if (!snap.exists()) continue;
     const data = snap.data() as UserProfile;
@@ -130,6 +132,12 @@ export function subscribeToAllStores(callback: (stores: Store[]) => void): () =>
 // Returns true if the slug is free (or belongs to excludeStoreId — used when a vendor edits their own slug)
 export async function checkSlugAvailable(slug: string, excludeStoreId?: string): Promise<boolean> {
   const snap = await getDocs(query(collection(db, 'stores'), where('slug', '==', slug), limit(1)));
+  if (snap.empty) return true;
+  return !!excludeStoreId && snap.docs[0].id === excludeStoreId;
+}
+
+export async function checkSubdomainAvailable(subdomain: string, excludeStoreId?: string): Promise<boolean> {
+  const snap = await getDocs(query(collection(db, 'stores'), where('subdomain', '==', subdomain), limit(1)));
   if (snap.empty) return true;
   return !!excludeStoreId && snap.docs[0].id === excludeStoreId;
 }
@@ -886,4 +894,175 @@ export async function updateReferralWithdrawal(
 // Deduct referral balance for a vendor (called after server confirms plan redemption).
 export async function deductReferralBalance(vendorId: string, amount: number): Promise<void> {
   await updateDoc(doc(db, 'vendors', vendorId), { referralBalance: increment(-amount) });
+}
+
+// ─── Influencer Partner Programme ─────────────────────────────────────────────
+
+const DEFAULT_INFLUENCER_SETTINGS: InfluencerSettings = {
+  commissionRate: 0.30,
+  holdPeriodDays: 14,
+};
+
+export async function getInfluencerSettings(): Promise<InfluencerSettings> {
+  const snap = await getDoc(doc(db, 'platformConfig', 'influencerSettings'));
+  if (!snap.exists()) return DEFAULT_INFLUENCER_SETTINGS;
+  return { ...DEFAULT_INFLUENCER_SETTINGS, ...snap.data() } as InfluencerSettings;
+}
+
+export async function saveInfluencerSettings(data: InfluencerSettings): Promise<void> {
+  await setDoc(doc(db, 'platformConfig', 'influencerSettings'), data, { merge: true });
+}
+
+export async function getAllInfluencers(): Promise<Influencer[]> {
+  const snap = await getDocs(query(collection(db, 'influencers'), orderBy('createdAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Influencer));
+}
+
+export async function getInfluencer(id: string): Promise<Influencer | null> {
+  const snap = await getDoc(doc(db, 'influencers', id));
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as Influencer) : null;
+}
+
+async function isInfluencerCodeTaken(code: string): Promise<boolean> {
+  const [infSnap, vendSnap] = await Promise.all([
+    getDocs(query(collection(db, 'influencers'), where('referralCode', '==', code), limit(1))),
+    getDocs(query(collection(db, 'vendors'),     where('referralCode', '==', code), limit(1))),
+  ]);
+  return !infSnap.empty || !vendSnap.empty;
+}
+
+async function generateUniqueInfluencerCode(): Promise<string> {
+  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = Array.from({ length: 8 }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('');
+    if (!(await isInfluencerCodeTaken(code))) return code;
+  }
+  throw new Error('Could not generate a unique influencer code. Please try again.');
+}
+
+export async function createInfluencer(
+  data: Omit<Influencer, 'id' | 'referralCode' | 'createdAt' | 'updatedAt'>
+): Promise<Influencer> {
+  const referralCode = await generateUniqueInfluencerCode();
+  const ref = await addDoc(collection(db, 'influencers'), {
+    ...data,
+    referralCode,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return { id: ref.id, ...data, referralCode, createdAt: Timestamp.now(), updatedAt: Timestamp.now() };
+}
+
+export async function updateInfluencer(
+  id: string,
+  data: Partial<Omit<Influencer, 'id' | 'referralCode' | 'createdAt'>>
+): Promise<void> {
+  await updateDoc(doc(db, 'influencers', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function getAllInfluencerCommissions(): Promise<InfluencerCommission[]> {
+  const snap = await getDocs(query(collection(db, 'influencerCommissions'), orderBy('createdAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as InfluencerCommission));
+}
+
+export async function getInfluencerCommissionsByInfluencer(influencerId: string): Promise<InfluencerCommission[]> {
+  const snap = await getDocs(
+    query(collection(db, 'influencerCommissions'), where('influencerId', '==', influencerId), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as InfluencerCommission));
+}
+
+export async function updateInfluencerCommission(
+  id: string,
+  data: Partial<Omit<InfluencerCommission, 'id' | 'createdAt'>>
+): Promise<void> {
+  await updateDoc(doc(db, 'influencerCommissions', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+// Auto-confirm commissions whose hold period has elapsed (no refund → confirmed).
+// Called lazily when admin views the commissions list.
+export async function autoConfirmElapsedCommissions(): Promise<number> {
+  const snap = await getDocs(
+    query(collection(db, 'influencerCommissions'), where('status', '==', 'pending'))
+  );
+  const now = new Date();
+  const toConfirm = snap.docs.filter((d) => {
+    const holdUntil = (d.data().holdUntil as Timestamp).toDate();
+    return holdUntil <= now;
+  });
+  await Promise.all(
+    toConfirm.map((d) =>
+      updateDoc(d.ref, { status: 'confirmed', confirmedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+    )
+  );
+  return toConfirm.length;
+}
+
+// Called from the influencer self-registration page after Firebase Auth account creation.
+// Stores the full influencer profile at influencers/{uid} (keyed by Auth UID).
+export async function createInfluencerAccount(uid: string, email: string, name: string): Promise<string> {
+  const referralCode = await generateUniqueInfluencerCode();
+  await setDoc(doc(db, 'influencers', uid), {
+    uid,
+    email,
+    name,
+    referralCode,
+    status: 'active',
+    role: 'influencer',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return referralCode;
+}
+
+// Credit an influencer commission after a confirmed plan payment.
+// discountAmount = 0 for bank transfers (promos not supported there).
+export async function creditInfluencerCommissionForPlan(
+  vendorId: string,
+  vendorEmail: string,
+  storeName: string,
+  planId: string,
+  planListPrice: number,
+  discountAmount: number,
+  subscriptionRequestId?: string,
+): Promise<void> {
+  const vendorSnap = await getDoc(doc(db, 'vendors', vendorId));
+  if (!vendorSnap.exists()) return;
+  const influencerReferredById = vendorSnap.data().influencerReferredById as string | undefined;
+  if (!influencerReferredById) return;
+
+  const [influencerSnap, settingsSnap] = await Promise.all([
+    getDoc(doc(db, 'influencers', influencerReferredById)),
+    getDoc(doc(db, 'platformConfig', 'influencerSettings')),
+  ]);
+  if (!influencerSnap.exists() || influencerSnap.data().status !== 'active') return;
+
+  const settings: InfluencerSettings = settingsSnap.exists()
+    ? { ...DEFAULT_INFLUENCER_SETTINGS, ...settingsSnap.data() }
+    : DEFAULT_INFLUENCER_SETTINGS;
+
+  const netAmountPaid = planListPrice - discountAmount;
+  const commissionAmount = Math.round(netAmountPaid * settings.commissionRate * 100) / 100;
+
+  const holdUntil = new Date();
+  holdUntil.setDate(holdUntil.getDate() + settings.holdPeriodDays);
+
+  await addDoc(collection(db, 'influencerCommissions'), {
+    influencerId:         influencerReferredById,
+    influencerEmail:      influencerSnap.data().email,
+    vendorId,
+    vendorEmail,
+    storeName,
+    ...(subscriptionRequestId ? { subscriptionRequestId } : {}),
+    planId,
+    planListPrice,
+    discountAmount,
+    netAmountPaid,
+    commissionRate:   settings.commissionRate,
+    commissionAmount,
+    status:           'pending' as InfluencerCommissionStatus,
+    holdUntil:        Timestamp.fromDate(holdUntil),
+    createdAt:        serverTimestamp(),
+    updatedAt:        serverTimestamp(),
+  });
 }

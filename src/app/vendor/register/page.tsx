@@ -176,6 +176,8 @@ function VendorRegisterPageInner() {
 
   const [tab, setTab]         = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
   const [docFile, setDocFile] = useState<File | null>(null);
   const [logoFile, setLogoFile]       = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -240,14 +242,25 @@ function VendorRegisterPageInner() {
     }
 
     try {
-      // Step 1: resolve referral code → referrer UID via server route (bypasses Firestore rules)
+      // Step 1: resolve referral code — check influencer programme first, then vendor referrals.
+      // A code belongs to exactly one entity; influencers are checked first.
       let referredById: string | undefined;
+      let influencerReferredById: string | undefined;
       const enteredCode = form.referralCode.trim().toUpperCase();
       if (enteredCode) {
         try {
-          const res = await fetch(`/api/referral/lookup?code=${encodeURIComponent(enteredCode)}`);
-          const { vendorId } = await res.json();
-          if (vendorId) referredById = vendorId;
+          const infRes = await fetch(
+            `/api/influencer/lookup?code=${encodeURIComponent(enteredCode)}&vendorEmail=${encodeURIComponent(form.email)}`
+          );
+          const { influencerId } = await infRes.json();
+          if (influencerId) {
+            influencerReferredById = influencerId;
+          } else {
+            // Not an influencer code — try vendor referral code
+            const vendorRes = await fetch(`/api/referral/lookup?code=${encodeURIComponent(enteredCode)}`);
+            const { vendorId } = await vendorRes.json();
+            if (vendorId) referredById = vendorId;
+          }
         } catch {
           // non-fatal — registration proceeds without referral credit
         }
@@ -298,16 +311,28 @@ function VendorRegisterPageInner() {
         planStatus: 'active',
       });
 
-      // Step 5: link storeId (and referredById if applicable) back to the vendor profile
-      await setUser(uid, { storeId, ...(referredById ? { referredById } : {}) }, 'vendor');
+      // Step 5: link storeId + referral attribution back to the vendor profile
+      await setUser(uid, {
+        storeId,
+        ...(referredById            ? { referredById }            : {}),
+        ...(influencerReferredById  ? { influencerReferredById }  : {}),
+      }, 'vendor');
 
-      toast.success('Application submitted! Pending admin approval.');
+      // Send verification email (fire-and-forget — registration already succeeded)
+      fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid, email: form.email, displayName: form.displayName }),
+      }).catch(() => {});
+
       sendEmail('admin_new_vendor', {
         storeName: form.storeName,
         vendorEmail: form.email,
         category: form.category,
       });
-      router.push('/vendor');
+
+      setRegisteredEmail(form.email);
+      setEmailSent(true);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       if (code === 'auth/email-already-in-use') {
@@ -337,20 +362,180 @@ function VendorRegisterPageInner() {
     }
   }
 
+  async function handleResendVerification() {
+    setLoading(true);
+    try {
+      await fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: auth.currentUser?.uid, email: registeredEmail, displayName: form.displayName }),
+      });
+      toast.success('Verification email resent. Check your inbox.');
+    } catch {
+      toast.error('Could not resend. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (emailSent) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-5">
+        <div className="w-full max-w-md">
+          <div className="border border-[#E5E5E5] bg-white">
+            <div className="px-6 py-4 border-b border-[#E5E5E5]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Almost there</p>
+            </div>
+            <div className="px-6 py-8 space-y-4 text-center">
+              <div className="w-14 h-14 bg-black flex items-center justify-center mx-auto">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </div>
+              <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A]">Check your inbox</h2>
+              <p className="text-sm text-[#737373] leading-relaxed">
+                We sent a verification link to <strong className="text-[#0A0A0A]">{registeredEmail}</strong>.
+                Click the link in that email to verify your account.
+              </p>
+              <p className="text-[11px] text-[#AAAAAA]">The link expires in 24 hours. Check your spam folder if you don&apos;t see it.</p>
+            </div>
+            <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
+              <button
+                onClick={handleResendVerification}
+                disabled={loading}
+                className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors disabled:opacity-50"
+              >
+                {loading ? 'Sending…' : 'Resend verification email'}
+              </button>
+              <button
+                onClick={() => router.push('/vendor')}
+                className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:text-[#737373] transition-colors"
+              >
+                Continue to dashboard →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
 
       {/* ── Left panel ──────────────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-1/2 flex-shrink-0 sticky top-0 h-screen flex-col overflow-hidden">
-        <Image
-          src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=80"
-          alt=""
-          fill
-          className="object-cover grayscale"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/75" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        {/* Commerce illustration */}
+        <svg
+          viewBox="0 0 540 760"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="absolute inset-0 w-full h-full"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <rect width="540" height="760" fill="#0A0A0A"/>
+
+          {/* Subtle grid lines */}
+          <line x1="0" y1="120" x2="540" y2="120" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
+          <line x1="0" y1="620" x2="540" y2="620" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
+          <line x1="90" y1="0" x2="90" y2="760" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
+          <line x1="450" y1="0" x2="450" y2="760" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
+
+          {/* ── Store window frame ── */}
+          <rect x="75" y="150" width="390" height="430" stroke="white" strokeOpacity="0.08" strokeWidth="1" fill="white" fillOpacity="0.015"/>
+
+          {/* Store header bar */}
+          <rect x="75" y="150" width="390" height="52" fill="white" fillOpacity="0.06"/>
+          {/* Traffic-light dots */}
+          <circle cx="102" cy="176" r="5" fill="white" fillOpacity="0.18"/>
+          <circle cx="120" cy="176" r="5" fill="white" fillOpacity="0.09"/>
+          <circle cx="138" cy="176" r="5" fill="white" fillOpacity="0.06"/>
+          {/* Store name bar */}
+          <rect x="210" y="167" width="110" height="18" rx="1" fill="white" fillOpacity="0.09"/>
+
+          {/* ── Product card grid (3×2) ── */}
+          {/* Row 1 */}
+          <rect x="95"  y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="95"  y="222" width="108" height="76"  fill="white" fillOpacity="0.05"/>
+          <rect x="105" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="105" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          <rect x="216" y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="216" y="222" width="108" height="76"  fill="white" fillOpacity="0.08"/>
+          <rect x="226" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="226" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          <rect x="337" y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="337" y="222" width="108" height="76"  fill="white" fillOpacity="0.04"/>
+          <rect x="347" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="347" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          {/* Row 2 */}
+          <rect x="95"  y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="95"  y="366" width="108" height="76"  fill="white" fillOpacity="0.04"/>
+          <rect x="105" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="105" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          <rect x="216" y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="216" y="366" width="108" height="76"  fill="white" fillOpacity="0.07"/>
+          <rect x="226" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="226" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          <rect x="337" y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="337" y="366" width="108" height="76"  fill="white" fillOpacity="0.04"/>
+          <rect x="347" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="347" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
+
+          {/* ── Analytics bar row ── */}
+          <rect x="95" y="510" width="350" height="56" stroke="white" strokeOpacity="0.06" strokeWidth="1" fill="white" fillOpacity="0.025"/>
+          {/* Bar chart */}
+          <rect x="112" y="526" width="18" height="28" rx="1" fill="white" fillOpacity="0.1"/>
+          <rect x="138" y="534" width="18" height="20" rx="1" fill="white" fillOpacity="0.07"/>
+          <rect x="164" y="520" width="18" height="34" rx="1" fill="white" fillOpacity="0.14"/>
+          <rect x="190" y="529" width="18" height="25" rx="1" fill="white" fillOpacity="0.08"/>
+          <rect x="216" y="516" width="18" height="38" rx="1" fill="white" fillOpacity="0.12"/>
+          {/* Label lines right */}
+          <rect x="258" y="524" width="70" height="6" rx="1" fill="white" fillOpacity="0.09"/>
+          <rect x="258" y="538" width="50" height="6" rx="1" fill="white" fillOpacity="0.06"/>
+          <rect x="350" y="524" width="40" height="10" rx="1" fill="white" fillOpacity="0.14"/>
+
+          {/* ── Floating order card — top right ── */}
+          <rect x="346" y="72" width="172" height="58" rx="2" fill="white" fillOpacity="0.05" stroke="white" strokeOpacity="0.1" strokeWidth="1"/>
+          <rect x="360" y="85" width="10" height="10" rx="1" fill="white" fillOpacity="0.2"/>
+          <rect x="378" y="86" width="90" height="7" rx="1" fill="white" fillOpacity="0.12"/>
+          <rect x="378" y="100" width="60" height="5" rx="1" fill="white" fillOpacity="0.06"/>
+          <rect x="480" y="84" width="24" height="12" rx="1" fill="white" fillOpacity="0.12"/>
+
+          {/* ── Floating shopping cart card — left ── */}
+          <rect x="12" y="252" width="52" height="52" rx="2" fill="white" fillOpacity="0.04" stroke="white" strokeOpacity="0.1" strokeWidth="1"/>
+          <path d="M22 266 L27 278 L52 278" stroke="white" strokeOpacity="0.2" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+          <rect x="29" y="281" width="6" height="6" rx="3" fill="white" fillOpacity="0.14"/>
+          <rect x="45" y="281" width="6" height="6" rx="3" fill="white" fillOpacity="0.14"/>
+          <circle cx="53" cy="261" r="7" fill="white" fillOpacity="0.12"/>
+          <rect x="50" y="258" width="6" height="6" rx="1" fill="white" fillOpacity="0.1"/>
+
+          {/* ── Floating payment tag — left ── */}
+          <rect x="12" y="420" width="54" height="68" rx="2" fill="white" fillOpacity="0.04" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
+          <rect x="20" y="432" width="38" height="28" rx="1" fill="white" fillOpacity="0.04"/>
+          <rect x="20" y="468" width="28" height="5" rx="1" fill="white" fillOpacity="0.1"/>
+          <rect x="20" y="479" width="20" height="4" rx="1" fill="white" fillOpacity="0.06"/>
+
+          {/* ── Gradient fade top & bottom ── */}
+          <defs>
+            <linearGradient id="vr-fade-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0"   stopColor="#0A0A0A" stopOpacity="0.55"/>
+              <stop offset="0.28" stopColor="#0A0A0A" stopOpacity="0"/>
+            </linearGradient>
+            <linearGradient id="vr-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.68" stopColor="#0A0A0A" stopOpacity="0"/>
+              <stop offset="1"   stopColor="#0A0A0A" stopOpacity="0.65"/>
+            </linearGradient>
+          </defs>
+          <rect width="540" height="760" fill="url(#vr-fade-top)"/>
+          <rect width="540" height="760" fill="url(#vr-fade-bottom)"/>
+        </svg>
 
         <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
           <Link href="/" className="text-[13px] font-bold tracking-tighter text-white w-fit">

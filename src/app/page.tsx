@@ -326,6 +326,75 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Influencer Partner Programme ─────────────────────────── */}
+      <section id="partners" className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+            {/* Left: copy */}
+            <FadeUp>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Partner Programme</p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A] mb-5 leading-none">
+                Earn by referring<br />vendors to Kuxtoma.
+              </h2>
+              <p className="text-sm text-[#737373] leading-relaxed mb-8 max-w-md">
+                Are you a creator, consultant, or networker? Join our partner programme and earn a commission every time a vendor you refer subscribes to a paid plan — with no cap on your earnings.
+              </p>
+
+              <div className="space-y-0 mb-8 border border-[#E5E5E5]">
+                {[
+                  { stat: '30%', label: 'Commission rate on plan revenue' },
+                  { stat: '₦0',  label: 'Cost to join the programme' },
+                  { stat: '14d', label: 'Hold period before payout' },
+                ].map(({ stat, label }) => (
+                  <div key={stat} className="flex items-center gap-5 px-5 py-4 border-b border-[#E5E5E5] last:border-b-0">
+                    <span className="text-2xl font-bold tracking-tighter text-[#0A0A0A] w-14 flex-shrink-0">{stat}</span>
+                    <span className="text-[10px] text-[#737373] uppercase tracking-widest font-bold">{label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link
+                  href="/influencer/register"
+                  className="inline-flex items-center justify-center bg-black text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+                >
+                  Become a Partner
+                </Link>
+                <Link
+                  href="/influencer"
+                  className="inline-flex items-center justify-center border border-[#E5E5E5] text-[#737373] px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-black hover:text-[#0A0A0A] transition-colors"
+                >
+                  Partner Login →
+                </Link>
+              </div>
+            </FadeUp>
+
+            {/* Right: how it works */}
+            <StaggerGrid className="grid grid-cols-1 gap-px bg-[#E5E5E5]">
+              {[
+                { n: '01', title: 'Sign up free',       desc: 'Create a partner account in under a minute. No approval required — you get a unique referral code immediately.' },
+                { n: '02', title: 'Share your link',    desc: 'Send your referral link to potential vendors. When they sign up and pay for a plan, you get credit automatically.' },
+                { n: '03', title: 'Track commissions',  desc: 'Your partner dashboard shows every referred vendor, each commission amount, and its current status in real time.' },
+                { n: '04', title: 'Get paid',           desc: 'Once your hold period clears, commissions are confirmed. Admin sends payouts directly to your bank account.' },
+              ].map((step, i) => (
+                <StaggerItem key={step.n} index={i}>
+                  <div className="bg-white hover:bg-[#FAFAFA] transition-colors px-6 py-6 flex items-start gap-4">
+                    <div className="w-8 h-8 bg-black flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-[10px] font-bold text-white">{step.n}</span>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1.5">{step.title}</p>
+                      <p className="text-[12px] text-[#737373] leading-relaxed">{step.desc}</p>
+                    </div>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </div>
+        </div>
+      </section>
+
       {/* ── Final CTA ────────────────────────────────────────────────── */}
       <section className="bg-[#080808] relative overflow-hidden px-5 sm:px-8 lg:px-16 py-20 sm:py-28">
         <Image
@@ -373,7 +442,12 @@ export default function LandingPage() {
             <div>
               <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Platform</p>
               <ul className="space-y-2.5">
-                {[['Open a Store', '/vendor/register'], ['Vendor Login', '/vendor'], ['Admin Panel', '/admin']].map(([l, h]) => (
+                {[
+                  ['Open a Store', '/vendor/register'],
+                  ['Vendor Login', '/vendor'],
+                  ['Partner Programme', '/influencer/register'],
+                  ['Partner Login', '/influencer'],
+                ].map(([l, h]) => (
                   <li key={l}><Link href={h} className="text-[11px] text-white/50 hover:text-white transition-colors">{l}</Link></li>
                 ))}
               </ul>

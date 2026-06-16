@@ -324,6 +324,20 @@ function vendorReturnRequestHtml(d: {
   `);
 }
 
+function adminNewInfluencerHtml(d: { influencerName: string; influencerEmail: string; referralCode: string }) {
+  return layout('New Influencer Sign-Up', `
+    ${heading('New Influencer Partner')}
+    ${para('A new influencer has signed up to join the Kuxtoma Partner Programme.')}
+    ${table([
+      ['Name',          d.influencerName],
+      ['Email',         d.influencerEmail],
+      ['Referral Code', d.referralCode],
+    ])}
+    ${divider}
+    ${btn('View in Admin', `${BASE_URL}/admin/influencers`)}
+  `);
+}
+
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
@@ -418,6 +432,13 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: data.vendorEmail as string,
         subject: `Return Request — Order #${String(data.orderId).slice(0, 12)} in ${data.storeName}`,
         html: vendorReturnRequestHtml(data as Parameters<typeof vendorReturnRequestHtml>[0]),
+      });
+
+    case 'admin_new_influencer':
+      return resend.emails.send({
+        from: FROM, to: ADMIN,
+        subject: `New influencer signup: ${(data as { influencerName: string }).influencerName}`,
+        html: adminNewInfluencerHtml(data as Parameters<typeof adminNewInfluencerHtml>[0]),
       });
 
     default:

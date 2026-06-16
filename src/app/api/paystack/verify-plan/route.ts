@@ -125,12 +125,15 @@ export async function POST(req: NextRequest) {
       await promoSnap.ref.update({ usedCount: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
     }
 
-    // Credit referral commission (15%) to whoever referred this vendor, best-effort
+    // Credit vendor-to-vendor referral commission and influencer commission, best-effort
     try {
       const REFERRAL_PLANS: Record<string, number> = { growth: 8999, premium: 15999 };
       if (REFERRAL_PLANS[planId]) {
         const vendorSnap = await db.collection('vendors').doc(vendorId).get();
-        const referredById = vendorSnap.exists ? (vendorSnap.data()?.referredById as string | undefined) : undefined;
+        const vendorData = vendorSnap.exists ? vendorSnap.data() : null;
+
+        // Vendor-to-vendor referral (fixed 15% on net paid)
+        const referredById = vendorData?.referredById as string | undefined;
         if (referredById) {
           const commission = Math.round(discountedAmount * 0.15);
           await db.collection('vendors').doc(referredById).update({
@@ -146,9 +149,46 @@ export async function POST(req: NextRequest) {
             createdAt: FieldValue.serverTimestamp(),
           });
         }
+
+        // Influencer commission (rate from platformConfig/influencerSettings)
+        const influencerReferredById = vendorData?.influencerReferredById as string | undefined;
+        if (influencerReferredById) {
+          const [influencerSnap, settingsSnap] = await Promise.all([
+            db.collection('influencers').doc(influencerReferredById).get(),
+            db.doc('platformConfig/influencerSettings').get(),
+          ]);
+          if (influencerSnap.exists && influencerSnap.data()!.status === 'active') {
+            const settings = settingsSnap.exists
+              ? settingsSnap.data()!
+              : { commissionRate: 0.30, holdPeriodDays: 14 };
+            const netAmountPaid  = discountedAmount;
+            const discountAmt    = baseAmount - discountedAmount;
+            const commissionAmount = Math.round(netAmountPaid * settings.commissionRate * 100) / 100;
+            const holdUntil = new Date();
+            holdUntil.setDate(holdUntil.getDate() + (settings.holdPeriodDays ?? 14));
+            await db.collection('influencerCommissions').add({
+              influencerId:     influencerReferredById,
+              influencerEmail:  influencerSnap.data()!.email,
+              vendorId,
+              vendorEmail:      store.vendorEmail,
+              storeName:        store.name,
+              paystackReference: reference,
+              planId,
+              planListPrice:    baseAmount,
+              discountAmount:   Math.round(discountAmt * 100) / 100,
+              netAmountPaid:    Math.round(netAmountPaid * 100) / 100,
+              commissionRate:   settings.commissionRate,
+              commissionAmount,
+              status:           'pending',
+              holdUntil,
+              createdAt:        FieldValue.serverTimestamp(),
+              updatedAt:        FieldValue.serverTimestamp(),
+            });
+          }
+        }
       }
     } catch (refErr) {
-      console.error('[verify-plan] Referral credit failed (non-fatal):', refErr);
+      console.error('[verify-plan] Commission credit failed (non-fatal):', refErr);
     }
 
     return NextResponse.json({ ok: true });

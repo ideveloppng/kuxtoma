@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/subscriptions',    label: 'Subscriptions' },
   { href: '/admin/plan-promos',      label: 'Plan Promos' },
   { href: '/admin/referrals',        label: 'Referrals' },
+  { href: '/admin/influencers',      label: 'Influencers' },
   { href: '/admin/settings',         label: 'Settings' },
 ];
 

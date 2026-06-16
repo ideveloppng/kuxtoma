@@ -121,6 +121,24 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // ─── influencers ──────────────────────────────────────────────────────────
+    match /influencers/{influencerId} {
+      // Influencers can read and update their own profile (doc ID = Firebase Auth UID
+      // for self-registered influencers).
+      allow read:   if isAdmin() || isOwner(influencerId);
+      allow create: if isAdmin() || isOwner(influencerId);
+      allow update: if isAdmin() || isOwner(influencerId);
+      allow delete: if isAdmin();
+    }
+
+    // ─── influencerCommissions ────────────────────────────────────────────────
+    match /influencerCommissions/{commissionId} {
+      // Influencers can read their own commission records.
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.influencerId == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
     // ─── referralWithdrawals ──────────────────────────────────────────────────
     match /referralWithdrawals/{withdrawalId} {
       allow read: if isAdmin()

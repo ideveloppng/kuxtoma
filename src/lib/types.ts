@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 
-export type UserRole = 'admin' | 'vendor' | 'customer';
+export type UserRole = 'admin' | 'vendor' | 'customer' | 'influencer';
 
 export interface Category {
   id: string;
@@ -16,11 +16,62 @@ export interface UserProfile {
   storeId?: string;
   phone?: string;
   savedAddress?: string;
-  // Referral
+  emailVerified?: boolean;
+  // Vendor-to-vendor referral
   referralCode?: string;
-  referralBalance?: number;  // available commission in NGN
-  referredById?: string;     // UID of vendor who referred this vendor
+  referralBalance?: number;     // available commission in NGN
+  referredById?: string;        // UID of vendor who referred this vendor
+  // Influencer programme
+  influencerReferredById?: string; // Influencer ID who referred this vendor at signup
   createdAt: Timestamp;
+}
+
+export interface Influencer {
+  id: string;
+  uid?: string;           // Firebase Auth UID — set for self-registered influencers
+  name: string;
+  email: string;
+  referralCode: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+  status: 'active' | 'inactive';
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export type InfluencerCommissionStatus = 'pending' | 'confirmed' | 'paid' | 'voided';
+
+export interface InfluencerCommission {
+  id: string;
+  influencerId: string;
+  influencerEmail: string;
+  vendorId: string;
+  vendorEmail: string;
+  storeName: string;
+  // Payment attribution
+  subscriptionRequestId?: string; // bank-transfer approval
+  paystackReference?: string;     // online payment
+  // Plan & pricing
+  planId: string;
+  planListPrice: number;   // gross price before any discount
+  discountAmount: number;  // promo discount applied (0 if none)
+  netAmountPaid: number;   // planListPrice − discountAmount
+  // Commission
+  commissionRate: number;    // snapshot of rate at time of creation (e.g. 0.30)
+  commissionAmount: number;  // netAmountPaid × commissionRate
+  // Lifecycle
+  status: InfluencerCommissionStatus;
+  holdUntil: Timestamp;      // createdAt + holdPeriodDays; pending→confirmed after this
+  confirmedAt?: Timestamp;
+  paidAt?: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface InfluencerSettings {
+  commissionRate: number;  // e.g. 0.30 for 30%
+  holdPeriodDays: number;  // e.g. 14
 }
 
 export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
@@ -92,6 +143,7 @@ export interface Store {
   announcementText?: string;
   announcementColor?: 'black' | 'red' | 'green' | 'amber' | 'blue';
   promoBanners?: PromoBanner[];
+  subdomain?: string;
   // Subscription plan
   plan?: string;
   planStatus?: 'active' | 'overdue' | 'cancelled';
