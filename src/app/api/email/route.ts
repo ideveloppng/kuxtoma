@@ -6,7 +6,7 @@ let resend: Resend;
 
 const FROM    = process.env.RESEND_FROM_EMAIL ?? 'Kuxtoma <onboarding@resend.dev>';
 const ADMIN   = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.vercel.app';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
 // ─── Currency helper ──────────────────────────────────────────────────────────
 
