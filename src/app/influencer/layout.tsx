@@ -10,6 +10,8 @@ import toast from 'react-hot-toast';
 const NAV = [
   { href: '/influencer',             label: 'Dashboard' },
   { href: '/influencer/commissions', label: 'Commissions' },
+  { href: '/influencer/profile',     label: 'Profile' },
+  { href: '/influencer/support',     label: 'Support' },
   { href: '/influencer/settings',    label: 'Settings' },
 ];
 

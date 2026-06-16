@@ -40,7 +40,7 @@ function pct(r: number) {
 
 // ─── Influencer form ──────────────────────────────────────────────────────────
 
-const EMPTY_FORM = { name: '', email: '', bankName: '', bankAccountNumber: '', bankAccountName: '' };
+const EMPTY_FORM = { name: '', email: '', phone: '', bankName: '', bankAccountNumber: '', bankAccountName: '' };
 
 function InfluencerForm({
   initial,
@@ -61,9 +61,10 @@ function InfluencerForm({
       onSubmit={(e) => { e.preventDefault(); onSave(form); }}
       className="border border-[#E5E5E5] bg-[#F9F9F9] p-5 space-y-4"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Input label="Full Name"      required value={form.name}  onChange={(e) => set('name',  e.target.value)} placeholder="Jane Doe" />
         <Input label="Email Address"  required type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="jane@example.com" />
+        <Input label="Phone Number"   type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+234..." />
       </div>
       <div className="border-t border-[#E5E5E5] pt-4">
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Payout Bank Details (optional)</p>
@@ -324,7 +325,7 @@ export default function AdminInfluencersPage() {
                 <div key={inf.id} className="px-5 py-4 space-y-3">
                   {editId === inf.id ? (
                     <InfluencerForm
-                      initial={{ name: inf.name, email: inf.email, bankName: inf.bankName, bankAccountNumber: inf.bankAccountNumber, bankAccountName: inf.bankAccountName }}
+                      initial={{ name: inf.name, email: inf.email, phone: inf.phone ?? '', bankName: inf.bankName, bankAccountNumber: inf.bankAccountNumber, bankAccountName: inf.bankAccountName }}
                       onSave={(form) => handleEditInfluencer(inf.id, form)}
                       onCancel={() => setEditId(null)}
                       saving={editSaving}
@@ -336,7 +337,7 @@ export default function AdminInfluencersPage() {
                           <p className="text-sm font-bold text-[#0A0A0A]">{inf.name}</p>
                           <Badge variant={inf.status === 'active' ? 'active' : 'neutral'}>{inf.status}</Badge>
                         </div>
-                        <p className="text-[11px] text-[#737373]">{inf.email}</p>
+                        <p className="text-[11px] text-[#737373]">{inf.email}{inf.phone ? ` · ${inf.phone}` : ''}</p>
 
                         {/* Referral code + link */}
                         <div className="flex items-center gap-2 flex-wrap mt-1.5">

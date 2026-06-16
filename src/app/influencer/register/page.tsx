@@ -87,6 +87,7 @@ export default function InfluencerRegisterPage() {
   // Register fields
   const [name, setName]         = useState('');
   const [email, setEmail]       = useState('');
+  const [phone, setPhone]       = useState('');
   const [password, setPassword] = useState('');
 
   // Login fields
@@ -130,7 +131,7 @@ export default function InfluencerRegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: name.trim() });
-      const referralCode = await createInfluencerAccount(cred.user.uid, email.trim(), name.trim());
+      const referralCode = await createInfluencerAccount(cred.user.uid, email.trim(), name.trim(), phone.trim() || undefined);
       await refreshProfile();
       sendEmail('admin_new_influencer', { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
       sendEmail('influencer_welcome',   { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
@@ -429,6 +430,18 @@ export default function InfluencerRegisterPage() {
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                      Phone Number <span className="text-[#737373] normal-case tracking-normal font-normal text-[11px]">(optional)</span>
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="+234..."
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
                       className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors"
                     />
                   </div>

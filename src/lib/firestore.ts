@@ -1002,7 +1002,7 @@ export async function autoConfirmElapsedCommissions(): Promise<number> {
 // Stores the full influencer profile at influencers/{uid} (keyed by Auth UID).
 // The code is generated locally — 32^8 ≈ 1.1 trillion combinations makes collision negligible,
 // and the collection-level query needed for uniqueness checking is not permitted from the client.
-export async function createInfluencerAccount(uid: string, email: string, name: string): Promise<string> {
+export async function createInfluencerAccount(uid: string, email: string, name: string, phone?: string): Promise<string> {
   const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const referralCode = Array.from({ length: 8 }, () =>
     CHARS[Math.floor(Math.random() * CHARS.length)]
@@ -1012,6 +1012,7 @@ export async function createInfluencerAccount(uid: string, email: string, name: 
     email,
     name,
     displayName: name,
+    ...(phone ? { phone } : {}),
     referralCode,
     status: 'active',
     role: 'influencer',
