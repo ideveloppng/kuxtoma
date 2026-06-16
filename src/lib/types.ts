@@ -36,6 +36,7 @@ export interface Influencer {
   bankAccountNumber?: string;
   bankAccountName?: string;
   status: 'active' | 'inactive';
+  emailVerified?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

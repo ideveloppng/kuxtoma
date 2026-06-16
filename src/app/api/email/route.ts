@@ -358,6 +358,27 @@ function influencerWelcomeHtml(d: { influencerName: string; referralCode: string
   `);
 }
 
+function influencerPayoutRequestHtml(d: {
+  influencerName: string; influencerEmail: string;
+  confirmedAmount: number; bankName: string;
+  bankAccountNumber: string; bankAccountName: string;
+}) {
+  return layout('Payout Request', `
+    ${heading('Influencer Payout Request')}
+    ${para(`${d.influencerName} has requested a payout of their confirmed commission earnings.`)}
+    ${table([
+      ['Name',           d.influencerName],
+      ['Email',          d.influencerEmail],
+      ['Amount',         `₦${d.confirmedAmount.toLocaleString('en-NG')}`],
+      ['Bank',           d.bankName],
+      ['Account Number', d.bankAccountNumber],
+      ['Account Name',   d.bankAccountName],
+    ])}
+    ${divider}
+    ${btn('View Influencer', `${BASE_URL}/admin/influencers`)}
+  `);
+}
+
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
@@ -466,6 +487,13 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: data.influencerEmail as string,
         subject: `Welcome to the Kuxtoma Partner Programme, ${(data as { influencerName: string }).influencerName}!`,
         html: influencerWelcomeHtml(data as Parameters<typeof influencerWelcomeHtml>[0]),
+      });
+
+    case 'influencer_payout_request':
+      return resend.emails.send({
+        from: FROM, to: ADMIN,
+        subject: `Payout request: ${(data as { influencerName: string }).influencerName} — ₦${Number((data as { confirmedAmount: number }).confirmedAmount).toLocaleString('en-NG')}`,
+        html: influencerPayoutRequestHtml(data as Parameters<typeof influencerPayoutRequestHtml>[0]),
       });
 
     default:
