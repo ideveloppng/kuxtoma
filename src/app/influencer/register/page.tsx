@@ -80,7 +80,7 @@ function PasswordInput({
 
 export default function InfluencerRegisterPage() {
   const router = useRouter();
-  const { refreshProfile } = useAuth();
+  const { refreshProfile, sendPasswordReset } = useAuth();
   const [tab, setTab]       = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
 
@@ -92,6 +92,26 @@ export default function InfluencerRegisterPage() {
   // Login fields
   const [loginEmail, setLoginEmail]       = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+
+  // Forgot password
+  const [showForgot,   setShowForgot]   = useState(false);
+  const [resetEmail,   setResetEmail]   = useState('');
+  const [resetSent,    setResetSent]    = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+
+  async function handlePasswordReset(e: FormEvent) {
+    e.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetLoading(true);
+    try {
+      await sendPasswordReset(resetEmail.trim());
+      setResetSent(true);
+    } catch {
+      toast.error('Could not send reset email. Check the address and try again.');
+    } finally {
+      setResetLoading(false);
+    }
+  }
 
   async function handleRegister(e: FormEvent) {
     e.preventDefault();
@@ -108,12 +128,16 @@ export default function InfluencerRegisterPage() {
       const referralCode = await createInfluencerAccount(cred.user.uid, email.trim(), name.trim());
       // Refresh profile so the layout sees the new Firestore doc before navigation.
       await refreshProfile();
-      sendEmail('admin_new_influencer', {
-        influencerName:  name.trim(),
-        influencerEmail: email.trim(),
-        referralCode,
-      });
-      toast.success('Welcome! Your partner account is ready.');
+      // Send verification email (fire-and-forget)
+      fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: cred.user.uid, email: email.trim(), displayName: name.trim() }),
+      }).catch(() => {});
+      // Notify admin and welcome the influencer (fire-and-forget)
+      sendEmail('admin_new_influencer', { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
+      sendEmail('influencer_welcome',   { influencerName: name.trim(), influencerEmail: email.trim(), referralCode });
+      toast.success('Welcome! Check your email to verify your account.');
       router.push('/influencer');
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
@@ -327,40 +351,89 @@ export default function InfluencerRegisterPage() {
 
             {/* ── Login form ── */}
             {tab === 'login' && (
-              <form onSubmit={handleLogin} className="border border-[#E5E5E5] bg-white">
-                <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Partner Login</p>
-                </div>
-                <div className="px-6 py-5 space-y-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Email Address</label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors"
-                    />
+              <div className="border border-[#E5E5E5] bg-white">
+                <form onSubmit={handleLogin}>
+                  <div className="px-6 py-4 border-b border-[#E5E5E5]">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Partner Login</p>
                   </div>
-                  <PasswordInput
-                    label="Password"
-                    placeholder="Your password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                  />
-                </div>
-                <div className="px-6 py-5 border-t border-[#E5E5E5]">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
-                  >
-                    {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
-                    Sign In
-                  </button>
-                </div>
-              </form>
+                  <div className="px-6 py-5 space-y-4">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Email Address</label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="you@example.com"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <PasswordInput
+                        label="Password"
+                        placeholder="Your password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
+                        className="text-sm text-[#737373] hover:text-[#0A0A0A] underline underline-offset-2 transition-colors"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                  </div>
+                  <div className="px-6 py-5 border-t border-[#E5E5E5]">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                    >
+                      {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+                      Sign In
+                    </button>
+                  </div>
+                </form>
+
+                {showForgot && (
+                  <div className="border-t border-[#E5E5E5] px-6 py-5 bg-[#F9F9F9]">
+                    {resetSent ? (
+                      <div className="space-y-2">
+                        <p className="text-sm font-bold text-[#0A0A0A]">Check your inbox</p>
+                        <p className="text-[11px] text-[#737373]">
+                          A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
+                        </p>
+                        <button
+                          onClick={() => { setShowForgot(false); setResetSent(false); }}
+                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                        >
+                          ← Back to sign in
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handlePasswordReset} className="space-y-3">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reset Password</p>
+                        <input
+                          type="email"
+                          required
+                          placeholder="Enter your email address"
+                          value={resetEmail}
+                          onChange={(e) => setResetEmail(e.target.value)}
+                          className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors"
+                        />
+                        <button
+                          type="submit"
+                          disabled={resetLoading}
+                          className="w-full bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40"
+                        >
+                          {resetLoading ? 'Sending…' : 'Send Reset Link'}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
           </div>

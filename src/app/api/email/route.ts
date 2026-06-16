@@ -338,6 +338,26 @@ function adminNewInfluencerHtml(d: { influencerName: string; influencerEmail: st
   `);
 }
 
+function influencerWelcomeHtml(d: { influencerName: string; referralCode: string }) {
+  const referralLink = `${BASE_URL}/vendor/register?ref=${d.referralCode}`;
+  return layout('Welcome to the Kuxtoma Partner Programme', `
+    ${heading("You're in!")}
+    ${para(`Hi ${d.influencerName}, your Kuxtoma Partner account is now live. Start sharing your referral link and earn a commission every time a vendor you refer subscribes to a paid plan.`)}
+    ${divider}
+    <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#737373;margin:0 0 8px;">Your Referral Code</p>
+    <p style="font-size:28px;font-family:monospace;font-weight:700;color:#0A0A0A;background:#F5F5F5;padding:14px 20px;border:1px solid #E5E5E5;letter-spacing:6px;margin:0 0 16px;">${d.referralCode}</p>
+    <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#737373;margin:0 0 8px;">Your Vendor Sign-Up Link</p>
+    <p style="font-size:13px;font-family:monospace;color:#0A0A0A;background:#F5F5F5;padding:10px 14px;border:1px solid #E5E5E5;word-break:break-all;margin:0 0 16px;">${referralLink}</p>
+    ${divider}
+    <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#737373;margin:0 0 12px;">How It Works</p>
+    ${para('01 &nbsp; Share your code or link with potential vendors.', true)}
+    ${para('02 &nbsp; When a vendor signs up using your code and subscribes to a paid plan, you earn a commission.', true)}
+    ${para('03 &nbsp; Commissions are confirmed after a short hold period, then paid directly to your bank account.', true)}
+    ${divider}
+    ${btn('Go to Your Dashboard', `${BASE_URL}/influencer`)}
+  `);
+}
+
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
@@ -439,6 +459,13 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: ADMIN,
         subject: `New influencer signup: ${(data as { influencerName: string }).influencerName}`,
         html: adminNewInfluencerHtml(data as Parameters<typeof adminNewInfluencerHtml>[0]),
+      });
+
+    case 'influencer_welcome':
+      return resend.emails.send({
+        from: FROM, to: data.influencerEmail as string,
+        subject: `Welcome to the Kuxtoma Partner Programme, ${(data as { influencerName: string }).influencerName}!`,
+        html: influencerWelcomeHtml(data as Parameters<typeof influencerWelcomeHtml>[0]),
       });
 
     default:

@@ -81,7 +81,12 @@ export default function StoreAuthPage() {
           email: regEmail,
         });
       }
-      toast.success('Account created!');
+      fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid, email: regEmail, displayName: regName.trim() }),
+      }).catch(() => {});
+      toast.success('Account created! Check your email to verify your address.');
       router.push(`/store/${slug}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Registration failed';
