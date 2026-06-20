@@ -563,8 +563,8 @@ export default function StorefrontPage() {
                     onClick={() => handleCopyCode(c.code)}
                     className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-all flex-shrink-0 ${
                       copiedCode === c.code
-                        ? 'bg-black text-white border-black'
-                        : 'border-[#E5E5E5] text-[#0A0A0A] hover:border-black'
+                        ? 'bg-accent text-white border-accent'
+                        : 'border-[#E5E5E5] text-[#0A0A0A] hover:border-accent'
                     }`}
                   >
                     {copiedCode === c.code ? '✓ Copied' : 'Copy'}

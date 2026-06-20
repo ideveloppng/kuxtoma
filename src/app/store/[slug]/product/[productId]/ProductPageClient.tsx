@@ -414,9 +414,9 @@ export default function ProductPage() {
                             }}
                             className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
                               isSelected
-                                ? 'bg-black text-white border-black'
+                                ? 'bg-accent text-white border-accent'
                                 : available
-                                  ? 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-black'
+                                  ? 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-accent'
                                   : 'bg-[#F5F5F5] text-[#CCCCCC] border-[#E5E5E5] cursor-not-allowed line-through'
                             }`}
                           >

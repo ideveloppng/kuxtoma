@@ -161,7 +161,7 @@ export default function LandingPage() {
             {FEATURES.map((f, i) => (
               <StaggerItem key={f.label} index={i}>
                 <div className="bg-white px-5 sm:px-6 py-7 sm:py-8 h-full group hover:bg-[#FAFAFA] transition-colors">
-                  <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center mb-5 text-[#0A0A0A] group-hover:border-black group-hover:bg-black group-hover:text-white transition-all duration-200">
+                  <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center mb-5 text-[#0A0A0A] group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all duration-200">
                     {ICONS[f.icon]}
                   </div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2.5">{f.label}</p>
@@ -188,7 +188,7 @@ export default function LandingPage() {
                     {step.n}
                   </p>
                   <div className="relative z-10">
-                    <div className="w-9 h-9 bg-black flex items-center justify-center mb-5">
+                    <div className="w-9 h-9 bg-accent flex items-center justify-center mb-5">
                       <span className="text-white text-[11px] font-bold">{step.n}</span>
                     </div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-3">{step.title}</p>
@@ -239,8 +239,8 @@ export default function LandingPage() {
               { name: 'Enterprise', price: 'Custom',   period: 'contact us', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us',    href: '/contact' },
             ].map((plan, i) => (
               <StaggerItem key={plan.name} index={i}>
-                <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full border ${plan.highlight ? 'bg-black text-white border-black' : 'bg-white border-[#E5E5E5]'}`}>
-                  {plan.badge && <span className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1 mb-6 w-fit ${plan.highlight ? 'text-black bg-white' : 'text-white bg-black'}`}>{plan.badge}</span>}
+                <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full border ${plan.highlight ? 'bg-accent text-white border-accent' : 'bg-white border-[#E5E5E5]'}`}>
+                  {plan.badge && <span className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1 mb-6 w-fit ${plan.highlight ? 'text-accent bg-white' : 'text-white bg-accent'}`}>{plan.badge}</span>}
                   <p className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>{plan.name}</p>
                   <div className="flex items-baseline gap-1 mb-1">
                     <span className={`text-3xl sm:text-4xl font-bold tracking-tighter ${plan.highlight ? 'text-white' : 'text-[#0A0A0A]'}`}>{plan.price}</span>
@@ -357,7 +357,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
                   href="/influencer/register"
-                  className="inline-flex items-center justify-center bg-black text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+                  className="inline-flex items-center justify-center bg-accent text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
                 >
                   Become a Partner
                 </Link>
@@ -380,7 +380,7 @@ export default function LandingPage() {
               ].map((step, i) => (
                 <StaggerItem key={step.n} index={i}>
                   <div className="bg-white hover:bg-[#FAFAFA] transition-colors px-6 py-6 flex items-start gap-4">
-                    <div className="w-8 h-8 bg-black flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <div className="w-8 h-8 bg-accent flex items-center justify-center flex-shrink-0 mt-0.5">
                       <span className="text-[10px] font-bold text-white">{step.n}</span>
                     </div>
                     <div>

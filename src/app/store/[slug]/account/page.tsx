@@ -369,7 +369,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
             </div>
             {returnSubmitted ? (
               <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
-                <div className="w-7 h-7 bg-black flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 bg-accent flex items-center justify-center flex-shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
@@ -533,7 +533,7 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
               <button
                 onClick={() => addItem({ productId: p.id, name: p.name, price: p.price, imageUrl: p.imageUrls[0], stock: p.stock })}
                 disabled={p.stock === 0}
-                className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-200 disabled:opacity-25 disabled:cursor-not-allowed disabled:border-[#E5E5E5]"
+                className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-accent hover:border-accent hover:text-white transition-all duration-200 disabled:opacity-25 disabled:cursor-not-allowed disabled:border-[#E5E5E5]"
               >
                 {p.stock === 0 ? 'Sold Out' : 'Add to Cart'}
               </button>
@@ -839,7 +839,7 @@ function SupportTab({ store }: { store: ReturnType<typeof useStore>['store'] }) 
           {store?.contactEmail && (
             <a href={`mailto:${store.contactEmail}`}
               className="border border-[#E5E5E5] bg-white px-5 py-5 flex items-center gap-4 hover:border-black transition-colors group">
-              <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center flex-shrink-0 group-hover:border-black group-hover:bg-black group-hover:text-white transition-all">
+              <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center flex-shrink-0 group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
                 </svg>
@@ -853,7 +853,7 @@ function SupportTab({ store }: { store: ReturnType<typeof useStore>['store'] }) 
           {store?.contactPhone && (
             <a href={`tel:${store.contactPhone}`}
               className="border border-[#E5E5E5] bg-white px-5 py-5 flex items-center gap-4 hover:border-black transition-colors group">
-              <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center flex-shrink-0 group-hover:border-black group-hover:bg-black group-hover:text-white transition-all">
+              <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center flex-shrink-0 group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012.18 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.09a16 16 0 006 6l1.45-1.41a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
                 </svg>
@@ -994,7 +994,7 @@ export default function CustomerAccountPage() {
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-4">
           {/* Avatar */}
-          <div className="w-12 h-12 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 bg-accent flex items-center justify-center flex-shrink-0">
             <span className="text-[13px] font-bold text-white">{initials}</span>
           </div>
           <div>
@@ -1024,7 +1024,7 @@ export default function CustomerAccountPage() {
           {TABS.map((tab) => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 sm:px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 whitespace-nowrap transition-colors ${
-                activeTab === tab.id ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A] hover:bg-[#F9F9F9]'
+                activeTab === tab.id ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A] hover:bg-[#F9F9F9]'
               }`}>
               {tab.icon}
               <span className="hidden sm:inline">{tab.label}</span>

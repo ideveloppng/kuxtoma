@@ -283,7 +283,7 @@ function OrderDetail({
           </div>
           {returnSubmitted ? (
             <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
-              <div className="w-7 h-7 bg-black flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 bg-accent flex items-center justify-center flex-shrink-0">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>

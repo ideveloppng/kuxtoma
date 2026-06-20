@@ -160,7 +160,7 @@ export default function VendorPlanPage() {
               <span className={`px-2 py-1 text-[8px] font-bold uppercase tracking-widest ${
                 store?.planStatus === 'overdue'   ? 'bg-amber-100 text-amber-700' :
                 store?.planStatus === 'cancelled' ? 'bg-red-100 text-red-600' :
-                'bg-black text-white'
+                'bg-accent text-white'
               }`}>
                 {store?.planStatus ?? 'Active'}
               </span>
@@ -190,19 +190,19 @@ export default function VendorPlanPage() {
               <div
                 key={plan.id}
                 className={`border flex flex-col ${
-                  isCurrent ? 'border-black ring-2 ring-black ring-offset-2' :
-                  dark       ? 'border-black bg-black text-white' :
+                  isCurrent ? 'border-accent ring-2 ring-accent ring-offset-2' :
+                  dark       ? 'border-accent bg-accent text-white' :
                                'border-[#E5E5E5] bg-white'
                 }`}
               >
                 <div className={`px-6 py-5 border-b ${dark ? 'border-white/10' : 'border-[#E5E5E5]'}`}>
                   {isCurrent && (
-                    <span className="inline-block text-[8px] font-bold uppercase tracking-widest bg-black text-white px-2 py-0.5 mb-3">
+                    <span className="inline-block text-[8px] font-bold uppercase tracking-widest bg-accent text-white px-2 py-0.5 mb-3">
                       Current Plan
                     </span>
                   )}
                   {!isCurrent && plan.badge && (
-                    <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 mb-3 ${dark ? 'bg-white text-black' : 'bg-black text-white'}`}>
+                    <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 mb-3 ${dark ? 'bg-white text-accent' : 'bg-accent text-white'}`}>
                       {plan.badge}
                     </span>
                   )}
@@ -259,7 +259,7 @@ export default function VendorPlanPage() {
                         href="/contact"
                         className={`block w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${
                           dark ? 'border-white text-white hover:bg-white hover:text-black'
-                               : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-black hover:text-white'
+                               : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-accent hover:border-accent hover:text-white'
                         }`}
                       >
                         Contact Us →
@@ -269,7 +269,7 @@ export default function VendorPlanPage() {
                         href={`/vendor/plan/upgrade/${plan.id}`}
                         className={`block w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${
                           dark ? 'border-white text-white hover:bg-white hover:text-black'
-                               : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-black hover:text-white'
+                               : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-accent hover:border-accent hover:text-white'
                         }`}
                       >
                         Request Upgrade →

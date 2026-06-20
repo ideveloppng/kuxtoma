@@ -148,8 +148,8 @@ function PromoForm({
                 onClick={() => togglePlan(plan)}
                 className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
                   form.applicablePlans.includes(plan)
-                    ? 'bg-black text-white border-black'
-                    : 'bg-white text-[#737373] border-[#E5E5E5] hover:border-black hover:text-[#0A0A0A]'
+                    ? 'bg-accent text-white border-accent'
+                    : 'bg-white text-[#737373] border-[#E5E5E5] hover:border-accent hover:text-[#0A0A0A]'
                 }`}
               >
                 {plan}
@@ -226,7 +226,7 @@ export default function AdminPlanPromosPage() {
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors flex-shrink-0"
+            className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors flex-shrink-0"
           >
             + New Code
           </button>

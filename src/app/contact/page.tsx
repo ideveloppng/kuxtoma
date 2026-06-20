@@ -77,7 +77,7 @@ export default function ContactPage() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-            className="bg-black text-white px-8 py-10 flex flex-col justify-between"
+            className="bg-accent text-white px-8 py-10 flex flex-col justify-between"
           >
             <div>
               <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-8">Contact Information</p>
@@ -119,7 +119,7 @@ export default function ContactPage() {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                  className="w-14 h-14 bg-black flex items-center justify-center mx-auto mb-6"
+                  className="w-14 h-14 bg-accent flex items-center justify-center mx-auto mb-6"
                 >
                   <span className="text-white text-xl">✓</span>
                 </motion.div>

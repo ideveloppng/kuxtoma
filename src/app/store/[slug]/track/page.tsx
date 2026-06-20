@@ -43,15 +43,15 @@ function StatusTimeline({ status }: { status: string }) {
             {/* Connector + dot row */}
             <div className="w-full flex items-center">
               {/* Left connector */}
-              <div className={`flex-1 h-0.5 ${i === 0 ? 'invisible' : done || current ? 'bg-black' : 'bg-[#E5E5E5]'}`} />
+              <div className={`flex-1 h-0.5 ${i === 0 ? 'invisible' : done || current ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
               {/* Dot */}
               <div className={`w-3 h-3 rounded-full flex-shrink-0 border-2 ${
-                done    ? 'bg-black border-black' :
-                current ? 'bg-white border-black' :
+                done    ? 'bg-accent border-accent' :
+                current ? 'bg-white border-accent' :
                           'bg-white border-[#E5E5E5]'
               }`} />
               {/* Right connector */}
-              <div className={`flex-1 h-0.5 ${i === STATUS_STEPS.length - 1 ? 'invisible' : done ? 'bg-black' : 'bg-[#E5E5E5]'}`} />
+              <div className={`flex-1 h-0.5 ${i === STATUS_STEPS.length - 1 ? 'invisible' : done ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
             </div>
             <p className={`text-[9px] font-bold uppercase tracking-wider text-center leading-tight ${
               done || current ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
@@ -247,7 +247,7 @@ function OrderDetail({
           </div>
           {returnSubmitted ? (
             <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
-              <div className="w-7 h-7 bg-black flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 bg-accent flex items-center justify-center flex-shrink-0">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>

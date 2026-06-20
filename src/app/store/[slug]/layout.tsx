@@ -224,7 +224,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
                     </svg>
                     {wishlist.length > 0 && (
-                      <span className="absolute top-0.5 right-0.5 bg-black text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
+                      <span className="absolute top-0.5 right-0.5 bg-accent text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
                         {wishlist.length > 9 ? '9+' : wishlist.length}
                       </span>
                     )}
@@ -243,7 +243,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                     <path d="M16 10a4 4 0 01-8 0"/>
                   </svg>
                   {count > 0 && (
-                    <span className="absolute top-0.5 right-0.5 bg-black text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
+                    <span className="absolute top-0.5 right-0.5 bg-accent text-white text-[8px] w-[14px] h-[14px] flex items-center justify-center font-bold rounded-full leading-none">
                       {count > 9 ? '9+' : count}
                     </span>
                   )}

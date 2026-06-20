@@ -106,7 +106,7 @@ export default function Testimonials() {
               <button
                 key={i}
                 onClick={() => setActive(i)}
-                className={`w-1.5 h-1.5 transition-colors ${i === active ? 'bg-black' : 'bg-[#CCCCCC]'}`}
+                className={`w-1.5 h-1.5 transition-colors ${i === active ? 'bg-accent' : 'bg-[#CCCCCC]'}`}
               />
             ))}
           </div>

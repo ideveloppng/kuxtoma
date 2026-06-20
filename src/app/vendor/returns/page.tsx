@@ -203,7 +203,7 @@ export default function VendorReturnsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              filter === f ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
             {f}

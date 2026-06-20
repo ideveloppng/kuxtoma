@@ -392,7 +392,7 @@ export default function InfluencerDashboardPage() {
             ) : (
               <button
                 onClick={() => setPayoutOpen(true)}
-                className="flex-shrink-0 bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-black/80 transition-colors"
+                className="flex-shrink-0 bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors"
               >
                 Request Payout
               </button>
@@ -417,7 +417,7 @@ export default function InfluencerDashboardPage() {
           </div>
           <button
             onClick={() => setShowShare(true)}
-            className="flex-shrink-0 bg-black text-white px-4 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black/80 transition-colors flex items-center gap-1.5"
+            className="flex-shrink-0 bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-accent/80 transition-colors flex items-center gap-1.5"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -469,13 +469,13 @@ export default function InfluencerDashboardPage() {
               {chartData.map(({ m, amt }) => (
                 <div key={m} className="flex-1 flex flex-col items-center gap-1.5 group relative">
                   {amt > 0 && (
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black text-white text-[9px] font-bold px-2 py-1 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-accent text-white text-[9px] font-bold px-2 py-1 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
                       {fmt(amt)}
                     </div>
                   )}
                   <div className="w-full flex items-end justify-center" style={{ height: '88px' }}>
                     <div
-                      className="w-full bg-[#0A0A0A] transition-all hover:bg-[#333] rounded-sm"
+                      className="w-full bg-accent/70 transition-all hover:bg-accent rounded-sm"
                       style={{ height: `${Math.max(amt > 0 ? 4 : 0, (amt / maxAmt) * 88)}px` }}
                     />
                   </div>
@@ -657,7 +657,7 @@ export default function InfluencerDashboardPage() {
               <button
                 onClick={async () => { await handlePayoutRequest(); setPayoutOpen(false); }}
                 disabled={payoutLoading}
-                className="flex-1 bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                className="flex-1 bg-accent text-white py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
               >
                 {payoutLoading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
                 Confirm Request

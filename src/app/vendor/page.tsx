@@ -122,7 +122,7 @@ function CompleteSetup({ onDone }: { onDone: (store: Store) => void }) {
             <input
               type="file" accept="image/*"
               onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
-              className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black file:mr-4 file:border-0 file:bg-black file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+              className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-accent file:mr-4 file:border-0 file:bg-accent file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
             />
           </div>
         </div>
@@ -200,7 +200,7 @@ export default function VendorDashboard() {
               <Link
                 href={`/store/${store.slug}`}
                 target="_blank"
-                className="flex items-center gap-2 bg-black text-white px-3 py-2 sm:px-4 sm:py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors"
+                className="flex items-center gap-2 bg-accent text-white px-3 py-2 sm:px-4 sm:py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="hidden sm:inline">
                   <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
@@ -248,7 +248,7 @@ export default function VendorDashboard() {
               pendingUpgrade           ? 'bg-amber-200 text-amber-800' :
               store.planStatus === 'overdue'   ? 'bg-amber-100 text-amber-700' :
               store.planStatus === 'cancelled' ? 'bg-red-100 text-red-600' :
-              'bg-black text-white'
+              'bg-accent text-white'
             }`}>
               {pendingUpgrade ? 'Pending Approval' : (store.planStatus ?? 'Active')}
             </span>
@@ -265,7 +265,7 @@ export default function VendorDashboard() {
           ) : (store.plan ?? 'starter') !== 'enterprise' && (
             <Link
               href="/vendor/plan"
-              className="bg-black text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-black/80 transition-colors whitespace-nowrap"
+              className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors whitespace-nowrap"
             >
               {(store.plan ?? 'starter') === 'starter' ? 'Upgrade Plan →' : 'Manage Plan →'}
             </Link>
@@ -303,7 +303,7 @@ export default function VendorDashboard() {
           </div>
           <Link
             href="/vendor/orders"
-            className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+            className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
           >
             Review
           </Link>

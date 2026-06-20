@@ -209,7 +209,7 @@ export default function VendorReferralsPage() {
               </p>
               <div className="mt-2 h-1.5 bg-[#E5E5E5] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-black transition-all"
+                  className="h-full bg-accent transition-all"
                   style={{ width: `${Math.min(100, (balance / MIN_WITHDRAWAL) * 100)}%` }}
                 />
               </div>
@@ -231,7 +231,7 @@ export default function VendorReferralsPage() {
             <button
               onClick={() => setShowWithdrawForm((v) => !v)}
               disabled={!canWithdraw}
-              className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition-colors disabled:border-[#E5E5E5] disabled:text-[#CCCCCC] disabled:cursor-not-allowed"
+              className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors disabled:border-[#E5E5E5] disabled:text-[#CCCCCC] disabled:cursor-not-allowed"
             >
               Withdraw Cash
             </button>

@@ -208,7 +208,7 @@ export default function StoreAuthPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              tab === t ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
             {t === 'login' ? 'Sign In' : 'Register'}

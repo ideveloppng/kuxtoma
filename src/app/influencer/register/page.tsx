@@ -255,7 +255,7 @@ export default function InfluencerRegisterPage() {
             </div>
             <form onSubmit={handleVerify}>
               <div className="px-6 py-8 space-y-5">
-                <div className="w-12 h-12 bg-black flex items-center justify-center">
+                <div className="w-12 h-12 bg-accent flex items-center justify-center">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                     <polyline points="22,6 12,13 2,6"/>
@@ -285,7 +285,7 @@ export default function InfluencerRegisterPage() {
                 <button
                   type="submit"
                   disabled={verifyLoading || verifyCode.length !== 6}
-                  className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                  className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
                 >
                   {verifyLoading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
                   Verify & Continue
@@ -403,7 +403,7 @@ export default function InfluencerRegisterPage() {
                   type="button"
                   onClick={() => setTab(t)}
                   className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                    tab === t ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                    tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
                   }`}
                 >
                   {t === 'register' ? 'Register' : 'Sign In'}
@@ -472,7 +472,7 @@ export default function InfluencerRegisterPage() {
                       />
                       <div
                         className={`w-4 h-4 border flex items-center justify-center transition-colors ${
-                          agreedToTerms ? 'bg-black border-black' : 'bg-white border-[#CCCCCC] group-hover:border-black'
+                          agreedToTerms ? 'bg-accent border-accent' : 'bg-white border-[#CCCCCC] group-hover:border-accent'
                         }`}
                       >
                         {agreedToTerms && (
@@ -500,7 +500,7 @@ export default function InfluencerRegisterPage() {
                   <button
                     type="submit"
                     disabled={loading || !agreedToTerms}
-                    className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                    className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
                   >
                     {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
                     Create Partner Account
@@ -551,7 +551,7 @@ export default function InfluencerRegisterPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                      className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
                     >
                       {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
                       Sign In
@@ -588,7 +588,7 @@ export default function InfluencerRegisterPage() {
                         <button
                           type="submit"
                           disabled={resetLoading}
-                          className="w-full bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40"
+                          className="w-full bg-accent text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40"
                         >
                           {resetLoading ? 'Sending…' : 'Send Reset Link'}
                         </button>

@@ -39,7 +39,7 @@ export default function DashboardMockup() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.28 }}
-            className="absolute -top-5 right-0 z-20 bg-black text-white px-4 py-3 shadow-2xl"
+            className="absolute -top-5 right-0 z-20 bg-accent text-white px-4 py-3 shadow-2xl"
           >
             <p className="text-[8px] font-bold uppercase tracking-widest text-white/50 mb-0.5">
               New Order Received
@@ -105,7 +105,7 @@ export default function DashboardMockup() {
             <div className="flex items-end gap-1.5 h-10">
               {BAR_HEIGHTS.map((h, i) => (
                 <div key={i} className="flex-1 flex flex-col justify-end">
-                  <div className="w-full bg-black" style={{ height: `${h}%` }} />
+                  <div className="w-full bg-accent" style={{ height: `${h}%` }} />
                 </div>
               ))}
             </div>
@@ -132,7 +132,7 @@ export default function DashboardMockup() {
                   <p className="text-[8px] font-bold text-[#0A0A0A]">{o.amount}</p>
                   <span className={`text-[7px] font-bold uppercase px-1.5 py-0.5 ${
                     o.status === 'Paid'
-                      ? 'bg-black text-white'
+                      ? 'bg-accent text-white'
                       : o.status === 'Pending'
                       ? 'border border-amber-400 text-amber-600'
                       : 'border border-[#E5E5E5] text-[#737373]'

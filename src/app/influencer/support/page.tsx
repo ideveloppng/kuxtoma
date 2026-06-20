@@ -100,7 +100,7 @@ export default function InfluencerSupportPage() {
             href="mailto:support@kuxtoma.com"
             className="flex items-center gap-4 px-5 py-4 hover:bg-[#F9F9F9] transition-colors group"
           >
-            <div className="w-10 h-10 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 bg-accent flex items-center justify-center flex-shrink-0">
               <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" width="18" height="18">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                 <polyline points="22,6 12,13 2,6"/>

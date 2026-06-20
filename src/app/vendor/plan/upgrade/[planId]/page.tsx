@@ -323,7 +323,7 @@ export default function VendorUpgradePage() {
     return (
       <div className="max-w-lg space-y-6">
         <div className="border border-[#E5E5E5] bg-white px-8 py-10 text-center space-y-4">
-          <div className="w-12 h-12 bg-black flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
@@ -420,7 +420,7 @@ export default function VendorUpgradePage() {
               onClick={() => setMethod(m)}
               className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
                 method === m
-                  ? 'bg-black text-white'
+                  ? 'bg-accent text-white'
                   : 'text-[#737373] hover:text-[#0A0A0A]'
               }`}
             >

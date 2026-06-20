@@ -76,7 +76,7 @@ function AdminLogin() {
           </div>
           <div className="px-6 py-5 border-t border-[#E5E5E5]">
             <button type="submit" disabled={loading}
-              className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2">
+              className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2">
               {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
               Sign In
             </button>
@@ -106,7 +106,7 @@ function AccessDenied({ email }: { email: string }) {
         </p>
         <button
           onClick={async () => { await signOut(); router.push('/admin'); }}
-          className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+          className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
         >
           Sign Out & Try Again
         </button>

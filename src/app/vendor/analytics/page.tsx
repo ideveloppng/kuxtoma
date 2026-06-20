@@ -113,7 +113,7 @@ function BarChart({ data, label }: { data: { date: string; value: number }[]; la
                   </span>
                 )}
                 <div
-                  className="w-full bg-black transition-all"
+                  className="w-full bg-accent transition-all"
                   style={{ height: `${Math.max((d.value / max) * 112, d.value > 0 ? 4 : 0)}px` }}
                 />
               </div>
@@ -191,7 +191,7 @@ export default function VendorAnalyticsPage() {
               key={p}
               onClick={() => setPeriod(p)}
               className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                period === p ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                period === p ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
               }`}
             >
               {p}d
@@ -248,7 +248,7 @@ export default function VendorAnalyticsPage() {
                       <div className="flex items-center gap-2">
                         <div className="flex-1 max-w-[80px] h-1.5 bg-[#F0F0F0]">
                           <div
-                            className="h-full bg-black"
+                            className="h-full bg-accent"
                             style={{ width: `${Math.min(p.conversion, 100)}%` }}
                           />
                         </div>

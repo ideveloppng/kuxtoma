@@ -92,7 +92,7 @@ export default function CookiesPage() {
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{type.name}</p>
                     <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${
                       type.required
-                        ? 'bg-black text-white'
+                        ? 'bg-accent text-white'
                         : 'border border-[#E5E5E5] text-[#737373]'
                     }`}>
                       {type.required ? 'Required' : 'Optional'}

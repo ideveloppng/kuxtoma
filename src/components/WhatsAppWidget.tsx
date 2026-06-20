@@ -163,7 +163,7 @@ export default function WhatsAppWidget({
             />
             <button
               onClick={startChat}
-              className="w-full bg-black hover:bg-black/80 text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-accent hover:bg-accent/80 text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2"
             >
               <span className="w-4 h-4 flex-shrink-0">{WA_ICON}</span>
               Chat on WhatsApp

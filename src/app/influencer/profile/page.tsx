@@ -81,7 +81,7 @@ export default function InfluencerProfilePage() {
       {/* ── Avatar + identity ── */}
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-5 py-6 flex items-center gap-5">
-          <div className="w-16 h-16 bg-black flex items-center justify-center flex-shrink-0">
+          <div className="w-16 h-16 bg-accent flex items-center justify-center flex-shrink-0">
             <span className="text-xl font-bold text-white">{initials}</span>
           </div>
           <div className="min-w-0">
@@ -125,7 +125,7 @@ export default function InfluencerProfilePage() {
           {!editing ? (
             <button
               onClick={() => { setEditing(true); setEditName(influencer?.name ?? ''); setEditPhone(influencer?.phone ?? ''); }}
-              className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-black/80 transition-colors"
+              className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors"
             >
               Edit Profile
             </button>
@@ -177,7 +177,7 @@ export default function InfluencerProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center gap-2"
+              className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center gap-2"
             >
               {saving && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
               Save Changes

@@ -145,7 +145,7 @@ function VendorDetail({
                   href={store.registrationDocUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-black text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+                  className="inline-flex items-center gap-2 bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -379,7 +379,7 @@ export default function AdminVendorsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
             {f}

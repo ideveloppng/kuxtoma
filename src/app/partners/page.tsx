@@ -244,7 +244,7 @@ export default function PartnersPage() {
                     {step.n}
                   </p>
                   <div className="relative z-10">
-                    <div className="w-9 h-9 bg-black flex items-center justify-center mb-5">
+                    <div className="w-9 h-9 bg-accent flex items-center justify-center mb-5">
                       <span className="text-white text-[11px] font-bold">{step.n}</span>
                     </div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-3">{step.title}</p>
@@ -270,7 +270,7 @@ export default function PartnersPage() {
             {BENEFITS.map((b, i) => (
               <StaggerItem key={b.title} index={i}>
                 <div className="bg-white px-5 sm:px-6 py-7 sm:py-8 h-full group hover:bg-[#FAFAFA] transition-colors">
-                  <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center mb-5 text-[#0A0A0A] group-hover:border-black group-hover:bg-black group-hover:text-white transition-all duration-200">
+                  <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center mb-5 text-[#0A0A0A] group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all duration-200">
                     {b.icon}
                   </div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2.5">{b.title}</p>
@@ -344,7 +344,7 @@ export default function PartnersPage() {
               color: 'from-amber-400 to-orange-300',
             },
           ].map(({ quote, author, role, initials, color }) => (
-            <div key={author} className="bg-black px-7 py-8">
+            <div key={author} className="bg-accent px-7 py-8">
               <p className="text-sm text-white/60 italic leading-relaxed mb-6">&ldquo;{quote}&rdquo;</p>
               <div className="flex items-center gap-3">
                 <div className={`w-8 h-8 bg-gradient-to-br ${color} flex items-center justify-center flex-shrink-0`}>

@@ -330,7 +330,7 @@ export default function CheckoutPage() {
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="border border-[#E5E5E5] bg-white">
           <div className="px-6 py-8 text-center border-b border-[#E5E5E5]">
-            <div className="w-12 h-12 bg-black flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-4">
               <span className="text-white text-xl">✓</span>
             </div>
             <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">Order Placed</h2>
@@ -400,7 +400,7 @@ export default function CheckoutPage() {
           <div
             key={label}
             className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 ${
-              i === stepIndex ? 'bg-black text-white' : 'text-[#737373]'
+              i === stepIndex ? 'bg-accent text-white' : 'text-[#737373]'
             }`}
           >
             {i + 1}. {label}
@@ -608,7 +608,7 @@ export default function CheckoutPage() {
                               type="file"
                               accept="image/*,.pdf"
                               onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-                              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black file:mr-3 file:border-0 file:bg-black file:text-white file:text-[9px] file:font-bold file:uppercase file:tracking-widest file:px-2.5 file:py-1"
+                              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-accent file:mr-3 file:border-0 file:bg-accent file:text-white file:text-[9px] file:font-bold file:uppercase file:tracking-widest file:px-2.5 file:py-1"
                             />
                           </div>
                         </div>

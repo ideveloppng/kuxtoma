@@ -155,7 +155,7 @@ function CustomerDetail({
 
       {/* Header */}
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 bg-accent flex items-center justify-center flex-shrink-0">
           <span className="text-[13px] font-bold text-white">
             {(customer.displayName ?? customer.email ?? 'U')
               .split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}

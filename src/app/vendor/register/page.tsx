@@ -419,7 +419,7 @@ function VendorRegisterPageInner() {
             </div>
             <form onSubmit={handleVerify}>
               <div className="px-6 py-8 space-y-5">
-                <div className="w-12 h-12 bg-black flex items-center justify-center">
+                <div className="w-12 h-12 bg-accent flex items-center justify-center">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                     <polyline points="22,6 12,13 2,6"/>
@@ -669,7 +669,7 @@ function VendorRegisterPageInner() {
                   key={t}
                   onClick={() => setTab(t)}
                   className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                    tab === t ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                    tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
                   }`}
                 >
                   {t === 'register' ? 'Register' : 'Sign In'}
@@ -756,7 +756,7 @@ function VendorRegisterPageInner() {
                       type="file"
                       accept="image/*,.pdf"
                       onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-                      className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black file:mr-4 file:border-0 file:bg-black file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+                      className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-accent file:mr-4 file:border-0 file:bg-accent file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
                     />
                   </div>
                 </div>

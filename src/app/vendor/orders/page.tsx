@@ -243,8 +243,8 @@ function VendorOrdersContent() {
                   disabled={selected.status === s || updatingId === selected.id}
                   className={`w-full text-left px-3 py-2 text-[11px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
                     selected.status === s
-                      ? 'bg-black text-white border-black'
-                      : 'border-[#E5E5E5] text-[#737373] hover:border-black hover:text-[#0A0A0A]'
+                      ? 'bg-accent text-white border-accent'
+                      : 'border-[#E5E5E5] text-[#737373] hover:border-accent hover:text-[#0A0A0A]'
                   }`}
                 >
                   {s.replace('_', ' ')}
@@ -322,7 +322,7 @@ function VendorOrdersContent() {
             key={f}
             onClick={() => setFilter(f)}
             className={`whitespace-nowrap flex-shrink-0 px-2.5 py-2 sm:px-4 sm:py-2.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-black text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
             {f.replace('_', ' ')}

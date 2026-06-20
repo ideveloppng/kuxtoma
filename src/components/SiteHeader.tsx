@@ -51,7 +51,7 @@ export default function SiteHeader() {
           </Link>
           <Link
             href="/vendor"
-            className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors whitespace-nowrap"
+            className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap"
           >
             Vendor Login
           </Link>
@@ -61,7 +61,7 @@ export default function SiteHeader() {
         <div className="flex items-center gap-3 md:hidden">
           <Link
             href="/vendor"
-            className="bg-black text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-black/80 transition-colors"
+            className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors"
           >
             Login
           </Link>
@@ -112,7 +112,7 @@ export default function SiteHeader() {
           <Link
             href="/vendor/register"
             onClick={() => setOpen(false)}
-            className="mt-4 flex items-center justify-center w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+            className="mt-4 flex items-center justify-center w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
           >
             Open a Store — Free
           </Link>

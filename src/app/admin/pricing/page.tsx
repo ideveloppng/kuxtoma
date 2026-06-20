@@ -66,7 +66,7 @@ export default function AdminPricingPage() {
             const inputCls = `bg-transparent border-b focus:outline-none pb-1 w-full ${base} ${borderCol}`;
 
             return (
-              <div key={plan.id} className={`border p-5 space-y-4 ${dark ? 'border-black bg-black' : 'border-[#E5E5E5] bg-white'}`}>
+              <div key={plan.id} className={`border p-5 space-y-4 ${dark ? 'border-accent bg-accent' : 'border-[#E5E5E5] bg-white'}`}>
                 <div className="flex items-center justify-between">
                   <p className={`text-[9px] font-bold uppercase tracking-widest ${muted}`}>{plan.id}</p>
                   <label className="flex items-center gap-2 cursor-pointer">
