@@ -75,13 +75,15 @@ export default function LandingPage() {
 
   return (
     <>
-      <SiteHeader heroMode />
+      <SiteHeader />
       <div className="bg-[#F5F5F5] flex flex-col overflow-x-hidden">
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative bg-[#080808] overflow-hidden min-h-[92vh] flex items-center">
-        {/* Darker gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/40 to-black/60" />
+        {/* Background image */}
+        <Image src="/hero-background.jpg" alt="" fill className="object-cover opacity-25 grayscale" priority />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/45 to-black/65" />
 
         {/* Grid texture */}
         <div
@@ -114,7 +116,7 @@ export default function LandingPage() {
           </div>
         ))}
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 pt-28 pb-16 sm:pt-32 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left */}
           <div style={{ animation: 'heroIn 0.8s cubic-bezier(0.22,1,0.36,1) both' }}>
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50 mb-5 sm:mb-6">

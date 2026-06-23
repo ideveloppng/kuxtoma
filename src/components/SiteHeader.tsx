@@ -13,35 +13,39 @@ const NAV = [
   { label: 'Contact',      href: '/contact' },
 ];
 
-export default function SiteHeader({ heroMode = false }: { heroMode?: boolean }) {
+export default function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(heroMode);
+  const [scrollY, setScrollY] = useState(0);
+  const [heroH, setHeroH] = useState(Infinity);
 
   useEffect(() => {
-    if (!heroMode) return;
-    const check = () => setDark(window.scrollY < window.innerHeight - 64);
-    check();
-    window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
-  }, [heroMode]);
+    setHeroH(window.innerHeight * 0.85);
+    const update = () => setScrollY(window.scrollY);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
-  const hdr   = dark ? 'bg-white/5 backdrop-blur-md border-white/10'  : 'bg-white border-[#E5E5E5]';
-  const link  = dark ? 'text-white/65 hover:text-white' : 'text-[#737373] hover:text-[#0A0A0A]';
-  const bar   = dark ? 'bg-white'                       : 'bg-[#0A0A0A]';
-  const ddBg  = dark ? 'bg-black/80 backdrop-blur-md border-white/10'  : 'bg-white border-[#E5E5E5]';
-  const ddNav = dark ? 'text-white/65 hover:text-white border-white/10' : 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]';
+  const atTop    = scrollY < 30;
+  const pastHero = scrollY > heroH;
+  // atTop → transparent | scrolled on hero → glass | past hero → white
+  const bar    = atTop ? 'bg-transparent' : pastHero ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-xl shadow-xl shadow-black/30';
+  const link   = pastHero ? 'text-[#737373] hover:text-[#0A0A0A]' : 'text-white/70 hover:text-white';
+  const bar2   = pastHero ? 'bg-[#0A0A0A]' : 'bg-white';
+  const ddBg   = pastHero ? 'bg-white border border-[#E5E5E5]' : 'bg-black/60 backdrop-blur-xl';
+  const ddLink = pastHero ? 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]' : 'text-white/60 hover:text-white border-white/10';
 
   return (
-    <header className={`h-16 ${hdr} border-b sticky top-0 z-50 transition-colors duration-300`}>
-      <div className="h-full flex items-center justify-between px-5 md:px-8 lg:px-16">
-
+    <div className="fixed top-4 left-4 right-4 z-50">
+      {/* Main bar */}
+      <div className={`${bar} rounded-2xl h-14 flex items-center justify-between px-5 md:px-7 transition-all duration-300`}>
         {/* Logo */}
         <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0">
           <Image
-            src={dark ? '/logo-white.png' : '/logo.png'}
+            src={pastHero ? '/logo.png' : '/logo-white.png'}
             alt="Kuxtoma"
-            width={120}
-            height={32}
+            width={110}
+            height={30}
             className="h-7 w-auto object-contain transition-opacity duration-300"
             priority
           />
@@ -70,7 +74,7 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
           </Link>
           <Link
             href="/vendor"
-            className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap"
+            className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
           >
             Vendor Login
           </Link>
@@ -80,7 +84,7 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
         <div className="flex items-center gap-3 md:hidden">
           <Link
             href="/vendor"
-            className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors"
+            className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors rounded-lg"
           >
             Login
           </Link>
@@ -89,16 +93,16 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
             aria-label={open ? 'Close menu' : 'Open menu'}
             className="w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
           >
-            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar} ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
-            <span className={`block w-[22px] h-[1.5px] transition-all duration-200 ${bar} ${open ? 'opacity-0' : ''}`} />
-            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar} ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar2} ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block w-[22px] h-[1.5px] transition-all duration-200 ${bar2} ${open ? 'opacity-0' : ''}`} />
+            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar2} ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Mobile dropdown */}
       <div
-        className={`absolute top-16 left-0 right-0 ${ddBg} border-b md:hidden z-50 shadow-sm transition-all duration-200 origin-top ${
+        className={`mt-2 ${ddBg} rounded-2xl md:hidden overflow-hidden transition-all duration-200 origin-top ${
           open ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-95 pointer-events-none'
         }`}
       >
@@ -108,7 +112,7 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
               key={label}
               href={href}
               onClick={() => setOpen(false)}
-              className={`flex items-center justify-between py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] border-b last:border-b-0 transition-colors ${ddNav}`}
+              className={`flex items-center justify-between py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] border-b last:border-b-0 transition-colors ${ddLink}`}
             >
               {label}
               <span className="text-sm opacity-30">→</span>
@@ -117,12 +121,12 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
           <Link
             href="/vendor/register"
             onClick={() => setOpen(false)}
-            className="mt-4 flex items-center justify-center w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
+            className="mt-4 flex items-center justify-center w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors rounded-lg"
           >
             Open a Store — Free
           </Link>
         </nav>
       </div>
-    </header>
+    </div>
   );
 }
