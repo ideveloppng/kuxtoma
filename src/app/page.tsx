@@ -2,19 +2,19 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
 import type { PlatformPaymentConfig } from '../lib/types';
-import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import SiteHeader from '../components/SiteHeader';
 import { FadeUp, StaggerGrid, StaggerItem } from '../components/landing/ScrollReveal';
 import Marquee from '../components/landing/Marquee';
+import DashboardMockup from '../components/landing/DashboardMockup';
 import Testimonials from '../components/landing/Testimonials';
 import WhatsAppWidget from '../components/WhatsAppWidget';
 import ScrollToTop from '../components/ScrollToTop';
-import StorePreviewMockup from '../components/landing/StorePreviewMockup';
 
 // ─── Static data ──────────────────────────────────────────────────────────────
 
@@ -73,110 +73,72 @@ export default function LandingPage() {
     getPlatformPaymentConfig().then(setPlatformConfig).catch(() => {});
   }, []);
 
-  // ── Hero mouse tracking ────────────────────────────────────────────────────
-  const heroRef = useRef<HTMLElement>(null);
-  const rawX = useMotionValue(50);
-  const rawY = useMotionValue(50);
-  const spotX = useSpring(rawX, { stiffness: 60, damping: 20, mass: 0.5 });
-  const spotY = useSpring(rawY, { stiffness: 60, damping: 20, mass: 0.5 });
-  const spotlight = useMotionTemplate`radial-gradient(480px circle at ${spotX}% ${spotY}%, rgba(107,108,244,0.16) 0%, transparent 70%)`;
-  const tiltX = useTransform(spotY, [0, 100], [3, -3]);
-  const tiltY = useTransform(spotX, [0, 100], [-4, 4]);
-
-  function onHeroMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    rawX.set(((e.clientX - rect.left) / rect.width) * 100);
-    rawY.set(((e.clientY - rect.top) / rect.height) * 100);
-  }
-  function onHeroMouseLeave() {
-    rawX.set(50);
-    rawY.set(50);
-  }
-
   return (
     <>
       <SiteHeader heroMode />
       <div className="bg-[#F5F5F5] flex flex-col overflow-x-hidden">
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section
-        ref={heroRef}
-        onMouseMove={onHeroMouseMove}
-        onMouseLeave={onHeroMouseLeave}
-        className="relative bg-[#080808] overflow-hidden min-h-[93vh] flex flex-col"
-      >
-        {/* Static purple glow — left */}
+      <section className="relative bg-[#080808] overflow-hidden min-h-[92vh] flex items-center">
+        {/* Darker gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/40 to-black/60" />
+
+        {/* Grid texture */}
         <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 70% 90% at -5% 50%, rgba(107,108,244,0.22) 0%, transparent 65%)' }}
+          className="absolute inset-0 opacity-[0.05]"
+          style={{
+            backgroundImage: 'linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)',
+            backgroundSize: '60px 60px',
+          }}
         />
-        {/* Cursor spotlight */}
-        <motion.div className="absolute inset-0 pointer-events-none z-0" style={{ background: spotlight }} />
 
-        {/* Pills + CTA */}
-        <div className="relative z-10 flex-1 flex items-center px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
-          <div className="w-full max-w-6xl mx-auto flex items-start gap-6 xl:gap-10">
+        {/* Kuxtoma icon watermarks */}
+        {(
+          [
+            { top: '6%',   left: '4%',  size: 72,  opacity: 0.035 },
+            { top: '12%',  right: '3%', size: 100, opacity: 0.04  },
+            { top: '52%',  left: '1%',  size: 56,  opacity: 0.03  },
+            { top: '68%',  right: '6%', size: 84,  opacity: 0.045 },
+            { bottom: '8%',  left: '22%', size: 64, opacity: 0.03 },
+            { top: '38%',  right: '22%', size: 48, opacity: 0.03  },
+            { bottom: '15%', right: '38%', size: 90, opacity: 0.035 },
+            { top: '80%',  left: '52%', size: 60,  opacity: 0.025 },
+          ] as Array<{ top?: string; bottom?: string; left?: string; right?: string; size: number; opacity: number }>
+        ).map((w, i) => (
+          <div
+            key={i}
+            className="absolute pointer-events-none select-none"
+            style={{ top: w.top, bottom: w.bottom, left: w.left, right: w.right, opacity: w.opacity }}
+          >
+            <Image src="/icon-white.png" alt="" width={w.size} height={w.size} className="object-contain" />
+          </div>
+        ))}
 
-            {/* Left: pills + CTAs + stats */}
-            <div className="flex-1 min-w-0">
-
-              {/* Pill row — 3D tilt on mouse */}
-              <motion.div
-                className="flex flex-col lg:flex-row items-stretch gap-4 lg:gap-0"
-                style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }}
-              >
-
-                {/* Left pill — Setup */}
-                <div className="rounded-[36px] sm:rounded-[52px] bg-[#3D35C0] flex flex-col overflow-hidden lg:w-[38%] lg:flex-shrink-0 lg:z-10">
-                  <div className="px-8 sm:px-10 pt-10 sm:pt-12 pb-5 sm:pb-7">
-                    <h1 className="text-5xl sm:text-6xl lg:text-[5rem] xl:text-[5.5rem] font-black text-white leading-none tracking-tight">
-                      Setup
-                    </h1>
-                  </div>
-                  <div className="h-[2px] bg-[#080808]" />
-                  <div className="flex-1 px-8 sm:px-10 py-6 sm:py-8">
-                    <p className="text-white/65 text-sm sm:text-[15px] leading-relaxed">
-                      The easiest way to setup your storefront, manage products, accept payments, and manage orders - all in one place.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right pill — Sell & Scale */}
-                <div className="rounded-[36px] sm:rounded-[52px] bg-accent flex flex-col overflow-hidden flex-1 lg:-ml-8">
-                  <div className="px-8 sm:px-10 lg:pl-14 pt-10 sm:pt-12 pb-5 sm:pb-7">
-                    <h1 className="text-4xl sm:text-5xl lg:text-[5rem] xl:text-[5.5rem] font-black text-white leading-none tracking-tight">
-                      Sell &amp; Scale
-                    </h1>
-                  </div>
-                  <div className="h-[2px] bg-[#080808]" />
-                  <div className="flex-1 px-8 sm:px-10 lg:pl-14 py-6 sm:py-8 flex items-center gap-4">
-                    <Image src="/icon-white.png" alt="Kuxtoma" width={36} height={36} className="w-8 h-8 object-contain flex-shrink-0" />
-                    <p className="text-white/65 text-sm sm:text-[15px] leading-relaxed">
-                      Reach more customers and grow your revenue with powerful sales tools.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mt-8 sm:mt-10">
-              <Link
-                href="/vendor/register"
-                className="w-full sm:w-auto text-center bg-accent text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
-              >
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          {/* Left */}
+          <div style={{ animation: 'heroIn 0.8s cubic-bezier(0.22,1,0.36,1) both' }}>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50 mb-5 sm:mb-6">
+              Multi-Vendor Commerce Platform
+            </p>
+            <h1 className="font-bold tracking-tighter text-white leading-none mb-6 sm:mb-8">
+              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px]">Launch your</span>
+              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px] text-white/35">store.</span>
+              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px]">Sell anything.</span>
+              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px] text-white/35">Get paid.</span>
+            </h1>
+            <p className="text-sm text-white/50 max-w-md mb-8 sm:mb-10 leading-relaxed">
+              Kuxtoma gives every vendor a fully branded digital storefront — product management,
+              order processing, bank transfer verification, and online payment support, all in one place.
+            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+              <Link href="/vendor/register" className="w-full sm:w-auto text-center bg-white text-black px-6 sm:px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors">
                 Open a Store — Free
               </Link>
-              <a
-                href="#how-it-works"
-                className="w-full sm:w-auto text-center border border-white/20 text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/50 transition-colors"
-              >
+              <a href="#how-it-works" className="w-full sm:w-auto text-center border border-white/20 text-white px-6 sm:px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/50 transition-colors">
                 See How It Works
               </a>
             </div>
-
-            {/* Stats */}
-            <div className="flex items-center gap-8 sm:gap-12 mt-8 sm:mt-10 border-t border-white/10 pt-6 sm:pt-8 flex-wrap">
+            <div className="flex items-center gap-6 sm:gap-8 mt-10 sm:mt-12 border-t border-white/10 pt-6 sm:pt-8 flex-wrap">
               {[['0%', 'Commission'], ['< 24h', 'Approval time'], ['2 min', 'To set up']].map(([val, label]) => (
                 <div key={label}>
                   <p className="text-xl sm:text-2xl font-bold tracking-tighter text-white">{val}</p>
@@ -184,23 +146,15 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-            </div>{/* end left column */}
+          </div>
 
-            {/* Store mockup — right side, xl+ only */}
-            <div className="hidden xl:flex flex-shrink-0 w-[260px] 2xl:w-[290px]" style={{ height: '480px' }}>
-              <StorePreviewMockup />
-            </div>
-
-          </div>{/* end outer flex */}
+          {/* Right: dashboard mockup */}
+          <div style={{ animation: 'heroIn 0.9s 0.2s cubic-bezier(0.22,1,0.36,1) both' }}>
+            <DashboardMockup />
+          </div>
         </div>
 
-        {/* Bottom URL */}
-        <div className="relative z-10 px-4 sm:px-8 lg:px-12 pb-8 sm:pb-10">
-          <p className="text-white/35 text-xs sm:text-sm font-medium tracking-wide">www.kuxtoma.com</p>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 hidden sm:block">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
           <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }} className="w-px h-8 bg-white/20 mx-auto" />
         </div>
       </section>
@@ -599,7 +553,14 @@ export default function LandingPage() {
 
       <WhatsAppWidget />
       <ScrollToTop />
-      </div>
+
+      <style>{`
+        @keyframes heroIn {
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+    </div>
     </>
   );
 }

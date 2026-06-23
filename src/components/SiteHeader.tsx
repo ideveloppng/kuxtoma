@@ -25,12 +25,11 @@ export default function SiteHeader({ heroMode = false }: { heroMode?: boolean })
     return () => window.removeEventListener('scroll', check);
   }, [heroMode]);
 
-  const hdr   = dark ? 'bg-[#080808] border-white/10'  : 'bg-white border-[#E5E5E5]';
-  const logo  = dark ? 'text-white'                     : 'text-[#0A0A0A]';
-  const link  = dark ? 'text-white/55 hover:text-white' : 'text-[#737373] hover:text-[#0A0A0A]';
+  const hdr   = dark ? 'bg-white/5 backdrop-blur-md border-white/10'  : 'bg-white border-[#E5E5E5]';
+  const link  = dark ? 'text-white/65 hover:text-white' : 'text-[#737373] hover:text-[#0A0A0A]';
   const bar   = dark ? 'bg-white'                       : 'bg-[#0A0A0A]';
-  const ddBg  = dark ? 'bg-[#0A0A0A] border-white/10'  : 'bg-white border-[#E5E5E5]';
-  const ddNav = dark ? 'text-white/55 hover:text-white border-white/10' : 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]';
+  const ddBg  = dark ? 'bg-black/80 backdrop-blur-md border-white/10'  : 'bg-white border-[#E5E5E5]';
+  const ddNav = dark ? 'text-white/65 hover:text-white border-white/10' : 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]';
 
   return (
     <header className={`h-16 ${hdr} border-b sticky top-0 z-50 transition-colors duration-300`}>
