@@ -66,7 +66,7 @@ export default function StoreAuthPage() {
         });
       }
       toast.success('Welcome back!');
-      router.push(`/store/${slug}`);
+      router.push(`/${slug}`);
     } catch {
       toast.error('Invalid email or password');
     } finally {
@@ -123,7 +123,7 @@ export default function StoreAuthPage() {
         return;
       }
       toast.success('Email verified!');
-      router.push(`/store/${slug}`);
+      router.push(`/${slug}`);
     } catch {
       toast.error('Verification failed. Please try again.');
     } finally {
@@ -284,7 +284,7 @@ export default function StoreAuthPage() {
 
       <div className="mt-6 text-center">
         <Link
-          href={`/store/${slug}`}
+          href={`/${slug}`}
           className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
         >
           ← Back to Store

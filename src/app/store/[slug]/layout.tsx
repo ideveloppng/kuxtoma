@@ -80,7 +80,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   }, [user, store]);
 
   async function toggleWishlist(productId: string) {
-    if (!user || !store) { router.push(`/store/${slug}/auth`); return; }
+    if (!user || !store) { router.push(`/${slug}/auth`); return; }
     if (wishlist.includes(productId)) {
       setWishlist((prev) => prev.filter((id) => id !== productId));
       await removeFromWishlist(store.id, user.uid, productId);
@@ -181,7 +181,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           {/* Store header */}
           <header className="bg-white border-b border-[#E5E5E5] sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3">
-              <Link href={`/store/${slug}`} className="flex items-center gap-2.5 min-w-0">
+              <Link href={`/${slug}`} className="flex items-center gap-2.5 min-w-0">
                 {store?.logoUrl && (
                   <div className="relative w-7 h-7 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
                     <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
@@ -199,7 +199,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
               <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                 {/* My Orders / Sign In */}
                 <Link
-                  href={user ? `/store/${slug}/account?tab=orders` : `/store/${slug}/auth`}
+                  href={user ? `/${slug}/account?tab=orders` : `/${slug}/auth`}
                   className="flex items-center gap-1.5 text-[#737373] hover:text-[#0A0A0A] transition-colors px-2 py-2"
                   aria-label={user ? 'My Orders' : 'Sign in'}
                 >
@@ -214,7 +214,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                 {/* Wishlist icon — only when signed in */}
                 {user && (
                   <Link
-                    href={`/store/${slug}/account?tab=wishlist`}
+                    href={`/${slug}/account?tab=wishlist`}
                     className="relative p-2 text-[#737373] hover:text-[#0A0A0A] transition-colors"
                     aria-label="Wishlist"
                   >
@@ -275,7 +275,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                     <div className="px-6 py-12 text-center space-y-4">
                       <p className="text-sm text-[#737373]">Your cart is empty.</p>
                       <button
-                        onClick={() => { setCartOpen(false); router.push(`/store/${slug}/shop`); }}
+                        onClick={() => { setCartOpen(false); router.push(`/${slug}/shop`); }}
                         className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
                       >
                         Continue Shopping
@@ -318,7 +318,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(total)}</p>
                     </div>
                     <button
-                      onClick={() => { setCartOpen(false); router.push(`/store/${slug}/checkout`); }}
+                      onClick={() => { setCartOpen(false); router.push(`/${slug}/checkout`); }}
                       className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
                     >
                       Proceed to Checkout

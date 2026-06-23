@@ -12,6 +12,24 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return {
+      // afterFiles only runs when no real filesystem route matches,
+      // so /admin, /vendor, /influencer, /api, etc. are never affected.
+      afterFiles: [
+        // Sub-pages: /:slug/checkout, /:slug/product/123, etc.
+        {
+          source: '/:slug/:path*',
+          destination: '/store/:slug/:path*',
+        },
+        // Storefront home: /:slug
+        {
+          source: '/:slug',
+          destination: '/store/:slug',
+        },
+      ],
+    };
+  },
 };
 
 export default nextConfig;

@@ -226,7 +226,7 @@ function VendorDetail({
           <p className="text-[11px] text-[#737373] mt-4">
             Store is live at{' '}
             <a
-              href={`/store/${store.slug}`}
+              href={`/${store.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-bold text-[#0A0A0A] hover:underline"

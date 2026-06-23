@@ -291,7 +291,7 @@ function OrderDetail({
       )}
 
       <Link
-        href={`/store/${slug}`}
+        href={`/${slug}`}
         className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
       >
         ← Continue Shopping

@@ -15,8 +15,8 @@ const PLANS = [
     price: 'Free',
     period: 'forever',
     urlType: 'Slug URL',
-    urlExample: 'kuxtoma.com/store/your-store',
-    urlDesc: 'Your store lives on a shared platform path.',
+    urlExample: 'kuxtoma.com/your-store',
+    urlDesc: 'Your store gets its own clean, shareable URL.',
     features: [
       '1 storefront',
       'Up to 20 products',

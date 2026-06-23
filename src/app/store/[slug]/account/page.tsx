@@ -90,7 +90,7 @@ function OverviewTab({ orders, storeId, onTabChange }: { orders: Order[]; storeI
         {orders.length === 0 ? (
           <div className="px-5 py-10 text-center">
             <p className="text-sm text-[#737373] mb-4">No orders yet.</p>
-            <Link href={`/store/${storeId}`}
+            <Link href={`/${storeId}`}
               className="bg-black text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
               Start Shopping
             </Link>
@@ -419,7 +419,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
     return (
       <div className="border border-[#E5E5E5] bg-white px-8 py-16 text-center">
         <p className="text-sm text-[#737373] mb-5">You haven&apos;t placed any orders yet.</p>
-        <Link href={`/store/${storeId}`}
+        <Link href={`/${storeId}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
           Start Shopping
         </Link>
@@ -491,7 +491,7 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
           <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
         </svg>
         <p className="text-sm text-[#737373] mb-5">Your wishlist is empty.</p>
-        <Link href={`/store/${slug}`}
+        <Link href={`/${slug}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
           Browse Products
         </Link>
@@ -504,7 +504,7 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
       {products.map((p) => (
         <div key={p.id} className="border border-[#E5E5E5] bg-white flex flex-col">
           {/* Image */}
-          <Link href={`/store/${slug}/product/${p.id}`}>
+          <Link href={`/${slug}/product/${p.id}`}>
             <div className="relative bg-[#F5F5F5] overflow-hidden" style={{ aspectRatio: '4/3' }}>
               {p.imageUrls[0] ? (
                 <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover hover:scale-[1.03] transition-transform duration-500" />
@@ -525,7 +525,7 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
 
           {/* Info */}
           <div className="px-4 py-4 flex flex-col flex-1">
-            <Link href={`/store/${slug}/product/${p.id}`}>
+            <Link href={`/${slug}/product/${p.id}`}>
               <p className="text-sm font-bold text-[#0A0A0A] leading-snug mb-1 hover:underline underline-offset-2">{p.name}</p>
             </Link>
             <p className="text-base font-bold tracking-tight text-[#0A0A0A] mb-4">{formatCurrency(p.price)}</p>
@@ -958,7 +958,7 @@ export default function CustomerAccountPage() {
 
   async function handleSignOut() {
     await signOut();
-    router.push(`/store/${slug}`);
+    router.push(`/${slug}`);
   }
 
   if (authLoading || loading) {
@@ -981,7 +981,7 @@ export default function CustomerAccountPage() {
 
       {/* ── Back to store ─────────────────────────────────────────────── */}
       <Link
-        href={`/store/${slug}`}
+        href={`/${slug}`}
         className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-6"
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

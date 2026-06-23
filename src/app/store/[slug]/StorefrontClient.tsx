@@ -92,7 +92,7 @@ function HeroSlider({ products, storeName, slug }: {
         >
           <button
             className="absolute inset-0 w-full h-full cursor-pointer"
-            onClick={() => router.push(`/store/${slug}/product/${p.id}`)}
+            onClick={() => router.push(`/${slug}/product/${p.id}`)}
             aria-label={`View ${p.name}`}
           >
             <Image
@@ -240,7 +240,7 @@ function SectionCarousel({ title, items, onViewAll, slug, onAdd }: {
       >
         {items.map((p) => (
           <div key={p.id} data-card className="flex-none w-[calc(50%-6px)] sm:w-[calc(33.333%-8px)] lg:w-[calc(25%-9px)] snap-start">
-            <ProductCard product={p} onAdd={() => onAdd(p)} href={`/store/${slug}/product/${p.id}`} />
+            <ProductCard product={p} onAdd={() => onAdd(p)} href={`/${slug}/product/${p.id}`} />
           </div>
         ))}
       </div>
@@ -320,7 +320,7 @@ export default function StorefrontPage() {
 
   function handleAdd(p: Product) {
     if ((p.variants?.length ?? 0) > 0) {
-      router.push(`/store/${slug}/product/${p.id}`);
+      router.push(`/${slug}/product/${p.id}`);
       return;
     }
     addItem({ productId: p.id, name: p.name, price: p.salePrice ?? p.price, imageUrl: p.imageUrls[0], stock: p.stock });
@@ -629,7 +629,7 @@ export default function StorefrontPage() {
               </h2>
             </div>
             <Link
-              href={`/store/${slug}/shop`}
+              href={`/${slug}/shop`}
               className="group flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors flex-shrink-0"
             >
               Shop All Products

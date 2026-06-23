@@ -252,7 +252,7 @@ export default function ProductPage() {
     return (
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20 text-center">
         <p className="text-sm text-[#737373] mb-4">Product not found.</p>
-        <Link href={`/store/${slug}`}
+        <Link href={`/${slug}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
           Back to Store
         </Link>
@@ -269,7 +269,7 @@ export default function ProductPage() {
 
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-8">
-          <Link href={`/store/${slug}`} className="hover:text-[#0A0A0A] transition-colors">
+          <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">
             {store?.name ?? 'Store'}
           </Link>
           <span>/</span>
@@ -573,7 +573,7 @@ export default function ProductPage() {
             {/* Continue shopping */}
             <div className="mt-8 pt-6 border-t border-[#F0F0F0]">
               <Link
-                href={`/store/${slug}`}
+                href={`/${slug}`}
                 className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -650,7 +650,7 @@ export default function ProductPage() {
           {!user && (
             <div className="border border-[#E5E5E5] bg-white px-5 py-4 mb-6">
               <p className="text-sm text-[#737373]">
-                <Link href={`/store/${slug}/auth`} className="font-bold text-[#0A0A0A] hover:underline underline-offset-2">Sign in</Link>
+                <Link href={`/${slug}/auth`} className="font-bold text-[#0A0A0A] hover:underline underline-offset-2">Sign in</Link>
                 {' '}to leave a review. Only customers who have received this product can review it.
               </p>
             </div>
@@ -693,7 +693,7 @@ export default function ProductPage() {
                 {product.category ? `More in ${product.category}` : 'You may also like'}
               </p>
               <Link
-                href={`/store/${slug}`}
+                href={`/${slug}`}
                 className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors"
               >
                 View All →
@@ -704,7 +704,7 @@ export default function ProductPage() {
               {related.map((rel) => (
                 <a
                   key={rel.id}
-                  href={`/store/${slug}/product/${rel.id}`}
+                  href={`/${slug}/product/${rel.id}`}
                   className="group relative block overflow-hidden bg-[#F5F5F5] cursor-pointer"
                   style={{ aspectRatio: '3/4' }}
                 >

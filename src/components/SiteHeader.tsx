@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const NAV = [
   { label: 'Features',     href: '/#features' },
@@ -12,20 +13,39 @@ const NAV = [
   { label: 'Contact',      href: '/contact' },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ heroMode = false }: { heroMode?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(heroMode);
+
+  useEffect(() => {
+    if (!heroMode) return;
+    const check = () => setDark(window.scrollY < window.innerHeight - 64);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, [heroMode]);
+
+  const hdr   = dark ? 'bg-[#080808] border-white/10'  : 'bg-white border-[#E5E5E5]';
+  const logo  = dark ? 'text-white'                     : 'text-[#0A0A0A]';
+  const link  = dark ? 'text-white/55 hover:text-white' : 'text-[#737373] hover:text-[#0A0A0A]';
+  const bar   = dark ? 'bg-white'                       : 'bg-[#0A0A0A]';
+  const ddBg  = dark ? 'bg-[#0A0A0A] border-white/10'  : 'bg-white border-[#E5E5E5]';
+  const ddNav = dark ? 'text-white/55 hover:text-white border-white/10' : 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]';
 
   return (
-    <header className="h-16 bg-white border-b border-[#E5E5E5] sticky top-0 z-50">
+    <header className={`h-16 ${hdr} border-b sticky top-0 z-50 transition-colors duration-300`}>
       <div className="h-full flex items-center justify-between px-5 md:px-8 lg:px-16">
 
         {/* Logo */}
-        <Link
-          href="/"
-          onClick={() => setOpen(false)}
-          className="text-[13px] font-bold tracking-tighter text-[#0A0A0A] flex-shrink-0"
-        >
-          KUXTOMA
+        <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0">
+          <Image
+            src={dark ? '/logo-white.png' : '/logo.png'}
+            alt="Kuxtoma"
+            width={120}
+            height={32}
+            className="h-7 w-auto object-contain transition-opacity duration-300"
+            priority
+          />
         </Link>
 
         {/* Desktop nav */}
@@ -34,7 +54,7 @@ export default function SiteHeader() {
             <a
               key={label}
               href={href}
-              className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
+              className={`text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 ${link}`}
             >
               {label}
             </a>
@@ -45,7 +65,7 @@ export default function SiteHeader() {
         <div className="hidden md:flex items-center gap-4">
           <Link
             href="/vendor/register"
-            className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737373] hover:text-[#0A0A0A] transition-colors whitespace-nowrap"
+            className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
           >
             Sell on Kuxtoma
           </Link>
@@ -57,7 +77,7 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        {/* Mobile: login button + hamburger */}
+        {/* Mobile: login + hamburger */}
         <div className="flex items-center gap-3 md:hidden">
           <Link
             href="/vendor"
@@ -70,31 +90,17 @@ export default function SiteHeader() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             className="w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
           >
-            <span
-              className={`block w-[22px] h-[1.5px] bg-[#0A0A0A] origin-center transition-transform duration-200 ${
-                open ? 'rotate-45 translate-y-[7px]' : ''
-              }`}
-            />
-            <span
-              className={`block w-[22px] h-[1.5px] bg-[#0A0A0A] transition-opacity duration-150 ${
-                open ? 'opacity-0' : ''
-              }`}
-            />
-            <span
-              className={`block w-[22px] h-[1.5px] bg-[#0A0A0A] origin-center transition-transform duration-200 ${
-                open ? '-rotate-45 -translate-y-[7px]' : ''
-              }`}
-            />
+            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar} ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block w-[22px] h-[1.5px] transition-all duration-200 ${bar} ${open ? 'opacity-0' : ''}`} />
+            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar} ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Mobile dropdown — pure CSS transition, no framer-motion */}
+      {/* Mobile dropdown */}
       <div
-        className={`absolute top-16 left-0 right-0 bg-white border-b border-[#E5E5E5] md:hidden z-50 shadow-sm transition-all duration-200 origin-top ${
-          open
-            ? 'opacity-100 scale-y-100 pointer-events-auto'
-            : 'opacity-0 scale-y-95 pointer-events-none'
+        className={`absolute top-16 left-0 right-0 ${ddBg} border-b md:hidden z-50 shadow-sm transition-all duration-200 origin-top ${
+          open ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-95 pointer-events-none'
         }`}
       >
         <nav className="px-5 pt-3 pb-5">
@@ -103,10 +109,10 @@ export default function SiteHeader() {
               key={label}
               href={href}
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#737373] border-b border-[#E5E5E5] last:border-b-0 hover:text-[#0A0A0A] transition-colors"
+              className={`flex items-center justify-between py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] border-b last:border-b-0 transition-colors ${ddNav}`}
             >
               {label}
-              <span className="text-[#CCCCCC] text-sm">→</span>
+              <span className="text-sm opacity-30">→</span>
             </a>
           ))}
           <Link

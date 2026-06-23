@@ -390,7 +390,7 @@ export default function CustomerOrdersPage() {
       {orders.length === 0 ? (
         <div className="border border-[#E5E5E5] bg-white px-6 py-16 text-center">
           <p className="text-sm text-[#737373] mb-6">You haven&apos;t placed any orders yet.</p>
-          <Link href={`/store/${slug}`}
+          <Link href={`/${slug}`}
             className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
             Start Shopping
           </Link>

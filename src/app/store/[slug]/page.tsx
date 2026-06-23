@@ -22,7 +22,7 @@ export async function generateMetadata(
       ? store.description.slice(0, 155)
       : `Discover products at ${store.name}. Shop online and get fast delivery.`;
     const image = store.bannerUrl || store.logoUrl || null;
-    const url   = `${BASE_URL}/store/${params.slug}`;
+    const url   = `${BASE_URL}/${params.slug}`;
 
     return {
       title,

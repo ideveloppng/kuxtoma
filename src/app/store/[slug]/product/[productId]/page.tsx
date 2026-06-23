@@ -36,7 +36,7 @@ export async function generateMetadata(
       ? `${rawDesc.slice(0, 120)} — ${formatCurrency(product.price)}`
       : `Buy ${product.name} from ${store.name} for ${formatCurrency(product.price)}.`;
     const image = product.imageUrls?.[0] || store.logoUrl || null;
-    const url   = `${BASE_URL}/store/${params.slug}/product/${params.productId}`;
+    const url   = `${BASE_URL}/${params.slug}/product/${params.productId}`;
 
     return {
       title,

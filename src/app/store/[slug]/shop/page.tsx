@@ -19,7 +19,7 @@ export async function generateMetadata(
       description,
       openGraph: {
         title, description,
-        url: `${BASE_URL}/store/${params.slug}/shop`,
+        url: `${BASE_URL}/${params.slug}/shop`,
         siteName: 'Kuxtoma',
         type: 'website',
       },

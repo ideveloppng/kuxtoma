@@ -6,7 +6,7 @@ export const DEFAULT_PLANS: PlanDefinition[] = [
     name: 'Starter',
     price: 'Free',
     period: 'forever',
-    features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/store/slug)'],
+    features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/slug)'],
     highlight: false,
     isActive: true,
   },

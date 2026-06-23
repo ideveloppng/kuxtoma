@@ -316,7 +316,7 @@ export default function CheckoutPage() {
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Checkout</p>
         <p className="text-sm text-[#737373] mb-6">Your cart is empty.</p>
         <Link
-          href={`/store/${slug}`}
+          href={`/${slug}`}
           className="bg-black text-white px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
         >
           Browse Products
@@ -373,13 +373,13 @@ export default function CheckoutPage() {
           ) : null}
           <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
             <Link
-              href={user ? `/store/${slug}/orders` : `/store/${slug}/track?orderId=${orderId}`}
+              href={user ? `/${slug}/orders` : `/${slug}/track?orderId=${orderId}`}
               className="flex-1 bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors text-center"
             >
               {user ? 'View My Orders' : 'Track Order'}
             </Link>
             <Link
-              href={`/store/${slug}`}
+              href={`/${slug}`}
               className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors text-center"
             >
               Continue Shopping

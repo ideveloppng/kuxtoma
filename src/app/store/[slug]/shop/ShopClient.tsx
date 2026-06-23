@@ -133,7 +133,7 @@ export default function ShopClient() {
 
   function handleAdd(p: Product) {
     if ((p.variants?.length ?? 0) > 0) {
-      router.push(`/store/${slug}/product/${p.id}`);
+      router.push(`/${slug}/product/${p.id}`);
       return;
     }
     addItem({ productId: p.id, name: p.name, price: p.salePrice ?? p.price, imageUrl: p.imageUrls[0], stock: p.stock });
@@ -144,7 +144,7 @@ export default function ShopClient() {
       <div className={`${CONTAINER} py-8`}>
 
         {/* Back link */}
-        <Link href={`/store/${slug}`}
+        <Link href={`/${slug}`}
           className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
@@ -248,7 +248,7 @@ export default function ShopClient() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {filtered.map((p) => (
               <ProductCard key={p.id} product={p} onAdd={() => handleAdd(p)}
-                href={`/store/${slug}/product/${p.id}`} />
+                href={`/${slug}/product/${p.id}`} />
             ))}
           </div>
         )}
