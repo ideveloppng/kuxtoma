@@ -41,12 +41,22 @@ export default function SiteHeader() {
       <div className={`${bar} rounded-2xl h-14 flex items-center justify-between px-5 md:px-7 transition-all duration-300`}>
         {/* Logo */}
         <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0">
+          {/* Mobile: icon only */}
+          <Image
+            src={pastHero ? '/icon.png' : '/icon-white.png'}
+            alt="Kuxtoma"
+            width={32}
+            height={32}
+            className="sm:hidden h-8 w-8 object-contain transition-opacity duration-300"
+            priority
+          />
+          {/* Desktop: full logo */}
           <Image
             src={pastHero ? '/logo.png' : '/logo-white.png'}
             alt="Kuxtoma"
             width={110}
             height={30}
-            className="h-7 w-auto object-contain transition-opacity duration-300"
+            className="hidden sm:block h-7 w-auto object-contain transition-opacity duration-300"
             priority
           />
         </Link>

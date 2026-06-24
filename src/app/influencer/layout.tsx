@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -163,7 +164,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               {currentLabel}
             </h1>
           </div>
-          <Link href="/" className="lg:hidden text-[10px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</Link>
+          <Link href="/" className="lg:hidden"><Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="h-7 w-7 object-contain" /></Link>
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">

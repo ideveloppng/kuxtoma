@@ -586,9 +586,7 @@ function VendorRegisterPageInner() {
         </svg>
 
         <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
-          <Link href="/" className="text-[13px] font-bold tracking-tighter text-white w-fit">
-            KUXTOMA
-          </Link>
+          <Link href="/" className="w-fit"><Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
 
           <div className="max-w-sm">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-5">Vendor Portal</p>
@@ -640,7 +638,7 @@ function VendorRegisterPageInner() {
 
         {/* Mobile header */}
         <header className="lg:hidden h-14 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-5 flex-shrink-0">
-          <Link href="/" className="text-[13px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</Link>
+          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
           <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
             ← Home
           </Link>

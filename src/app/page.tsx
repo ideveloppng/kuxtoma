@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
 import type { PlatformPaymentConfig } from '../lib/types';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import SiteHeader from '../components/SiteHeader';
@@ -255,7 +255,7 @@ export default function LandingPage() {
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {[
               { name: 'Starter',    price: 'Free',     period: 'forever',    highlight: false, badge: null,           features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/slug)'], cta: 'Get Started',   href: '/vendor/register' },
-              { name: 'Growth',     price: '₦8,999',   period: '/ month',    highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Coming Soon',   href: null },
+              { name: 'Growth',     price: '₦8,999',   period: '/ month',    highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Get Started',   href: '/vendor/register' },
               { name: 'Premium',    price: '₦15,999',  period: '/ month',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain (yourstore.com)', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Coming Soon',   href: null },
               { name: 'Enterprise', price: 'Custom',   period: 'contact us', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us',    href: '/contact' },
             ].map((plan, i) => (
@@ -327,19 +327,9 @@ export default function LandingPage() {
                       +
                     </motion.span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {openFaq === i && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-5 sm:px-6 pb-5 text-sm text-[#737373] leading-relaxed">{faq.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openFaq === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <p className="px-5 sm:px-6 pb-5 text-sm text-[#737373] leading-relaxed">{faq.a}</p>
+                  </div>
                 </div>
               ))}
             </div>

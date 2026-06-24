@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import SiteHeader from '../../components/SiteHeader';
 import { FadeUp, StaggerGrid, StaggerItem } from '../../components/landing/ScrollReveal';
@@ -386,19 +387,9 @@ export default function PartnersPage() {
                       +
                     </motion.span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {openFaq === i && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-5 sm:px-6 pb-5 text-sm text-[#737373] leading-relaxed">{faq.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openFaq === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <p className="px-5 sm:px-6 pb-5 text-sm text-[#737373] leading-relaxed">{faq.a}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -445,7 +436,7 @@ export default function PartnersPage() {
       {/* ── Footer ────────────────────────────────────────────────────── */}
       <footer className="bg-black border-t border-white/10 px-5 sm:px-8 lg:px-16 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
-          <Link href="/" className="text-[13px] font-bold tracking-tighter text-white">KUXTOMA</Link>
+          <Link href="/"><Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
           <div className="flex flex-wrap items-center justify-center gap-6">
             {[
               ['Homepage', '/'],

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -42,7 +43,7 @@ function AdminLogin() {
     <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8">
-          <Link href="/" className="text-[13px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</Link>
+          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mt-6 mb-2">Admin Portal</p>
           <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Sign in to continue</h1>
         </div>
@@ -167,11 +168,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       >
         <div className="min-h-[72px] flex items-center justify-between px-6 border-b border-white/10 flex-shrink-0 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-white flex items-center justify-center flex-shrink-0">
-              <span className="text-[10px] font-bold tracking-tighter text-black">K</span>
-            </div>
             <div>
-              <span className="text-sm font-bold tracking-tighter text-white block leading-tight">KUXTOMA</span>
+              <Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain mb-0.5" />
               <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">Admin Portal</span>
             </div>
           </div>
@@ -232,7 +230,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {currentLabel}
             </h1>
           </div>
-          <span className="lg:hidden text-[10px] font-bold tracking-tighter text-[#0A0A0A]">KUXTOMA</span>
+          <Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="lg:hidden h-7 w-7 object-contain" />
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
