@@ -52,7 +52,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
       {/* Nav */}
-      <SiteHeader />
+      <SiteHeader lightBg />
 
       <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 py-16">
         {/* Header */}

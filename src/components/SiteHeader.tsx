@@ -13,7 +13,7 @@ const NAV = [
   { label: 'Contact',      href: '/contact' },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ lightBg = false }: { lightBg?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [heroH, setHeroH] = useState(Infinity);
@@ -27,36 +27,35 @@ export default function SiteHeader() {
   }, []);
 
   const atTop    = scrollY < 30;
-  const pastHero = scrollY > heroH;
-  // atTop → transparent | scrolled on hero → glass | past hero → white
-  const bar    = atTop ? 'bg-transparent' : pastHero ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-xl shadow-xl shadow-black/30';
+  const pastHero = lightBg || scrollY > heroH;
+  // atTop (dark hero) → transparent | scrolled on hero → glass | past hero / lightBg page → white
+  const bar    = atTop && !lightBg ? 'bg-transparent' : pastHero ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-xl shadow-xl shadow-black/30';
   const link   = pastHero ? 'text-[#737373] hover:text-[#0A0A0A]' : 'text-white/70 hover:text-white';
   const bar2   = pastHero ? 'bg-[#0A0A0A]' : 'bg-white';
   const ddBg   = pastHero ? 'bg-white border border-[#E5E5E5]' : 'bg-black/60 backdrop-blur-xl';
   const ddLink = pastHero ? 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]' : 'text-white/60 hover:text-white border-white/10';
-
   return (
     <div className="fixed top-4 left-4 right-4 z-50">
       {/* Main bar */}
       <div className={`${bar} rounded-2xl h-14 flex items-center justify-between px-5 md:px-7 transition-all duration-300`}>
         {/* Logo */}
         <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0">
-          {/* Mobile: icon only */}
+          {/* Mobile: icon mark only (/icon-mark.png avoids Next.js metadata route conflict with src/app/icon.png) */}
           <Image
-            src={pastHero ? '/icon.png' : '/icon-white.png'}
+            src={pastHero ? '/icon-mark.png' : '/icon-white.png'}
             alt="Kuxtoma"
-            width={32}
-            height={32}
-            className="sm:hidden h-8 w-8 object-contain transition-opacity duration-300"
+            width={36}
+            height={36}
+            className="sm:hidden h-9 w-9 object-contain"
             priority
           />
-          {/* Desktop: full logo */}
+          {/* Desktop: full wordmark */}
           <Image
             src={pastHero ? '/logo.png' : '/logo-white.png'}
             alt="Kuxtoma"
             width={110}
             height={30}
-            className="hidden sm:block h-7 w-auto object-contain transition-opacity duration-300"
+            className="hidden sm:block h-7 w-auto object-contain"
             priority
           />
         </Link>

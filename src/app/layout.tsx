@@ -9,8 +9,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Kuxtoma — Multi-Vendor Commerce',
-  description: 'Launch your store. Sell anything.',
+  title: 'Free Online Store for Nigerian Vendors | Sell Anything Online | Kuxtoma',
+  description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business with Kuxtoma — the multi-vendor commerce platform built for Nigerian sellers.',
   icons: {
     icon: '/icon.png',
     apple: '/icon.png',

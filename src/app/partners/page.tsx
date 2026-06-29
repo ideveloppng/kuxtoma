@@ -168,7 +168,7 @@ export default function PartnersPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="bg-[#F5F5F5] flex flex-col overflow-x-hidden">
+    <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
       <SiteHeader />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}

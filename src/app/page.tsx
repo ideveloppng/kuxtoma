@@ -76,12 +76,12 @@ export default function LandingPage() {
   return (
     <>
       <SiteHeader />
-      <div className="bg-[#F5F5F5] flex flex-col overflow-x-hidden">
+      <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative bg-[#080808] overflow-hidden min-h-[92vh] flex items-center">
-        {/* Background image */}
-        <Image src="/hero-background.jpg" alt="" fill className="object-cover opacity-25 grayscale" priority />
+        {/* Background image — only renders if file exists in production */}
+        <Image src="/hero-background.jpg" alt="" fill className="object-cover opacity-25 grayscale" priority unoptimized onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/45 to-black/65" />
 
@@ -445,7 +445,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10 sm:mb-12">
             <div className="col-span-2 md:col-span-1">
-              <p className="text-[13px] font-bold tracking-tighter text-white mb-3">KUXTOMA</p>
+              <Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain mb-3" />
               <p className="text-[11px] text-white/40 leading-relaxed">
                 The multi-vendor commerce platform built for modern African businesses.
               </p>
