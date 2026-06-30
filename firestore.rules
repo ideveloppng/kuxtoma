@@ -179,7 +179,12 @@ service cloud.firestore {
         allow update: if isStoreVendor(storeId)
           // Customers can update only the rating aggregate fields (set by the review transaction)
           || (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['avgRating', 'reviewCount', 'updatedAt']));
+                .hasOnly(['avgRating', 'reviewCount', 'updatedAt']))
+          // Checkout (signed-in or guest) decrements stock atomically with order creation —
+          // only stock/variants/updatedAt may change, and stock may only decrease
+          || (request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['stock', 'variants', 'updatedAt'])
+              && request.resource.data.stock <= resource.data.stock);
 
         // ── product reviews ────────────────────────────────────────────────
         match /reviews/{reviewId} {

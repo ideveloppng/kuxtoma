@@ -26,12 +26,14 @@ const NAV = [
 ];
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
-  const { user, profile, loading, signOut } = useAuth();
+  const { user, profile, loading, signOut, refreshProfile } = useAuth();
   const pathname = usePathname();
   const router   = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
   const [resendingVerification, setResendingVerification] = useState(false);
+  const [verifyCode, setVerifyCode] = useState('');
+  const [verifyingCode, setVerifyingCode] = useState(false);
 
   useEffect(() => {
     if (user && profile?.role === 'vendor') {
@@ -91,13 +93,39 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
       await fetch('/api/send-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, email: profile?.email, displayName: profile?.displayName }),
+        body: JSON.stringify({ uid: user.uid, email: profile?.email, displayName: profile?.displayName, role: 'vendor' }),
       });
-      toast.success('Verification email sent. Check your inbox.');
+      setVerifyCode('');
+      toast.success('Verification code sent. Check your inbox.');
     } catch {
       toast.error('Could not send verification email. Try again.');
     } finally {
       setResendingVerification(false);
+    }
+  }
+
+  async function handleVerifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user || verifyCode.length !== 6) return;
+    setVerifyingCode(true);
+    try {
+      const res = await fetch('/api/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: user.uid, code: verifyCode }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json();
+        toast.error(error === 'expired_code' ? 'Code expired. Click "Resend code" to get a new one.' : 'Incorrect code. Please try again.');
+        return;
+      }
+      toast.success('Email verified!');
+      setVerifyCode('');
+      await refreshProfile();
+    } catch {
+      toast.error('Verification failed. Please try again.');
+    } finally {
+      setVerifyingCode(false);
     }
   }
 
@@ -219,22 +247,43 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
           {profile && !profile.emailVerified && (
-            <div className="mb-6 border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="mb-6 border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col gap-3">
               <div className="flex items-start gap-3">
                 <svg className="flex-shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
                 <p className="text-[12px] text-amber-800 leading-relaxed">
-                  <strong>Verify your email address.</strong> Check <span className="font-mono">{profile.email}</span> for a verification link.
+                  <strong>Verify your email address.</strong> Enter the 6-digit code sent to <span className="font-mono">{profile.email}</span> below.
                 </p>
               </div>
-              <button
-                onClick={handleResendVerification}
-                disabled={resendingVerification}
-                className="text-[10px] font-bold uppercase tracking-widest text-amber-800 hover:text-amber-900 border border-amber-300 px-3 py-1.5 flex-shrink-0 transition-colors disabled:opacity-50"
-              >
-                {resendingVerification ? 'Sending…' : 'Resend email'}
-              </button>
+              <form onSubmit={handleVerifyCode} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pl-7">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={verifyCode}
+                  onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="w-full sm:w-32 border border-amber-300 px-3 py-1.5 text-base font-bold text-center tracking-[0.3em] bg-white text-amber-900 placeholder:text-amber-300 focus:outline-none focus:border-amber-600 transition-colors"
+                />
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="submit"
+                    disabled={verifyingCode || verifyCode.length !== 6}
+                    className="text-[10px] font-bold uppercase tracking-widest text-white bg-amber-800 hover:bg-amber-900 px-3 py-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {verifyingCode ? 'Verifying…' : 'Verify'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resendingVerification}
+                    className="text-[10px] font-bold uppercase tracking-widest text-amber-800 hover:text-amber-900 border border-amber-300 px-3 py-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {resendingVerification ? 'Sending…' : 'Resend code'}
+                  </button>
+                </div>
+              </form>
             </div>
           )}
           {children}
