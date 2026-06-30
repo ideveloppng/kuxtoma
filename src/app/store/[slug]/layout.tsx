@@ -127,7 +127,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       return [...prev, { ...item, quantity: 1 }];
     });
     if (store) trackEvent(store.id, 'cart_add', { id: item.productId, name: item.name }).catch(() => {});
-    toast.success('Added to cart');
+    setCartOpen(true);
   }
 
   function removeItem(productId: string, variantId?: string) {
@@ -312,7 +312,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                 </div>
 
                 {items.length > 0 && (
-                  <div className="border-t border-[#E5E5E5] px-6 py-5 space-y-4">
+                  <div className="border-t border-[#E5E5E5] px-6 py-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Subtotal</p>
                       <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(total)}</p>
@@ -322,6 +322,12 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
                     >
                       Proceed to Checkout
+                    </button>
+                    <button
+                      onClick={() => setCartOpen(false)}
+                      className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors py-1"
+                    >
+                      Continue Shopping
                     </button>
                   </div>
                 )}
