@@ -478,7 +478,7 @@ export async function updateSubscriptionRequest(
   data: Partial<Omit<SubscriptionRequest, 'id' | 'createdAt'>>
 ) {
   await updateDoc(doc(db, 'subscriptionRequests', requestId), {
-    ...data,
+    ...clean(data),
     updatedAt: serverTimestamp(),
   });
 }
@@ -888,7 +888,7 @@ export async function updateReferralWithdrawal(
   id: string,
   data: Partial<Omit<ReferralWithdrawal, 'id' | 'createdAt'>>
 ): Promise<void> {
-  await updateDoc(doc(db, 'referralWithdrawals', id), { ...data, updatedAt: serverTimestamp() });
+  await updateDoc(doc(db, 'referralWithdrawals', id), { ...clean(data), updatedAt: serverTimestamp() });
 }
 
 // Deduct referral balance for a vendor (called after server confirms plan redemption).
@@ -957,7 +957,7 @@ export async function updateInfluencer(
   id: string,
   data: Partial<Omit<Influencer, 'id' | 'referralCode' | 'createdAt'>>
 ): Promise<void> {
-  await updateDoc(doc(db, 'influencers', id), { ...data, updatedAt: serverTimestamp() });
+  await updateDoc(doc(db, 'influencers', id), { ...clean(data), updatedAt: serverTimestamp() });
 }
 
 export async function getAllInfluencerCommissions(): Promise<InfluencerCommission[]> {
