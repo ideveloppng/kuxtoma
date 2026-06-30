@@ -198,7 +198,7 @@ export default function VendorDashboard() {
             <Badge variant={storeStatusBadge(store.status)}>{store.status}</Badge>
             {store.status === 'approved' && (
               <Link
-                href={`/${store.slug}`}
+                href={store.subdomain ? `https://${store.subdomain}.kuxtoma.com` : `/${store.slug}`}
                 target="_blank"
                 className="flex items-center gap-2 bg-accent text-white px-3 py-2 sm:px-4 sm:py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors"
               >
