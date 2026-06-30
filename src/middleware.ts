@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const ROOT_DOMAIN = 'kustoma.com';
+const ROOT_DOMAIN = 'kuxtoma.com';
 const PROJECT_ID  = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '';
 
 export async function middleware(req: NextRequest) {
   const hostname = req.headers.get('host') ?? '';
   const path     = req.nextUrl.pathname;
 
-  // Only act on *.kustoma.com subdomains
+  // Only act on *.kuxtoma.com subdomains
   if (!hostname.endsWith(`.${ROOT_DOMAIN}`)) return NextResponse.next();
 
   // Strip port (local dev) and the root domain to get the subdomain
@@ -58,7 +58,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL(`https://${ROOT_DOMAIN}`));
   }
 
-  // Rewrite transparently: subdomain.kustoma.com/[path] → /store/[slug]/[path]
+  // Rewrite transparently: subdomain.kuxtoma.com/[path] → /store/[slug]/[path]
   const rewrite = req.nextUrl.clone();
   rewrite.pathname = `/store/${slug}${path === '/' ? '' : path}`;
   return NextResponse.rewrite(rewrite);

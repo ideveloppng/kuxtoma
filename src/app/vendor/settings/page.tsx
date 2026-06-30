@@ -311,7 +311,7 @@ export default function VendorSettingsPage() {
       await updateStore(store.id, { subdomain: val });
       setStore((prev) => prev ? { ...prev, subdomain: val } : null);
       setSubdomainStatus('idle');
-      toast.success(`Subdomain set — ${val}.kustoma.com will route to your store once DNS is configured`);
+      toast.success(`Subdomain set — ${val}.kuxtoma.com will route to your store once DNS is configured`);
     } catch { toast.error('Failed to save'); }
     finally { setSavingSubdomain(false); }
   }
@@ -719,14 +719,14 @@ export default function VendorSettingsPage() {
 
       {/* Custom Subdomain — Growth / Premium only */}
       {store && ['growth', 'premium'].includes(store.plan ?? '') && (
-        <div className="border border-[#E5E5E5] bg-white">
+        <div id="subdomain" className="border border-[#E5E5E5] bg-white scroll-mt-6">
           <div className="px-6 py-5 border-b border-[#E5E5E5] flex items-center gap-3">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Custom Subdomain</p>
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#0A0A0A] text-white">Growth</span>
           </div>
           <div className="px-6 py-5 space-y-3">
             <p className="text-[11px] text-[#737373] leading-relaxed">
-              Set a subdomain so customers can access your store at <span className="font-mono font-bold text-[#0A0A0A]">[your-name].kustoma.com</span>.
+              Set a subdomain so customers can access your store at <span className="font-mono font-bold text-[#0A0A0A]">[your-name].kuxtoma.com</span>.
               Only lowercase letters, numbers, and hyphens.
             </p>
             <div className="flex gap-2 items-start">
@@ -739,7 +739,7 @@ export default function VendorSettingsPage() {
                     className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none"
                   />
                   <span className="px-3 text-[11px] text-[#AAAAAA] border-l border-[#E5E5E5] py-3 whitespace-nowrap select-none">
-                    .kustoma.com
+                    .kuxtoma.com
                   </span>
                   {subdomainStatus !== 'idle' && (
                     <span className="px-3 text-[11px] font-bold whitespace-nowrap">
@@ -762,7 +762,7 @@ export default function VendorSettingsPage() {
             </div>
             {store.subdomain && (
               <p className="text-[11px] text-[#737373]">
-                Active: <span className="font-mono font-bold text-[#0A0A0A]">{store.subdomain}.kustoma.com</span>
+                Active: <span className="font-mono font-bold text-[#0A0A0A]">{store.subdomain}.kuxtoma.com</span>
                 {' — '}
                 <button
                   type="button"

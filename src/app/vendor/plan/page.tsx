@@ -171,8 +171,34 @@ export default function VendorPlanPage() {
           </div>
           <div className="border border-[#E5E5E5] px-5 py-4 bg-[#F9F9F9] min-w-[220px]">
             <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-1">{currentPlan.urlType}</p>
-            <p className="text-[11px] font-mono text-[#0A0A0A]">{currentPlan.urlExample.replace('your-store', store?.slug ?? 'your-store')}</p>
-            <p className="text-[10px] text-[#AAAAAA] mt-1">{currentPlan.urlDesc}</p>
+            {currentPlan.urlType === 'Subdomain URL' && !store?.subdomain ? (
+              <>
+                <p className="text-[11px] text-[#737373]">Not set up yet</p>
+                <Link
+                  href="/vendor/settings#subdomain"
+                  className="inline-block text-[10px] font-bold uppercase tracking-widest text-accent hover:text-accent/80 mt-1.5"
+                >
+                  Set up your subdomain →
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-[11px] font-mono text-[#0A0A0A]">
+                  {currentPlan.urlType === 'Subdomain URL' && store?.subdomain
+                    ? `${store.subdomain}.kuxtoma.com`
+                    : currentPlan.urlExample.replace('your-store', store?.slug ?? 'your-store')}
+                </p>
+                <p className="text-[10px] text-[#AAAAAA] mt-1">{currentPlan.urlDesc}</p>
+                {currentPlan.urlType === 'Subdomain URL' && store?.subdomain && (
+                  <Link
+                    href="/vendor/settings#subdomain"
+                    className="inline-block text-[10px] font-bold uppercase tracking-widest text-accent hover:text-accent/80 mt-1.5"
+                  >
+                    Manage subdomain →
+                  </Link>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -184,13 +210,16 @@ export default function VendorPlanPage() {
           {PLANS.map((plan) => {
             const isCurrent = plan.id === currentPlanId;
             const isUpgrade = planRank(plan.id) > planRank(currentPlanId);
-            const dark = plan.highlight;
+            // The "Most Popular" dark treatment is for upsell appeal only — when this
+            // plan is also the vendor's current plan, render it as a normal light card
+            // (white-on-white text would otherwise be unreadable, see isCurrent ring below)
+            const dark = plan.highlight && !isCurrent;
 
             return (
               <div
                 key={plan.id}
                 className={`border flex flex-col ${
-                  isCurrent ? 'border-accent ring-2 ring-accent ring-offset-2' :
+                  isCurrent ? 'border-accent ring-2 ring-accent ring-offset-2 bg-white' :
                   dark       ? 'border-accent bg-accent text-white' :
                                'border-[#E5E5E5] bg-white'
                 }`}
