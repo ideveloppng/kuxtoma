@@ -80,3 +80,11 @@ body {
 .range-thumb::-moz-range-track {
   background: transparent;
 }
+
+@keyframes kuxtoma-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+.kuxtoma-loader {
+  animation: kuxtoma-pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

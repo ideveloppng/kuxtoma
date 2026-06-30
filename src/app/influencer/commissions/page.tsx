@@ -6,6 +6,7 @@ import { getInfluencerCommissionsByInfluencer } from '../../../lib/firestore';
 import { formatDate } from '../../../lib/firestore';
 import type { InfluencerCommission, InfluencerCommissionStatus } from '../../../lib/types';
 import toast from 'react-hot-toast';
+import PageLoader from '../../../components/PageLoader';
 
 type Filter = 'all' | InfluencerCommissionStatus;
 
@@ -85,8 +86,8 @@ export default function InfluencerCommissionsPage() {
 
       {/* Commission list */}
       {loading ? (
-        <div className="border border-[#E5E5E5] bg-white px-6 py-10 text-center">
-          <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin inline-block" />
+        <div className="border border-[#E5E5E5] bg-white px-6 py-10 flex items-center justify-center">
+          <PageLoader />
         </div>
       ) : filtered.length === 0 ? (
         <div className="border border-[#E5E5E5] bg-white px-6 py-10 text-center">

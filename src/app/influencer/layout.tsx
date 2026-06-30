@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { getPlatformPaymentConfig } from '../../lib/firestore';
 import toast from 'react-hot-toast';
+import PageLoader from '../../components/PageLoader';
 
 const NAV = [
   { href: '/influencer',             label: 'Dashboard' },
@@ -58,7 +59,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   if (loading || !user || profile?.role !== 'influencer') {
     return (
       <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

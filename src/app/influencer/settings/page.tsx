@@ -5,6 +5,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { getInfluencer, updateInfluencer } from '../../../lib/firestore';
 import type { Influencer } from '../../../lib/types';
 import toast from 'react-hot-toast';
+import PageLoader from '../../../components/PageLoader';
 
 export default function InfluencerSettingsPage() {
   const { user, profile } = useAuth();
@@ -59,7 +60,7 @@ export default function InfluencerSettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

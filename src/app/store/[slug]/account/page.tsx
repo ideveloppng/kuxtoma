@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { updateProfile } from 'firebase/auth';
 import { auth } from '../../../../../config/firebase';
 import CopyButton from '../../../../components/CopyButton';
+import PageLoader from '../../../../components/PageLoader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -479,7 +480,7 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }
@@ -964,7 +965,7 @@ export default function CustomerAccountPage() {
   if (authLoading || loading) {
     return (
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 flex items-center justify-center">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

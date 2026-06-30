@@ -6,6 +6,7 @@ import { getInfluencer, updateInfluencer, getInfluencerCommissionsByInfluencer }
 import type { Influencer, InfluencerCommission } from '../../../lib/types';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import PageLoader from '../../../components/PageLoader';
 
 function getTier(paid: number) {
   if (paid >= 200000) return { label: 'Platinum', fg: 'text-violet-700', bg: 'bg-violet-50', border: 'border-violet-200' };
@@ -61,7 +62,7 @@ export default function InfluencerProfilePage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

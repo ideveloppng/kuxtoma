@@ -12,6 +12,7 @@ import StarRating from '../../../../components/StarRating';
 import Link from 'next/link';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import PageLoader from '../../../../components/PageLoader';
 
 // ─── Order detail view ────────────────────────────────────────────────────────
 
@@ -361,7 +362,7 @@ export default function CustomerOrdersPage() {
   if (authLoading || loading) {
     return (
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 flex items-center justify-center">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

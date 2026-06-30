@@ -5,6 +5,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getAnalytics } from '../../../lib/firestore';
 import type { DailyAnalytics } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
+import PageLoader from '../../../components/PageLoader';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -171,7 +172,7 @@ export default function VendorAnalyticsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

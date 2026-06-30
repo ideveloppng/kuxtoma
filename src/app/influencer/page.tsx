@@ -8,6 +8,7 @@ import type { InfluencerCommission, Influencer } from '../../lib/types';
 import { formatDate } from '../../lib/firestore';
 import { sendEmail } from '../../lib/sendEmail';
 import toast from 'react-hot-toast';
+import PageLoader from '../../components/PageLoader';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
@@ -290,7 +291,7 @@ export default function InfluencerDashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }

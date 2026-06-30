@@ -9,6 +9,7 @@ import { getStoreByVendorId } from '../../lib/firestore';
 import type { Store } from '../../lib/types';
 import toast from 'react-hot-toast';
 import WhatsAppWidget from '../../components/WhatsAppWidget';
+import PageLoader from '../../components/PageLoader';
 
 const NAV = [
   { href: '/vendor',             label: 'Dashboard' },
@@ -75,7 +76,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   if (loading || !user || profile?.role !== 'vendor') {
     return (
       <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
-        <span className="w-5 h-5 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+        <PageLoader />
       </div>
     );
   }
