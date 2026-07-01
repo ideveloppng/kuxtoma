@@ -1,39 +1,78 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getContactMessages, markContactMessageRead } from '../../../lib/firestore';
-import type { ContactMessage } from '../../../lib/types';
+
+interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+  status: 'unread' | 'read';
+  createdAt: number | null;
+}
 
 export default function AdminMessagesPage() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [selected, setSelected] = useState<ContactMessage | null>(null);
 
   useEffect(() => {
-    getContactMessages().then((msgs) => {
-      setMessages(msgs);
-      setLoading(false);
-    });
+    fetch('/api/admin/messages')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.messages) setMessages(data.messages);
+        else setError(data.error ?? 'Failed to load messages');
+      })
+      .catch(() => setError('Failed to load messages'))
+      .finally(() => setLoading(false));
   }, []);
 
   async function handleSelect(msg: ContactMessage) {
     setSelected(msg);
     if (msg.status === 'unread') {
-      await markContactMessageRead(msg.id);
+      await fetch('/api/admin/messages', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: msg.id }),
+      });
       setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, status: 'read' } : m));
     }
   }
 
   const unreadCount = messages.filter((m) => m.status === 'unread').length;
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  function formatDate(ts: number | null) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function formatDateTime(ts: number | null) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleString('en-NG');
+  }
+
+  if (loading) {
+    return <div className="text-sm text-[#737373]">Loading...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 w-full max-w-4xl">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
-          Messages {unreadCount > 0 && <span className="ml-2 text-sm font-normal text-white bg-accent px-2 py-0.5">{unreadCount} unread</span>}
+          Messages{unreadCount > 0 && (
+            <span className="ml-2 text-sm font-normal text-white bg-accent px-2 py-0.5">{unreadCount} unread</span>
+          )}
         </h2>
       </div>
 
@@ -43,7 +82,7 @@ export default function AdminMessagesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-[#E5E5E5]">
-          {/* Message list */}
+          {/* List */}
           <div className="bg-white divide-y divide-[#E5E5E5] overflow-y-auto max-h-[600px]">
             {messages.map((msg) => (
               <button
@@ -61,10 +100,8 @@ export default function AdminMessagesPage() {
                     {msg.subject && <p className="text-[11px] text-[#AAAAAA] truncate mt-0.5">{msg.subject}</p>}
                   </div>
                   <div className="flex-shrink-0 flex flex-col items-end gap-1">
-                    {msg.status === 'unread' && <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0" />}
-                    <p className="text-[10px] text-[#AAAAAA]">
-                      {msg.createdAt?.toDate ? msg.createdAt.toDate().toLocaleDateString('en-NG', { day: 'numeric', month: 'short' }) : ''}
-                    </p>
+                    {msg.status === 'unread' && <span className="w-2 h-2 rounded-full bg-accent" />}
+                    <p className="text-[10px] text-[#AAAAAA]">{formatDate(msg.createdAt)}</p>
                   </div>
                 </div>
                 <p className="text-[11px] text-[#737373] mt-1 line-clamp-2">{msg.message}</p>
@@ -72,7 +109,7 @@ export default function AdminMessagesPage() {
             ))}
           </div>
 
-          {/* Message detail */}
+          {/* Detail */}
           <div className="bg-white">
             {selected ? (
               <div className="px-6 py-6 space-y-4">
@@ -89,9 +126,7 @@ export default function AdminMessagesPage() {
                 )}
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Date</p>
-                  <p className="text-sm text-[#737373]">
-                    {selected.createdAt?.toDate ? selected.createdAt.toDate().toLocaleString('en-NG') : ''}
-                  </p>
+                  <p className="text-sm text-[#737373]">{formatDateTime(selected.createdAt)}</p>
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-2">Message</p>

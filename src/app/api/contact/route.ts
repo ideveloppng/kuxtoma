@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { saveContactMessage } from '../../../lib/firestore';
+import { getAdminDb } from '../../../../config/firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 export async function POST(req: NextRequest) {
   try {
@@ -7,10 +8,18 @@ export async function POST(req: NextRequest) {
     if (!name || !email || !message) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
-    const id = await saveContactMessage({ name, email, subject: subject || undefined, message, status: 'unread' });
-    return NextResponse.json({ success: true, id });
+    const db = getAdminDb();
+    const ref = await db.collection('contactMessages').add({
+      name,
+      email,
+      subject: subject || null,
+      message,
+      status: 'unread',
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return NextResponse.json({ success: true, id: ref.id });
   } catch (err) {
-    console.error('[contact]', err);
+    console.error('[contact POST]', err);
     return NextResponse.json({ error: 'Failed to save message' }, { status: 500 });
   }
 }
