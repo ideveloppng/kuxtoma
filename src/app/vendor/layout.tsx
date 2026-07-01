@@ -11,19 +11,51 @@ import toast from 'react-hot-toast';
 import WhatsAppWidget from '../../components/WhatsAppWidget';
 import PageLoader from '../../components/PageLoader';
 
-const NAV = [
-  { href: '/vendor',             label: 'Dashboard' },
-  { href: '/vendor/products',    label: 'Products' },
-  { href: '/vendor/categories',  label: 'Categories' },
-  { href: '/vendor/orders',      label: 'Orders' },
-  { href: '/vendor/returns',     label: 'Returns' },
-  { href: '/vendor/customers',   label: 'Customers' },
-  { href: '/vendor/reviews',     label: 'Reviews' },
-  { href: '/vendor/discounts',   label: 'Discounts' },
-  { href: '/vendor/analytics',   label: 'Analytics' },
-  { href: '/vendor/referrals',   label: 'Referrals' },
-  { href: '/vendor/plan',        label: 'Plan & Billing' },
-  { href: '/vendor/settings',    label: 'Settings' },
+const NAV_GROUPS = [
+  {
+    label: 'Store',
+    items: [
+      { href: '/vendor',            label: 'Dashboard' },
+      { href: '/vendor/products',   label: 'Products' },
+      { href: '/vendor/categories', label: 'Categories' },
+    ],
+  },
+  {
+    label: 'Commerce',
+    items: [
+      { href: '/vendor/orders',    label: 'Orders' },
+      { href: '/vendor/returns',   label: 'Returns' },
+      { href: '/vendor/customers', label: 'Customers' },
+      { href: '/vendor/reviews',   label: 'Reviews' },
+      { href: '/vendor/discounts', label: 'Discounts' },
+    ],
+  },
+  {
+    label: 'Growth',
+    items: [
+      { href: '/vendor/analytics', label: 'Analytics' },
+      { href: '/vendor/referrals', label: 'Referrals' },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { href: '/vendor/plan', label: 'Plan & Billing' },
+      // Settings handled separately as expandable
+    ],
+  },
+];
+
+const NAV_FLAT = NAV_GROUPS.flatMap((g) => g.items);
+
+const SETTINGS_SUB = [
+  { href: '/vendor/settings/profile',    label: 'Profile' },
+  { href: '/vendor/settings/social',     label: 'Social' },
+  { href: '/vendor/settings/url',        label: 'Store URL' },
+  { href: '/vendor/settings/promotions', label: 'Promotions' },
+  { href: '/vendor/settings/sections',   label: 'Sections' },
+  { href: '/vendor/settings/payment',    label: 'Payment' },
+  { href: '/vendor/settings/delivery',   label: 'Delivery' },
 ];
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
@@ -43,6 +75,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   }, [user, profile]);
 
   const isRegisterPage = pathname === '/vendor/register';
+  const isSettingsOpen = pathname.startsWith('/vendor/settings');
 
   // Close sidebar on route change
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
@@ -51,13 +84,11 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     if (loading || isRegisterPage) return;
 
     if (!user) {
-      // Not signed in → go to register
       router.replace('/vendor/register');
       return;
     }
 
     if (profile === null) {
-      // Signed in but no Firestore profile — registration may have failed midway
       toast.error('Vendor profile not found. Please register again.');
       signOut();
       router.replace('/vendor/register');
@@ -130,7 +161,9 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     }
   }
 
-  const currentLabel = NAV.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
+  const currentLabel = pathname.startsWith('/vendor/settings')
+    ? 'Settings'
+    : NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
 
   return (
     <div className="flex h-screen bg-[#F5F5F5] overflow-hidden">
@@ -186,29 +219,70 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           </button>
         </div>
 
-        <nav className="flex-1 px-4 py-5 space-y-1 overflow-y-auto">
-          {NAV.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center px-4 py-3 text-[11px] font-bold uppercase tracking-widest transition-colors rounded-none ${
-                  active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 py-3 overflow-y-auto">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="px-4 pt-4 pb-1 text-[9px] font-bold tracking-widest text-white/25 uppercase">{group.label}</p>
+              {group.items.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors rounded-none ${
+                      active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+
+          {/* Settings — expandable */}
+          <div>
+            <p className="px-4 pt-4 pb-1 text-[9px] font-bold tracking-widest text-white/25 uppercase">Account</p>
+            {/* Settings toggle */}
+            <Link
+              href="/vendor/settings/profile"
+              onClick={() => setSidebarOpen(false)}
+              className={`flex items-center justify-between px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors rounded-none ${
+                isSettingsOpen ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <span>Settings</span>
+              <span className="text-[10px]">{isSettingsOpen ? '▾' : '▸'}</span>
+            </Link>
+            {/* Sub-links */}
+            {isSettingsOpen && (
+              <div className="mt-0.5 mb-1">
+                {SETTINGS_SUB.map((sub) => {
+                  const active = pathname === sub.href;
+                  return (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`flex items-center pl-8 pr-4 py-2 mx-2 text-[10px] font-bold tracking-widest transition-colors ${
+                        active ? 'bg-white text-black' : 'text-white/40 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {sub.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="px-4 py-5 border-t border-white/10 flex-shrink-0">
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-full text-left px-4 py-3 text-[11px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
           >
             Sign Out
           </button>

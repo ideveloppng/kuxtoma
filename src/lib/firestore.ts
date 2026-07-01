@@ -21,7 +21,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1072,4 +1072,25 @@ export async function creditInfluencerCommissionForPlan(
     createdAt:        serverTimestamp(),
     updatedAt:        serverTimestamp(),
   });
+}
+
+// ─── Contact Messages ─────────────────────────────────────────────────────────
+
+export async function saveContactMessage(data: Omit<ContactMessage, 'id' | 'createdAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'contactMessages'), {
+    ...data,
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function getContactMessages(): Promise<ContactMessage[]> {
+  const snap = await getDocs(
+    query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as ContactMessage));
+}
+
+export async function markContactMessageRead(id: string): Promise<void> {
+  await updateDoc(doc(db, 'contactMessages', id), { status: 'read' });
 }

@@ -177,6 +177,10 @@ export interface PlatformPaymentConfig {
   socialTiktok?: string;
   socialYoutube?: string;
   socialLinkedin?: string;
+  // Contact page info (set by admin)
+  contactEmail?: string;
+  contactPhone?: string;
+  contactAddress?: string;
 }
 
 export interface PlanPromo {
@@ -388,4 +392,14 @@ export interface CartItem {
   stock: number;
   variantId?: string;
   variantLabel?: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+  status: 'unread' | 'read';
+  createdAt: Timestamp;
 }
