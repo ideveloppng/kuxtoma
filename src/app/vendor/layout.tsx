@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { Poppins } from 'next/font/google';
+
+const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId } from '../../lib/firestore';
 import type { Store } from '../../lib/types';
@@ -166,7 +169,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     : NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
 
   return (
-    <div className="flex h-screen bg-[#F5F5F5] overflow-hidden">
+    <div className={`${poppins.className} flex h-screen bg-[#F5F5F5] overflow-hidden`}>
 
       {/* Mobile overlay */}
       {sidebarOpen && (
