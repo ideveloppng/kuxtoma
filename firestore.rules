@@ -149,6 +149,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ─── contactMessages ──────────────────────────────────────────────────────
+
+    match /contactMessages/{messageId} {
+      allow create: if true; // public contact form — no auth required
+      allow read, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // ─── stores + subcollections ──────────────────────────────────────────────
 
     match /stores/{storeId} {

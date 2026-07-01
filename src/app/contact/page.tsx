@@ -7,7 +7,7 @@ import { Input, Textarea } from '../../components/Input';
 import Button from '../../components/Button';
 import SiteHeader from '../../components/SiteHeader';
 import toast from 'react-hot-toast';
-import { getPlatformPaymentConfig } from '../../lib/firestore';
+import { getPlatformPaymentConfig, saveContactMessage } from '../../lib/firestore';
 import type { PlatformPaymentConfig } from '../../lib/types';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -49,12 +49,7 @@ export default function ContactPage() {
     }
     setSending(true);
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) throw new Error('Failed');
+      await saveContactMessage({ name: form.name, email: form.email, subject: form.subject || undefined, message: form.message, status: 'unread' });
       setSent(true);
       toast.success("Message sent — we'll be in touch within 24 hours.");
     } catch {

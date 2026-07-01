@@ -230,7 +230,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                     key={item.href}
                     href={item.href}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors rounded-none ${
+                    className={`flex items-center px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors rounded-none ${
                       active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}
                   >
@@ -248,7 +248,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link
               href="/vendor/settings/profile"
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center justify-between px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors rounded-none ${
+              className={`flex items-center justify-between px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors rounded-none ${
                 isSettingsOpen ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -265,7 +265,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                       key={sub.href}
                       href={sub.href}
                       onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center pl-8 pr-4 py-2 mx-2 text-[10px] font-bold tracking-widest transition-colors ${
+                      className={`flex items-center pl-8 pr-4 py-2 mx-2 text-[12px] font-bold tracking-widest transition-colors ${
                         active ? 'bg-white text-black' : 'text-white/40 hover:text-white hover:bg-white/10'
                       }`}
                     >
@@ -282,7 +282,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[11px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
           >
             Sign Out
           </button>

@@ -219,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     key={item.href}
                     href={item.href}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors ${
+                    className={`flex items-center px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors ${
                       active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}
                   >
@@ -235,7 +235,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[11px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
           >
             Sign Out
           </button>
