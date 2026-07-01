@@ -322,9 +322,10 @@ export default function VendorPlanPage() {
       <div className="border border-[#E5E5E5] bg-[#F9F9F9] px-5 py-4">
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">How upgrades work</p>
         <p className="text-[11px] text-[#737373] leading-relaxed">
-          Click <strong>Request Upgrade</strong> to send an email to the platform team. Once payment is confirmed,
-          your plan will be updated within 24 hours and your store URL will be migrated automatically.
-          Subdomain and custom domain setup requires additional DNS configuration — we handle this for you.
+          Click <strong>Upgrade</strong> to choose a payment method. Pay online with your card via Paystack and your
+          plan activates instantly. If you prefer a bank transfer, upload your payment proof and we&apos;ll activate
+          your plan within 24 hours of confirming the transfer. You can also use your referral commission balance
+          to upgrade at no extra cost.
         </p>
       </div>
     </div>
