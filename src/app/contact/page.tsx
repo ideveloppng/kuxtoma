@@ -1,21 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Input, Textarea } from '../../components/Input';
 import Button from '../../components/Button';
 import SiteHeader from '../../components/SiteHeader';
 import toast from 'react-hot-toast';
+import { getPlatformPaymentConfig } from '../../lib/firestore';
+import type { PlatformPaymentConfig } from '../../lib/types';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-const CONTACT_INFO = [
-  { label: 'Email', value: 'hello@kuxtoma.com' },
-  { label: 'Support', value: 'support@kuxtoma.com' },
-  { label: 'Vendor Enquiries', value: 'vendors@kuxtoma.com' },
-  { label: 'Location', value: 'Lagos, Nigeria' },
-];
 
 const SUBJECTS = [
   'General Enquiry',
@@ -30,6 +25,17 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [config, setConfig] = useState<PlatformPaymentConfig | null>(null);
+
+  useEffect(() => {
+    getPlatformPaymentConfig().then((c) => setConfig(c)).catch(() => {});
+  }, []);
+
+  const contactItems = [
+    config?.contactEmail && { label: 'Email', value: config.contactEmail },
+    config?.contactPhone && { label: 'Phone', value: config.contactPhone },
+    config?.contactAddress && { label: 'Location', value: config.contactAddress },
+  ].filter(Boolean) as { label: string; value: string }[];
 
   function set(field: string, value: string) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -42,11 +48,20 @@ export default function ContactPage() {
       return;
     }
     setSending(true);
-    // Simulate submission delay
-    await new Promise((r) => setTimeout(r, 1200));
-    setSending(false);
-    setSent(true);
-    toast.success('Message sent — we\'ll be in touch within 24 hours.');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error('Failed');
+      setSent(true);
+      toast.success("Message sent — we'll be in touch within 24 hours.");
+    } catch {
+      toast.error('Failed to send message. Please try again.');
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -81,14 +96,20 @@ export default function ContactPage() {
           >
             <div>
               <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-8">Contact Information</p>
-              <div className="space-y-6">
-                {CONTACT_INFO.map((item) => (
-                  <div key={item.label}>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-1">{item.label}</p>
-                    <p className="text-sm text-white/80">{item.value}</p>
-                  </div>
-                ))}
-              </div>
+              {contactItems.length > 0 ? (
+                <div className="space-y-6">
+                  {contactItems.map((item) => (
+                    <div key={item.label}>
+                      <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-1">{item.label}</p>
+                      <p className="text-sm text-white/80">{item.value}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-white/50 leading-relaxed">
+                  We&apos;re available Monday – Friday. Send us a message and we&apos;ll get back to you within 24 hours.
+                </p>
+              )}
             </div>
 
             <div className="mt-12 border-t border-white/10 pt-8 space-y-3">

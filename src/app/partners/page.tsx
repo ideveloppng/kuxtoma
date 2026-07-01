@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import SiteHeader from '../../components/SiteHeader';
 import { FadeUp, StaggerGrid, StaggerItem } from '../../components/landing/ScrollReveal';
+import WhatsAppWidget from '../../components/WhatsAppWidget';
+import ScrollToTop from '../../components/ScrollToTop';
 
 const STEPS = [
   {
@@ -460,6 +462,8 @@ export default function PartnersPage() {
           to   { opacity: 1; transform: translateY(0); }
         }
       `}</style>
+      <WhatsAppWidget />
+      <ScrollToTop />
     </div>
   );
 }

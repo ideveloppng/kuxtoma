@@ -13,6 +13,9 @@ const DEFAULT_CONFIG: PlatformPaymentConfig = {
   bankAccountNumber: '',
   bankAccountName: '',
   supportWhatsapp: '',
+  contactEmail: '',
+  contactPhone: '',
+  contactAddress: '',
 };
 
 export default function AdminSettingsPage() {
@@ -183,6 +186,24 @@ export default function AdminSettingsPage() {
         </div>
         <div className="px-6 py-5 border-t border-[#E5E5E5]">
           <Button type="submit" loading={saving}>Save Social Links</Button>
+        </div>
+      </form>
+
+      {/* ── Contact Information ─────────────────────────────────────────── */}
+      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
+        <div className="px-6 py-5 border-b border-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Contact Page Information</p>
+          <p className="text-[11px] text-[#737373] mt-1">
+            Shown on the public Contact page. Leave blank to hide a field.
+          </p>
+        </div>
+        <div className="px-6 py-5 space-y-4">
+          <Input label="Contact Email" placeholder="hello@kuxtoma.com" value={config.contactEmail ?? ''} onChange={(e) => set('contactEmail', e.target.value)} />
+          <Input label="Phone Number" placeholder="+234 800 000 0000" value={config.contactPhone ?? ''} onChange={(e) => set('contactPhone', e.target.value)} />
+          <Input label="Address / Location" placeholder="Lagos, Nigeria" value={config.contactAddress ?? ''} onChange={(e) => set('contactAddress', e.target.value)} />
+        </div>
+        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+          <Button type="submit" loading={saving}>Save Contact Info</Button>
         </div>
       </form>
     </div>

@@ -8,16 +8,39 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import PageLoader from '../../components/PageLoader';
 
-const NAV = [
-  { href: '/admin',                  label: 'Dashboard' },
-  { href: '/admin/vendors',          label: 'Vendors' },
-  { href: '/admin/pricing',          label: 'Pricing' },
-  { href: '/admin/subscriptions',    label: 'Subscriptions' },
-  { href: '/admin/plan-promos',      label: 'Plan Promos' },
-  { href: '/admin/referrals',        label: 'Referrals' },
-  { href: '/admin/influencers',      label: 'Influencers' },
-  { href: '/admin/settings',         label: 'Settings' },
+const NAV_GROUPS = [
+  {
+    label: 'Overview',
+    items: [
+      { href: '/admin',         label: 'Dashboard' },
+      { href: '/admin/vendors', label: 'Vendors' },
+    ],
+  },
+  {
+    label: 'Billing',
+    items: [
+      { href: '/admin/pricing',        label: 'Pricing' },
+      { href: '/admin/subscriptions',  label: 'Subscriptions' },
+      { href: '/admin/plan-promos',    label: 'Plan Promos' },
+    ],
+  },
+  {
+    label: 'Marketing',
+    items: [
+      { href: '/admin/referrals',   label: 'Referrals' },
+      { href: '/admin/influencers', label: 'Influencers' },
+    ],
+  },
+  {
+    label: 'System',
+    items: [
+      { href: '/admin/messages', label: 'Messages' },
+      { href: '/admin/settings', label: 'Settings' },
+    ],
+  },
 ];
+
+const NAV_FLAT = NAV_GROUPS.flatMap((g) => g.items);
 
 // ─── Admin login ──────────────────────────────────────────────────────────────
 
@@ -145,7 +168,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push('/admin');
   }
 
-  const currentLabel = NAV.find((n) => n.href === pathname)?.label ?? 'Admin';
+  const currentLabel = NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Admin';
 
   return (
     <div className="flex h-screen bg-[#F5F5F5] overflow-hidden">
@@ -185,29 +208,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
 
-        <nav className="flex-1 px-4 py-5 space-y-1 overflow-y-auto">
-          {NAV.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center px-4 py-3 text-[11px] font-bold uppercase tracking-widest transition-colors ${
-                  active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 py-3 overflow-y-auto">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="px-4 pt-4 pb-1 text-[9px] font-bold tracking-widest text-white/25 uppercase">{group.label}</p>
+              {group.items.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center px-4 py-3 mx-2 text-[11px] font-bold tracking-widest transition-colors ${
+                      active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="px-4 py-5 border-t border-white/10 flex-shrink-0">
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-full text-left px-4 py-3 text-[11px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
           >
             Sign Out
           </button>
