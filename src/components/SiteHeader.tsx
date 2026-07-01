@@ -13,7 +13,7 @@ const NAV = [
   { label: 'Contact',      href: '/contact' },
 ];
 
-export default function SiteHeader({ lightBg = false }: { lightBg?: boolean }) {
+export default function SiteHeader({ lightBg = false, variant = 'vendor' }: { lightBg?: boolean; variant?: 'vendor' | 'partner' }) {
   const [open, setOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [heroH, setHeroH] = useState(Infinity);
@@ -75,24 +75,43 @@ export default function SiteHeader({ lightBg = false }: { lightBg?: boolean }) {
 
         {/* Desktop CTAs */}
         <div className="hidden md:flex items-center gap-4">
-          <Link
-            href="/vendor/register"
-            className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
-          >
-            Sell on Kuxtoma
-          </Link>
-          <Link
-            href="/vendor"
-            className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
-          >
-            Vendor Login
-          </Link>
+          {variant === 'partner' ? (
+            <>
+              <Link
+                href="/influencer/register"
+                className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
+              >
+                Become a Partner
+              </Link>
+              <Link
+                href="/influencer"
+                className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
+              >
+                Partner Login
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/vendor/register"
+                className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
+              >
+                Sell on Kuxtoma
+              </Link>
+              <Link
+                href="/vendor"
+                className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
+              >
+                Vendor Login
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile: login + hamburger */}
         <div className="flex items-center gap-3 md:hidden">
           <Link
-            href="/vendor"
+            href={variant === 'partner' ? '/influencer' : '/vendor'}
             className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors rounded-lg"
           >
             Login
@@ -128,11 +147,11 @@ export default function SiteHeader({ lightBg = false }: { lightBg?: boolean }) {
             </a>
           ))}
           <Link
-            href="/vendor/register"
+            href={variant === 'partner' ? '/influencer/register' : '/vendor/register'}
             onClick={() => setOpen(false)}
             className="mt-4 flex items-center justify-center w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors rounded-lg"
           >
-            Open a Store — Free
+            {variant === 'partner' ? 'Become a Partner' : 'Open a Store — Free'}
           </Link>
         </nav>
       </div>

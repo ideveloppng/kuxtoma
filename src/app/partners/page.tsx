@@ -171,7 +171,7 @@ export default function PartnersPage() {
 
   return (
     <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
-      <SiteHeader />
+      <SiteHeader variant="partner" />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="relative bg-[#080808] overflow-hidden min-h-[80vh] flex items-center">
