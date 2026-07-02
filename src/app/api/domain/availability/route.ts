@@ -5,20 +5,32 @@ const VERCEL_TOKEN = process.env.VERCEL_API_TOKEN!;
 
 const STANDARD_TLDS = ['.store', '.shop'] as const;
 
-async function checkOne(domain: string): Promise<'available' | 'taken' | 'in_use'> {
+type CheckResult = 'available' | 'taken' | 'in_use' | 'error';
+
+async function checkOne(domain: string): Promise<CheckResult> {
   // Check our Firestore first
-  const db = getAdminDb();
-  const existing = await db.collection('stores').where('customDomain', '==', domain).limit(1).get();
-  if (!existing.empty) return 'in_use';
+  try {
+    const db = getAdminDb();
+    const existing = await db.collection('stores').where('customDomain', '==', domain).limit(1).get();
+    if (!existing.empty) return 'in_use';
+  } catch {
+    return 'error';
+  }
+
+  if (!VERCEL_TOKEN) return 'error';
 
   // Check Vercel
-  const res = await fetch(
-    `https://api.vercel.com/v4/domains/status?name=${encodeURIComponent(domain)}`,
-    { headers: { Authorization: `Bearer ${VERCEL_TOKEN}` } },
-  );
-  if (!res.ok) return 'taken'; // fail safe — treat as unavailable
-  const data = await res.json() as { available?: boolean };
-  return data.available === true ? 'available' : 'taken';
+  try {
+    const res = await fetch(
+      `https://api.vercel.com/v4/domains/status?name=${encodeURIComponent(domain)}`,
+      { headers: { Authorization: `Bearer ${VERCEL_TOKEN}` } },
+    );
+    if (!res.ok) return 'error';
+    const data = await res.json() as { available?: boolean };
+    return data.available === true ? 'available' : 'taken';
+  } catch {
+    return 'error';
+  }
 }
 
 export async function GET(req: NextRequest) {

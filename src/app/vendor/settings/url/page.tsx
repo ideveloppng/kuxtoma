@@ -26,7 +26,7 @@ export default function SettingsUrlPage() {
 
   // Custom domain — standard (.store / .shop)
   const [nameInput, setNameInput]   = useState('');
-  const [tldStatus, setTldStatus]   = useState<Record<string, 'idle'|'checking'|'available'|'taken'|'in_use'>>({});
+  const [tldStatus, setTldStatus]   = useState<Record<string, 'idle'|'checking'|'available'|'taken'|'in_use'|'error'>>({});
   const [selectedTld, setSelectedTld] = useState<string | null>(null);
   const [requestingDomain, setRequestingDomain] = useState(false);
   const [removingDomain, setRemovingDomain]     = useState(false);
@@ -35,7 +35,7 @@ export default function SettingsUrlPage() {
   // Custom domain — special (.com / .ng)
   const [showSpecial, setShowSpecial]           = useState(false);
   const [specialDomainInput, setSpecialDomainInput] = useState('');
-  const [specialAvailability, setSpecialAvailability] = useState<'idle'|'checking'|'available'|'taken'|'in_use'|'invalid'>('idle');
+  const [specialAvailability, setSpecialAvailability] = useState<'idle'|'checking'|'available'|'taken'|'in_use'|'invalid'|'error'>('idle');
   const [requestingSpecial, setRequestingSpecial]   = useState(false);
   const specialDebounceRef = useRef<ReturnType<typeof setTimeout>|null>(null);
 
@@ -166,8 +166,9 @@ export default function SettingsUrlPage() {
         const json = await res.json() as { available?: boolean; reason?: string };
         if (json.available) setSpecialAvailability('available');
         else if (json.reason === 'in_use') setSpecialAvailability('in_use');
+        else if (json.reason === 'error') setSpecialAvailability('error');
         else setSpecialAvailability('taken');
-      } catch { setSpecialAvailability('idle'); }
+      } catch { setSpecialAvailability('error'); }
     }, 600);
   }
 
@@ -338,34 +339,42 @@ export default function SettingsUrlPage() {
 
                   {/* TLD option cards */}
                   {nameInput && Object.keys(tldStatus).length > 0 && tldStatus['.store'] !== 'checking' && (
-                    <div className="grid grid-cols-2 gap-3">
-                      {['.store', '.shop'].map((tld) => {
-                        const s = tldStatus[tld];
-                        const isAvailable = s === 'available';
-                        const isSelected  = selectedTld === tld;
-                        return (
-                          <button
-                            key={tld}
-                            type="button"
-                            disabled={!isAvailable}
-                            onClick={() => setSelectedTld(isSelected ? null : tld)}
-                            className={`flex items-center justify-between px-4 py-3 border text-left transition-colors
-                              ${isSelected ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white' : ''}
-                              ${isAvailable && !isSelected ? 'border-[#E5E5E5] bg-white hover:border-[#0A0A0A] cursor-pointer' : ''}
-                              ${!isAvailable ? 'border-[#E5E5E5] bg-[#F5F5F5] opacity-50 cursor-not-allowed' : ''}
-                            `}
-                          >
-                            <span className={`font-mono font-bold text-sm ${isSelected ? 'text-white' : 'text-[#0A0A0A]'}`}>
-                              {nameInput}{tld}
-                            </span>
-                            <span className={`text-[9px] font-bold uppercase tracking-widest
-                              ${isSelected ? 'text-white/70' : isAvailable ? 'text-green-600' : 'text-red-400'}`}>
-                              {s === 'available' ? 'Available' : s === 'in_use' ? 'In use' : 'Taken'}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <>
+                      {(tldStatus['.store'] === 'error' || tldStatus['.shop'] === 'error') && (
+                        <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2">
+                          Could not check availability — please try again in a moment.
+                        </p>
+                      )}
+                      <div className="grid grid-cols-2 gap-3">
+                        {['.store', '.shop'].map((tld) => {
+                          const s = tldStatus[tld];
+                          const isAvailable = s === 'available';
+                          const isSelected  = selectedTld === tld;
+                          const labelText = s === 'available' ? 'Available' : s === 'in_use' ? 'In use' : s === 'error' ? 'Try again' : 'Taken';
+                          const labelColor = isSelected ? 'text-white/70' : isAvailable ? 'text-green-600' : s === 'error' ? 'text-amber-500' : 'text-red-400';
+                          return (
+                            <button
+                              key={tld}
+                              type="button"
+                              disabled={!isAvailable}
+                              onClick={() => setSelectedTld(isSelected ? null : tld)}
+                              className={`flex items-center justify-between px-4 py-3 border text-left transition-colors
+                                ${isSelected ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white' : ''}
+                                ${isAvailable && !isSelected ? 'border-[#E5E5E5] bg-white hover:border-[#0A0A0A] cursor-pointer' : ''}
+                                ${!isAvailable ? 'border-[#E5E5E5] bg-[#F5F5F5] opacity-50 cursor-not-allowed' : ''}
+                              `}
+                            >
+                              <span className={`font-mono font-bold text-sm ${isSelected ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                                {nameInput}{tld}
+                              </span>
+                              <span className={`text-[9px] font-bold uppercase tracking-widest ${labelColor}`}>
+                                {labelText}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
                   )}
 
                   {selectedTld && (
@@ -409,6 +418,7 @@ export default function SettingsUrlPage() {
                               {specialAvailability === 'taken'     && <span className="text-red-500">✗ taken</span>}
                               {specialAvailability === 'in_use'    && <span className="text-red-500">✗ in use</span>}
                               {specialAvailability === 'invalid'   && <span className="text-red-500">invalid</span>}
+                              {specialAvailability === 'error'     && <span className="text-amber-500">try again</span>}
                             </span>
                           )}
                         </div>
@@ -423,6 +433,9 @@ export default function SettingsUrlPage() {
                       </div>
                       {specialAvailability === 'taken' && (
                         <p className="text-[11px] text-[#737373]">That domain is already registered. Try a different name.</p>
+                      )}
+                      {specialAvailability === 'error' && (
+                        <p className="text-[11px] text-amber-700">Could not check availability — please try again in a moment.</p>
                       )}
                     </div>
                   )}
