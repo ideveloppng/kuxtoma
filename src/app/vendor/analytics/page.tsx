@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, getAnalytics } from '../../../lib/firestore';
+import { getStoreByVendorId, getAnalytics, getOrdersForStore } from '../../../lib/firestore';
 import type { DailyAnalytics } from '../../../lib/firestore';
-import type { Store } from '../../../lib/types';
+import type { Store, Order } from '../../../lib/types';
 import PageLoader from '../../../components/PageLoader';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -26,12 +26,18 @@ interface ProductStat {
   name: string;
   views: number;
   cartAdds: number;
-  conversion: number;
+  unitsSold: number;
+  conversion: number; // unitsSold / views — true purchase conversion
 }
 
-function aggregateProducts(days: DailyAnalytics[]): ProductStat[] {
+// Orders are counted as "completed" when they reach paid/processing/shipped/delivered.
+// pending_payment and cancelled are excluded.
+const COMPLETED_STATUSES = new Set(['paid', 'processing', 'shipped', 'delivered']);
+
+function aggregateProducts(days: DailyAnalytics[], orders: Order[]): ProductStat[] {
   const views:  Record<string, { name: string; count: number }> = {};
   const carts:  Record<string, { name: string; count: number }> = {};
+  const sold:   Record<string, number> = {};
 
   for (const day of days) {
     for (const [id, v] of Object.entries(day.productViews ?? {})) {
@@ -42,17 +48,27 @@ function aggregateProducts(days: DailyAnalytics[]): ProductStat[] {
     }
   }
 
+  // Tally units sold from completed orders
+  for (const order of orders) {
+    if (!COMPLETED_STATUSES.has(order.status)) continue;
+    for (const item of order.items ?? []) {
+      sold[item.productId] = (sold[item.productId] ?? 0) + item.quantity;
+    }
+  }
+
   const ids = Array.from(new Set([...Object.keys(views), ...Object.keys(carts)]));
   return ids
     .map((id) => {
       const v = views[id]?.count ?? 0;
       const c = carts[id]?.count ?? 0;
+      const s = sold[id] ?? 0;
       return {
         id,
         name: views[id]?.name ?? carts[id]?.name ?? id,
         views: v,
         cartAdds: c,
-        conversion: v > 0 ? Math.round((c / v) * 100) : 0,
+        unitsSold: s,
+        conversion: v > 0 ? Math.round((s / v) * 100) : 0,
       };
     })
     .sort((a, b) => b.views - a.views);
@@ -143,6 +159,7 @@ export default function VendorAnalyticsPage() {
   const { user } = useAuth();
   const [store,   setStore]   = useState<Store | null>(null);
   const [data,    setData]    = useState<DailyAnalytics[]>([]);
+  const [orders,  setOrders]  = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [period,  setPeriod]  = useState<Period>('30');
 
@@ -150,7 +167,14 @@ export default function VendorAnalyticsPage() {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
       setStore(s);
-      if (s) setData(await getAnalytics(s.id, 30));
+      if (s) {
+        const [analytics, storeOrders] = await Promise.all([
+          getAnalytics(s.id, 30),
+          getOrdersForStore(s.id),
+        ]);
+        setData(analytics);
+        setOrders(storeOrders);
+      }
       setLoading(false);
     });
   }, [user]);
@@ -165,9 +189,12 @@ export default function VendorAnalyticsPage() {
   const totalVisits    = sum(periodData, 'storeViews');
   const totalViews     = sum(periodData, 'productViews');
   const totalCartAdds  = sum(periodData, 'cartAdds');
-  const conversionRate = totalViews > 0 ? ((totalCartAdds / totalViews) * 100).toFixed(1) : '0';
 
-  const products = aggregateProducts(periodData);
+  // Conversion = completed orders / store visits (not cart adds / product views)
+  const completedOrders = orders.filter((o) => COMPLETED_STATUSES.has(o.status));
+  const conversionRate  = totalVisits > 0 ? ((completedOrders.length / totalVisits) * 100).toFixed(1) : '0';
+
+  const products = aggregateProducts(periodData, orders);
 
   if (loading) {
     return (
@@ -206,7 +233,7 @@ export default function VendorAnalyticsPage() {
         <StatCard label="Store Visits"     value={totalVisits}   sub={`Last ${days} days`} />
         <StatCard label="Product Views"    value={totalViews}    sub={`Last ${days} days`} />
         <StatCard label="Add to Cart"      value={totalCartAdds} sub={`Last ${days} days`} />
-        <StatCard label="Conversion Rate"  value={`${conversionRate}%`} sub="Views → Cart adds" />
+        <StatCard label="Conversion Rate"  value={`${conversionRate}%`} sub="Store visits → Completed orders" />
       </div>
 
       {/* Store visits chart */}
@@ -230,7 +257,7 @@ export default function VendorAnalyticsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#E5E5E5]">
-                  {['Product', 'Views', 'Cart Adds', 'Conversion'].map((h) => (
+                  {['Product', 'Views', 'Cart Adds', 'Units Sold', 'Conversion'].map((h) => (
                     <th key={h} className="px-5 py-3 text-left text-[9px] font-bold uppercase tracking-widest text-[#737373]">
                       {h}
                     </th>
@@ -245,6 +272,7 @@ export default function VendorAnalyticsPage() {
                     </td>
                     <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.views}</td>
                     <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.cartAdds}</td>
+                    <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.unitsSold}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 max-w-[80px] h-1.5 bg-[#F0F0F0]">
