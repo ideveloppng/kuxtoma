@@ -1,14 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../config/firebase-admin';
 
-const VERCEL_TOKEN = process.env.VERCEL_API_TOKEN!;
-
 const STANDARD_TLDS = ['.store', '.shop'] as const;
 
 type CheckResult = 'available' | 'taken' | 'in_use' | 'error';
 
+// Uses RDAP — the public domain registration protocol (no API key required).
+// 404 = domain not registered (available), 200/403 = registered (taken).
+async function checkRdap(domain: string): Promise<'available' | 'taken' | 'error'> {
+  try {
+    const res = await fetch(
+      `https://rdap.org/domain/${encodeURIComponent(domain)}`,
+      {
+        redirect: 'follow',
+        headers: { Accept: 'application/rdap+json' },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (res.status === 404) return 'available';
+    if (res.status === 200 || res.status === 403) return 'taken';
+    return 'error';
+  } catch {
+    return 'error';
+  }
+}
+
 async function checkOne(domain: string): Promise<CheckResult> {
-  // Check our Firestore first
+  // Check Firestore first — domains already claimed on our platform
   try {
     const db = getAdminDb();
     const existing = await db.collection('stores').where('customDomain', '==', domain).limit(1).get();
@@ -17,20 +35,8 @@ async function checkOne(domain: string): Promise<CheckResult> {
     return 'error';
   }
 
-  if (!VERCEL_TOKEN) return 'error';
-
-  // Check Vercel
-  try {
-    const res = await fetch(
-      `https://api.vercel.com/v4/domains/status?name=${encodeURIComponent(domain)}`,
-      { headers: { Authorization: `Bearer ${VERCEL_TOKEN}` } },
-    );
-    if (!res.ok) return 'error';
-    const data = await res.json() as { available?: boolean };
-    return data.available === true ? 'available' : 'taken';
-  } catch {
-    return 'error';
-  }
+  const result = await checkRdap(domain);
+  return result;
 }
 
 export async function GET(req: NextRequest) {
