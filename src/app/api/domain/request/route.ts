@@ -1,0 +1,69 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAdminDb } from '../../../../../config/firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
+
+export async function POST(req: NextRequest) {
+  let storeId: string, vendorId: string, domain: string, requestType: 'standard' | 'special';
+  try {
+    ({ storeId, vendorId, domain, requestType } = await req.json());
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  }
+  if (!requestType) requestType = 'standard';
+
+  if (!storeId || !vendorId || !domain) {
+    return NextResponse.json({ error: 'Missing storeId, vendorId, or domain' }, { status: 400 });
+  }
+
+  const cleanDomain = domain.trim().toLowerCase()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+
+  if (!/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
+    return NextResponse.json({ error: 'Invalid domain format' }, { status: 400 });
+  }
+
+  const db = getAdminDb();
+  const storeRef = db.collection('stores').doc(storeId);
+  const snap = await storeRef.get();
+
+  if (!snap.exists) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
+
+  const store = snap.data()!;
+  if (store.vendorId !== vendorId) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (store.plan !== 'premium')    return NextResponse.json({ error: 'Custom domains require the Premium plan' }, { status: 403 });
+
+  // Check domain isn't taken by another store
+  const existing = await db.collection('stores').where('customDomain', '==', cleanDomain).limit(1).get();
+  if (!existing.empty && existing.docs[0].id !== storeId) {
+    return NextResponse.json({ error: 'This domain is already in use by another store' }, { status: 409 });
+  }
+
+  await storeRef.update({
+    customDomain:            cleanDomain,
+    customDomainStatus:      'pending',
+    customDomainRequestType: requestType,
+    updatedAt:               FieldValue.serverTimestamp(),
+  });
+
+  // Notify admin via email (fire-and-forget)
+  fetch(`${BASE_URL}/api/email`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: 'admin_custom_domain_request',
+      data: {
+        storeName:   store.name,
+        vendorEmail: store.vendorEmail,
+        domain:      cleanDomain,
+        requestType,
+        adminEmail:  ADMIN_EMAIL,
+      },
+    }),
+  }).catch(() => {});
+
+  return NextResponse.json({ success: true, domain: cleanDomain, status: 'pending' });
+}

@@ -142,6 +142,19 @@ export async function checkSubdomainAvailable(subdomain: string, excludeStoreId?
   return !!excludeStoreId && snap.docs[0].id === excludeStoreId;
 }
 
+export async function getStoreByCustomDomain(domain: string): Promise<Store | null> {
+  const q = query(collection(db, 'stores'), where('customDomain', '==', domain), limit(1));
+  const snap = await getDocs(q);
+  if (snap.empty) return null;
+  return { id: snap.docs[0].id, ...snap.docs[0].data() } as Store;
+}
+
+export async function getStoresWithCustomDomains(): Promise<Store[]> {
+  const q = query(collection(db, 'stores'), where('customDomain', '!=', null), orderBy('customDomain'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store));
+}
+
 export async function createStore(data: Omit<Store, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
   const ref = await addDoc(collection(db, 'stores'), {
     ...clean(data),

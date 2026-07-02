@@ -2,71 +2,85 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const ROOT_DOMAIN = 'kuxtoma.com';
 const PROJECT_ID  = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '';
+const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
+
+type FirestoreDoc = { document?: { fields?: Record<string, { stringValue?: string }> } };
+
+async function queryStore(filters: object[]): Promise<FirestoreDoc[]> {
+  const res = await fetch(FIRESTORE_URL, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from:  [{ collectionId: 'stores' }],
+        where: filters.length === 1
+          ? { fieldFilter: filters[0] }
+          : { compositeFilter: { op: 'AND', filters: filters.map((f) => ({ fieldFilter: f })) } },
+        limit: 1,
+      },
+    }),
+  });
+  return res.json() as Promise<FirestoreDoc[]>;
+}
 
 export async function middleware(req: NextRequest) {
   const hostname = req.headers.get('host') ?? '';
   const path     = req.nextUrl.pathname;
 
-  // Only act on *.kuxtoma.com subdomains
-  if (!hostname.endsWith(`.${ROOT_DOMAIN}`)) return NextResponse.next();
+  // Skip Next.js internals early for all hostname types
+  if (path.startsWith('/_next/') || path === '/favicon.ico') return NextResponse.next();
 
-  // Strip port (local dev) and the root domain to get the subdomain
-  const subdomain = hostname
-    .replace(/(:\d+)?$/, '')
-    .replace(`.${ROOT_DOMAIN}`, '');
+  // ── 1. *.kuxtoma.com subdomain routing (Growth plan) ────────────────────────
+  if (hostname.endsWith(`.${ROOT_DOMAIN}`)) {
+    const subdomain = hostname.replace(/(:\d+)?$/, '').replace(`.${ROOT_DOMAIN}`, '');
 
-  // Skip www and empty
-  if (!subdomain || subdomain === 'www') return NextResponse.next();
+    if (!subdomain || subdomain === 'www') return NextResponse.next();
+    if (path.startsWith('/store/'))         return NextResponse.next();
 
-  // If the path is already under /store/ Next.js can serve it directly —
-  // this makes internal store links work without a second lookup.
+    let slug: string | null = null;
+    try {
+      const data = await queryStore([{
+        field: { fieldPath: 'subdomain' },
+        op:    'EQUAL',
+        value: { stringValue: subdomain },
+      }]);
+      slug = data[0]?.document?.fields?.slug?.stringValue ?? null;
+    } catch { /* fall through → 404 */ }
+
+    if (!slug) return NextResponse.redirect(new URL(`https://${ROOT_DOMAIN}`));
+
+    const rewrite = req.nextUrl.clone();
+    rewrite.pathname = `/store/${slug}${path === '/' ? '' : path}`;
+    return NextResponse.rewrite(rewrite);
+  }
+
+  // ── 2. Custom domain routing (Premium plan) ──────────────────────────────────
+  const bare = hostname.replace(/(:\d+)?$/, '');
+
+  // Ignore the root domain itself and localhost
+  if (bare === ROOT_DOMAIN || bare === `www.${ROOT_DOMAIN}` || bare === 'localhost') {
+    return NextResponse.next();
+  }
+
+  // Already rewritten — pass through
   if (path.startsWith('/store/')) return NextResponse.next();
-
-  // Resolve subdomain → store slug via Firestore REST API (stores are public-read)
-  const firestoreUrl =
-    `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
 
   let slug: string | null = null;
   try {
-    const res = await fetch(firestoreUrl, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        structuredQuery: {
-          from:  [{ collectionId: 'stores' }],
-          where: {
-            fieldFilter: {
-              field: { fieldPath: 'subdomain' },
-              op:    'EQUAL',
-              value: { stringValue: subdomain },
-            },
-          },
-          limit: 1,
-        },
-      }),
-    });
-
-    const data: Array<{ document?: { fields?: { slug?: { stringValue?: string } } } }> =
-      await res.json();
+    const data = await queryStore([
+      { field: { fieldPath: 'customDomain' }, op: 'EQUAL', value: { stringValue: bare } },
+      { field: { fieldPath: 'plan' },         op: 'EQUAL', value: { stringValue: 'premium' } },
+    ]);
     slug = data[0]?.document?.fields?.slug?.stringValue ?? null;
-  } catch {
-    // Network error — fall through and let Next.js 404
-  }
+  } catch { /* fall through */ }
 
-  if (!slug) {
-    // Unknown subdomain — redirect to main site
-    return NextResponse.redirect(new URL(`https://${ROOT_DOMAIN}`));
-  }
+  if (!slug) return NextResponse.next();
 
-  // Rewrite transparently: subdomain.kuxtoma.com/[path] → /store/[slug]/[path]
   const rewrite = req.nextUrl.clone();
   rewrite.pathname = `/store/${slug}${path === '/' ? '' : path}`;
   return NextResponse.rewrite(rewrite);
 }
 
 export const config = {
-  matcher: [
-    // Run on all paths except Next.js internals and static files
-    '/((?!_next/static|_next/image|favicon.ico).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };

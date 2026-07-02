@@ -37,6 +37,7 @@ const NAV_GROUPS = [
   {
     label: 'System',
     items: [
+      { href: '/admin/domains',  label: 'Domains' },
       { href: '/admin/messages', label: 'Messages' },
       { href: '/admin/settings', label: 'Settings' },
     ],

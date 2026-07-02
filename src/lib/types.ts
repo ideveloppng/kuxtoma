@@ -146,6 +146,9 @@ export interface Store {
   announcementColor?: 'black' | 'red' | 'green' | 'amber' | 'blue';
   promoBanners?: PromoBanner[];
   subdomain?: string;
+  customDomain?: string;
+  customDomainStatus?: 'pending' | 'configuring' | 'active' | 'failed';
+  customDomainRequestType?: 'standard' | 'special';
   // Subscription plan
   plan?: string;
   planStatus?: 'active' | 'overdue' | 'cancelled';

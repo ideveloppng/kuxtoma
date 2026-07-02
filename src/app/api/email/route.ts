@@ -379,6 +379,37 @@ function influencerPayoutRequestHtml(d: {
   `);
 }
 
+function adminCustomDomainRequestHtml(d: { storeName: string; vendorEmail: string; domain: string; requestType?: string }) {
+  const isSpecial = d.requestType === 'special';
+  const typeNote = isSpecial
+    ? `<div style="background:#FEF9C3;border:1px solid #FDE68A;padding:12px 16px;margin:16px 0;font-size:13px;color:#92400E;">⚠️ <strong>Special request</strong> — this vendor is requesting a <strong>.com / .ng</strong> domain. This requires manual review and approval before purchasing.</div>`
+    : `<div style="background:#ECFDF5;border:1px solid #A7F3D0;padding:12px 16px;margin:16px 0;font-size:13px;color:#065F46;">✓ <strong>Standard request</strong> — <strong>.store / .shop</strong> domain included with Premium plan.</div>`;
+  return layout('Custom Domain Request', `
+    ${heading('New Custom Domain Request')}
+    ${para('A Premium vendor has requested a custom domain for their store.')}
+    ${typeNote}
+    ${table([
+      ['Store',   d.storeName],
+      ['Email',   d.vendorEmail],
+      ['Domain',  d.domain],
+      ['Type',    isSpecial ? 'Special (.com/.ng) — requires approval' : 'Standard (.store/.shop) — included'],
+    ])}
+    ${divider}
+    ${btn('Manage Domain Requests', `${BASE_URL}/admin/domains`)}
+  `);
+}
+
+function vendorDomainActiveHtml(d: { vendorEmail: string; storeName: string; domain: string }) {
+  return layout('Your Custom Domain is Live', `
+    ${heading('Your domain is live!')}
+    ${para(`Great news! Your custom domain for <strong>${d.storeName}</strong> is now active. Customers can visit your store directly at:`)}
+    <p style="font-size:18px;font-family:monospace;font-weight:700;color:#0A0A0A;background:#F5F5F5;padding:14px 20px;border:1px solid #E5E5E5;margin:16px 0;">${d.domain}</p>
+    ${para('Your store now has its own branded address. Share it with your customers!', true)}
+    ${divider}
+    ${btn('Go to Your Store', `https://${d.domain}`)}
+  `);
+}
+
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
@@ -494,6 +525,20 @@ async function dispatch(type: string, data: Record<string, unknown>) {
         from: FROM, to: ADMIN,
         subject: `Payout request: ${(data as { influencerName: string }).influencerName} — ₦${Number((data as { confirmedAmount: number }).confirmedAmount).toLocaleString('en-NG')}`,
         html: influencerPayoutRequestHtml(data as Parameters<typeof influencerPayoutRequestHtml>[0]),
+      });
+
+    case 'admin_custom_domain_request':
+      return resend.emails.send({
+        from: FROM, to: ADMIN,
+        subject: `Custom domain request: ${(data as { domain: string }).domain} — ${(data as { storeName: string }).storeName}`,
+        html: adminCustomDomainRequestHtml(data as Parameters<typeof adminCustomDomainRequestHtml>[0]),
+      });
+
+    case 'vendor_domain_active':
+      return resend.emails.send({
+        from: FROM, to: data.vendorEmail as string,
+        subject: `Your domain ${(data as { domain: string }).domain} is now live!`,
+        html: vendorDomainActiveHtml(data as Parameters<typeof vendorDomainActiveHtml>[0]),
       });
 
     default:
