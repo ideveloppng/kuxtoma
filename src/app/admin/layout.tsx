@@ -15,8 +15,9 @@ const NAV_GROUPS = [
   {
     label: 'Overview',
     items: [
-      { href: '/admin',         label: 'Dashboard' },
-      { href: '/admin/vendors', label: 'Vendors' },
+      { href: '/admin',            label: 'Dashboard' },
+      { href: '/admin/analytics',  label: 'Analytics' },
+      { href: '/admin/vendors',    label: 'Vendors' },
     ],
   },
   {
