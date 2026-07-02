@@ -5,20 +5,24 @@ const STANDARD_TLDS = ['.store', '.shop'] as const;
 
 type CheckResult = 'available' | 'taken' | 'in_use' | 'error';
 
-// Uses RDAP — the public domain registration protocol (no API key required).
-// 404 = domain not registered (available), 200/403 = registered (taken).
-async function checkRdap(domain: string): Promise<'available' | 'taken' | 'error'> {
+// Uses Cloudflare DNS-over-HTTPS — no API key, works for all TLDs.
+// NXDOMAIN (status 3) = domain not in DNS = available.
+// Status 0 with NS answers = domain exists = taken.
+async function checkDns(domain: string): Promise<'available' | 'taken' | 'error'> {
   try {
     const res = await fetch(
-      `https://rdap.org/domain/${encodeURIComponent(domain)}`,
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=NS`,
       {
-        redirect: 'follow',
-        headers: { Accept: 'application/rdap+json' },
+        headers: { Accept: 'application/dns-json' },
         signal: AbortSignal.timeout(8000),
       },
     );
-    if (res.status === 404) return 'available';
-    if (res.status === 200 || res.status === 403) return 'taken';
+    if (!res.ok) return 'error';
+    const data = await res.json() as { Status: number; Answer?: unknown[] };
+    // Status 3 = NXDOMAIN — domain has no DNS records, almost certainly unregistered
+    if (data.Status === 3) return 'available';
+    // Status 0 = NOERROR — domain exists in DNS, either has NS records or SOA
+    if (data.Status === 0) return 'taken';
     return 'error';
   } catch {
     return 'error';
@@ -35,8 +39,7 @@ async function checkOne(domain: string): Promise<CheckResult> {
     return 'error';
   }
 
-  const result = await checkRdap(domain);
-  return result;
+  return checkDns(domain);
 }
 
 export async function GET(req: NextRequest) {
