@@ -1,7 +1,5 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-
 import { useState, useEffect } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
 import type { PlatformPaymentConfig } from '../lib/types';
@@ -107,8 +105,8 @@ export default function LandingPage() {
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative bg-[#080808] overflow-hidden min-h-[92vh] flex items-center">
-        {/* Background image — only renders if file exists in production */}
-        <Image src="/hero-background.jpg" alt="" fill className="object-cover opacity-25 grayscale" priority unoptimized onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+        {/* Background image */}
+        <Image src="/hero-background.jpg" alt="" fill sizes="100vw" className="object-cover opacity-25 grayscale" priority onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/45 to-black/65" />
 
@@ -121,7 +119,7 @@ export default function LandingPage() {
           }}
         />
 
-        {/* Kuxtoma icon watermarks */}
+        {/* Kuxtoma icon watermarks — desktop only (invisible on mobile at 3% opacity and waste bandwidth) */}
         {(
           [
             { top: '6%',   left: '4%',  size: 72,  opacity: 0.035 },
@@ -136,16 +134,16 @@ export default function LandingPage() {
         ).map((w, i) => (
           <div
             key={i}
-            className="absolute pointer-events-none select-none"
+            className="hidden lg:block absolute pointer-events-none select-none"
             style={{ top: w.top, bottom: w.bottom, left: w.left, right: w.right, opacity: w.opacity }}
           >
-            <Image src="/icon-white.png" alt="" width={w.size} height={w.size} className="object-contain" />
+            <Image src="/icon-white.png" alt="" width={w.size} height={w.size} className="object-contain" loading="lazy" />
           </div>
         ))}
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 pt-28 pb-16 sm:pt-32 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left */}
-          <div style={{ animation: 'heroIn 0.8s cubic-bezier(0.22,1,0.36,1) both' }}>
+          <div style={{ animation: 'heroIn 0.4s cubic-bezier(0.22,1,0.36,1) both' }}>
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50 mb-5 sm:mb-6">
               Multi-Vendor Commerce Platform
             </p>
@@ -178,7 +176,7 @@ export default function LandingPage() {
           </div>
 
           {/* Right: dashboard mockup */}
-          <div style={{ animation: 'heroIn 0.9s 0.2s cubic-bezier(0.22,1,0.36,1) both' }}>
+          <div style={{ animation: 'heroIn 0.4s 0.1s cubic-bezier(0.22,1,0.36,1) both' }}>
             <DashboardMockup />
           </div>
         </div>
@@ -575,7 +573,7 @@ export default function LandingPage() {
 
       <style>{`
         @keyframes heroIn {
-          from { opacity: 0; transform: translateY(24px); }
+          from { opacity: 0; transform: translateY(10px); }
           to   { opacity: 1; transform: translateY(0); }
         }
       `}</style>
