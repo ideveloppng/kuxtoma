@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import StorefrontClient from './StorefrontClient';
 import { getAdminDb } from '../../../../config/firebase-admin';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.vercel.app';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
 export async function generateMetadata(
   { params }: { params: { slug: string } }
