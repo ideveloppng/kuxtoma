@@ -50,7 +50,13 @@ export async function middleware(req: NextRequest) {
     if (!slug) return NextResponse.redirect(new URL(`https://${ROOT_DOMAIN}`));
 
     const rewrite = req.nextUrl.clone();
-    rewrite.pathname = `/store/${slug}${path === '/' ? '' : path}`;
+    // Client-side navigation on a subdomain prefixes the slug into the path
+    // (e.g. /chopkwik/shop). Strip it so we don't double it in the rewrite.
+    let subPath = path === '/' ? '' : path;
+    if (subPath === `/${slug}` || subPath.startsWith(`/${slug}/`)) {
+      subPath = subPath.slice(slug.length + 1);
+    }
+    rewrite.pathname = `/store/${slug}${subPath}`;
     return NextResponse.rewrite(rewrite);
   }
 
@@ -77,7 +83,12 @@ export async function middleware(req: NextRequest) {
   if (!slug) return NextResponse.next();
 
   const rewrite = req.nextUrl.clone();
-  rewrite.pathname = `/store/${slug}${path === '/' ? '' : path}`;
+  // Same slug-dedup fix for custom domains
+  let customPath = path === '/' ? '' : path;
+  if (customPath === `/${slug}` || customPath.startsWith(`/${slug}/`)) {
+    customPath = customPath.slice(slug.length + 1);
+  }
+  rewrite.pathname = `/store/${slug}${customPath}`;
   return NextResponse.rewrite(rewrite);
 }
 
