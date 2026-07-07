@@ -208,6 +208,8 @@ function VendorRegisterPageInner() {
     }
   }
 
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
   const [form, setForm] = useState({
     email: '', password: '', displayName: '', storeName: '',
     category: '', taxId: '', contactPhone: '',
@@ -240,6 +242,12 @@ function VendorRegisterPageInner() {
       const fe: Record<string, string> = {};
       result.error.issues.forEach((i) => { if (i.path[0]) fe[i.path[0] as string] = i.message; });
       setErrors(fe);
+      setLoading(false);
+      return;
+    }
+
+    if (!agreedToTerms) {
+      toast.error('You must read and agree to the Vendor Agreement before registering.');
       setLoading(false);
       return;
     }
@@ -759,11 +767,38 @@ function VendorRegisterPageInner() {
                   </div>
                 </div>
 
-                <div className="px-6 py-5 border-t border-[#E5E5E5]">
-                  <Button type="submit" loading={loading} className="w-full justify-center">
+                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
+                  {/* Explicit vendor agreement checkbox */}
+                  <label className={`flex items-start gap-3 cursor-pointer group ${!agreedToTerms && errors.agreedToTerms ? 'opacity-100' : ''}`}>
+                    <div className="relative flex-shrink-0 mt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={agreedToTerms}
+                        onChange={(e) => setAgreedToTerms(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div className={`w-4 h-4 border flex items-center justify-center transition-colors ${
+                        agreedToTerms ? 'bg-black border-black' : 'bg-[#F5F5F5] border-[#E5E5E5] group-hover:border-black'
+                      }`}>
+                        {agreedToTerms && (
+                          <svg width="9" height="7" viewBox="0 0 12 10" fill="none">
+                            <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="1.8" strokeLinecap="square"/>
+                          </svg>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-[11px] text-[#737373] leading-relaxed">
+                      I confirm that I am an independent seller and not an agent of Kuxtoma. I take full legal and financial responsibility for all transactions, products, and customer interactions on my store. I will not use this platform for any fraudulent, deceptive, or unlawful purpose. I have read and agree to the{' '}
+                      <Link href="/legal/terms" target="_blank" className="text-[#0A0A0A] font-bold underline underline-offset-2 hover:text-accent transition-colors">
+                        Vendor Terms of Service
+                      </Link>.
+                    </span>
+                  </label>
+
+                  <Button type="submit" loading={loading} disabled={!agreedToTerms} className="w-full justify-center">
                     Submit Application
                   </Button>
-                  <p className="text-[11px] text-[#737373] mt-3 leading-relaxed">
+                  <p className="text-[11px] text-[#737373] leading-relaxed">
                     Your store will be reviewed by an admin before going live. You will be notified once approved.
                   </p>
                 </div>
