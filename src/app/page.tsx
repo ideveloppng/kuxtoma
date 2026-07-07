@@ -132,7 +132,6 @@ export default function LandingPage() {
             className="object-cover object-center grayscale transition-opacity duration-[1500ms] ease-in-out"
             style={{ opacity: i === heroSlide ? 0.55 : 0 }}
             priority={i === 0}
-            unoptimized
           />
         ))}
         {/* Layered overlays — base dark + centre vignette + bottom fade */}
