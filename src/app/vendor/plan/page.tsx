@@ -4,9 +4,17 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getVendorSubscriptionRequests } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
+import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel } from '../../../lib/billingPeriods';
 import Link from 'next/link';
 
 // ─── Plan definitions ─────────────────────────────────────────────────────────
+
+const BASE_PRICES: Record<string, number | null> = {
+  starter: null,
+  growth: 8999,
+  premium: 15999,
+  enterprise: null,
+};
 
 const PLANS = [
   {
@@ -109,6 +117,8 @@ export default function VendorPlanPage() {
       setLoading(false);
     });
   }, [user]);
+
+  const [cardPeriods, setCardPeriods] = useState<Record<string, BillingPeriodId>>({});
 
   const currentPlanId = store?.plan ?? 'starter';
   const currentPlan = PLANS.find((p) => p.id === currentPlanId) ?? PLANS[0];
@@ -214,6 +224,13 @@ export default function VendorPlanPage() {
             // plan is also the vendor's current plan, render it as a normal light card
             // (white-on-white text would otherwise be unreadable, see isCurrent ring below)
             const dark = plan.highlight && !isCurrent;
+            const baseMonthly = BASE_PRICES[plan.id] ?? null;
+            const selectedPeriodId = (cardPeriods[plan.id] ?? 'monthly') as BillingPeriodId;
+            const pricing = baseMonthly ? calcPrice(baseMonthly, selectedPeriodId) : null;
+            const isMonthly = selectedPeriodId === 'monthly';
+            const upgradeHref = plan.id !== 'enterprise'
+              ? `/vendor/plan/upgrade/${plan.id}${selectedPeriodId !== 'monthly' ? `?period=${selectedPeriodId}` : ''}`
+              : '/contact';
 
             return (
               <div
@@ -225,25 +242,60 @@ export default function VendorPlanPage() {
                 }`}
               >
                 <div className={`px-6 py-5 border-b ${dark ? 'border-white/10' : 'border-[#E5E5E5]'}`}>
-                  {isCurrent && (
-                    <span className="inline-block text-[8px] font-bold uppercase tracking-widest bg-accent text-white px-2 py-0.5 mb-3">
-                      Current Plan
-                    </span>
-                  )}
-                  {!isCurrent && plan.badge && (
-                    <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 mb-3 ${dark ? 'bg-white text-accent' : 'bg-accent text-white'}`}>
-                      {plan.badge}
-                    </span>
-                  )}
-                  <p className={`text-[9px] font-bold uppercase tracking-widest mb-1 ${dark ? 'text-white/50' : 'text-[#737373]'}`}>
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                      {isCurrent && (
+                        <span className="inline-block text-[8px] font-bold uppercase tracking-widest bg-accent text-white px-2 py-0.5">
+                          Current Plan
+                        </span>
+                      )}
+                      {!isCurrent && plan.badge && (
+                        <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 ${dark ? 'bg-white text-accent' : 'bg-accent text-white'}`}>
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
+                    {pricing && !isMonthly && pricing.period.savingsBadge && (
+                      <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7C3AED] text-white whitespace-nowrap">{pricing.period.savingsBadge}</span>
+                    )}
+                  </div>
+                  <p className={`text-[9px] font-bold uppercase tracking-widest mb-2 ${dark ? 'text-white/50' : 'text-[#737373]'}`}>
                     {plan.name}
                   </p>
+                  {/* Period tabs for paid plans */}
+                  {baseMonthly && (
+                    <div className={`flex gap-px mb-3 border ${dark ? 'border-white/20' : 'border-[#E5E5E5]'}`}>
+                      {BILLING_PERIODS.map((p) => {
+                        const active = selectedPeriodId === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            onClick={() => setCardPeriods((prev) => ({ ...prev, [plan.id]: p.id }))}
+                            className={`flex-1 py-1 text-[7px] font-bold uppercase tracking-wider transition-colors ${
+                              dark
+                                ? active ? 'bg-white text-accent' : 'text-white/50 hover:text-white'
+                                : active ? 'bg-[#0A0A0A] text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                            }`}
+                          >
+                            {p.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div className="flex items-baseline gap-1.5">
                     <span className={`text-2xl font-bold tracking-tight ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}>
-                      {plan.price}
+                      {pricing ? formatNaira(pricing.perMonth) : plan.price}
                     </span>
-                    <span className={`text-sm ${dark ? 'text-white/50' : 'text-[#737373]'}`}>{plan.period}</span>
+                    <span className={`text-sm ${dark ? 'text-white/50' : 'text-[#737373]'}`}>
+                      {pricing ? pricing.period.billedSuffix : plan.period}
+                    </span>
                   </div>
+                  {pricing && !isMonthly && (
+                    <p className={`text-[10px] mt-1 ${dark ? 'text-white/40' : 'text-[#AAAAAA]'}`}>
+                      {formatNaira(pricing.total)} {totalBilledLabel(selectedPeriodId)}
+                    </p>
+                  )}
                 </div>
 
                 {/* URL type callout */}
@@ -283,27 +335,15 @@ export default function VendorPlanPage() {
                       Pending Approval
                     </div>
                   ) : isUpgrade ? (
-                    plan.id === 'enterprise' ? (
                       <Link
-                        href="/contact"
+                        href={upgradeHref}
                         className={`block w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${
                           dark ? 'border-white text-white hover:bg-white hover:text-black'
                                : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-accent hover:border-accent hover:text-white'
                         }`}
                       >
-                        Contact Us →
+                        {plan.id === 'enterprise' ? 'Contact Us →' : 'Request Upgrade →'}
                       </Link>
-                    ) : (
-                      <Link
-                        href={`/vendor/plan/upgrade/${plan.id}`}
-                        className={`block w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${
-                          dark ? 'border-white text-white hover:bg-white hover:text-black'
-                               : 'border-[#0A0A0A] text-[#0A0A0A] hover:bg-accent hover:border-accent hover:text-white'
-                        }`}
-                      >
-                        Request Upgrade →
-                      </Link>
-                    )
                   ) : (
                     <div className={`w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border ${
                       dark ? 'border-white/10 text-white/25' : 'border-[#E5E5E5] text-[#CCCCCC]'

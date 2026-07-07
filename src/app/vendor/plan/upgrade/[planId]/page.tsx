@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../../../context/AuthContext';
 import {
   getStoreByVendorId,
@@ -12,6 +12,7 @@ import {
   getUser,
 } from '../../../../../lib/firestore';
 import type { Store, PlatformPaymentConfig, PlanPromo } from '../../../../../lib/types';
+import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel, periodDisplayName } from '../../../../../lib/billingPeriods';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
@@ -61,20 +62,22 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-const PLAN_META: Record<string, { name: string; price: string; period: string; amountNGN: number }> = {
-  starter:    { name: 'Starter',    price: 'Free',    period: 'forever',     amountNGN: 0 },
-  growth:     { name: 'Growth',     price: '₦8,999',  period: '/ month',     amountNGN: 8999 },
-  premium:    { name: 'Premium',    price: '₦15,999', period: '/ month',     amountNGN: 15999 },
-  enterprise: { name: 'Enterprise', price: 'Custom',  period: 'contact us',  amountNGN: 0 },
+const PLAN_META: Record<string, { name: string; baseMonthly: number }> = {
+  growth:   { name: 'Growth',   baseMonthly: 8999  },
+  premium:  { name: 'Premium',  baseMonthly: 15999 },
 };
 
 type PaymentMethod = 'paystack' | 'bank_transfer';
 
 export default function VendorUpgradePage() {
-  const params   = useParams();
-  const planId   = params.planId as string;
-  const router   = useRouter();
-  const { user } = useAuth();
+  const params       = useParams();
+  const planId       = params.planId as string;
+  const router       = useRouter();
+  const searchParams = useSearchParams();
+  const { user }     = useAuth();
+
+  const rawPeriod    = searchParams.get('period') as BillingPeriodId | null;
+  const billingPeriodId: BillingPeriodId = BILLING_PERIODS.some(p => p.id === rawPeriod) ? rawPeriod! : 'monthly';
 
   const [store, setStore]           = useState<Store | null>(null);
   const [config, setConfig]         = useState<PlatformPaymentConfig | null>(null);
@@ -101,8 +104,10 @@ export default function VendorUpgradePage() {
   const paystackLoaded = useRef(false);
 
   const plan = PLAN_META[planId];
+  const pricing = plan ? calcPrice(plan.baseMonthly, billingPeriodId) : null;
+  const baseAmountNGN = pricing?.total ?? 0;
   const paystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
-  const paystackAvailable = !!paystackKey && /^pk_(test|live)_[A-Za-z0-9]{10,}$/.test(paystackKey) && plan?.amountNGN > 0;
+  const paystackAvailable = !!paystackKey && /^pk_(test|live)_[A-Za-z0-9]{10,}$/.test(paystackKey) && baseAmountNGN > 0;
 
   useEffect(() => {
     if (!user) return;
@@ -143,8 +148,8 @@ export default function VendorUpgradePage() {
   }
 
   const finalAmountNGN = appliedPromo && plan
-    ? applyPromoDiscount(plan.amountNGN, appliedPromo)
-    : plan?.amountNGN ?? 0;
+    ? applyPromoDiscount(baseAmountNGN, appliedPromo)
+    : baseAmountNGN;
 
   async function handleApplyPromo() {
     const code = promoInput.trim();
@@ -216,7 +221,7 @@ export default function VendorUpgradePage() {
                 vendorEmail:   store.vendorEmail,
                 currentPlan:   store.plan ?? 'starter',
                 requestedPlan: planId,
-                amount:        plan.price,
+                amount:        pricing ? `${formatNaira(pricing.total)} (${periodDisplayName(billingPeriodId)})` : '',
               });
             } catch {
               toast.error('Payment verification failed. Contact support.');
@@ -239,7 +244,7 @@ export default function VendorUpgradePage() {
   // ── Redeem referral commission ──────────────────────────────────────────────
   async function handleRedeemCredit() {
     if (!store || !user || !plan) return;
-    if (referralBalance < plan.amountNGN) {
+    if (referralBalance < baseAmountNGN) {
       toast.error('Insufficient commission balance for this plan');
       return;
     }
@@ -284,7 +289,8 @@ export default function VendorUpgradePage() {
         vendorId:      user.uid,
         currentPlan:   store.plan ?? 'starter',
         requestedPlan: planId,
-        amount:        plan?.price ?? '',
+        amount:        pricing ? formatNaira(pricing.total) : '',
+        billingPeriod: billingPeriodId,
         paymentMethod: 'bank_transfer',
         proofUrl,
         status:        'pending',
@@ -296,7 +302,7 @@ export default function VendorUpgradePage() {
         vendorEmail:   store.vendorEmail,
         currentPlan:   store.plan ?? 'starter',
         requestedPlan: planId,
-        amount:        plan?.price ?? '',
+        amount:        pricing ? `${formatNaira(pricing.total)} (${periodDisplayName(billingPeriodId)})` : '',
       });
     } catch {
       toast.error('Failed to submit. Please try again.');
@@ -369,16 +375,24 @@ export default function VendorUpgradePage() {
         <div>
           <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-1">Upgrading to</p>
           <p className="text-xl font-bold tracking-tight text-[#0A0A0A]">{plan.name} Plan</p>
+          <p className="text-[10px] text-[#737373] mt-0.5">{periodDisplayName(billingPeriodId)}</p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{plan.price}</p>
-          <p className="text-sm text-[#737373]">{plan.period}</p>
+          <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+            {pricing ? formatNaira(pricing.perMonth) : ''}
+          </p>
+          <p className="text-sm text-[#737373]">{pricing?.period.billedSuffix}</p>
+          {pricing && billingPeriodId !== 'monthly' && (
+            <p className="text-[11px] text-[#737373] mt-0.5">
+              {formatNaira(pricing.total)} {totalBilledLabel(billingPeriodId)}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Commission balance option */}
-      {plan.amountNGN > 0 && referralBalance > 0 && (
-        <div className={`border px-5 py-5 space-y-3 ${referralBalance >= plan.amountNGN ? 'border-green-400 bg-green-50' : 'border-[#E5E5E5] bg-white'}`}>
+      {baseAmountNGN > 0 && referralBalance > 0 && (
+        <div className={`border px-5 py-5 space-y-3 ${referralBalance >= baseAmountNGN ? 'border-green-400 bg-green-50' : 'border-[#E5E5E5] bg-white'}`}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Referral Commission Balance</p>
@@ -386,7 +400,7 @@ export default function VendorUpgradePage() {
                 {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(referralBalance)}
               </p>
             </div>
-            {referralBalance >= plan.amountNGN ? (
+            {referralBalance >= baseAmountNGN ? (
               <button
                 type="button"
                 onClick={handleRedeemCredit}
@@ -398,11 +412,11 @@ export default function VendorUpgradePage() {
               </button>
             ) : (
               <p className="text-[11px] text-[#737373] text-right">
-                Need {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(plan.amountNGN - referralBalance)} more
+                Need {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(baseAmountNGN - referralBalance)} more
               </p>
             )}
           </div>
-          {referralBalance >= plan.amountNGN && (
+          {referralBalance >= baseAmountNGN && (
             <p className="text-[11px] text-green-700 leading-relaxed">
               Your commission balance covers this plan. Click <strong>Use Commission</strong> to upgrade instantly with no payment needed.
             </p>
@@ -453,15 +467,23 @@ export default function VendorUpgradePage() {
           <div className="px-6 py-6 space-y-4">
             {/* Price row */}
             <div className="flex items-center justify-between text-sm">
-              <span className="text-[#737373]">{plan.name} Plan</span>
+              <div>
+                <span className="text-[#737373]">{plan.name} Plan</span>
+                <p className="text-[10px] text-[#AAAAAA]">{periodDisplayName(billingPeriodId)}</p>
+              </div>
               <div className="text-right">
-                {appliedPromo && finalAmountNGN < plan.amountNGN ? (
+                {appliedPromo && finalAmountNGN < baseAmountNGN ? (
                   <div>
-                    <span className="line-through text-[#AAAAAA] mr-2">{plan.price}</span>
-                    <span className="font-bold text-[#0A0A0A]">₦{finalAmountNGN.toLocaleString('en-NG')}</span>
+                    <span className="line-through text-[#AAAAAA] mr-2">{formatNaira(baseAmountNGN)}</span>
+                    <span className="font-bold text-[#0A0A0A]">{formatNaira(finalAmountNGN)}</span>
                   </div>
                 ) : (
-                  <span className="font-bold text-[#0A0A0A]">{plan.price} / month</span>
+                  <div>
+                    <span className="font-bold text-[#0A0A0A]">{formatNaira(baseAmountNGN)}</span>
+                    {billingPeriodId !== 'monthly' && pricing && (
+                      <p className="text-[11px] text-[#AAAAAA]">{formatNaira(pricing.perMonth)} / mo</p>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -527,11 +549,11 @@ export default function VendorUpgradePage() {
             </div>
             <div className="px-6 py-5 space-y-3">
               {[
-                { label: 'Bank',           value: config!.bankName,           copy: false },
-                { label: 'Account Number', value: config!.bankAccountNumber,  copy: true  },
-                { label: 'Account Name',   value: config!.bankAccountName,    copy: false },
-                { label: 'Amount',         value: plan.price,                 copy: false },
-                { label: 'Reference',      value: `${store?.slug}-${planId}`, copy: true  },
+                { label: 'Bank',           value: config!.bankName,                                                              copy: false },
+                { label: 'Account Number', value: config!.bankAccountNumber,                                                  copy: true  },
+                { label: 'Account Name',   value: config!.bankAccountName,                                                    copy: false },
+                { label: 'Amount',         value: pricing ? `${formatNaira(pricing.total)} (${periodDisplayName(billingPeriodId)})` : '', copy: true  },
+                { label: 'Reference',      value: `${store?.slug}-${planId}-${billingPeriodId}`,                              copy: true  },
               ].map(({ label, value, copy }) => (
                 <div key={label} className="flex items-center justify-between gap-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 w-32">{label}</p>

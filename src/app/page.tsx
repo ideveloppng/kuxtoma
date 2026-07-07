@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
 import type { PlatformPaymentConfig } from '../lib/types';
+import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel } from '../lib/billingPeriods';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -75,6 +76,7 @@ export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [platformConfig, setPlatformConfig] = useState<PlatformPaymentConfig | null>(null);
   const [heroSlide, setHeroSlide] = useState(0);
+  const [cardPeriods, setCardPeriods] = useState<Record<string, BillingPeriodId>>({});
 
   useEffect(() => {
     getPlatformPaymentConfig().then(setPlatformConfig).catch(() => {});
@@ -299,42 +301,88 @@ export default function LandingPage() {
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Pricing</p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">Simple, transparent plans.</h2>
           </FadeUp>
+
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {[
-              { name: 'Starter',    price: 'Free',     period: 'forever',    highlight: false, badge: null,           features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/slug)'], cta: 'Get Started',   href: '/vendor/register' },
-              { name: 'Growth',     price: '₦8,999',   period: '/ month',    highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Get Started',   href: '/vendor/register' },
-              { name: 'Premium',    price: '₦15,999',  period: '/ month',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Get Started',   href: '/vendor/register' },
-              { name: 'Enterprise', price: 'Custom',   period: 'contact us', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us',    href: '/contact' },
-            ].map((plan, i) => (
-              <StaggerItem key={plan.name} index={i}>
-                <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full border ${plan.highlight ? 'bg-accent text-white border-accent' : 'bg-white border-[#E5E5E5]'}`}>
-                  {plan.badge && <span className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1 mb-6 w-fit ${plan.highlight ? 'text-accent bg-white' : 'text-white bg-accent'}`}>{plan.badge}</span>}
-                  <p className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>{plan.name}</p>
-                  <div className="flex items-baseline gap-1 mb-1">
-                    <span className={`text-3xl sm:text-4xl font-bold tracking-tighter ${plan.highlight ? 'text-white' : 'text-[#0A0A0A]'}`}>{plan.price}</span>
-                    <span className={`text-sm ${plan.highlight ? 'text-white/50' : 'text-[#737373]'}`}>{plan.period}</span>
-                  </div>
-                  <div className={`w-8 h-px my-5 sm:my-6 ${plan.highlight ? 'bg-white/20' : 'bg-[#E5E5E5]'}`} />
-                  <ul className="space-y-3 flex-1 mb-7 sm:mb-8">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <span className={`text-xs mt-0.5 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>—</span>
-                        <span className={`text-sm ${plan.highlight ? 'text-white/80' : 'text-[#737373]'}`}>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {plan.href ? (
-                    <Link href={plan.href} className={`w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${plan.highlight ? 'border-white text-white hover:bg-white hover:text-black' : 'border-[#E5E5E5] text-[#0A0A0A] hover:border-black'}`}>
+              { name: 'Starter',    baseMonthly: null,  planId: 'starter',    highlight: false, badge: null,           features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/slug)'], cta: 'Get Started', href: '/vendor/register' },
+              { name: 'Growth',     baseMonthly: 8999,  planId: 'growth',     highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Get Started', href: '/vendor/register' },
+              { name: 'Premium',    baseMonthly: 15999, planId: 'premium',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Get Started', href: '/vendor/register' },
+              { name: 'Enterprise', baseMonthly: null,  planId: 'enterprise', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us', href: '/contact' },
+            ].map((plan, i) => {
+              const selectedPeriodId = (cardPeriods[plan.name] ?? 'monthly') as BillingPeriodId;
+              const pricing = plan.baseMonthly ? calcPrice(plan.baseMonthly, selectedPeriodId) : null;
+              const isMonthly = selectedPeriodId === 'monthly';
+              const upgradeHref = plan.baseMonthly
+                ? `${plan.href}${selectedPeriodId !== 'monthly' ? `?period=${selectedPeriodId}` : ''}`
+                : plan.href;
+              return (
+                <StaggerItem key={plan.name} index={i}>
+                  <div className={`px-6 sm:px-8 py-8 sm:py-10 flex flex-col h-full border ${plan.highlight ? 'bg-accent text-white border-accent' : 'bg-white border-[#E5E5E5]'}`}>
+                    {/* Badge row */}
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      {plan.badge
+                        ? <span className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1 ${plan.highlight ? 'text-accent bg-white' : 'text-white bg-accent'}`}>{plan.badge}</span>
+                        : <span />}
+                      {pricing && !isMonthly && pricing.period.savingsBadge && (
+                        <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-1 bg-[#7C3AED] text-white whitespace-nowrap">{pricing.period.savingsBadge}</span>
+                      )}
+                    </div>
+
+                    <p className={`text-[10px] font-bold uppercase tracking-widest mb-3 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>{plan.name}</p>
+
+                    {/* Billing period tabs — only for paid plans */}
+                    {plan.baseMonthly && (
+                      <div className={`flex gap-px mb-4 border ${plan.highlight ? 'border-white/20' : 'border-[#E5E5E5]'}`}>
+                        {BILLING_PERIODS.map((p) => {
+                          const active = selectedPeriodId === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              onClick={() => setCardPeriods((prev) => ({ ...prev, [plan.name]: p.id }))}
+                              className={`flex-1 py-1.5 text-[8px] font-bold uppercase tracking-wider transition-colors ${
+                                plan.highlight
+                                  ? active ? 'bg-white text-accent' : 'text-white/50 hover:text-white'
+                                  : active ? 'bg-[#0A0A0A] text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Price */}
+                    <div className="flex items-baseline gap-1 mb-1">
+                      <span className={`text-3xl sm:text-4xl font-bold tracking-tighter ${plan.highlight ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                        {pricing ? formatNaira(pricing.perMonth) : plan.name === 'Starter' ? 'Free' : 'Custom'}
+                      </span>
+                      <span className={`text-sm ${plan.highlight ? 'text-white/50' : 'text-[#737373]'}`}>
+                        {pricing ? pricing.period.billedSuffix : plan.name === 'Starter' ? 'forever' : 'contact us'}
+                      </span>
+                    </div>
+                    {pricing && !isMonthly && (
+                      <p className={`text-[11px] mb-1 ${plan.highlight ? 'text-white/50' : 'text-[#737373]'}`}>
+                        {formatNaira(pricing.total)} {totalBilledLabel(selectedPeriodId)}
+                      </p>
+                    )}
+
+                    <div className={`w-8 h-px my-5 sm:my-6 ${plan.highlight ? 'bg-white/20' : 'bg-[#E5E5E5]'}`} />
+                    <ul className="space-y-3 flex-1 mb-7 sm:mb-8">
+                      {plan.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <span className={`text-xs mt-0.5 ${plan.highlight ? 'text-white/60' : 'text-[#737373]'}`}>—</span>
+                          <span className={`text-sm ${plan.highlight ? 'text-white/80' : 'text-[#737373]'}`}>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={upgradeHref} className={`w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${plan.highlight ? 'border-white text-white hover:bg-white hover:text-black' : 'border-[#E5E5E5] text-[#0A0A0A] hover:border-black'}`}>
                       {plan.cta}
                     </Link>
-                  ) : (
-                    <span className={`w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border cursor-default ${plan.highlight ? 'border-white/20 text-white/40' : 'border-[#E5E5E5] text-[#C0C0C0]'}`}>
-                      {plan.cta}
-                    </span>
-                  )}
-                </div>
-              </StaggerItem>
-            ))}
+                  </div>
+                </StaggerItem>
+              );
+            })}
           </StaggerGrid>
         </div>
       </section>

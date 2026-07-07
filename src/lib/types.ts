@@ -210,6 +210,7 @@ export interface SubscriptionRequest {
   currentPlan: string;
   requestedPlan: string;
   amount: string;
+  billingPeriod?: string;
   paymentMethod: 'bank_transfer' | 'paystack';
   proofUrl?: string;
   paymentReference?: string;

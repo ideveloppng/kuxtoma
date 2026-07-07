@@ -10,6 +10,7 @@ import {
   creditInfluencerCommissionForPlan,
 } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
+import { periodDisplayName } from '../../../lib/billingPeriods';
 import { DEFAULT_PLANS } from '../../../lib/planDefaults';
 import { sendEmail } from '../../../lib/sendEmail';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
@@ -217,6 +218,9 @@ export default function AdminSubscriptionsPage() {
                         <span className="capitalize">{req.currentPlan}</span>
                         {' → '}
                         <span className="font-bold text-[#0A0A0A] capitalize">{req.requestedPlan}</span>
+                        {req.billingPeriod && req.billingPeriod !== 'monthly' && (
+                          <span className="text-[#7C3AED] font-bold"> · {periodDisplayName(req.billingPeriod as Parameters<typeof periodDisplayName>[0])}</span>
+                        )}
                         {' · '}{req.amount}
                         {' · '}{formatDate(req.createdAt)}
                       </p>
