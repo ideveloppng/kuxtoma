@@ -69,7 +69,7 @@ export default function ContactClient() {
       {/* Nav */}
       <SiteHeader lightBg />
 
-      <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 py-16">
+      <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 pt-28 pb-16">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}

@@ -722,7 +722,7 @@ export default function StorefrontPage() {
               )}
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
-              <p className="text-[10px] text-white/25 uppercase tracking-widest">Powered by Kuxtoma</p>
+              <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer" className="text-[10px] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">Powered by Kuxtoma</a>
             </div>
           </div>
         </footer>

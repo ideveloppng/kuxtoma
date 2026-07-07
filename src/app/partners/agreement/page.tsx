@@ -152,9 +152,9 @@ const SECTIONS = [
 export default function PartnerAgreementPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
-      <SiteHeader />
+      <SiteHeader lightBg />
 
-      <div className="max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-0 py-16">
+      <div className="max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-0 pt-28 pb-16">
 
         {/* Header */}
         <div className="mb-12">
@@ -163,7 +163,7 @@ export default function PartnerAgreementPage() {
           <div className="flex items-center gap-4 flex-wrap">
             <p className="text-sm text-[#737373]">Effective date: 16 June 2026</p>
             <span className="text-[#E5E5E5]">·</span>
-            <p className="text-sm text-[#737373]">Last updated: 16 June 2026</p>
+            <p className="text-sm text-[#737373]">Last updated: 1 July 2026</p>
           </div>
         </div>
 

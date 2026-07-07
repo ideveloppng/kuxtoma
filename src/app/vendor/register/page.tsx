@@ -482,116 +482,15 @@ function VendorRegisterPageInner() {
 
       {/* ── Left panel ──────────────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-1/2 flex-shrink-0 sticky top-0 h-screen flex-col overflow-hidden">
-        {/* Commerce illustration */}
-        <svg
-          viewBox="0 0 540 760"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="absolute inset-0 w-full h-full"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <rect width="540" height="760" fill="#0A0A0A"/>
-
-          {/* Subtle grid lines */}
-          <line x1="0" y1="120" x2="540" y2="120" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
-          <line x1="0" y1="620" x2="540" y2="620" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
-          <line x1="90" y1="0" x2="90" y2="760" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
-          <line x1="450" y1="0" x2="450" y2="760" stroke="white" strokeOpacity="0.03" strokeWidth="1"/>
-
-          {/* ── Store window frame ── */}
-          <rect x="75" y="150" width="390" height="430" stroke="white" strokeOpacity="0.08" strokeWidth="1" fill="white" fillOpacity="0.015"/>
-
-          {/* Store header bar */}
-          <rect x="75" y="150" width="390" height="52" fill="white" fillOpacity="0.06"/>
-          {/* Traffic-light dots */}
-          <circle cx="102" cy="176" r="5" fill="white" fillOpacity="0.18"/>
-          <circle cx="120" cy="176" r="5" fill="white" fillOpacity="0.09"/>
-          <circle cx="138" cy="176" r="5" fill="white" fillOpacity="0.06"/>
-          {/* Store name bar */}
-          <rect x="210" y="167" width="110" height="18" rx="1" fill="white" fillOpacity="0.09"/>
-
-          {/* ── Product card grid (3×2) ── */}
-          {/* Row 1 */}
-          <rect x="95"  y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="95"  y="222" width="108" height="76"  fill="white" fillOpacity="0.05"/>
-          <rect x="105" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="105" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          <rect x="216" y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="216" y="222" width="108" height="76"  fill="white" fillOpacity="0.08"/>
-          <rect x="226" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="226" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          <rect x="337" y="222" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="337" y="222" width="108" height="76"  fill="white" fillOpacity="0.04"/>
-          <rect x="347" y="308" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="347" y="322" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          {/* Row 2 */}
-          <rect x="95"  y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="95"  y="366" width="108" height="76"  fill="white" fillOpacity="0.04"/>
-          <rect x="105" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="105" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          <rect x="216" y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="216" y="366" width="108" height="76"  fill="white" fillOpacity="0.07"/>
-          <rect x="226" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="226" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          <rect x="337" y="366" width="108" height="128" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="337" y="366" width="108" height="76"  fill="white" fillOpacity="0.04"/>
-          <rect x="347" y="452" width="64" height="7" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="347" y="466" width="44" height="6" rx="1" fill="white" fillOpacity="0.07"/>
-
-          {/* ── Analytics bar row ── */}
-          <rect x="95" y="510" width="350" height="56" stroke="white" strokeOpacity="0.06" strokeWidth="1" fill="white" fillOpacity="0.025"/>
-          {/* Bar chart */}
-          <rect x="112" y="526" width="18" height="28" rx="1" fill="white" fillOpacity="0.1"/>
-          <rect x="138" y="534" width="18" height="20" rx="1" fill="white" fillOpacity="0.07"/>
-          <rect x="164" y="520" width="18" height="34" rx="1" fill="white" fillOpacity="0.14"/>
-          <rect x="190" y="529" width="18" height="25" rx="1" fill="white" fillOpacity="0.08"/>
-          <rect x="216" y="516" width="18" height="38" rx="1" fill="white" fillOpacity="0.12"/>
-          {/* Label lines right */}
-          <rect x="258" y="524" width="70" height="6" rx="1" fill="white" fillOpacity="0.09"/>
-          <rect x="258" y="538" width="50" height="6" rx="1" fill="white" fillOpacity="0.06"/>
-          <rect x="350" y="524" width="40" height="10" rx="1" fill="white" fillOpacity="0.14"/>
-
-          {/* ── Floating order card — top right ── */}
-          <rect x="346" y="72" width="172" height="58" rx="2" fill="white" fillOpacity="0.05" stroke="white" strokeOpacity="0.1" strokeWidth="1"/>
-          <rect x="360" y="85" width="10" height="10" rx="1" fill="white" fillOpacity="0.2"/>
-          <rect x="378" y="86" width="90" height="7" rx="1" fill="white" fillOpacity="0.12"/>
-          <rect x="378" y="100" width="60" height="5" rx="1" fill="white" fillOpacity="0.06"/>
-          <rect x="480" y="84" width="24" height="12" rx="1" fill="white" fillOpacity="0.12"/>
-
-          {/* ── Floating shopping cart card — left ── */}
-          <rect x="12" y="252" width="52" height="52" rx="2" fill="white" fillOpacity="0.04" stroke="white" strokeOpacity="0.1" strokeWidth="1"/>
-          <path d="M22 266 L27 278 L52 278" stroke="white" strokeOpacity="0.2" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-          <rect x="29" y="281" width="6" height="6" rx="3" fill="white" fillOpacity="0.14"/>
-          <rect x="45" y="281" width="6" height="6" rx="3" fill="white" fillOpacity="0.14"/>
-          <circle cx="53" cy="261" r="7" fill="white" fillOpacity="0.12"/>
-          <rect x="50" y="258" width="6" height="6" rx="1" fill="white" fillOpacity="0.1"/>
-
-          {/* ── Floating payment tag — left ── */}
-          <rect x="12" y="420" width="54" height="68" rx="2" fill="white" fillOpacity="0.04" stroke="white" strokeOpacity="0.08" strokeWidth="1"/>
-          <rect x="20" y="432" width="38" height="28" rx="1" fill="white" fillOpacity="0.04"/>
-          <rect x="20" y="468" width="28" height="5" rx="1" fill="white" fillOpacity="0.1"/>
-          <rect x="20" y="479" width="20" height="4" rx="1" fill="white" fillOpacity="0.06"/>
-
-          {/* ── Gradient fade top & bottom ── */}
-          <defs>
-            <linearGradient id="vr-fade-top" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0"   stopColor="#0A0A0A" stopOpacity="0.55"/>
-              <stop offset="0.28" stopColor="#0A0A0A" stopOpacity="0"/>
-            </linearGradient>
-            <linearGradient id="vr-fade-bottom" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.68" stopColor="#0A0A0A" stopOpacity="0"/>
-              <stop offset="1"   stopColor="#0A0A0A" stopOpacity="0.65"/>
-            </linearGradient>
-          </defs>
-          <rect width="540" height="760" fill="url(#vr-fade-top)"/>
-          <rect width="540" height="760" fill="url(#vr-fade-bottom)"/>
-        </svg>
+        <Image
+          src="/vendor-hero.jpg"
+          alt=""
+          fill
+          className="object-cover grayscale object-top"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/65" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
         <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
           <Link href="/" className="w-fit"><Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>

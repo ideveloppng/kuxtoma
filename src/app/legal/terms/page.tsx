@@ -105,16 +105,16 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
-      <SiteHeader />
+      <SiteHeader lightBg />
 
-      <div className="max-w-3xl mx-auto w-full px-8 lg:px-0 py-16">
+      <div className="max-w-3xl mx-auto w-full px-8 lg:px-0 pt-28 pb-16">
         <div className="mb-12">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Legal</p>
           <h1 className="text-4xl font-bold tracking-tighter text-[#0A0A0A] mb-4">Terms of Service</h1>
           <div className="flex items-center gap-4">
             <p className="text-sm text-[#737373]">Effective date: 1 June 2025</p>
             <span className="text-[#E5E5E5]">·</span>
-            <p className="text-sm text-[#737373]">Last updated: 7 July 2026</p>
+            <p className="text-sm text-[#737373]">Last updated: 1 July 2026</p>
           </div>
         </div>
 

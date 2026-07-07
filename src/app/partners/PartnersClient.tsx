@@ -171,61 +171,41 @@ export default function PartnersClient() {
 
   return (
     <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
-      <SiteHeader variant="partner" />
+      <SiteHeader variant="partner" lightBg />
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="relative bg-[#080808] overflow-hidden min-h-[80vh] flex items-center">
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: 'linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)',
-            backgroundSize: '60px 60px',
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
-
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
-          <div style={{ animation: 'heroIn 0.8s cubic-bezier(0.22,1,0.36,1) both' }} className="max-w-2xl">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-5">
-              Kuxtoma Partner Programme
-            </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-tighter text-white leading-none mb-6">
+      {/* ── Page intro ────────────────────────────────────────────────── */}
+      <section className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 pt-28 pb-10">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0">
+          {/* Left: label + title */}
+          <div className="lg:pr-16 lg:border-r border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#737373] mb-3">Kuxtoma Partner Programme</p>
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tighter text-[#0A0A0A] leading-[1.0]">
               Refer vendors.<br />
-              <span className="text-white/35">Earn commissions.</span><br />
-              No cap.
+              <span className="text-[#AAAAAA]">Earn commissions.<br />No cap.</span>
             </h1>
-            <p className="text-sm text-white/50 max-w-lg mb-8 leading-relaxed">
-              Join hundreds of creators, consultants, and networkers who earn recurring commissions by introducing vendors to Kuxtoma. Sign up in under a minute — free forever.
+          </div>
+
+          {/* Right: description + CTAs + stats */}
+          <div className="lg:pl-16 flex flex-col justify-between">
+            <p className="text-base sm:text-lg text-[#737373] mb-7 leading-relaxed">
+              Join hundreds of creators, consultants, and networkers who earn recurring commissions by introducing vendors to Kuxtoma. Free forever.
             </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <Link
-                href="/influencer/register"
-                className="w-full sm:w-auto text-center bg-white text-black px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
-              >
+            <div className="flex flex-wrap items-center gap-3 mb-8">
+              <Link href="/influencer/register" className="text-center bg-black text-white px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
                 Become a Partner — Free
               </Link>
-              <Link
-                href="/influencer"
-                className="w-full sm:w-auto text-center border border-white/20 text-white px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/50 transition-colors"
-              >
+              <Link href="/influencer" className="text-center border border-[#E5E5E5] text-[#0A0A0A] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors">
                 Partner Login →
               </Link>
             </div>
-          </div>
-
-          {/* Stats */}
-          <div className="mt-12 sm:mt-16 border-t border-white/10 pt-8 flex flex-wrap gap-8 sm:gap-14">
-            {[
-              ['30%', 'Commission rate'],
-              ['₦0', 'To join'],
-              ['14 days', 'Payout hold period'],
-              ['4 tiers', 'Reward levels'],
-            ].map(([val, label]) => (
-              <div key={label}>
-                <p className="text-2xl font-bold tracking-tighter text-white">{val}</p>
-                <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mt-0.5">{label}</p>
-              </div>
-            ))}
+            <div className="flex flex-wrap gap-10 pt-6 border-t border-[#E5E5E5]">
+              {[['30%', 'Commission rate'], ['₦0', 'To join'], ['14 days', 'Hold period'], ['4 tiers', 'Reward levels']].map(([val, label]) => (
+                <div key={label}>
+                  <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{val}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mt-1">{label}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

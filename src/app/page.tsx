@@ -9,10 +9,18 @@ import Image from 'next/image';
 import SiteHeader from '../components/SiteHeader';
 import { FadeUp, StaggerGrid, StaggerItem } from '../components/landing/ScrollReveal';
 import Marquee from '../components/landing/Marquee';
-import DashboardMockup from '../components/landing/DashboardMockup';
 import Testimonials from '../components/landing/Testimonials';
 import WhatsAppWidget from '../components/WhatsAppWidget';
 import ScrollToTop from '../components/ScrollToTop';
+
+// ─── Hero slideshow images ────────────────────────────────────────────────────
+
+const HERO_IMAGES = [
+  '/hero-background.jpg',
+  '/hero-background2.jpg',
+  '/hero-background3.jpg',
+  '/hero-background5.jpg',
+];
 
 // ─── Static data ──────────────────────────────────────────────────────────────
 
@@ -66,9 +74,17 @@ const ICONS: Record<string, React.ReactNode> = {
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [platformConfig, setPlatformConfig] = useState<PlatformPaymentConfig | null>(null);
+  const [heroSlide, setHeroSlide] = useState(0);
 
   useEffect(() => {
     getPlatformPaymentConfig().then(setPlatformConfig).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setHeroSlide((i) => (i + 1) % HERO_IMAGES.length);
+    }, 5000);
+    return () => clearInterval(t);
   }, []);
 
   return (
@@ -104,32 +120,37 @@ export default function LandingPage() {
       <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative bg-[#080808] overflow-hidden min-h-[92vh] flex items-center">
-        {/* Background image */}
-        <Image src="/hero-background.jpg" alt="" fill sizes="100vw" className="object-cover opacity-25 grayscale" priority onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/45 to-black/65" />
+      <section className="relative bg-[#080808] overflow-hidden min-h-screen flex items-center justify-center">
+        {/* Background slideshow */}
+        {HERO_IMAGES.map((src, i) => (
+          <Image
+            key={src}
+            src={src}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center grayscale transition-opacity duration-[1500ms] ease-in-out"
+            style={{ opacity: i === heroSlide ? 0.55 : 0 }}
+            priority={i === 0}
+            unoptimized
+          />
+        ))}
+        {/* Layered overlays — base dark + centre vignette + bottom fade */}
+        <div className="absolute inset-0 bg-black/85" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_50%_50%,transparent_30%,rgba(0,0,0,0.75)_100%)]" />
+        <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#080808] to-transparent" />
 
-        {/* Grid texture */}
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: 'linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)',
-            backgroundSize: '60px 60px',
-          }}
-        />
-
-        {/* Kuxtoma icon watermarks — desktop only (invisible on mobile at 3% opacity and waste bandwidth) */}
+        {/* Kuxtoma icon watermarks — desktop only */}
         {(
           [
-            { top: '6%',   left: '4%',  size: 72,  opacity: 0.035 },
-            { top: '12%',  right: '3%', size: 100, opacity: 0.04  },
-            { top: '52%',  left: '1%',  size: 56,  opacity: 0.03  },
-            { top: '68%',  right: '6%', size: 84,  opacity: 0.045 },
-            { bottom: '8%',  left: '22%', size: 64, opacity: 0.03 },
-            { top: '38%',  right: '22%', size: 48, opacity: 0.03  },
-            { bottom: '15%', right: '38%', size: 90, opacity: 0.035 },
-            { top: '80%',  left: '52%', size: 60,  opacity: 0.025 },
+            { top: '6%',    left: '4%',   size: 72,  opacity: 0.04 },
+            { top: '10%',   right: '3%',  size: 100, opacity: 0.05 },
+            { top: '55%',   left: '2%',   size: 56,  opacity: 0.03 },
+            { top: '65%',   right: '5%',  size: 84,  opacity: 0.04 },
+            { bottom: '8%', left: '20%',  size: 64,  opacity: 0.03 },
+            { top: '40%',   right: '20%', size: 48,  opacity: 0.03 },
+            { bottom: '14%',right: '36%', size: 90,  opacity: 0.04 },
+            { top: '78%',   left: '50%',  size: 60,  opacity: 0.03 },
           ] as Array<{ top?: string; bottom?: string; left?: string; right?: string; size: number; opacity: number }>
         ).map((w, i) => (
           <div
@@ -141,47 +162,49 @@ export default function LandingPage() {
           </div>
         ))}
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 pt-28 pb-16 sm:pt-32 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-          {/* Left */}
-          <div style={{ animation: 'heroIn 0.4s cubic-bezier(0.22,1,0.36,1) both' }}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50 mb-5 sm:mb-6">
-              Multi-Vendor Commerce Platform
-            </p>
-            <h1 className="font-bold tracking-tighter text-white leading-none mb-6 sm:mb-8">
-              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px]">Launch your</span>
-              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px] text-white/35">store.</span>
-              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px]">Sell anything.</span>
-              <span className="block whitespace-nowrap text-5xl sm:text-6xl lg:text-[72px] xl:text-[88px] text-white/35">Get paid.</span>
-            </h1>
-            <p className="text-sm text-white/50 max-w-md mb-8 sm:mb-10 leading-relaxed">
-              Kuxtoma gives every vendor a fully branded digital storefront — product management,
-              order processing, bank transfer verification, and online payment support, all in one place.
-            </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-              <Link href="/vendor/register" className="w-full sm:w-auto text-center bg-white text-black px-6 sm:px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors">
-                Open a Store — Free
-              </Link>
-              <a href="#how-it-works" className="w-full sm:w-auto text-center border border-white/20 text-white px-6 sm:px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/50 transition-colors">
-                See How It Works
-              </a>
-            </div>
-            <div className="flex items-center gap-6 sm:gap-8 mt-10 sm:mt-12 border-t border-white/10 pt-6 sm:pt-8 flex-wrap">
-              {[['0%', 'Commission'], ['< 24h', 'Approval time'], ['2 min', 'To set up']].map(([val, label]) => (
-                <div key={label}>
-                  <p className="text-xl sm:text-2xl font-bold tracking-tighter text-white">{val}</p>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mt-0.5">{label}</p>
-                </div>
-              ))}
-            </div>
+        {/* Centred content */}
+        <div
+          className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 py-32 flex flex-col items-center text-center"
+          style={{ animation: 'heroIn 0.4s cubic-bezier(0.22,1,0.36,1) both' }}
+        >
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40 mb-7">
+            Free for Nigerian business owners
+          </p>
+
+          <h1 className="font-bold tracking-tighter text-white leading-[1.1] mb-8">
+            {/* Desktop */}
+            <span className="hidden sm:block text-[clamp(44px,7vw,96px)]">Your business is bigger</span>
+            <span className="hidden sm:block text-[clamp(44px,7vw,96px)] text-white/25">than your DMs.</span>
+            {/* Mobile */}
+            <span className="block sm:hidden text-[clamp(44px,7vw,96px)]">Your business is</span>
+            <span className="block sm:hidden text-[clamp(44px,7vw,96px)] text-white/25">bigger than</span>
+            <span className="block sm:hidden text-[clamp(44px,7vw,96px)] text-white/25">your DMs.</span>
+          </h1>
+
+          <p className="text-[15px] text-white/45 max-w-lg mb-10 leading-relaxed">
+            Build a free online store in 2 minutes — products, payments, orders, and WhatsApp support, all in one place. No developer. No wahala.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
+            <Link href="/vendor/register" className="w-full sm:w-auto text-center bg-[#7C3AED] text-white px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-[#6D28D9] transition-colors">
+              Open a Store — Free
+            </Link>
+            <a href="#how-it-works" className="w-full sm:w-auto text-center border border-white/20 text-white px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/50 transition-colors">
+              See How It Works
+            </a>
           </div>
 
-          {/* Right: dashboard mockup */}
-          <div style={{ animation: 'heroIn 0.4s 0.1s cubic-bezier(0.22,1,0.36,1) both' }}>
-            <DashboardMockup />
+          <div className="flex items-center justify-center gap-10 sm:gap-16 mt-14 pt-8 border-t border-white/10 w-full flex-wrap">
+            {[['0%', 'Commission'], ['< 24h', 'Approval time'], ['2 min', 'To set up']].map(([val, label]) => (
+              <div key={label} className="text-center">
+                <p className="text-2xl sm:text-3xl font-bold tracking-tighter text-white">{val}</p>
+                <p className="text-[9px] font-bold uppercase tracking-widest text-white/35 mt-1">{label}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
           <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }} className="w-px h-8 bg-white/20 mx-auto" />
         </div>
       </section>
@@ -281,7 +304,7 @@ export default function LandingPage() {
             {[
               { name: 'Starter',    price: 'Free',     period: 'forever',    highlight: false, badge: null,           features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'Slug URL (kuxtoma.com/slug)'], cta: 'Get Started',   href: '/vendor/register' },
               { name: 'Growth',     price: '₦8,999',   period: '/ month',    highlight: true,  badge: 'Most Popular', features: ['Everything in Starter', 'Unlimited products', 'Online payments (Paystack / Stripe)', 'Priority approval', 'Analytics dashboard', 'Subdomain URL (store.kuxtoma.com)'], cta: 'Get Started',   href: '/vendor/register' },
-              { name: 'Premium',    price: '₦15,999',  period: '/ month',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain (yourstore.com)', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Coming Soon',   href: null },
+              { name: 'Premium',    price: '₦15,999',  period: '/ month',    highlight: false, badge: 'All Features', features: ['Everything in Growth', 'Custom domain', 'SEO tools', 'Advanced analytics', 'Priority support', 'White-glove onboarding'], cta: 'Get Started',   href: '/vendor/register' },
               { name: 'Enterprise', price: 'Custom',   period: 'contact us', highlight: false, badge: null,           features: ['Multiple storefronts', 'Dedicated account manager', 'Custom integrations', 'SLA & uptime guarantee', 'White-label option'], cta: 'Contact Us',    href: '/contact' },
             ].map((plan, i) => (
               <StaggerItem key={plan.name} index={i}>

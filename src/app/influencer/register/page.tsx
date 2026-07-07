@@ -311,10 +311,10 @@ export default function InfluencerRegisterPage() {
       {/* ── Left panel ──────────────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-1/2 flex-shrink-0 sticky top-0 h-screen flex-col overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1200&q=80"
+          src="/vendor-hero.jpg"
           alt=""
           fill
-          className="object-cover grayscale"
+          className="object-cover grayscale object-top"
           priority
         />
         <div className="absolute inset-0 bg-black/80" />
