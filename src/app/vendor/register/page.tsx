@@ -169,7 +169,7 @@ function LogoUpload({
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 function VendorRegisterPageInner() {
-  const { signUp, signIn, sendPasswordReset } = useAuth();
+  const { signUp, signIn, sendPasswordReset, refreshProfile } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const refCode = searchParams.get('ref');
@@ -394,6 +394,7 @@ function VendorRegisterPageInner() {
         return;
       }
       toast.success('Email verified!');
+      await refreshProfile();
       router.push('/vendor');
     } catch {
       toast.error('Verification failed. Please try again.');

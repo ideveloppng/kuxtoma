@@ -80,6 +80,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...(storeId ? { storeId } : {}),
     };
     await setUser(cred.user.uid, profileData as UserProfile);
+    // Proactively set profile so the layout guard doesn't see null before
+    // onAuthStateChanged re-fires (which can happen BEFORE setUser completes).
+    setProfile(profileData as UserProfile);
     return cred.user.uid;
   }
 
