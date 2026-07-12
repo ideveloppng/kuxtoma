@@ -250,7 +250,10 @@ export default function AdminVendorsPage() {
   const [selected, setSelected]         = useState<Store | null>(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAllStores((s) => { setStores(s); setLoading(false); });
+    const unsubscribe = subscribeToAllStores(
+      (s) => { setStores(s); setLoading(false); },
+      () => { setLoading(false); toast.error('Failed to load vendors. Check your connection or Firestore rules.'); }
+    );
     return unsubscribe;
   }, []);
 

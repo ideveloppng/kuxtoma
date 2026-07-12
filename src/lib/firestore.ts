@@ -122,11 +122,15 @@ export async function getAllStores(): Promise<Store[]> {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store));
 }
 
-export function subscribeToAllStores(callback: (stores: Store[]) => void): () => void {
+export function subscribeToAllStores(
+  callback: (stores: Store[]) => void,
+  onError?: (err: Error) => void
+): () => void {
   const q = query(collection(db, 'stores'), orderBy('createdAt', 'desc'));
-  return onSnapshot(q, (snap) => {
-    callback(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store)));
-  });
+  return onSnapshot(q,
+    (snap) => { callback(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Store))); },
+    (err) => { console.error('[subscribeToAllStores]', err); onError?.(err); }
+  );
 }
 
 // Returns true if the slug is free (or belongs to excludeStoreId — used when a vendor edits their own slug)
