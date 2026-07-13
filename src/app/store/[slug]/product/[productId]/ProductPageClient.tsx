@@ -160,6 +160,29 @@ export default function ProductPage() {
     });
   }, [user, store, product]);
 
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      toast.error('Could not copy link');
+    }
+  }
+
+  async function shareProduct() {
+    const url = window.location.href;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: product?.name ?? '', url });
+      } catch { /* user cancelled */ }
+    } else {
+      await copyLink();
+    }
+  }
+
   async function submitReview() {
     if (!user || !store || !product || reviewRating === 0) return;
     setSubmittingReview(true);
@@ -204,7 +227,7 @@ export default function ProductPage() {
   const effectiveStock = selectedVariant
     ? selectedVariant.stock
     : hasVariants ? 0 : (product?.stock ?? 0);
-  const effectivePrice = selectedVariant?.price ?? product?.price ?? 0;
+  const effectivePrice = selectedVariant?.price ?? product?.salePrice ?? product?.price ?? 0;
 
   function handleAdd() {
     if (!product) return;
@@ -348,9 +371,20 @@ export default function ProductPage() {
             </h1>
 
             {/* Price */}
-            <p className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-2">
-              {formatCurrency(effectivePrice)}
-            </p>
+            {!selectedVariant?.price && product?.salePrice ? (
+              <div className="flex items-baseline gap-3 mb-2">
+                <p className="text-3xl font-bold tracking-tighter text-red-600">
+                  {formatCurrency(product.salePrice)}
+                </p>
+                <p className="text-xl font-bold tracking-tighter text-[#AAAAAA] line-through">
+                  {formatCurrency(product.price)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-2">
+                {formatCurrency(effectivePrice)}
+              </p>
+            )}
 
             {/* Rating summary */}
             <div className="mb-5">
@@ -548,6 +582,34 @@ export default function ProductPage() {
                 </span>
               </a>
             )}
+
+            {/* Share */}
+            <div className="border-t border-[#F0F0F0] pt-5 pb-1 flex items-center gap-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mr-1">Share</p>
+              <button
+                onClick={copyLink}
+                className="flex items-center gap-1.5 px-3 py-2 border border-[#E5E5E5] hover:border-black transition-colors text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]"
+              >
+                {linkCopied ? (
+                  <>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    Copy Link
+                  </>
+                )}
+              </button>
+              <button
+                onClick={shareProduct}
+                className="flex items-center gap-1.5 px-3 py-2 border border-[#E5E5E5] hover:border-black transition-colors text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]"
+              >
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share
+              </button>
+            </div>
 
             {/* Meta */}
             <div className="border-t border-[#F0F0F0] pt-5 space-y-2">

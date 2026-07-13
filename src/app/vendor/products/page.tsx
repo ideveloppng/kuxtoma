@@ -224,7 +224,7 @@ export default function VendorProductsPage() {
         });
         stockValue = variantsSaved.reduce((s, v) => s + v.stock, 0);
       } else {
-        stockValue = parseInt(form.stock, 10);
+        stockValue = form.stock.trim() ? parseInt(form.stock, 10) : 0;
       }
 
       const parsedSalePrice = form.salePrice.trim() ? parseFloat(form.salePrice) : undefined;
@@ -418,7 +418,7 @@ export default function VendorProductsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
               {!hasVariants && (
-                <Input label="Stock Quantity" type="number" min="0" required placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+                <Input label="Stock Quantity — optional" type="number" min="0" placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
               )}
             </div>
             <div className="flex flex-col gap-1.5">

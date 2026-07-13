@@ -649,12 +649,13 @@ export default function StorefrontPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  {store.logoUrl && (
-                    <div className="relative w-8 h-8 overflow-hidden border border-white/20">
+                  {store.logoUrl ? (
+                    <div className="relative w-10 h-10 overflow-hidden border border-white/20">
                       <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
                     </div>
+                  ) : (
+                    <p className="text-[13px] font-bold tracking-tighter text-white">{store.name.toUpperCase()}</p>
                   )}
-                  <p className="text-[13px] font-bold tracking-tighter text-white">{store.name.toUpperCase()}</p>
                 </div>
                 {store.description && (
                   <p className="text-[11px] text-white/40 leading-relaxed mb-5">{store.description}</p>

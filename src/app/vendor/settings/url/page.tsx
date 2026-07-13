@@ -503,11 +503,13 @@ export default function SettingsUrlPage() {
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">Custom Domain</p>
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7C3AED] text-white">Premium</span>
           </div>
-          <div className="px-6 py-5 space-y-3">
+          <div className="px-6 py-5">
             <p className="text-[11px] text-[#737373] leading-relaxed">
               Serve your store on your own domain like <span className="font-mono font-bold text-[#AAAAAA]">mystore.com</span>. Upgrade to Premium to unlock this.
             </p>
-            <a href="/vendor/plan" className="inline-block text-[11px] font-bold text-white bg-[#7C3AED] px-4 py-2 hover:opacity-90 transition-opacity">
+          </div>
+          <div className="px-6 py-4 border-t border-[#E5E5E5]">
+            <a href="/vendor/plan" className="inline-block text-[11px] font-bold text-white bg-[#7C3AED] px-4 py-2.5 hover:opacity-90 transition-opacity">
               Upgrade to Premium
             </a>
           </div>

@@ -182,12 +182,11 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           <header className="bg-white border-b border-[#E5E5E5] sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3">
               <Link href={`/${slug}`} className="flex items-center gap-2.5 min-w-0">
-                {store?.logoUrl && (
-                  <div className="relative w-7 h-7 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
+                {store?.logoUrl ? (
+                  <div className="relative w-8 h-8 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
                     <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
                   </div>
-                )}
-                {store ? (
+                ) : store ? (
                   <span className="text-[13px] font-bold tracking-tighter text-[#0A0A0A] truncate max-w-[120px] sm:max-w-xs">
                     {store.name.toUpperCase()}
                   </span>

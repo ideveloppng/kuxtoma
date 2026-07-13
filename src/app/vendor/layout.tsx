@@ -314,16 +314,17 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
               {currentLabel}
             </h1>
           </div>
-          {/* Mobile: store name / logo */}
-          <div className="lg:hidden flex items-center gap-2">
+          {/* Mobile: store logo or name */}
+          <div className="lg:hidden flex items-center">
             {store?.logoUrl ? (
               <div className="w-7 h-7 relative overflow-hidden border border-[#E5E5E5]">
                 <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
               </div>
-            ) : null}
-            <span className="text-[11px] font-bold tracking-tight text-[#0A0A0A] truncate max-w-[120px]">
-              {store?.name ?? profile.displayName}
-            </span>
+            ) : (
+              <span className="text-[11px] font-bold tracking-tight text-[#0A0A0A] truncate max-w-[120px]">
+                {store?.name ?? profile.displayName}
+              </span>
+            )}
           </div>
         </header>
 

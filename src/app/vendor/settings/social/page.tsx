@@ -56,11 +56,11 @@ export default function SettingsSocialPage() {
             { key: 'twitter',   label: 'Twitter / X', placeholder: 'https://twitter.com/yourstore' },
             { key: 'youtube',   label: 'YouTube',   placeholder: 'https://youtube.com/@yourstore' },
           ] as { key: keyof typeof socialLinks; label: string; placeholder: string }[]).map(({ key, label, placeholder }) => (
-            <div key={key} className="flex items-center gap-3">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373] w-24 flex-shrink-0">{label}</label>
+            <div key={key} className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373] sm:w-24 flex-shrink-0">{label}</label>
               <input type="url" placeholder={placeholder} value={socialLinks[key]}
                 onChange={(e) => setSocialLinks((p) => ({ ...p, [key]: e.target.value }))}
-                className="flex-1 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black" />
+                className="flex-1 min-w-0 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black" />
             </div>
           ))}
         </div>
