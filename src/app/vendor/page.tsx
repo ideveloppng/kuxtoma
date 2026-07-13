@@ -11,28 +11,14 @@ import Button from '../../components/Button';
 
 const PLAN_ORDER = ['starter', 'growth', 'premium', 'enterprise'];
 
-function PromoBanner({ promo, nextPlan, storeId }: { promo: PlanPromo; nextPlan: string; storeId: string }) {
-  const [dismissed, setDismissed] = useState(false);
-  const [copied, setCopied]       = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setDismissed(!!localStorage.getItem(`promo_dismissed_${storeId}_${promo.code}`));
-    }
-  }, [storeId, promo.code]);
-
-  function dismiss() {
-    localStorage.setItem(`promo_dismissed_${storeId}_${promo.code}`, '1');
-    setDismissed(true);
-  }
+function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; storeId: string }) {
+  const [copied, setCopied] = useState(false);
 
   async function copyCode() {
     await navigator.clipboard.writeText(promo.code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
-
-  if (dismissed) return null;
 
   const discount = promo.type === 'percentage'
     ? `${promo.value}% off`
@@ -75,15 +61,6 @@ function PromoBanner({ promo, nextPlan, storeId }: { promo: PlanPromo; nextPlan:
         >
           Upgrade Now →
         </Link>
-        <button
-          onClick={dismiss}
-          className="text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors p-1"
-          aria-label="Dismiss"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
       </div>
     </div>
   );
