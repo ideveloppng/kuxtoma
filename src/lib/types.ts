@@ -186,6 +186,29 @@ export interface PlatformPaymentConfig {
   contactAddress?: string;
 }
 
+export interface EmailTemplate {
+  id: string;
+  name: string;
+  segment: string;     // matches SegmentKey
+  subject: string;
+  body: string;        // plain text with {{merge_tags}}
+  sortOrder: number;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface BroadcastLog {
+  id: string;
+  templateId: string;
+  templateName: string;
+  subject: string;
+  segment: string;
+  recipientCount: number;
+  adminUid: string;
+  adminEmail: string;
+  sentAt: Timestamp;
+}
+
 export interface PlanPromo {
   id: string;
   code: string;

@@ -19,9 +19,10 @@ import {
   runTransaction,
   increment,
   onSnapshot,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1131,4 +1132,50 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
 
 export async function markContactMessageRead(id: string): Promise<void> {
   await updateDoc(doc(db, 'contactMessages', id), { status: 'read' });
+}
+
+// ─── Email Templates ──────────────────────────────────────────────────────────
+
+export async function getEmailTemplates(): Promise<EmailTemplate[]> {
+  const snap = await getDocs(query(collection(db, 'emailTemplates'), orderBy('sortOrder', 'asc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as EmailTemplate));
+}
+
+export async function updateEmailTemplate(
+  id: string,
+  data: Pick<EmailTemplate, 'subject' | 'body'>
+): Promise<void> {
+  await updateDoc(doc(db, 'emailTemplates', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function seedEmailTemplates(
+  templates: Omit<EmailTemplate, 'id' | 'createdAt' | 'updatedAt'>[]
+): Promise<void> {
+  const batch = writeBatch(db);
+  templates.forEach((t) => {
+    const ref = doc(collection(db, 'emailTemplates'));
+    batch.set(ref, { ...t, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  });
+  await batch.commit();
+}
+
+// ─── Broadcast Logs ───────────────────────────────────────────────────────────
+
+export async function getBroadcastLogs(): Promise<BroadcastLog[]> {
+  const snap = await getDocs(
+    query(collection(db, 'broadcastLogs'), orderBy('sentAt', 'desc'), limit(100))
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as BroadcastLog));
+}
+
+// ─── Store enrichment helpers (for segment filtering) ─────────────────────────
+
+export async function storeHasProducts(storeId: string): Promise<boolean> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'products'), limit(1)));
+  return !snap.empty;
+}
+
+export async function storeHasCategories(storeId: string): Promise<boolean> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'categories'), limit(1)));
+  return !snap.empty;
 }
