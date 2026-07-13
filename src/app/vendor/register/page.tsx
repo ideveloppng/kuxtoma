@@ -1,46 +1,30 @@
 'use client';
 
-import { useState, useRef, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
-import { createStore, setUser, checkSlugAvailable } from '../../../lib/firestore';
+import { setUser } from '../../../lib/firestore';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '../../../../config/firebase';
 import toast from 'react-hot-toast';
-import { sendEmail } from '../../../lib/sendEmail';
 import Link from 'next/link';
 import { z } from 'zod';
-import { auth } from '../../../../config/firebase';
 import Image from 'next/image';
 
-// ─── Validation ────────────────────────────────────────────────────────────────
-
 const registerSchema = z.object({
-  email:        z.string().email('Invalid email address'),
-  password:     z.string().min(8, 'Password must be at least 8 characters'),
-  displayName:  z.string().min(2, 'Full name required'),
-  storeName:    z.string().min(2, 'Store name required'),
-  category:     z.string().min(2, 'Category required'),
-  contactPhone: z.string().min(7, 'Phone number is required'),
-  taxId:        z.string().optional(),
+  email:       z.string().email('Invalid email address'),
+  password:    z.string().min(8, 'Password must be at least 8 characters'),
+  displayName: z.string().min(2, 'Full name required'),
+  phone:       z.string().min(7, 'Phone number is required'),
 });
 
 type Tab = 'register' | 'login';
 
-const CATEGORIES = [
-  'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
-  'Home & Garden', 'Sports & Outdoors', 'Books & Education', 'Arts & Crafts', 'Other',
-];
-
 const FEATURES = [
-  { label: 'Zero commission',    desc: 'Keep every naira you earn. No platform cut.' },
-  { label: 'Live in < 24 hours', desc: 'Applications reviewed and approved same day.' },
-  { label: 'Payments built-in',  desc: 'Bank transfer and online payments from day one.' },
+  { label: 'Instant setup',     desc: 'Create your account and go live in minutes.' },
+  { label: 'Zero commission',   desc: 'Keep every naira you earn. No platform cut.' },
+  { label: 'Payments built-in', desc: 'Bank transfer and online payments from day one.' },
 ];
-
-// ─── Eye icon SVGs ─────────────────────────────────────────────────────────────
 
 function EyeOn() {
   return (
@@ -60,20 +44,11 @@ function EyeOff() {
   );
 }
 
-// ─── PasswordInput ─────────────────────────────────────────────────────────────
-
 function PasswordInput({
-  label,
-  placeholder,
-  value,
-  onChange,
-  error,
+  label, placeholder, value, onChange, error,
 }: {
-  label: string;
-  placeholder: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  error?: string;
+  label: string; placeholder: string; value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; error?: string;
 }) {
   const [show, setShow] = useState(false);
   return (
@@ -104,75 +79,9 @@ function PasswordInput({
   );
 }
 
-// ─── LogoUpload ────────────────────────────────────────────────────────────────
-
-function LogoUpload({
-  preview,
-  onChange,
-}: {
-  preview: string | null;
-  onChange: (file: File) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-        Store Logo <span className="text-[#737373] normal-case tracking-normal font-normal text-[11px]">(optional)</span>
-      </label>
-      <div className="flex items-center gap-4">
-        {/* Preview square */}
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="w-16 h-16 border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center flex-shrink-0 hover:border-black transition-colors overflow-hidden relative group"
-        >
-          {preview ? (
-            <Image src={preview} alt="Logo preview" fill className="object-cover" />
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#AAAAAA" strokeWidth="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="0"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-          )}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-        </button>
-
-        {/* Upload button + hint */}
-        <div className="flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="text-left text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-          >
-            {preview ? 'Change logo' : 'Upload logo'}
-          </button>
-          <p className="text-[11px] text-[#AAAAAA]">PNG, JPG or WebP · Max 2MB</p>
-        </div>
-      </div>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onChange(file);
-        }}
-      />
-    </div>
-  );
-}
-
-// ─── Page ──────────────────────────────────────────────────────────────────────
-
 function VendorRegisterPageInner() {
   const { signUp, signIn, sendPasswordReset, refreshProfile } = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const refCode = searchParams.get('ref');
 
   const [tab, setTab]         = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
@@ -181,18 +90,22 @@ function VendorRegisterPageInner() {
   const [verifyEmail,   setVerifyEmail]   = useState('');
   const [verifyCode,    setVerifyCode]    = useState('');
   const [verifyLoading, setVerifyLoading] = useState(false);
-  const [docFile, setDocFile] = useState<File | null>(null);
-  const [logoFile, setLogoFile]       = useState<File | null>(null);
-  const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const [errors, setErrors]   = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPw, setLoginPw]       = useState('');
+  const [showForgot,   setShowForgot]   = useState(false);
+  const [resetEmail,   setResetEmail]   = useState('');
+  const [resetSent,    setResetSent]    = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
-  const [showForgot,    setShowForgot]    = useState(false);
-  const [resetEmail,    setResetEmail]    = useState('');
-  const [resetSent,     setResetSent]     = useState(false);
-  const [resetLoading,  setResetLoading]  = useState(false);
+  const [form, setFormState] = useState({ email: '', password: '', displayName: '', phone: '' });
+
+  function set(field: string, value: string) {
+    setFormState((p) => ({ ...p, [field]: value }));
+    setErrors((p) => ({ ...p, [field]: '' }));
+  }
 
   async function handlePasswordReset(e: React.FormEvent) {
     e.preventDefault();
@@ -206,30 +119,6 @@ function VendorRegisterPageInner() {
     } finally {
       setResetLoading(false);
     }
-  }
-
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-
-  const [form, setForm] = useState({
-    email: '', password: '', displayName: '', storeName: '',
-    category: '', taxId: '', contactPhone: '',
-    referralCode: refCode ?? '',
-  });
-
-  // Revoke preview URL on unmount to avoid memory leaks
-  useEffect(() => {
-    return () => { if (logoPreview) URL.revokeObjectURL(logoPreview); };
-  }, [logoPreview]);
-
-  function set(field: string, value: string) {
-    setForm((p) => ({ ...p, [field]: value }));
-    setErrors((p) => ({ ...p, [field]: '' }));
-  }
-
-  function handleLogoChange(file: File) {
-    setLogoFile(file);
-    if (logoPreview) URL.revokeObjectURL(logoPreview);
-    setLogoPreview(URL.createObjectURL(file));
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -247,95 +136,15 @@ function VendorRegisterPageInner() {
     }
 
     if (!agreedToTerms) {
-      toast.error('You must read and agree to the Vendor Agreement before registering.');
+      toast.error('You must agree to the Vendor Terms of Service before registering.');
       setLoading(false);
       return;
     }
 
     try {
-      // Step 1: resolve referral code — check influencer programme first, then vendor referrals.
-      // A code belongs to exactly one entity; influencers are checked first.
-      let referredById: string | undefined;
-      let influencerReferredById: string | undefined;
-      const enteredCode = form.referralCode.trim().toUpperCase();
-      if (enteredCode) {
-        try {
-          const infRes = await fetch(
-            `/api/influencer/lookup?code=${encodeURIComponent(enteredCode)}&vendorEmail=${encodeURIComponent(form.email)}`
-          );
-          const { influencerId } = await infRes.json();
-          if (influencerId) {
-            influencerReferredById = influencerId;
-          } else {
-            // Not an influencer code — try vendor referral code
-            const vendorRes = await fetch(`/api/referral/lookup?code=${encodeURIComponent(enteredCode)}`);
-            const { vendorId } = await vendorRes.json();
-            if (vendorId) referredById = vendorId;
-          }
-        } catch {
-          // non-fatal — registration proceeds without referral credit
-        }
-      }
-
-      // Step 2: create auth account + vendor profile — returns the new UID directly
       const uid = await signUp(form.email, form.password, form.displayName, 'vendor');
+      await setUser(uid, { phone: form.phone }, 'vendor');
 
-      // Step 2: upload logo (optional)
-      let logoUrl: string | undefined;
-      if (logoFile) {
-        const logoRef = ref(storage, `vendor-logos/${uid}/logo`);
-        await uploadBytes(logoRef, logoFile);
-        logoUrl = await getDownloadURL(logoRef);
-      }
-
-      // Step 3: upload registration document (optional)
-      let registrationDocUrl: string | undefined;
-      if (docFile) {
-        const docRef = ref(storage, `vendor-docs/${uid}/${docFile.name}`);
-        await uploadBytes(docRef, docFile);
-        registrationDocUrl = await getDownloadURL(docRef);
-      }
-
-      // Step 4: create the store document — ensure slug is unique
-      let slug = form.storeName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-      if (!(await checkSlugAvailable(slug))) {
-        let n = 2;
-        while (!(await checkSlugAvailable(`${slug}-${n}`))) n++;
-        slug = `${slug}-${n}`;
-      }
-      const storeId = await createStore({
-        vendorId: uid,
-        vendorEmail: form.email,
-        name: form.storeName,
-        slug,
-        description: '',
-        category: form.category,
-        contactEmail: form.email,
-        contactPhone: form.contactPhone,
-        status: 'pending',
-        taxId: form.taxId,
-        registrationDocUrl,
-        logoUrl,
-        enableOnlinePayments: false,
-        enableBankTransfer: true,
-        plan: 'starter',
-        planStatus: 'active',
-      });
-
-      // Step 5: link storeId + referral attribution back to the vendor profile
-      await setUser(uid, {
-        storeId,
-        ...(referredById            ? { referredById }            : {}),
-        ...(influencerReferredById  ? { influencerReferredById }  : {}),
-      }, 'vendor');
-
-      sendEmail('admin_new_vendor', {
-        storeName: form.storeName,
-        vendorEmail: form.email,
-        category: form.category,
-      });
-
-      // Send verification code
       try {
         await fetch('/api/send-verification', {
           method: 'POST',
@@ -356,8 +165,7 @@ function VendorRegisterPageInner() {
         setTab('login');
         setLoginEmail(form.email);
       } else {
-        const msg = err instanceof Error ? err.message : 'Registration failed';
-        toast.error(msg);
+        toast.error(err instanceof Error ? err.message : 'Registration failed');
         console.error('[register]', err);
       }
     } finally {
@@ -481,7 +289,7 @@ function VendorRegisterPageInner() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
 
-      {/* ── Left panel ──────────────────────────────────────────────── */}
+      {/* ── Left panel ─────────────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-1/2 flex-shrink-0 sticky top-0 h-screen flex-col overflow-hidden">
         <Image
           src="/vendor-hero.jpg"
@@ -494,7 +302,9 @@ function VendorRegisterPageInner() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
         <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
-          <Link href="/" className="w-fit"><Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
+          <Link href="/" className="w-fit">
+            <Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" />
+          </Link>
 
           <div className="max-w-sm">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-5">Vendor Portal</p>
@@ -555,12 +365,10 @@ function VendorRegisterPageInner() {
         <div className="flex-1 flex flex-col items-center justify-start px-5 sm:px-8 py-8 lg:py-12">
           <div className="w-full max-w-md">
 
-            {/* Desktop back */}
             <Link href="/" className="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
               ← Back to Homepage
             </Link>
 
-            {/* Heading */}
             <div className="mb-7">
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Vendor Portal</p>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tighter text-[#0A0A0A]">
@@ -586,8 +394,6 @@ function VendorRegisterPageInner() {
             {/* ── Register form ── */}
             {tab === 'register' ? (
               <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white">
-
-                {/* Account details */}
                 <div className="px-6 py-4 border-b border-[#E5E5E5]">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Account Details</p>
                 </div>
@@ -607,69 +413,15 @@ function VendorRegisterPageInner() {
                     value={form.password} onChange={(e) => set('password', e.target.value)}
                     error={errors.password}
                   />
-                </div>
-
-                {/* Store details */}
-                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Store Details</p>
-
-                  {/* Store logo */}
-                  <LogoUpload preview={logoPreview} onChange={handleLogoChange} />
-
-                  <Input
-                    label="Store Name" placeholder="My Awesome Store"
-                    value={form.storeName} onChange={(e) => set('storeName', e.target.value)}
-                    error={errors.storeName}
-                  />
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
-                    <select
-                      value={form.category}
-                      onChange={(e) => set('category', e.target.value)}
-                      className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
-                    >
-                      <option value="">Select category</option>
-                      {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {errors.category && <p className="text-[11px] text-red-600">{errors.category}</p>}
-                  </div>
-
                   <Input
                     label="Phone Number" type="tel" placeholder="+234..."
-                    value={form.contactPhone} onChange={(e) => set('contactPhone', e.target.value)}
-                    error={errors.contactPhone}
+                    value={form.phone} onChange={(e) => set('phone', e.target.value)}
+                    error={errors.phone}
                   />
-
-                  <Input
-                    label="Tax ID / RC Number (optional)" placeholder="RC123456"
-                    value={form.taxId} onChange={(e) => set('taxId', e.target.value)}
-                  />
-
-                  <Input
-                    label="Referral Code (optional)"
-                    placeholder="e.g. A1B2C3D4"
-                    value={form.referralCode}
-                    onChange={(e) => set('referralCode', e.target.value.toUpperCase())}
-                  />
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-                      Registration Document{' '}
-                      <span className="text-[#737373] normal-case tracking-normal font-normal text-[11px]">(optional)</span>
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-                      className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-accent file:mr-4 file:border-0 file:bg-accent file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
-                    />
-                  </div>
                 </div>
 
                 <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                  {/* Explicit vendor agreement checkbox */}
-                  <label className={`flex items-start gap-3 cursor-pointer group ${!agreedToTerms && errors.agreedToTerms ? 'opacity-100' : ''}`}>
+                  <label className="flex items-start gap-3 cursor-pointer group">
                     <div className="relative flex-shrink-0 mt-0.5">
                       <input
                         type="checkbox"
@@ -688,7 +440,7 @@ function VendorRegisterPageInner() {
                       </div>
                     </div>
                     <span className="text-[11px] text-[#737373] leading-relaxed">
-                      I confirm that I am an independent seller and not an agent of Kuxtoma. I take full legal and financial responsibility for all transactions, products, and customer interactions on my store. I will not use this platform for any fraudulent, deceptive, or unlawful purpose. I have read and agree to the{' '}
+                      I am an independent seller and take full responsibility for my store and transactions. I have read and agree to the{' '}
                       <Link href="/legal/terms" target="_blank" className="text-[#0A0A0A] font-bold underline underline-offset-2 hover:text-accent transition-colors">
                         Vendor Terms of Service
                       </Link>.
@@ -696,10 +448,10 @@ function VendorRegisterPageInner() {
                   </label>
 
                   <Button type="submit" loading={loading} disabled={!agreedToTerms} className="w-full justify-center">
-                    Submit Application
+                    Create Account
                   </Button>
                   <p className="text-[11px] text-[#737373] leading-relaxed">
-                    Your store will be reviewed by an admin before going live. You will be notified once approved.
+                    After creating your account, you will set up your store details to go live.
                   </p>
                 </div>
               </form>
@@ -732,16 +484,10 @@ function VendorRegisterPageInner() {
                     </div>
                   </div>
                   <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                    <Button type="submit" loading={loading} className="w-full justify-center">
-                      Sign In
-                    </Button>
+                    <Button type="submit" loading={loading} className="w-full justify-center">Sign In</Button>
                     <p className="text-[11px] text-[#737373]">
                       Don&apos;t have a store yet?{' '}
-                      <button
-                        type="button"
-                        onClick={() => setTab('register')}
-                        className="font-bold text-[#0A0A0A] hover:underline"
-                      >
+                      <button type="button" onClick={() => setTab('register')} className="font-bold text-[#0A0A0A] hover:underline">
                         Register here
                       </button>
                     </p>
@@ -782,7 +528,6 @@ function VendorRegisterPageInner() {
               </div>
             )}
 
-            {/* Footer links */}
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link href="/legal/terms"   className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Terms</Link>
               <Link href="/legal/privacy" className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Privacy</Link>

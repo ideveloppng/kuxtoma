@@ -24,7 +24,7 @@ function VendorDetail({
 }: {
   store: Store;
   onBack: () => void;
-  onAction: (storeId: string, action: 'approved' | 'rejected' | 'suspended' | 'reinstated' | 'deleted') => Promise<void>;
+  onAction: (storeId: string, action: 'suspended' | 'reinstated' | 'deleted') => Promise<void>;
   actionLoading: boolean;
 }) {
   const [vendor, setVendor] = useState<UserProfile | null>(null);
@@ -33,7 +33,7 @@ function VendorDetail({
     getUser(store.vendorId).then(setVendor).catch(() => {});
   }, [store.vendorId]);
 
-  async function confirm(action: Parameters<typeof onAction>[1]) {
+  async function confirm(action: 'suspended' | 'reinstated' | 'deleted') {
     if (action === 'deleted') {
       if (!window.confirm(`Permanently delete "${store.name}" and all its data? This cannot be undone.`)) return;
     }
@@ -180,23 +180,6 @@ function VendorDetail({
       <div className="border border-[#E5E5E5] bg-white px-5 py-5">
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Actions</p>
         <div className="flex flex-wrap items-center gap-3">
-          {store.status === 'pending' && (
-            <>
-              <Button onClick={() => confirm('approved')} loading={actionLoading}>
-                Approve Store
-              </Button>
-              <Button variant="destructive" onClick={() => confirm('rejected')} loading={actionLoading}>
-                Reject
-              </Button>
-            </>
-          )}
-
-          {store.status === 'rejected' && (
-            <Button onClick={() => confirm('approved')} loading={actionLoading}>
-              Approve Anyway
-            </Button>
-          )}
-
           {store.status === 'approved' && (
             <Button variant="destructive" onClick={() => confirm('suspended')} loading={actionLoading}>
               Suspend Store
@@ -204,14 +187,11 @@ function VendorDetail({
           )}
 
           {store.status === 'suspended' && (
-            <>
-              <Button onClick={() => confirm('reinstated')} loading={actionLoading}>
-                Reinstate Store
-              </Button>
-            </>
+            <Button onClick={() => confirm('reinstated')} loading={actionLoading}>
+              Reinstate Store
+            </Button>
           )}
 
-          {/* Delete is always available */}
           <Button
             variant="destructive"
             onClick={() => confirm('deleted')}
@@ -246,7 +226,7 @@ export default function AdminVendorsPage() {
   const [stores, setStores]             = useState<Store[]>([]);
   const [loading, setLoading]           = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  const [filter, setFilter]             = useState<Filter>('pending');
+  const [filter, setFilter]             = useState<Filter>('all');
   const [selected, setSelected]         = useState<Store | null>(null);
 
   useEffect(() => {
@@ -259,7 +239,7 @@ export default function AdminVendorsPage() {
 
   async function handleAction(
     storeId: string,
-    action: 'approved' | 'rejected' | 'suspended' | 'reinstated' | 'deleted'
+    action: 'suspended' | 'reinstated' | 'deleted'
   ) {
     setActionLoading(true);
     try {
@@ -274,16 +254,9 @@ export default function AdminVendorsPage() {
         setStores((prev) => prev.map((s) => s.id === storeId ? { ...s, status } : s));
         setSelected((prev) => prev?.id === storeId ? { ...prev, status } : prev);
         toast.success(`Store ${action}`);
-        // Send email notification to vendor
         const target = stores.find((s) => s.id === storeId);
-        if (target) {
-          if (status === 'approved') {
-            sendEmail('store_approved', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name, storeSlug: target.slug });
-          } else if (status === 'rejected') {
-            sendEmail('store_rejected', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name });
-          } else if (status === 'suspended') {
-            sendEmail('store_suspended', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name });
-          }
+        if (target && status === 'suspended') {
+          sendEmail('store_suspended', { vendorName: target.name, vendorEmail: target.vendorEmail, storeName: target.name });
         }
       }
     } catch {
@@ -354,15 +327,6 @@ export default function AdminVendorsPage() {
           <Button size="sm" variant="secondary" onClick={() => setSelected(s)}>
             View
           </Button>
-          {s.status === 'pending' && (
-            <Button
-              size="sm"
-              onClick={() => handleAction(s.id, 'approved')}
-              loading={actionLoading}
-            >
-              Approve
-            </Button>
-          )}
         </div>
       ),
     },

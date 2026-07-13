@@ -67,13 +67,16 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const router   = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
+  const [storeLoaded, setStoreLoaded] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
   const [verifyCode, setVerifyCode] = useState('');
   const [verifyingCode, setVerifyingCode] = useState(false);
 
   useEffect(() => {
     if (user && profile?.role === 'vendor') {
-      getStoreByVendorId(user.uid).then(setStore).catch(() => {});
+      getStoreByVendorId(user.uid)
+        .then((s) => { setStore(s); setStoreLoaded(true); })
+        .catch(() => { setStoreLoaded(true); });
     }
   }, [user, profile]);
 
@@ -324,6 +327,20 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
+          {storeLoaded && !store && (
+            <div className="mb-6 bg-[#0A0A0A] px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-white mb-0.5">Store Not Set Up</p>
+                <p className="text-sm text-white/60">Complete your store setup to go live and start receiving orders.</p>
+              </div>
+              <Link
+                href="/vendor/settings/profile"
+                className="flex-shrink-0 bg-white text-[#0A0A0A] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+              >
+                Setup Store →
+              </Link>
+            </div>
+          )}
           {profile && !profile.emailVerified && (
             <div className="mb-6 border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col gap-3">
               <div className="flex items-start gap-3">

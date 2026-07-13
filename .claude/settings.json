@@ -84,7 +84,12 @@
       "Bash(curl -sL 'https://cloudflare-dns.com/dns-query?name=amazon.shop&type=NS' -H 'Accept: application/dns-json')",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('Status:', d['Status'], '| has answers:', 'Answer' in d\\)\")",
       "Bash(curl -sL 'https://cloudflare-dns.com/dns-query?name=chopkwik.store&type=NS' -H 'Accept: application/dns-json')",
-      "Bash(curl -sL 'https://cloudflare-dns.com/dns-query?name=google.store&type=NS' -H 'Accept: application/dns-json')"
+      "Bash(curl -sL 'https://cloudflare-dns.com/dns-query?name=google.store&type=NS' -H 'Accept: application/dns-json')",
+      "WebFetch(domain:www.magnific.com)",
+      "Bash(curl -s -L -A \"Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/124.0.0.0 Safari/537.36\" \"https://www.magnific.com\")",
+      "Bash(git -C /Users/promiseowoh/Desktop/Projects/NextJS/kuxtoma add src/app/contact/ContactClient.tsx src/app/influencer/register/page.tsx src/app/legal/cookies/page.tsx src/app/legal/privacy/page.tsx src/app/legal/terms/page.tsx src/app/page.tsx src/app/partners/PartnersClient.tsx src/app/partners/agreement/page.tsx src/app/store/[slug]/StorefrontClient.tsx src/app/vendor/register/page.tsx public/hero-background.jpg public/hero-background2.jpg public/hero-background3.jpg public/hero-background5.jpg public/vendor-hero.jpg public/og-image.png)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/vendor/register)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/vendor)"
     ],
     "additionalDirectories": [
       "/Users/promiseowoh/Downloads"
