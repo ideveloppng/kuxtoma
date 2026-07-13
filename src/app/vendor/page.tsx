@@ -2,12 +2,92 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests } from '../../lib/firestore';
-import type { Store, Order, Product, SubscriptionRequest } from '../../lib/types';
+import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests, getActivePromosForPlan } from '../../lib/firestore';
+import type { Store, Order, Product, SubscriptionRequest, PlanPromo } from '../../lib/types';
 import Badge, { orderStatusBadge, storeStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
 import Link from 'next/link';
 import Button from '../../components/Button';
+
+const PLAN_ORDER = ['starter', 'growth', 'premium', 'enterprise'];
+
+function PromoBanner({ promo, nextPlan, storeId }: { promo: PlanPromo; nextPlan: string; storeId: string }) {
+  const [dismissed, setDismissed] = useState(false);
+  const [copied, setCopied]       = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setDismissed(!!localStorage.getItem(`promo_dismissed_${storeId}_${promo.code}`));
+    }
+  }, [storeId, promo.code]);
+
+  function dismiss() {
+    localStorage.setItem(`promo_dismissed_${storeId}_${promo.code}`, '1');
+    setDismissed(true);
+  }
+
+  async function copyCode() {
+    await navigator.clipboard.writeText(promo.code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  if (dismissed) return null;
+
+  const discount = promo.type === 'percentage'
+    ? `${promo.value}% off`
+    : `₦${promo.value.toLocaleString()} off`;
+
+  return (
+    <div className="border border-accent/30 bg-accent/5 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
+      <div className="flex-1 min-w-0">
+        <p className="text-[9px] font-bold uppercase tracking-widest text-accent mb-0.5">
+          Limited Offer — {discount} on {nextPlan.charAt(0).toUpperCase() + nextPlan.slice(1)} plan
+        </p>
+        <p className="text-sm font-bold text-[#0A0A0A]">
+          {promo.description ?? `Upgrade to ${nextPlan.charAt(0).toUpperCase() + nextPlan.slice(1)} and save ${discount}`}
+        </p>
+        {promo.expiresAt && (
+          <p className="text-[11px] text-[#737373] mt-0.5">
+            Expires {promo.expiresAt.toDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <button
+          onClick={copyCode}
+          className="flex items-center gap-2 border border-accent text-accent px-3 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-accent hover:text-white transition-colors"
+        >
+          <span className="font-mono tracking-wider">{promo.code}</span>
+          {copied ? (
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          ) : (
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+            </svg>
+          )}
+        </button>
+        <Link
+          href="/vendor/plan"
+          className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors whitespace-nowrap"
+        >
+          Upgrade Now →
+        </Link>
+        <button
+          onClick={dismiss}
+          className="text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors p-1"
+          aria-label="Dismiss"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function VendorDashboard() {
   const { user } = useAuth();
@@ -16,6 +96,8 @@ export default function VendorDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading]   = useState(true);
   const [pendingUpgrade, setPendingUpgrade] = useState<SubscriptionRequest | null>(null);
+  const [promo, setPromo]       = useState<PlanPromo | null>(null);
+  const [nextPlan, setNextPlan] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -23,14 +105,22 @@ export default function VendorDashboard() {
       const s = await getStoreByVendorId(user!.uid);
       setStore(s);
       if (s) {
-        const [o, p, reqs] = await Promise.all([
+        const currentIdx = PLAN_ORDER.indexOf(s.plan ?? 'starter');
+        const next = PLAN_ORDER[currentIdx + 1];
+
+        const [o, p, reqs, promos] = await Promise.all([
           getOrdersForStore(s.id),
           getProductsForStore(s.id),
           getVendorSubscriptionRequests(user!.uid),
+          next ? getActivePromosForPlan(next) : Promise.resolve([]),
         ]);
         setOrders(o);
         setProducts(p);
         setPendingUpgrade(reqs.find((r) => r.status === 'pending') ?? null);
+        if (next && promos.length > 0) {
+          setPromo(promos[0]);
+          setNextPlan(next);
+        }
       }
       setLoading(false);
     }
@@ -121,6 +211,11 @@ export default function VendorDashboard() {
             </Link>
           )}
         </div>
+      )}
+
+      {/* Promo banner */}
+      {promo && nextPlan && store && (
+        <PromoBanner promo={promo} nextPlan={nextPlan} storeId={store.id} />
       )}
 
       {/* Stats */}

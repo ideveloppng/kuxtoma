@@ -620,6 +620,24 @@ export async function getPlanPromos(): Promise<PlanPromo[]> {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as PlanPromo));
 }
 
+// Returns active, non-expired, non-exhausted promos applicable to the given plan.
+// Fetches all active promos and filters client-side (can't OR-query applicablePlans in Firestore).
+export async function getActivePromosForPlan(planId: string): Promise<PlanPromo[]> {
+  const snap = await getDocs(
+    query(collection(db, 'planPromos'), where('isActive', '==', true))
+  );
+  const now = new Date();
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() } as PlanPromo))
+    .filter((p) => {
+      if (p.maxUses !== undefined && p.usedCount >= p.maxUses) return false;
+      if (p.expiresAt && p.expiresAt.toDate() < now) return false;
+      // empty applicablePlans = all plans; otherwise must include this plan
+      if (p.applicablePlans.length > 0 && !p.applicablePlans.includes(planId)) return false;
+      return true;
+    });
+}
+
 export async function createPlanPromo(
   data: Omit<PlanPromo, 'id' | 'usedCount' | 'createdAt' | 'updatedAt'>
 ): Promise<string> {
