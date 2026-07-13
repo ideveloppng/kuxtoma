@@ -68,6 +68,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
   const [storeLoaded, setStoreLoaded] = useState(false);
+  const [showStorePopup, setShowStorePopup] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
   const [verifyCode, setVerifyCode] = useState('');
   const [verifyingCode, setVerifyingCode] = useState(false);
@@ -75,7 +76,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (user && profile?.role === 'vendor') {
       getStoreByVendorId(user.uid)
-        .then((s) => { setStore(s); setStoreLoaded(true); })
+        .then((s) => { setStore(s); setStoreLoaded(true); if (!s) setShowStorePopup(true); })
         .catch(() => { setStoreLoaded(true); });
     }
   }, [user, profile]);
@@ -326,21 +327,56 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
-          {storeLoaded && !store && (
-            <div className="mb-6 bg-[#0A0A0A] px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white mb-0.5">Store Not Set Up</p>
-                <p className="text-sm text-white/60">Complete your store setup to go live and start receiving orders.</p>
-              </div>
-              <Link
-                href="/vendor/settings/profile"
-                className="flex-shrink-0 bg-white text-[#0A0A0A] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+        {/* Store-not-set-up popup */}
+        {storeLoaded && !store && showStorePopup && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+            <div className="absolute inset-0 bg-black/50" onClick={() => setShowStorePopup(false)} />
+            <div className="relative w-full max-w-md bg-white border-t-4 border-red-600 shadow-2xl">
+              {/* Close button */}
+              <button
+                onClick={() => setShowStorePopup(false)}
+                className="absolute top-4 right-4 text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                aria-label="Close"
               >
-                Setup Store →
-              </Link>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+
+              <div className="px-6 pt-6 pb-2">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-9 h-9 bg-red-600 flex items-center justify-center flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                  </div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-red-600">Store Not Set Up</p>
+                </div>
+                <p className="text-sm text-[#737373] leading-relaxed">
+                  Your store is not live yet. Complete your store setup to start receiving orders and reach customers.
+                </p>
+              </div>
+
+              <div className="px-6 py-5 flex items-center gap-3">
+                <Link
+                  href="/vendor/settings/profile"
+                  onClick={() => setShowStorePopup(false)}
+                  className="bg-red-600 text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-red-700 transition-colors"
+                >
+                  Setup Store →
+                </Link>
+                <button
+                  onClick={() => setShowStorePopup(false)}
+                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                >
+                  Later
+                </button>
+              </div>
             </div>
-          )}
+          </div>
+        )}
+
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
           {profile && !profile.emailVerified && (
             <div className="mb-6 border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col gap-3">
               <div className="flex items-start gap-3">
