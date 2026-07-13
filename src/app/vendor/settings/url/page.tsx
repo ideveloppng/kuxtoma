@@ -230,12 +230,12 @@ export default function SettingsUrlPage() {
         </div>
         <div className="px-6 py-5 space-y-3">
           <p className="text-[11px] text-[#737373] leading-relaxed">
-            Your store is accessible at <span className="font-mono font-bold text-[#0A0A0A]">/store/{store?.slug}</span>. Only lowercase letters, numbers, and hyphens.
+            Your store is accessible at <span className="font-mono font-bold text-[#0A0A0A]">/{store?.slug}</span>. Only lowercase letters, numbers, and hyphens.
           </p>
           <div className="flex gap-2 items-start">
             <div className="flex-1">
               <div className="flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
-                <span className="px-3 text-[11px] text-[#AAAAAA] border-r border-[#E5E5E5] py-3 whitespace-nowrap select-none">/store/</span>
+                <span className="px-3 text-[11px] text-[#AAAAAA] border-r border-[#E5E5E5] py-3 whitespace-nowrap select-none">/</span>
                 <input value={slugInput} onChange={(e) => handleSlugChange(e.target.value)} placeholder="your-store-name"
                   className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none" />
                 {slugStatus !== 'idle' && (

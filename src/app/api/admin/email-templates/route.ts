@@ -7,8 +7,14 @@ async function verifyAdmin(req: NextRequest) {
   if (!token) return null;
   const decoded = await getAdminAuth().verifyIdToken(token);
   const db = getAdminDb();
-  const doc = await db.collection('users').doc(decoded.uid).get();
-  return doc.data()?.role === 'admin' ? decoded : null;
+  // Admins collection doc existence = is admin; fall back to role field in other collections
+  const adminColDoc = await db.collection('admins').doc(decoded.uid).get();
+  if (adminColDoc.exists) return decoded;
+  for (const col of ['users', 'vendors']) {
+    const d = await db.collection(col).doc(decoded.uid).get();
+    if (d.exists && d.data()?.role === 'admin') return decoded;
+  }
+  return null;
 }
 
 // POST — seed initial templates if none exist

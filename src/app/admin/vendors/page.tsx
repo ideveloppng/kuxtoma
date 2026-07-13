@@ -217,7 +217,7 @@ function VendorDetail({
               rel="noopener noreferrer"
               className="font-bold text-[#0A0A0A] hover:underline"
             >
-              /store/{store.slug}
+              /{store.slug}
             </a>
           </p>
         )}

@@ -210,12 +210,12 @@ The Kuxtoma Team`,
 Quick one — have you set your custom store URL yet?
 
 Right now your store link might look something like:
-kuxtoma.com/store/store-28471
+kuxtoma.com/store-28471
 
 It works, but it's not exactly something you'd proudly share in your Instagram bio.
 
 A branded URL looks like this:
-kuxtoma.com/store/{{store_slug}}
+kuxtoma.com/{{store_slug}}
 
 It's cleaner, more memorable, and it signals to customers that your business is serious.
 

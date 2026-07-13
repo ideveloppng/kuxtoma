@@ -49,7 +49,7 @@ function EmailPreview({ subject, body, mergeData }: { subject: string; body: str
       </div>
       <div className="px-5 py-3 border-t border-[#E5E5E5] text-center">
         <p className="text-[10px] text-[#AAAAAA]">
-          Vendor Dashboard · Contact Support · To stop receiving emails, reply "Unsubscribe"
+          Vendor Dashboard · Contact Support · To stop receiving emails, reply &quot;Unsubscribe&quot;
         </p>
       </div>
     </div>
@@ -505,7 +505,7 @@ export default function SendTab({ templates }: Props) {
             ))}
           </div>
           <p className="text-[10px] text-[#737373] mt-2">
-            Each tag resolves to the individual vendor's live data at send time. Missing values fall back to safe defaults.
+            Each tag resolves to the individual vendor&apos;s live data at send time. Missing values fall back to safe defaults.
           </p>
         </div>
       </div>

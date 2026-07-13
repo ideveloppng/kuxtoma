@@ -94,10 +94,16 @@ export async function POST(req: NextRequest) {
     const adminAuth = getAdminAuth();
     const decoded   = await adminAuth.verifyIdToken(token);
 
-    const db       = getAdminDb();
-    const adminDoc = await db.collection('users').doc(decoded.uid).get();
-    if (adminDoc.data()?.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const db = getAdminDb();
+    // Admins can live in 'admins' collection (doc existence = admin) or have role:'admin' elsewhere
+    const adminColDoc = await db.collection('admins').doc(decoded.uid).get();
+    if (!adminColDoc.exists) {
+      let isAdmin = false;
+      for (const col of ['users', 'vendors']) {
+        const d = await db.collection(col).doc(decoded.uid).get();
+        if (d.exists && d.data()?.role === 'admin') { isAdmin = true; break; }
+      }
+      if (!isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const { subject, body, storeIds, templateId, templateName, segment } = await req.json() as {
