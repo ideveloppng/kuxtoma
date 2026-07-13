@@ -623,9 +623,12 @@ export async function getPlanPromos(): Promise<PlanPromo[]> {
 export async function createPlanPromo(
   data: Omit<PlanPromo, 'id' | 'usedCount' | 'createdAt' | 'updatedAt'>
 ): Promise<string> {
+  // Strip undefined values — Firestore client SDK throws on undefined fields
+  const clean = Object.fromEntries(
+    Object.entries({ ...data, code: data.code.toUpperCase().trim() }).filter(([, v]) => v !== undefined)
+  );
   const ref = await addDoc(collection(db, 'planPromos'), {
-    ...data,
-    code: data.code.toUpperCase().trim(),
+    ...clean,
     usedCount: 0,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
