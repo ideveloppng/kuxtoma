@@ -1,12 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { updateEmailTemplate, seedEmailTemplates } from '../../../../lib/firestore';
+import { updateEmailTemplate, seedEmailTemplates, getEmailTemplates } from '../../../../lib/firestore';
 import { INITIAL_EMAIL_TEMPLATES } from '../../../../lib/initialEmailTemplates';
 import { SEGMENT_LABELS } from '../../../../lib/emailSegments';
 import type { EmailTemplate } from '../../../../lib/types';
 import Button from '../../../../components/Button';
-import { auth } from '../../../../../config/firebase';
 import toast from 'react-hot-toast';
 
 interface Props {
@@ -50,18 +49,12 @@ export default function TemplatesTab({ templates, onTemplatesSaved, onSeeded }: 
   async function handleSeed() {
     setSeeding(true);
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const res   = await fetch('/api/admin/email-templates', {
-        method: 'POST',
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      toast.success(`${data.count} templates initialised`);
-      // Reload templates
-      const { getEmailTemplates } = await import('../../../../lib/firestore');
-      onSeeded(await getEmailTemplates());
-    } catch {
+      await seedEmailTemplates(INITIAL_EMAIL_TEMPLATES);
+      const fresh = await getEmailTemplates();
+      onSeeded(fresh);
+      toast.success(`${fresh.length} templates initialised`);
+    } catch (err) {
+      console.error('[seed templates]', err);
       toast.error('Failed to initialise templates');
     } finally {
       setSeeding(false);
