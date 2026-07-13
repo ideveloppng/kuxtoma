@@ -31,6 +31,7 @@ const NAV_GROUPS = [
   {
     label: 'Marketing',
     items: [
+      { href: '/admin/broadcasts',  label: 'Broadcasts' },
       { href: '/admin/referrals',   label: 'Referrals' },
       { href: '/admin/influencers', label: 'Influencers' },
     ],
