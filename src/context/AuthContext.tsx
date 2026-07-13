@@ -9,6 +9,7 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
   sendPasswordResetEmail,
+  deleteUser,
 } from 'firebase/auth';
 import { auth } from '../../config/firebase';
 import { getUser, setUser } from '../lib/firestore';
@@ -21,6 +22,12 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, displayName: string, role: UserRole, storeId?: string) => Promise<string>;
+  /** Creates only a Firebase Auth user — no Firestore write. Use when the
+   *  profile should be written later (e.g. after email verification). */
+  createAuthUser: (email: string, password: string, displayName: string) => Promise<string>;
+  /** Deletes the currently-signed-in Auth user and clears context state.
+   *  Used when a user wants to correct their email before verification. */
+  deleteCurrentUser: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -40,8 +47,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
-      // Reset to loading on every auth-state change so layouts don't check
-      // profile before the Firestore load completes (e.g. after sign-in).
       setLoading(true);
       setCurrentUser(u);
       try {
@@ -80,10 +85,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...(storeId ? { storeId } : {}),
     };
     await setUser(cred.user.uid, profileData as UserProfile);
-    // Proactively set profile so the layout guard doesn't see null before
-    // onAuthStateChanged re-fires (which can happen BEFORE setUser completes).
     setProfile(profileData as UserProfile);
     return cred.user.uid;
+  }
+
+  async function createAuthUser(email: string, password: string, displayName: string): Promise<string> {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName });
+    // Set a provisional in-memory profile so the register-page layout guard
+    // doesn't trip while the user is still on the verification step.
+    setProfile({ uid: cred.user.uid, email, displayName, role: 'vendor' } as UserProfile);
+    return cred.user.uid;
+  }
+
+  async function deleteCurrentUser() {
+    const u = auth.currentUser;
+    if (u) await deleteUser(u);
+    setCurrentUser(null);
+    setProfile(null);
   }
 
   async function signOut() {
@@ -92,8 +111,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function refreshProfile() {
-    // After createUserWithEmailAndPassword or signInWithEmailAndPassword, React state
-    // may not have been updated yet (stale closure). Fall back to auth.currentUser.
     const u = user ?? auth.currentUser;
     if (u) await loadProfile(u);
   }
@@ -103,7 +120,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, role: profile?.role ?? null, loading, signIn, signUp, signOut, refreshProfile, sendPasswordReset }}>
+    <AuthContext.Provider value={{
+      user, profile, role: profile?.role ?? null, loading,
+      signIn, signUp, createAuthUser, deleteCurrentUser,
+      signOut, refreshProfile, sendPasswordReset,
+    }}>
       {children}
     </AuthContext.Provider>
   );

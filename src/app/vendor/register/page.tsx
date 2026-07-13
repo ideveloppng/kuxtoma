@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { setUser } from '../../../lib/firestore';
+import type { UserProfile } from '../../../lib/types';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
@@ -80,7 +81,7 @@ function PasswordInput({
 }
 
 function VendorRegisterPageInner() {
-  const { signUp, signIn, sendPasswordReset, refreshProfile } = useAuth();
+  const { createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile } = useAuth();
   const router = useRouter();
 
   const [tab, setTab]         = useState<Tab>('register');
@@ -142,8 +143,9 @@ function VendorRegisterPageInner() {
     }
 
     try {
-      const uid = await signUp(form.email, form.password, form.displayName, 'vendor');
-      await setUser(uid, { phone: form.phone }, 'vendor');
+      // Only create the Auth user here — Firestore profile is written AFTER
+      // email verification so wrong-email signups leave no orphan records.
+      const uid = await createAuthUser(form.email, form.password, form.displayName);
 
       try {
         await fetch('/api/send-verification', {
@@ -201,6 +203,15 @@ function VendorRegisterPageInner() {
         toast.error(error === 'expired_code' ? 'Code expired. Click "Resend code" to get a new one.' : 'Incorrect code. Please try again.');
         return;
       }
+      // Email confirmed — now write the Firestore vendor profile for the first time.
+      await setUser(verifyUid, {
+        uid: verifyUid,
+        email: verifyEmail,
+        displayName: form.displayName,
+        role: 'vendor',
+        phone: form.phone,
+        emailVerified: true,
+      } as UserProfile);
       toast.success('Email verified!');
       await refreshProfile();
       router.push('/vendor');
@@ -209,6 +220,19 @@ function VendorRegisterPageInner() {
     } finally {
       setVerifyLoading(false);
     }
+  }
+
+  async function handleGoBack() {
+    try {
+      await deleteCurrentUser();
+    } catch {
+      // Deletion may fail if the session expired — safe to ignore and proceed.
+    }
+    setVerifyStep(false);
+    setVerifyUid('');
+    setVerifyEmail('');
+    setVerifyCode('');
+    // Keep form values so the user only needs to fix their email.
   }
 
   async function handleResendCode() {
@@ -278,6 +302,18 @@ function VendorRegisterPageInner() {
                 >
                   Resend code
                 </button>
+                <div className="border-t border-[#E5E5E5] pt-3">
+                  <p className="text-[11px] text-[#737373] text-center">
+                    Wrong email address?{' '}
+                    <button
+                      type="button"
+                      onClick={handleGoBack}
+                      className="font-bold text-[#0A0A0A] hover:underline"
+                    >
+                      Go back and correct it
+                    </button>
+                  </p>
+                </div>
               </div>
             </form>
           </div>
