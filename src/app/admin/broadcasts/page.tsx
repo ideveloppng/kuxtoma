@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getEmailTemplates } from '../../../lib/firestore';
+import { getEmailTemplates, seedEmailTemplates } from '../../../lib/firestore';
+import { INITIAL_EMAIL_TEMPLATES } from '../../../lib/initialEmailTemplates';
 import type { EmailTemplate } from '../../../lib/types';
 import SendTab      from './_components/SendTab';
 import TemplatesTab from './_components/TemplatesTab';
@@ -10,29 +11,47 @@ import LogTab       from './_components/LogTab';
 type Tab = 'send' | 'templates' | 'log';
 
 export default function BroadcastsPage() {
-  const [tab, setTab]               = useState<Tab>('send');
-  const [templates, setTemplates]   = useState<EmailTemplate[]>([]);
-  const [templatesLoading, setTemplatesLoading] = useState(true);
+  const [tab, setTab]             = useState<Tab>('send');
+  const [templates, setTemplates] = useState<EmailTemplate[]>([]);
+  const [loading, setLoading]     = useState(true);
 
   useEffect(() => {
-    getEmailTemplates()
-      .then((t) => { setTemplates(t); setTemplatesLoading(false); })
-      .catch(() => setTemplatesLoading(false));
+    async function load() {
+      try {
+        let list = await getEmailTemplates();
+        // Auto-seed on first use — no button required
+        if (list.length === 0) {
+          await seedEmailTemplates(INITIAL_EMAIL_TEMPLATES);
+          list = await getEmailTemplates();
+        }
+        setTemplates(list);
+      } catch (err) {
+        console.error('[templates load]', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
   }, []);
 
-  function handleTemplateSaved(updated: EmailTemplate) {
+  function handleUpdated(updated: EmailTemplate) {
     setTemplates((prev) => prev.map((t) => t.id === updated.id ? updated : t));
+  }
+  function handleCreated(created: EmailTemplate) {
+    setTemplates((prev) => [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder));
+  }
+  function handleDeleted(id: string) {
+    setTemplates((prev) => prev.filter((t) => t.id !== id));
   }
 
   const TABS: { key: Tab; label: string }[] = [
     { key: 'send',      label: 'Compose & Send' },
-    { key: 'templates', label: 'Templates' },
+    { key: 'templates', label: `Templates (${templates.length})` },
     { key: 'log',       label: 'Sent Log' },
   ];
 
   return (
     <div className="space-y-6 w-full">
-      {/* Header */}
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Marketing</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Vendor Email System</h2>
@@ -41,7 +60,6 @@ export default function BroadcastsPage() {
         </p>
       </div>
 
-      {/* Tab bar */}
       <div className="flex items-center border border-[#E5E5E5] bg-white w-fit">
         {TABS.map(({ key, label }) => (
           <button
@@ -52,15 +70,11 @@ export default function BroadcastsPage() {
             }`}
           >
             {label}
-            {key === 'templates' && templates.length > 0 && (
-              <span className="ml-1.5 opacity-70">({templates.length})</span>
-            )}
           </button>
         ))}
       </div>
 
-      {/* Tab content */}
-      {templatesLoading ? (
+      {loading ? (
         <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-sm text-center text-[#737373]">
           Loading templates…
         </div>
@@ -70,11 +84,12 @@ export default function BroadcastsPage() {
           {tab === 'templates' && (
             <TemplatesTab
               templates={templates}
-              onTemplatesSaved={handleTemplateSaved}
-              onSeeded={setTemplates}
+              onUpdated={handleUpdated}
+              onCreated={handleCreated}
+              onDeleted={handleDeleted}
             />
           )}
-          {tab === 'log'       && <LogTab />}
+          {tab === 'log' && <LogTab />}
         </>
       )}
     </div>

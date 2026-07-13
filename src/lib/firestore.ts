@@ -1143,9 +1143,24 @@ export async function getEmailTemplates(): Promise<EmailTemplate[]> {
 
 export async function updateEmailTemplate(
   id: string,
-  data: Pick<EmailTemplate, 'subject' | 'body'>
+  data: Partial<Pick<EmailTemplate, 'name' | 'segment' | 'subject' | 'body'>>
 ): Promise<void> {
   await updateDoc(doc(db, 'emailTemplates', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function createEmailTemplate(
+  data: Omit<EmailTemplate, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'emailTemplates'), {
+    ...data,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function deleteEmailTemplate(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'emailTemplates', id));
 }
 
 export async function seedEmailTemplates(
