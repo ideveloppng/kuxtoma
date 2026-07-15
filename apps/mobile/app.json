@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Kuxtoma",
+    "slug": "kuxtoma",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kuxtoma.vendor"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0A0A"
+      },
+      "package": "com.kuxtoma.vendor",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Kuxtoma to access your photos.",
+          "cameraPermission": "Allow Kuxtoma to use your camera."
+        }
+      ]
+    ],
+    "scheme": "kuxtoma",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
