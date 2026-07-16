@@ -1,31 +1,31 @@
 import { useEffect, useState } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity, TextInput, Switch, Alert, ScrollView,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Switch, Alert, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../context/AuthContext';
-import {
-  getStoreByVendorId, getDiscountCodes, createDiscountCode,
-  updateDiscountCode, deleteDiscountCode,
-} from '../../lib/firestore';
-import type { DiscountCode } from '@kuxtoma/core';
-import { Badge, Card, Spinner, EmptyState, Button } from '../../components/ui';
-import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../context/AuthContext';
+import { getStoreByVendorId, getDiscountCodes, createDiscountCode, updateDiscountCode, deleteDiscountCode } from '../../lib/firestore';
+import type { DiscountCode } from '@kuxtoma/core';
+import { Spinner } from '../../components/ui';
+import Toast from 'react-native-toast-message';
 
-const INITIAL_FORM = {
-  code: '', type: 'percentage' as 'percentage' | 'fixed',
-  value: '', minOrderAmount: '', maxUses: '', isActive: true,
-};
+const INITIAL = { code: '', type: 'percentage' as 'percentage' | 'fixed', value: '', minOrderAmount: '', maxUses: '', isActive: true };
+
+const INP = {
+  borderWidth: 1, borderColor: '#E5E5EA', borderRadius: 12,
+  paddingHorizontal: 14, paddingVertical: 13,
+  fontSize: 14, color: '#0D0D0D', backgroundColor: '#fff',
+} as const;
 
 export default function DiscountsScreen() {
   const { user } = useAuth();
+  const router   = useRouter();
   const [storeId, setStoreId] = useState('');
-  const [codes, setCodes] = useState<DiscountCode[]>([]);
+  const [codes, setCodes]     = useState<DiscountCode[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [saving, setSaving]   = useState(false);
+  const [form, setForm]       = useState(INITIAL);
 
   useEffect(() => {
     async function init() {
@@ -39,52 +39,40 @@ export default function DiscountsScreen() {
     init();
   }, [user]);
 
-  function setField(key: keyof typeof INITIAL_FORM, value: any) {
-    setForm(prev => ({ ...prev, [key]: value }));
+  function setF<K extends keyof typeof INITIAL>(k: K, v: typeof INITIAL[K]) {
+    setForm(p => ({ ...p, [k]: v }));
   }
 
   async function handleCreate() {
-    if (!form.code.trim() || !form.value.trim() || !storeId) {
-      Toast.show({ type: 'error', text1: 'Code and value are required' });
-      return;
+    if (!form.code.trim() || !form.value.trim()) {
+      Toast.show({ type: 'error', text1: 'Code and value are required' }); return;
     }
     setSaving(true);
     try {
       const id = await createDiscountCode(storeId, {
-        code: form.code.trim().toUpperCase(),
-        type: form.type,
+        code: form.code.trim().toUpperCase(), type: form.type,
         value: parseFloat(form.value),
         minOrderAmount: form.minOrderAmount ? parseFloat(form.minOrderAmount) : undefined,
         maxUses: form.maxUses ? parseInt(form.maxUses, 10) : undefined,
         isActive: form.isActive,
       } as any);
-      const newCode: DiscountCode = {
-        id,
-        storeId,
-        code: form.code.trim().toUpperCase(),
-        type: form.type,
+      setCodes(p => [{
+        id, storeId, code: form.code.trim().toUpperCase(), type: form.type,
         value: parseFloat(form.value),
         minOrderAmount: form.minOrderAmount ? parseFloat(form.minOrderAmount) : undefined,
         maxUses: form.maxUses ? parseInt(form.maxUses, 10) : undefined,
-        isActive: form.isActive,
-        usedCount: 0,
-        createdAt: null as any,
-      };
-      setCodes(prev => [newCode, ...prev]);
-      setForm(INITIAL_FORM);
-      setCreating(false);
+        isActive: form.isActive, usedCount: 0, createdAt: null as any,
+      }, ...p]);
+      setForm(INITIAL); setCreating(false);
       Toast.show({ type: 'success', text1: 'Discount code created' });
-    } catch {
-      Toast.show({ type: 'error', text1: 'Failed to create discount code' });
-    } finally {
-      setSaving(false);
-    }
+    } catch { Toast.show({ type: 'error', text1: 'Failed to create code' }); }
+    finally { setSaving(false); }
   }
 
   async function toggleActive(code: DiscountCode) {
     const next = !code.isActive;
     await updateDiscountCode(storeId, code.id, { isActive: next });
-    setCodes(prev => prev.map(c => c.id === code.id ? { ...c, isActive: next } : c));
+    setCodes(p => p.map(c => c.id === code.id ? { ...c, isActive: next } : c));
   }
 
   async function handleDelete(code: DiscountCode) {
@@ -93,7 +81,7 @@ export default function DiscountsScreen() {
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
           await deleteDiscountCode(storeId, code.id);
-          setCodes(prev => prev.filter(c => c.id !== code.id));
+          setCodes(p => p.filter(c => c.id !== code.id));
           Toast.show({ type: 'success', text1: 'Code deleted' });
         },
       },
@@ -103,114 +91,191 @@ export default function DiscountsScreen() {
   if (loading) return <Spinner />;
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <FlatList
-        data={codes}
-        keyExtractor={c => c.id}
-        contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 32 }}
-        ListHeaderComponent={
-          <View className="mb-2">
-            {!creating ? (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+
+        {/* Dark header */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TouchableOpacity
-                onPress={() => setCreating(true)}
-                className="bg-[#0A0A0A] py-3.5 items-center mb-2"
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
               >
-                <Text className="text-[11px] font-bold uppercase tracking-widest text-white">+ New Discount Code</Text>
+                <Ionicons name="arrow-back" size={18} color="#fff" />
               </TouchableOpacity>
-            ) : (
-              <Card className="p-4 mb-2">
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">New Code</Text>
-                <View className="gap-3">
-                  <TextInput
-                    value={form.code}
-                    onChangeText={v => setField('code', v.toUpperCase())}
-                    placeholder="CODE (e.g. SAVE10)"
-                    autoCapitalize="characters"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm font-mono text-[#0A0A0A]"
-                  />
-                  <View className="flex-row gap-2">
-                    {(['percentage', 'fixed'] as const).map(t => (
-                      <TouchableOpacity
-                        key={t}
-                        onPress={() => setField('type', t)}
-                        className={`flex-1 py-2.5 items-center border ${form.type === t ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-                      >
-                        <Text className={`text-[10px] font-bold uppercase tracking-widest ${form.type === t ? 'text-white' : 'text-[#737373]'}`}>
-                          {t === 'percentage' ? 'Percentage %' : 'Fixed ₦'}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  <TextInput
-                    value={form.value}
-                    onChangeText={v => setField('value', v)}
-                    placeholder={form.type === 'percentage' ? 'Value (e.g. 10)' : 'Value in ₦'}
-                    keyboardType="decimal-pad"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
-                  />
-                  <TextInput
-                    value={form.minOrderAmount}
-                    onChangeText={v => setField('minOrderAmount', v)}
-                    placeholder="Min. order amount (optional)"
-                    keyboardType="decimal-pad"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
-                  />
-                  <TextInput
-                    value={form.maxUses}
-                    onChangeText={v => setField('maxUses', v)}
-                    placeholder="Max uses (optional)"
-                    keyboardType="number-pad"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
-                  />
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-sm font-bold text-[#0A0A0A]">Active</Text>
-                    <Switch
-                      value={form.isActive}
-                      onValueChange={v => setField('isActive', v)}
-                      trackColor={{ false: '#E5E5E5', true: '#0A0A0A' }}
-                      thumbColor="#fff"
-                    />
-                  </View>
-                  <View className="flex-row gap-2">
-                    <Button onPress={handleCreate} loading={saving} className="flex-1">Create</Button>
-                    <TouchableOpacity
-                      onPress={() => { setCreating(false); setForm(INITIAL_FORM); }}
-                      className="flex-1 border border-[#E5E5E5] py-3.5 items-center"
-                    >
-                      <Text className="text-[11px] font-bold uppercase tracking-widest text-[#737373]">Cancel</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </Card>
-            )}
-          </View>
-        }
-        ListEmptyComponent={<EmptyState title="No discount codes" description="Create codes to offer discounts to customers." />}
-        renderItem={({ item: code }) => (
-          <Card>
-            <View className="flex-row items-center px-4 py-3">
-              <View className="flex-1">
-                <Text className="text-base font-mono font-bold text-[#0A0A0A]">{code.code}</Text>
-                <Text className="text-[11px] text-[#737373] mt-0.5">
-                  {code.type === 'percentage' ? `${code.value}% off` : `₦${code.value.toLocaleString()} off`}
-                  {code.minOrderAmount ? ` · min ₦${code.minOrderAmount.toLocaleString()}` : ''}
-                  {code.maxUses ? ` · ${code.usedCount}/${code.maxUses} used` : ` · ${code.usedCount} used`}
-                </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Discounts</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Promo codes for your customers</Text>
               </View>
-              <View className="flex-row items-center gap-3">
-                <TouchableOpacity onPress={() => toggleActive(code)}>
-                  <Badge variant={code.isActive ? 'success' : 'neutral'}>
-                    {code.isActive ? 'Active' : 'Off'}
-                  </Badge>
+              {!creating && (
+                <TouchableOpacity
+                  onPress={() => setCreating(true)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: '#6B6CF4' }}
+                >
+                  <Ionicons name="add" size={16} color="#fff" />
+                  <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>New Code</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDelete(code)}>
-                  <Ionicons name="trash-outline" size={18} color="#ef4444" />
+              )}
+            </View>
+          </View>
+        </SafeAreaView>
+
+        {/* Light body */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 24, paddingHorizontal: 16, paddingBottom: 48, gap: 14,
+        }}>
+
+          {/* Create form */}
+          {creating && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+              <Text style={{ color: '#8E8E93', fontSize: 10, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                New Discount Code
+              </Text>
+
+              <TextInput
+                style={[INP, { fontFamily: 'monospace', letterSpacing: 1, textTransform: 'uppercase' }]}
+                placeholder="e.g. SAVE10"
+                placeholderTextColor="#C7C7CC"
+                value={form.code}
+                onChangeText={v => setF('code', v.toUpperCase())}
+                autoCapitalize="characters"
+              />
+
+              {/* Type toggle */}
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {(['percentage', 'fixed'] as const).map(t => (
+                  <TouchableOpacity
+                    key={t}
+                    onPress={() => setF('type', t)}
+                    style={{
+                      flex: 1, paddingVertical: 13, alignItems: 'center', borderRadius: 12,
+                      backgroundColor: form.type === t ? '#0D0D0D' : '#F2F2F7',
+                    }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: form.type === t ? '#fff' : '#737373' }}>
+                      {t === 'percentage' ? 'Percentage %' : 'Fixed ₦'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <TextInput
+                style={INP}
+                placeholder={form.type === 'percentage' ? 'Discount % (e.g. 10)' : 'Amount in ₦'}
+                placeholderTextColor="#C7C7CC"
+                value={form.value}
+                onChangeText={v => setF('value', v)}
+                keyboardType="decimal-pad"
+              />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TextInput
+                  style={[INP, { flex: 1 }]}
+                  placeholder="Min order ₦ (opt.)"
+                  placeholderTextColor="#C7C7CC"
+                  value={form.minOrderAmount}
+                  onChangeText={v => setF('minOrderAmount', v)}
+                  keyboardType="decimal-pad"
+                />
+                <TextInput
+                  style={[INP, { flex: 1 }]}
+                  placeholder="Max uses (opt.)"
+                  placeholderTextColor="#C7C7CC"
+                  value={form.maxUses}
+                  onChangeText={v => setF('maxUses', v)}
+                  keyboardType="number-pad"
+                />
+              </View>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Active immediately</Text>
+                <Switch
+                  value={form.isActive}
+                  onValueChange={v => setF('isActive', v)}
+                  trackColor={{ false: '#E5E5EA', true: '#6B6CF4' }}
+                  thumbColor="#fff"
+                />
+              </View>
+
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={handleCreate}
+                  disabled={saving}
+                  style={{ flex: 1, backgroundColor: '#6B6CF4', borderRadius: 14, paddingVertical: 14, alignItems: 'center' }}
+                >
+                  {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Create Code</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => { setCreating(false); setForm(INITIAL); }}
+                  style={{ flex: 1, borderRadius: 14, paddingVertical: 14, alignItems: 'center', borderWidth: 1, borderColor: '#E5E5EA' }}
+                >
+                  <Text style={{ color: '#737373', fontSize: 14, fontWeight: '600' }}>Cancel</Text>
                 </TouchableOpacity>
               </View>
             </View>
-          </Card>
-        )}
-      />
-    </SafeAreaView>
+          )}
+
+          {/* List */}
+          {codes.length === 0 && !creating ? (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <Ionicons name="pricetag-outline" size={22} color="#8E8E93" />
+              </View>
+              <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No discount codes</Text>
+              <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center' }}>
+                Create promo codes to offer discounts to your customers.
+              </Text>
+            </View>
+          ) : (
+            <View style={{ gap: 10 }}>
+              {codes.map(code => (
+                <View key={code.id} style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        <Text style={{ fontSize: 16, fontWeight: '800', color: '#0D0D0D', letterSpacing: 1 }}>
+                          {code.code}
+                        </Text>
+                        <View style={{
+                          paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20,
+                          backgroundColor: code.type === 'percentage' ? '#EEF0FF' : '#ECFDF5',
+                        }}>
+                          <Text style={{
+                            fontSize: 10, fontWeight: '700',
+                            color: code.type === 'percentage' ? '#6B6CF4' : '#10B981',
+                          }}>
+                            {code.type === 'percentage' ? `${code.value}% OFF` : `₦${code.value.toLocaleString()} OFF`}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={{ color: '#8E8E93', fontSize: 12 }}>
+                        {code.minOrderAmount ? `Min order ₦${code.minOrderAmount.toLocaleString()} · ` : ''}
+                        {code.maxUses ? `${code.usedCount}/${code.maxUses} used` : `${code.usedCount} used`}
+                      </Text>
+                    </View>
+                    <TouchableOpacity onPress={() => handleDelete(code)} style={{ padding: 4 }}>
+                      <Ionicons name="trash-outline" size={17} color="#EF4444" />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingTop: 10 }}>
+                    <Text style={{ fontSize: 13, color: code.isActive ? '#10B981' : '#8E8E93', fontWeight: '600' }}>
+                      {code.isActive ? 'Active' : 'Inactive'}
+                    </Text>
+                    <Switch
+                      value={code.isActive}
+                      onValueChange={() => toggleActive(code)}
+                      trackColor={{ false: '#E5E5EA', true: '#6B6CF4' }}
+                      thumbColor="#fff"
+                    />
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

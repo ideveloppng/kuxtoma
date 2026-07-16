@@ -1,22 +1,47 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore } from '../../../lib/firestore';
-import { formatCurrency, formatDate } from '@kuxtoma/core';
-import type { Store, Order, OrderStatus } from '@kuxtoma/core';
-import { Badge, Spinner, EmptyState, Card } from '../../../components/ui';
-import { orderStatusBadge } from '../../../components/ui/Badge';
+import { formatCurrency } from '@kuxtoma/core';
+import type { Store, Order } from '@kuxtoma/core';
+import { Spinner } from '../../../components/ui';
 
-const STATUSES: { key: string; label: string }[] = [
-  { key: 'all', label: 'All' },
+const STATUSES = [
+  { key: 'all',             label: 'All' },
   { key: 'pending_payment', label: 'Pending' },
-  { key: 'paid', label: 'Paid' },
-  { key: 'processing', label: 'Processing' },
-  { key: 'shipped', label: 'Shipped' },
-  { key: 'delivered', label: 'Delivered' },
-  { key: 'cancelled', label: 'Cancelled' },
+  { key: 'paid',            label: 'Paid' },
+  { key: 'processing',      label: 'Processing' },
+  { key: 'shipped',         label: 'Shipped' },
+  { key: 'delivered',       label: 'Delivered' },
+  { key: 'cancelled',       label: 'Cancelled' },
 ];
+
+const STATUS_CFG: Record<string, { label: string; bar: string }> = {
+  pending_payment: { label: 'Pending',    bar: '#F59E0B' },
+  paid:            { label: 'Paid',       bar: '#6B6CF4' },
+  processing:      { label: 'Processing', bar: '#6B6CF4' },
+  shipped:         { label: 'Shipped',    bar: '#6B6CF4' },
+  delivered:       { label: 'Delivered',  bar: '#10B981' },
+  cancelled:       { label: 'Cancelled',  bar: '#EF4444' },
+};
+
+function relativeTime(ts: any): string {
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  const now = new Date();
+  const diffMins = Math.floor((now.getTime() - d.getTime()) / 60000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today.getTime() - 86400000);
+  const dDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (dDay.getTime() === today.getTime()) return `Today, ${timeStr}`;
+  if (dDay.getTime() === yesterday.getTime()) return `Yesterday, ${timeStr}`;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
 
 export default function OrdersScreen() {
   const { user } = useAuth();
@@ -42,63 +67,233 @@ export default function OrdersScreen() {
 
   const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
 
+  const PAID_S = ['paid', 'processing', 'shipped', 'delivered'];
+  const pendingCount   = orders.filter(o => o.status === 'pending_payment').length;
+  const deliveredCount = orders.filter(o => o.status === 'delivered').length;
+  const paidCount      = orders.filter(o => PAID_S.includes(o.status)).length;
+  const countFor = (key: string) =>
+    key === 'all' ? orders.length : orders.filter(o => o.status === key).length;
+
+  const chips = [
+    { label: 'Total Orders', value: String(orders.length),  icon: 'receipt-outline'          as const },
+    { label: 'Pending',      value: String(pendingCount),   icon: 'time-outline'             as const },
+    { label: 'Delivered',    value: String(deliveredCount), icon: 'checkmark-circle-outline' as const },
+    { label: 'Paid',         value: String(paidCount),      icon: 'card-outline'             as const },
+  ];
+
   if (loading) return <Spinner />;
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
-      {/* Status filters */}
-      <View className="bg-white border-b border-[#E5E5E5]">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 6 }}>
-          {STATUSES.map(s => (
-            <TouchableOpacity
-              key={s.key}
-              onPress={() => setFilter(s.key)}
-              className={`px-3 py-1.5 ${filter === s.key ? 'bg-[#0A0A0A]' : 'bg-[#F5F5F5]'}`}
-            >
-              <Text className={`text-[10px] font-bold uppercase tracking-widest ${filter === s.key ? 'text-white' : 'text-[#737373]'}`}>
-                {s.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => { setRefreshing(true); load(); }}
+            tintColor="#fff"
+          />
+        }
+      >
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
 
-      <FlatList
-        data={filtered}
-        keyExtractor={o => o.id}
-        contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 32 }}
-        refreshing={refreshing}
-        onRefresh={() => { setRefreshing(true); load(); }}
-        ListEmptyComponent={<EmptyState title="No orders" description="Orders will appear here when customers purchase from your store." />}
-        renderItem={({ item: order }) => (
-          <TouchableOpacity
-            onPress={() => router.push(`/(vendor)/order/${order.id}?storeId=${store?.id}`)}
-            activeOpacity={0.8}
-          >
-            <Card>
-              <View className="p-4">
-                <View className="flex-row items-start justify-between mb-2">
-                  <View className="flex-1 mr-3">
-                    <Text className="text-sm font-bold text-[#0A0A0A]" numberOfLines={1}>
-                      {order.customerName || order.customerEmail}
-                    </Text>
-                    <Text className="text-[11px] text-[#737373] mt-0.5">{formatDate(order.createdAt as any)}</Text>
+            {/* Title row */}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
+              <View>
+                <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>Orders</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 13, marginTop: 3 }}>
+                  Track and manage all your orders
+                </Text>
+              </View>
+              <TouchableOpacity style={{
+                width: 40, height: 40, borderRadius: 20,
+                backgroundColor: '#1C1C1E',
+                alignItems: 'center', justifyContent: 'center',
+                marginTop: 4,
+              }}>
+                <Ionicons name="search-outline" size={18} color="#fff" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Stat chips inside dark header */}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              {chips.map(chip => (
+                <View key={chip.label} style={{
+                  flex: 1,
+                  backgroundColor: '#1C1C1E',
+                  borderRadius: 16,
+                  paddingVertical: 14,
+                  paddingHorizontal: 6,
+                  alignItems: 'center',
+                }}>
+                  <View style={{
+                    width: 34, height: 34, borderRadius: 10,
+                    backgroundColor: '#2C2C2E',
+                    alignItems: 'center', justifyContent: 'center',
+                    marginBottom: 8,
+                  }}>
+                    <Ionicons name={chip.icon} size={16} color="#fff" />
                   </View>
-                  <Text className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(order.total)}</Text>
-                </View>
-                <View className="flex-row items-center justify-between">
-                  <Badge variant={orderStatusBadge(order.status)}>
-                    {order.status.replace('_', ' ')}
-                  </Badge>
-                  <Text className="text-[10px] text-[#AAAAAA]">
-                    {order.items?.length ?? 0} item{(order.items?.length ?? 0) !== 1 ? 's' : ''} · {order.paymentMethod?.replace('_', ' ')}
+                  <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700', textAlign: 'center' }}>
+                    {chip.value}
+                  </Text>
+                  <Text style={{ color: '#8E8E93', fontSize: 9, marginTop: 3, textAlign: 'center' }}>
+                    {chip.label}
                   </Text>
                 </View>
+              ))}
+            </View>
+          </View>
+        </SafeAreaView>
+
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1,
+          backgroundColor: '#F2F2F7',
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          paddingTop: 20,
+          paddingHorizontal: 16,
+          paddingBottom: 110,
+          gap: 16,
+        }}>
+
+          {/* Filter pills */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8 }}
+          >
+            {STATUSES.map(s => {
+              const count = countFor(s.key);
+              const active = filter === s.key;
+              return (
+                <TouchableOpacity
+                  key={s.key}
+                  onPress={() => setFilter(s.key)}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 5,
+                    paddingHorizontal: 14, paddingVertical: 8,
+                    backgroundColor: active ? '#0D0D0D' : '#fff',
+                    borderRadius: 20,
+                    borderWidth: 1,
+                    borderColor: active ? '#0D0D0D' : '#E5E5E5',
+                  }}
+                >
+                  <Text style={{ color: active ? '#fff' : '#737373', fontSize: 12, fontWeight: '600' }}>
+                    {s.label}
+                  </Text>
+                  {count > 0 && (
+                    <View style={{
+                      backgroundColor: active ? 'rgba(255,255,255,0.18)' : '#F2F2F7',
+                      borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1,
+                    }}>
+                      <Text style={{ color: active ? '#fff' : '#8E8E93', fontSize: 10, fontWeight: '700' }}>
+                        {count}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+
+          {/* Orders list */}
+          {filtered.length === 0 ? (
+            <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 36, alignItems: 'center' }}>
+              <View style={{
+                width: 56, height: 56, borderRadius: 28,
+                backgroundColor: '#F2F2F7',
+                alignItems: 'center', justifyContent: 'center',
+                marginBottom: 14,
+              }}>
+                <Ionicons name="receipt-outline" size={24} color="#8E8E93" />
               </View>
-            </Card>
-          </TouchableOpacity>
-        )}
-      />
+              <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>
+                No orders yet
+              </Text>
+              <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
+                {filter === 'all'
+                  ? 'Orders from your store will appear here.'
+                  : `No ${STATUS_CFG[filter]?.label.toLowerCase() ?? filter} orders found.`}
+              </Text>
+            </View>
+          ) : (
+            <View>
+              {/* Section header */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 17, fontWeight: '700' }}>
+                  {filter === 'all' ? 'Recent Orders' : `${STATUS_CFG[filter]?.label ?? filter} Orders`}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Text style={{ color: '#8E8E93', fontSize: 12 }}>Newest first</Text>
+                  <Ionicons name="chevron-down" size={12} color="#8E8E93" />
+                </View>
+              </View>
+
+              {/* Grouped white card — same as dashboard Recent Orders */}
+              <View style={{ backgroundColor: '#fff', borderRadius: 20, overflow: 'hidden' }}>
+                {filtered.map((order, i) => {
+                  const cfg = STATUS_CFG[order.status] ?? STATUS_CFG.paid;
+                  const name = order.customerName || order.customerEmail || '?';
+                  return (
+                    <TouchableOpacity
+                      key={order.id}
+                      onPress={() => router.push(`/(vendor)/order/${order.id}?storeId=${store?.id}`)}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        borderBottomWidth: i < filtered.length - 1 ? 1 : 0,
+                        borderBottomColor: '#F2F2F7',
+                      }}
+                    >
+                      {/* 4px status bar */}
+                      <View style={{ width: 4, alignSelf: 'stretch', backgroundColor: cfg.bar }} />
+
+                      {/* Avatar */}
+                      <View style={{
+                        width: 40, height: 40, borderRadius: 10,
+                        backgroundColor: '#F2F2F7',
+                        alignItems: 'center', justifyContent: 'center',
+                        marginHorizontal: 12, marginVertical: 14,
+                      }}>
+                        <Ionicons name="person-outline" size={18} color="#0D0D0D" />
+                      </View>
+
+                      {/* Name + status */}
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '600' }} numberOfLines={1}>
+                          {name}
+                        </Text>
+                        <Text style={{ color: cfg.bar, fontSize: 11, fontWeight: '600', marginTop: 2 }}>
+                          {cfg.label}
+                        </Text>
+                      </View>
+
+                      {/* Amount + time */}
+                      <View style={{ alignItems: 'flex-end', marginRight: 4 }}>
+                        <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '700' }}>
+                          {formatCurrency(order.total)}
+                        </Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 10, marginTop: 3 }}>
+                          {relativeTime(order.createdAt)}
+                        </Text>
+                      </View>
+                      <View style={{ marginRight: 12, marginLeft: 4 }}>
+                        <Ionicons name="chevron-forward" size={13} color="#C7C7CC" />
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+        </View>
+      </ScrollView>
     </View>
   );
 }

@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../context/AuthContext';
-import {
-  getStoreByVendorId, getCategories, createCategory, updateCategory, deleteCategory,
-} from '../../lib/firestore';
-import type { Category } from '@kuxtoma/core';
-import { Card, Spinner, EmptyState, Button } from '../../components/ui';
-import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../context/AuthContext';
+import { getStoreByVendorId, getCategories, createCategory, updateCategory, deleteCategory } from '../../lib/firestore';
+import type { Category } from '@kuxtoma/core';
+import { Spinner } from '../../components/ui';
+import Toast from 'react-native-toast-message';
+
+const INP = {
+  flex: 1,
+  borderWidth: 1, borderColor: '#E5E5EA', borderRadius: 12,
+  paddingHorizontal: 14, paddingVertical: 13,
+  fontSize: 14, color: '#0D0D0D', backgroundColor: '#fff',
+} as const;
 
 export default function CategoriesScreen() {
   const { user } = useAuth();
-  const [storeId, setStoreId] = useState('');
+  const router   = useRouter();
+  const [storeId, setStoreId]       = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [newName, setNewName] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState('');
+  const [loading, setLoading]       = useState(true);
+  const [newName, setNewName]       = useState('');
+  const [adding, setAdding]         = useState(false);
+  const [editingId, setEditingId]   = useState<string | null>(null);
+  const [editingName, setEditName]  = useState('');
 
   useEffect(() => {
     async function init() {
@@ -37,21 +44,19 @@ export default function CategoriesScreen() {
     setAdding(true);
     try {
       const id = await createCategory(storeId, newName.trim());
-      setCategories(prev => [...prev, { id, name: newName.trim() } as Category]);
+      setCategories(p => [...p, { id, name: newName.trim() } as Category]);
       setNewName('');
       Toast.show({ type: 'success', text1: 'Category created' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to create category' });
-    } finally {
-      setAdding(false);
-    }
+    } finally { setAdding(false); }
   }
 
   async function handleUpdate(cat: Category) {
     if (!editingName.trim() || !storeId) return;
     try {
       await updateCategory(storeId, cat.id, editingName.trim());
-      setCategories(prev => prev.map(c => c.id === cat.id ? { ...c, name: editingName.trim() } : c));
+      setCategories(p => p.map(c => c.id === cat.id ? { ...c, name: editingName.trim() } : c));
       setEditingId(null);
       Toast.show({ type: 'success', text1: 'Category updated' });
     } catch {
@@ -60,13 +65,13 @@ export default function CategoriesScreen() {
   }
 
   async function handleDelete(cat: Category) {
-    Alert.alert('Delete Category', `Delete "${cat.name}"?`, [
+    Alert.alert('Delete Category', `Delete "${cat.name}"? Products in this category won't be affected.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
           try {
             await deleteCategory(storeId, cat.id);
-            setCategories(prev => prev.filter(c => c.id !== cat.id));
+            setCategories(p => p.filter(c => c.id !== cat.id));
             Toast.show({ type: 'success', text1: 'Category deleted' });
           } catch {
             Toast.show({ type: 'error', text1: 'Failed to delete category' });
@@ -79,70 +84,129 @@ export default function CategoriesScreen() {
   if (loading) return <Spinner />;
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <FlatList
-        data={categories}
-        keyExtractor={c => c.id}
-        contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 32 }}
-        ListHeaderComponent={
-          <Card className="p-4 mb-2">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">
-              New Category
-            </Text>
-            <View className="flex-row gap-2">
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+
+        {/* Dark header */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
+              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Categories</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Organise your product catalog</Text>
+              </View>
+              <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, backgroundColor: '#1C1C1E' }}>
+                <Text style={{ color: '#8E8E93', fontSize: 12, fontWeight: '700' }}>{categories.length}</Text>
+              </View>
+            </View>
+
+            {/* Add category input */}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
               <TextInput
+                style={[INP, { backgroundColor: '#1C1C1E', borderColor: '#2C2C2E', color: '#fff' }]}
+                placeholder="New category name..."
+                placeholderTextColor="#555"
                 value={newName}
                 onChangeText={setNewName}
-                placeholder="Category name"
-                className="flex-1 border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
                 onSubmitEditing={handleAdd}
+                returnKeyType="done"
               />
               <TouchableOpacity
                 onPress={handleAdd}
                 disabled={adding || !newName.trim()}
-                className="bg-[#0A0A0A] px-4 py-2.5 justify-center"
+                style={{
+                  paddingHorizontal: 18, borderRadius: 12,
+                  backgroundColor: newName.trim() ? '#6B6CF4' : '#2C2C2E',
+                  alignItems: 'center', justifyContent: 'center',
+                }}
               >
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-white">Add</Text>
+                {adding
+                  ? <ActivityIndicator size="small" color="#fff" />
+                  : <Ionicons name="add" size={22} color={newName.trim() ? '#fff' : '#555'} />
+                }
               </TouchableOpacity>
             </View>
-          </Card>
-        }
-        ListEmptyComponent={<EmptyState title="No categories" description="Add categories to organise your products." />}
-        renderItem={({ item: cat }) => (
-          <Card>
-            {editingId === cat.id ? (
-              <View className="flex-row items-center p-3 gap-2">
-                <TextInput
-                  value={editingName}
-                  onChangeText={setEditingName}
-                  className="flex-1 border border-[#E5E5E5] px-3 py-2 text-sm text-[#0A0A0A]"
-                  autoFocus
-                  onSubmitEditing={() => handleUpdate(cat)}
-                />
-                <TouchableOpacity onPress={() => handleUpdate(cat)} className="bg-[#0A0A0A] px-3 py-2">
-                  <Ionicons name="checkmark" size={16} color="#fff" />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setEditingId(null)} className="bg-[#F0F0F0] px-3 py-2">
-                  <Ionicons name="close" size={16} color="#737373" />
-                </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+
+        {/* Light body */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 24, paddingHorizontal: 16, paddingBottom: 48, gap: 10,
+        }}>
+
+          {categories.length === 0 ? (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <Ionicons name="grid-outline" size={22} color="#8E8E93" />
               </View>
-            ) : (
-              <View className="flex-row items-center px-4 py-3">
-                <Text className="flex-1 text-sm font-bold text-[#0A0A0A]">{cat.name}</Text>
-                <TouchableOpacity
-                  onPress={() => { setEditingId(cat.id); setEditingName(cat.name); }}
-                  className="mr-3"
+              <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No categories yet</Text>
+              <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center' }}>
+                Add categories above to organise your products.
+              </Text>
+            </View>
+          ) : (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+              {categories.map((cat, i) => (
+                <View
+                  key={cat.id}
+                  style={{
+                    borderBottomWidth: i < categories.length - 1 ? 1 : 0,
+                    borderBottomColor: '#F2F2F7',
+                  }}
                 >
-                  <Ionicons name="create-outline" size={18} color="#737373" />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDelete(cat)}>
-                  <Ionicons name="trash-outline" size={18} color="#ef4444" />
-                </TouchableOpacity>
-              </View>
-            )}
-          </Card>
-        )}
-      />
-    </SafeAreaView>
+                  {editingId === cat.id ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, gap: 10 }}>
+                      <TextInput
+                        style={[INP, { flex: 1 }]}
+                        value={editingName}
+                        onChangeText={setEditName}
+                        autoFocus
+                        onSubmitEditing={() => handleUpdate(cat)}
+                        returnKeyType="done"
+                      />
+                      <TouchableOpacity
+                        onPress={() => handleUpdate(cat)}
+                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#6B6CF4', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Ionicons name="checkmark" size={18} color="#fff" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => setEditingId(null)}
+                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Ionicons name="close" size={18} color="#8E8E93" />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16 }}>
+                      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                        <Ionicons name="folder-outline" size={16} color="#6B6CF4" />
+                      </View>
+                      <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: '#0D0D0D' }}>{cat.name}</Text>
+                      <TouchableOpacity
+                        onPress={() => { setEditingId(cat.id); setEditName(cat.name); }}
+                        style={{ padding: 8, marginRight: 4 }}
+                      >
+                        <Ionicons name="create-outline" size={18} color="#8E8E93" />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => handleDelete(cat)} style={{ padding: 8 }}>
+                        <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

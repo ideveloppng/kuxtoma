@@ -1,33 +1,69 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Alert, ActivityIndicator, Linking } from 'react-native';
+import {
+  View, Text, ScrollView, TouchableOpacity, Image,
+  Alert, ActivityIndicator, Linking, Dimensions,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { getOrder, updateOrderStatus } from '../../../lib/firestore';
-import { formatCurrency, formatDate } from '@kuxtoma/core';
-import type { Order, OrderStatus } from '@kuxtoma/core';
-import { Badge, Card, Spinner, Button } from '../../../components/ui';
-import { orderStatusBadge } from '../../../components/ui/Badge';
-import Toast from 'react-native-toast-message';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getOrder, updateOrderStatus } from '../../../lib/firestore';
+import { formatCurrency } from '@kuxtoma/core';
+import type { Order, OrderStatus } from '@kuxtoma/core';
+import { Spinner } from '../../../components/ui';
+import Toast from 'react-native-toast-message';
 
-const STATUS_FLOW: OrderStatus[] = ['paid', 'processing', 'shipped', 'delivered'];
+const STEPS: { key: OrderStatus; label: string }[] = [
+  { key: 'pending_payment', label: 'Pending' },
+  { key: 'paid',            label: 'Paid' },
+  { key: 'processing',      label: 'Processing' },
+  { key: 'shipped',         label: 'Shipped' },
+  { key: 'delivered',       label: 'Delivered' },
+];
 
-const NEXT_STATUS: Record<string, { label: string; next: OrderStatus }> = {
-  paid:        { label: 'Mark as Processing', next: 'processing' },
-  processing:  { label: 'Mark as Shipped', next: 'shipped' },
-  shipped:     { label: 'Mark as Delivered', next: 'delivered' },
+const NEXT_ACTION: Record<string, { label: string; next: OrderStatus }> = {
+  paid:       { label: 'Mark as Processing', next: 'processing' },
+  processing: { label: 'Mark as Shipped',    next: 'shipped' },
+  shipped:    { label: 'Mark as Delivered',  next: 'delivered' },
 };
+
+const STATUS_COLOR: Record<string, string> = {
+  pending_payment: '#F59E0B',
+  paid:            '#6B6CF4',
+  processing:      '#6B6CF4',
+  shipped:         '#6B6CF4',
+  delivered:       '#10B981',
+  cancelled:       '#EF4444',
+};
+
+function fmtDate(ts: any): string {
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function shortId(id: string) {
+  return id.slice(-6).toUpperCase();
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text style={{
+      color: '#8E8E93', fontSize: 10, fontWeight: '700',
+      letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 10,
+    }}>
+      {children}
+    </Text>
+  );
+}
 
 export default function OrderDetailScreen() {
   const { id, storeId } = useLocalSearchParams<{ id: string; storeId: string }>();
-  const router = useRouter();
-  const [order, setOrder] = useState<Order | null>(null);
+  const router  = useRouter();
+  const [order, setOrder]     = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
-    if (id && storeId) {
-      getOrder(storeId, id).then(o => { setOrder(o); setLoading(false); });
-    }
+    if (id && storeId) getOrder(storeId, id).then(o => { setOrder(o); setLoading(false); });
   }, [id, storeId]);
 
   async function handleStatusUpdate(next: OrderStatus) {
@@ -36,20 +72,19 @@ export default function OrderDetailScreen() {
     try {
       await updateOrderStatus(storeId, order.id, next);
       setOrder(prev => prev ? { ...prev, status: next } : null);
-      Toast.show({ type: 'success', text1: `Order marked as ${next.replace('_', ' ')}` });
+      Toast.show({ type: 'success', text1: `Order marked as ${next.replace(/_/g, ' ')}` });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to update status' });
-    } finally {
-      setUpdating(false);
-    }
+    } finally { setUpdating(false); }
   }
 
   async function handleConfirmPayment() {
     if (!order || !storeId) return;
-    Alert.alert('Confirm Payment', 'Confirm you have received the bank transfer for this order?', [
+    Alert.alert('Confirm Payment', 'Have you received the bank transfer for this order?', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Confirm', onPress: async () => {
+        text: 'Confirm',
+        onPress: async () => {
           setUpdating(true);
           try {
             await updateOrderStatus(storeId, order.id, 'paid', { bankVerifiedAt: new Date().toISOString() });
@@ -57,9 +92,7 @@ export default function OrderDetailScreen() {
             Toast.show({ type: 'success', text1: 'Payment confirmed' });
           } catch {
             Toast.show({ type: 'error', text1: 'Failed to confirm payment' });
-          } finally {
-            setUpdating(false);
-          }
+          } finally { setUpdating(false); }
         },
       },
     ]);
@@ -67,117 +100,381 @@ export default function OrderDetailScreen() {
 
   if (loading) return <Spinner />;
   if (!order) return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5] items-center justify-center">
-      <Text className="text-sm text-[#737373]">Order not found</Text>
-    </SafeAreaView>
+    <View style={{ flex: 1, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#8E8E93', fontSize: 14 }}>Order not found</Text>
+    </View>
   );
 
-  const nextAction = NEXT_STATUS[order.status];
+  const statusColor = STATUS_COLOR[order.status] ?? '#8E8E93';
+  const statusLabel = order.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const nextAction  = NEXT_ACTION[order.status];
+  const stepIndex   = STEPS.findIndex(s => s.key === order.status);
+  const isCancelled = order.status === 'cancelled';
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
-        {/* Status */}
-        <Card className="p-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">
-              {formatDate(order.createdAt as any)}
-            </Text>
-            <Badge variant={orderStatusBadge(order.status)}>
-              {order.status.replace(/_/g, ' ')}
-            </Badge>
-          </View>
-          <Text className="text-xl font-bold tracking-tight text-[#0A0A0A]">{formatCurrency(order.total)}</Text>
-          <Text className="text-[11px] text-[#737373] mt-0.5">
-            {order.paymentMethod?.replace('_', ' ')} · {order.items?.length} item{order.items?.length !== 1 ? 's' : ''}
-          </Text>
-        </Card>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
 
-        {/* Bank transfer confirm */}
-        {order.paymentMethod === 'bank_transfer' && order.status === 'pending_payment' && (
-          <Card className="p-4">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">
-              Bank Transfer Pending
-            </Text>
-            {order.receiptUrl && (
-              <TouchableOpacity onPress={() => Linking.openURL(order.receiptUrl!)} className="mb-3">
-                <Image source={{ uri: order.receiptUrl }} className="w-full h-40 bg-[#F5F5F5]" resizeMode="contain" />
-                <Text className="text-[10px] text-[#737373] mt-1">Tap to view receipt</Text>
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+
+            {/* Nav row */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{
+                  width: 36, height: 36, borderRadius: 18,
+                  backgroundColor: '#1C1C1E',
+                  alignItems: 'center', justifyContent: 'center',
+                  marginRight: 14,
+                }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
               </TouchableOpacity>
-            )}
-            <Button onPress={handleConfirmPayment} loading={updating}>
-              Confirm Payment Received
-            </Button>
-          </Card>
-        )}
-
-        {/* Next action */}
-        {nextAction && (
-          <Button onPress={() => handleStatusUpdate(nextAction.next)} loading={updating}>
-            {nextAction.label}
-          </Button>
-        )}
-
-        {/* Items */}
-        <Card>
-          <View className="px-4 py-3 border-b border-[#F0F0F0]">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Items</Text>
-          </View>
-          {order.items?.map((item, i) => (
-            <View key={i} className={`flex-row items-center p-4 ${i < (order.items?.length ?? 0) - 1 ? 'border-b border-[#F0F0F0]' : ''}`}>
-              {item.imageUrl && (
-                <Image source={{ uri: item.imageUrl }} className="w-12 h-12 bg-[#F5F5F5] mr-3" />
-              )}
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-[#0A0A0A]" numberOfLines={1}>{item.productName}</Text>
-                {item.variantLabel && <Text className="text-[10px] text-[#737373]">{item.variantLabel}</Text>}
-                <Text className="text-[11px] text-[#737373] mt-0.5">
-                  {item.quantity} × {formatCurrency(item.price)}
+              <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700', flex: 1 }}>Order Details</Text>
+              <View style={{
+                paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20,
+                backgroundColor: statusColor + '22',
+                borderWidth: 1,
+                borderColor: statusColor + '55',
+              }}>
+                <Text style={{ color: statusColor, fontSize: 11, fontWeight: '700' }}>
+                  {statusLabel}
                 </Text>
               </View>
-              <Text className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(item.price * item.quantity)}</Text>
             </View>
-          ))}
-          <View className="px-4 py-3 border-t border-[#E5E5E5] flex-row justify-between">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Subtotal</Text>
-            <Text className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(order.subtotal)}</Text>
+
+            {/* Amount + meta */}
+            <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>
+              {formatCurrency(order.total)}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+              <Text style={{ color: '#8E8E93', fontSize: 13 }}>
+                #{shortId(order.id)}
+              </Text>
+              <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: '#555' }} />
+              <Text style={{ color: '#8E8E93', fontSize: 13 }}>
+                {fmtDate(order.createdAt)}
+              </Text>
+              <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: '#555' }} />
+              <Text style={{ color: '#8E8E93', fontSize: 13 }}>
+                {order.paymentMethod?.replace(/_/g, ' ')}
+              </Text>
+            </View>
           </View>
-          {(order.shippingFee ?? 0) > 0 && (
-            <View className="px-4 pb-3 flex-row justify-between">
-              <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Shipping</Text>
-              <Text className="text-sm text-[#0A0A0A]">{formatCurrency(order.shippingFee!)}</Text>
+        </SafeAreaView>
+
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1,
+          backgroundColor: '#F2F2F7',
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          paddingTop: 24,
+          paddingHorizontal: 16,
+          paddingBottom: 48,
+          gap: 16,
+        }}>
+
+          {/* ── Status progress stepper ── */}
+          {!isCancelled && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 20 }}>
+              <SectionLabel>Order Progress</SectionLabel>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {STEPS.map((step, i) => {
+                  const done    = i <= stepIndex;
+                  const current = i === stepIndex;
+                  const color   = done ? statusColor : '#E5E5E5';
+                  return (
+                    <View key={step.key} style={{ flex: 1, alignItems: 'center' }}>
+                      {/* connector + dot row */}
+                      <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
+                        {/* Left line */}
+                        {i > 0 && (
+                          <View style={{
+                            flex: 1, height: 2,
+                            backgroundColor: i <= stepIndex ? statusColor : '#E5E5E5',
+                          }} />
+                        )}
+                        {/* Dot */}
+                        <View style={{
+                          width: current ? 16 : 12,
+                          height: current ? 16 : 12,
+                          borderRadius: current ? 8 : 6,
+                          backgroundColor: done ? statusColor : '#E5E5E5',
+                          borderWidth: current ? 3 : 0,
+                          borderColor: '#fff',
+                          shadowColor: current ? statusColor : 'transparent',
+                          shadowOffset: { width: 0, height: 0 },
+                          shadowOpacity: current ? 0.5 : 0,
+                          shadowRadius: 6,
+                          elevation: current ? 4 : 0,
+                        }} />
+                        {/* Right line */}
+                        {i < STEPS.length - 1 && (
+                          <View style={{
+                            flex: 1, height: 2,
+                            backgroundColor: i < stepIndex ? statusColor : '#E5E5E5',
+                          }} />
+                        )}
+                      </View>
+                      {/* Label */}
+                      <Text style={{
+                        fontSize: 9, fontWeight: current ? '700' : '500',
+                        color: done ? statusColor : '#C7C7CC',
+                        marginTop: 6, textAlign: 'center',
+                      }}>
+                        {step.label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
             </View>
           )}
-          {(order.discountAmount ?? 0) > 0 && (
-            <View className="px-4 pb-3 flex-row justify-between">
-              <Text className="text-[10px] font-bold uppercase tracking-widest text-green-700">Discount</Text>
-              <Text className="text-sm text-green-700">−{formatCurrency(order.discountAmount!)}</Text>
+
+          {/* ── Cancelled banner ── */}
+          {isCancelled && (
+            <View style={{
+              backgroundColor: 'rgba(239,68,68,0.08)',
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: 'rgba(239,68,68,0.2)',
+              padding: 14,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+            }}>
+              <Ionicons name="close-circle-outline" size={22} color="#EF4444" />
+              <Text style={{ color: '#EF4444', fontSize: 13, fontWeight: '600', flex: 1 }}>
+                This order was cancelled
+              </Text>
             </View>
           )}
-          <View className="px-4 py-3 border-t border-[#E5E5E5] flex-row justify-between">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Total</Text>
-            <Text className="text-base font-bold text-[#0A0A0A]">{formatCurrency(order.total)}</Text>
+
+          {/* ── Bank transfer pending ── */}
+          {order.paymentMethod === 'bank_transfer' && order.status === 'pending_payment' && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+              <View style={{
+                flexDirection: 'row', alignItems: 'center', gap: 8,
+                marginBottom: 14,
+              }}>
+                <View style={{
+                  width: 32, height: 32, borderRadius: 10,
+                  backgroundColor: 'rgba(245,158,11,0.1)',
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Ionicons name="alert-circle-outline" size={18} color="#F59E0B" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: '#F59E0B', fontSize: 13, fontWeight: '700' }}>
+                    Bank Transfer Pending
+                  </Text>
+                  <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 2 }}>
+                    Verify the receipt below and confirm payment
+                  </Text>
+                </View>
+              </View>
+              {order.receiptUrl && (
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(order.receiptUrl!)}
+                  style={{ marginBottom: 14 }}
+                >
+                  <Image
+                    source={{ uri: order.receiptUrl }}
+                    style={{ width: '100%', height: 160, borderRadius: 12, backgroundColor: '#F2F2F7' }}
+                    resizeMode="contain"
+                  />
+                  <Text style={{ color: '#8E8E93', fontSize: 10, marginTop: 4, textAlign: 'center' }}>
+                    Tap receipt to open full size
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                onPress={handleConfirmPayment}
+                disabled={updating}
+                style={{
+                  backgroundColor: '#F59E0B',
+                  borderRadius: 14, paddingVertical: 14,
+                  alignItems: 'center',
+                }}
+              >
+                {updating
+                  ? <ActivityIndicator color="#fff" />
+                  : <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>
+                      Confirm Payment Received
+                    </Text>
+                }
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* ── Order items ── */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+            <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
+              <SectionLabel>Items ({order.items?.length ?? 0})</SectionLabel>
+            </View>
+            {order.items?.map((item, i) => (
+              <View
+                key={i}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                  borderTopWidth: 1,
+                  borderTopColor: '#F2F2F7',
+                }}
+              >
+                {item.imageUrl ? (
+                  <Image
+                    source={{ uri: item.imageUrl }}
+                    style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: '#F2F2F7', marginRight: 12 }}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={{
+                    width: 52, height: 52, borderRadius: 10,
+                    backgroundColor: '#F2F2F7',
+                    alignItems: 'center', justifyContent: 'center',
+                    marginRight: 12,
+                  }}>
+                    <Ionicons name="cube-outline" size={20} color="#C7C7CC" />
+                  </View>
+                )}
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '600' }} numberOfLines={1}>
+                    {item.productName}
+                  </Text>
+                  {item.variantLabel && (
+                    <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{item.variantLabel}</Text>
+                  )}
+                  <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 2 }}>
+                    {item.quantity} × {formatCurrency(item.price)}
+                  </Text>
+                </View>
+                <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '700' }}>
+                  {formatCurrency(item.price * item.quantity)}
+                </Text>
+              </View>
+            ))}
+
+            {/* Totals */}
+            <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 8 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ color: '#8E8E93', fontSize: 12 }}>Subtotal</Text>
+                <Text style={{ color: '#0D0D0D', fontSize: 12, fontWeight: '600' }}>{formatCurrency(order.subtotal)}</Text>
+              </View>
+              {(order.shippingFee ?? 0) > 0 && (
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ color: '#8E8E93', fontSize: 12 }}>Shipping</Text>
+                  <Text style={{ color: '#0D0D0D', fontSize: 12, fontWeight: '600' }}>{formatCurrency(order.shippingFee!)}</Text>
+                </View>
+              )}
+              {(order.discountAmount ?? 0) > 0 && (
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ color: '#8E8E93', fontSize: 12 }}>Discount</Text>
+                  <Text style={{ color: '#10B981', fontSize: 12, fontWeight: '600' }}>−{formatCurrency(order.discountAmount!)}</Text>
+                </View>
+              )}
+              <View style={{
+                flexDirection: 'row', justifyContent: 'space-between',
+                borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingTop: 8, marginTop: 2,
+              }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>Total</Text>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '800' }}>{formatCurrency(order.total)}</Text>
+              </View>
+            </View>
           </View>
-        </Card>
 
-        {/* Shipping address */}
-        {order.shippingAddress && (
-          <Card className="p-4">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Delivery Address</Text>
-            <Text className="text-sm font-bold text-[#0A0A0A]">{order.shippingAddress.fullName}</Text>
-            <Text className="text-sm text-[#737373]">{order.shippingAddress.address}</Text>
-            <Text className="text-sm text-[#737373]">{order.shippingAddress.city}, {order.shippingAddress.state}</Text>
-            <Text className="text-sm text-[#737373]">{order.shippingAddress.phone}</Text>
-          </Card>
-        )}
+          {/* ── Customer ── */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+            <SectionLabel>Customer</SectionLabel>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{
+                width: 42, height: 42, borderRadius: 21,
+                backgroundColor: '#EEF0FF',
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Ionicons name="person-outline" size={18} color="#6B6CF4" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>
+                  {order.customerName || 'Guest'}
+                </Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 1 }}>{order.customerEmail}</Text>
+              </View>
+            </View>
+          </View>
 
-        {/* Customer */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Customer</Text>
-          <Text className="text-sm font-bold text-[#0A0A0A]">{order.customerName}</Text>
-          <Text className="text-sm text-[#737373]">{order.customerEmail}</Text>
-        </Card>
+          {/* ── Delivery address ── */}
+          {order.shippingAddress && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+              <SectionLabel>Delivery Address</SectionLabel>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+                <View style={{
+                  width: 42, height: 42, borderRadius: 21,
+                  backgroundColor: '#ECFDF5',
+                  alignItems: 'center', justifyContent: 'center',
+                  marginTop: 2,
+                }}>
+                  <Ionicons name="location-outline" size={18} color="#10B981" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>
+                    {order.shippingAddress.fullName}
+                  </Text>
+                  <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 3, lineHeight: 18 }}>
+                    {order.shippingAddress.address}
+                  </Text>
+                  <Text style={{ color: '#8E8E93', fontSize: 12 }}>
+                    {order.shippingAddress.city}, {order.shippingAddress.state}
+                  </Text>
+                  {order.shippingAddress.phone && (
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(`tel:${order.shippingAddress!.phone}`)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}
+                    >
+                      <Ionicons name="call-outline" size={13} color="#6B6CF4" />
+                      <Text style={{ color: '#6B6CF4', fontSize: 12, fontWeight: '600' }}>
+                        {order.shippingAddress.phone}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* ── Status update action ── */}
+          {nextAction && (
+            <TouchableOpacity
+              onPress={() => handleStatusUpdate(nextAction.next)}
+              disabled={updating}
+              style={{
+                backgroundColor: '#6B6CF4',
+                borderRadius: 16,
+                paddingVertical: 16,
+                alignItems: 'center',
+                shadowColor: '#6B6CF4',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.35,
+                shadowRadius: 12,
+                elevation: 8,
+              }}
+            >
+              {updating
+                ? <ActivityIndicator color="#fff" />
+                : <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>
+                    {nextAction.label}
+                  </Text>
+              }
+            </TouchableOpacity>
+          )}
+
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -26,27 +26,27 @@ export default function VendorLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="order/[id]" options={{ headerShown: true, title: 'Order Details', headerBackTitle: 'Orders' }} />
-      <Stack.Screen name="product/new" options={{ headerShown: true, title: 'Add Product', headerBackTitle: 'Products' }} />
-      <Stack.Screen name="product/[id]" options={{ headerShown: true, title: 'Edit Product', headerBackTitle: 'Products' }} />
-      <Stack.Screen name="customer/[email]" options={{ headerShown: true, title: 'Customer', headerBackTitle: 'Customers' }} />
-      <Stack.Screen name="plan-upgrade/[planId]" options={{ headerShown: true, title: 'Upgrade Plan', headerBackTitle: 'Plan' }} />
-      <Stack.Screen name="categories" options={{ headerShown: true, title: 'Categories', headerBackTitle: 'More' }} />
-      <Stack.Screen name="returns" options={{ headerShown: true, title: 'Returns', headerBackTitle: 'More' }} />
-      <Stack.Screen name="customers" options={{ headerShown: true, title: 'Customers', headerBackTitle: 'More' }} />
-      <Stack.Screen name="reviews" options={{ headerShown: true, title: 'Reviews', headerBackTitle: 'More' }} />
-      <Stack.Screen name="discounts" options={{ headerShown: true, title: 'Discounts', headerBackTitle: 'More' }} />
-      <Stack.Screen name="analytics" options={{ headerShown: true, title: 'Analytics', headerBackTitle: 'More' }} />
-      <Stack.Screen name="referrals" options={{ headerShown: true, title: 'Referrals', headerBackTitle: 'More' }} />
-      <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan & Billing', headerBackTitle: 'More' }} />
-      <Stack.Screen name="settings/index" options={{ headerShown: true, title: 'Settings', headerBackTitle: 'More' }} />
-      <Stack.Screen name="settings/profile" options={{ headerShown: true, title: 'Store Profile', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/social" options={{ headerShown: true, title: 'Social Links', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/url" options={{ headerShown: true, title: 'Store URL & Domain', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/promotions" options={{ headerShown: true, title: 'Promotions', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/sections" options={{ headerShown: true, title: 'Sections', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/payment" options={{ headerShown: true, title: 'Payment Settings', headerBackTitle: 'Settings' }} />
-      <Stack.Screen name="settings/delivery" options={{ headerShown: true, title: 'Delivery Zones', headerBackTitle: 'Settings' }} />
+      <Stack.Screen name="order/[id]" />
+      <Stack.Screen name="product/new" />
+      <Stack.Screen name="product/[id]" />
+      <Stack.Screen name="customer/[email]" />
+      <Stack.Screen name="plan-upgrade/[planId]" />
+      <Stack.Screen name="categories" />
+      <Stack.Screen name="returns" />
+      <Stack.Screen name="customers" />
+      <Stack.Screen name="reviews" />
+      <Stack.Screen name="discounts" />
+      <Stack.Screen name="analytics" />
+      <Stack.Screen name="referrals" />
+      <Stack.Screen name="plan" />
+      <Stack.Screen name="settings/index" />
+      <Stack.Screen name="settings/profile" />
+      <Stack.Screen name="settings/social" />
+      <Stack.Screen name="settings/url" />
+      <Stack.Screen name="settings/promotions" />
+      <Stack.Screen name="settings/sections" />
+      <Stack.Screen name="settings/payment" />
+      <Stack.Screen name="settings/delivery" />
     </Stack>
   );
 }

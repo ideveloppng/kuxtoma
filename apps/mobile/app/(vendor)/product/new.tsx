@@ -1,66 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, Image, Alert,
   TextInput, Switch, ActivityIndicator,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../../context/AuthContext';
-import {
-  getStoreByVendorId, getCategories, createProduct,
-  uploadImage,
-} from '../../../lib/firestore';
-import type { Category, ProductVariantOption, ProductVariant } from '@kuxtoma/core';
-import { Card, Button, Input } from '../../../components/ui';
-import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../../context/AuthContext';
+import { getStoreByVendorId, getCategories, createProduct, uploadImage } from '../../../lib/firestore';
+import type { Category, ProductVariantOption, ProductVariant } from '@kuxtoma/core';
+import Toast from 'react-native-toast-message';
 
 function uuid() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-function buildVariantCombos(
-  options: ProductVariantOption[],
-  existing: ProductVariant[]
-): ProductVariant[] {
+function buildVariantCombos(options: ProductVariantOption[], existing: ProductVariant[]): ProductVariant[] {
   if (!options.length || options.some(o => !o.values.length)) return [];
   const axes = options.map(o => o.values.map(v => ({ [o.name]: v })));
   let combos: Record<string, string>[] = [{}];
-  for (const axis of axes) {
-    combos = combos.flatMap(c => axis.map(v => ({ ...c, ...v })));
-  }
+  for (const axis of axes) combos = combos.flatMap(c => axis.map(v => ({ ...c, ...v })));
   return combos.map(opts => {
     const key = JSON.stringify(opts);
-    const ex = existing.find(e => JSON.stringify(e.options) === key);
+    const ex  = existing.find(e => JSON.stringify(e.options) === key);
     return ex ?? { id: uuid(), options: opts, stock: 0 };
   });
 }
 
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text style={{
+      color: '#8E8E93', fontSize: 10, fontWeight: '700',
+      letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 12,
+    }}>
+      {children}
+    </Text>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: '#3C3C43', fontSize: 12, fontWeight: '600' }}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
+const INP = {
+  borderWidth: 1,
+  borderColor: '#E5E5EA',
+  borderRadius: 12,
+  paddingHorizontal: 14,
+  paddingVertical: 13,
+  fontSize: 14,
+  color: '#0D0D0D',
+  backgroundColor: '#fff',
+} as const;
+
 export default function NewProductScreen() {
-  const { user } = useAuth();
-  const router = useRouter();
-  const [storeId, setStoreId] = useState('');
+  const { user }  = useAuth();
+  const router    = useRouter();
+  const [storeId, setStoreId]   = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages]     = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving]     = useState(false);
 
-  // Basic fields
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
+  const [name, setName]           = useState('');
+  const [description, setDesc]    = useState('');
+  const [price, setPrice]         = useState('');
   const [salePrice, setSalePrice] = useState('');
-  const [stock, setStock] = useState('');
-  const [sku, setSku] = useState('');
-  const [category, setCategory] = useState('');
-  const [isFeatured, setIsFeatured] = useState(false);
+  const [stock, setStock]         = useState('');
+  const [sku, setSku]             = useState('');
+  const [category, setCategory]   = useState('');
+  const [isFeatured, setFeatured] = useState(false);
+  const [isActive, setActive]     = useState(true);
 
-  // Variants
   const [variantOptions, setVariantOptions] = useState<ProductVariantOption[]>([]);
-  const [variants, setVariants] = useState<ProductVariant[]>([]);
-  const [newOptionName, setNewOptionName] = useState('');
-  const [newOptionValues, setNewOptionValues] = useState<Record<number, string>>({});
+  const [variants, setVariants]             = useState<ProductVariant[]>([]);
+  const [newOptName, setNewOptName]         = useState('');
+  const [newOptValues, setNewOptValues]     = useState<Record<number, string>>({});
 
   useEffect(() => {
     async function init() {
@@ -68,78 +89,68 @@ export default function NewProductScreen() {
       const s = await getStoreByVendorId(user.uid);
       if (!s) return;
       setStoreId(s.id);
-      const cats = await getCategories(s.id);
-      setCategories(cats);
+      setCategories(await getCategories(s.id));
     }
     init();
   }, [user]);
 
   async function pickImages() {
-    if (images.length >= 5) {
-      Toast.show({ type: 'error', text1: 'Maximum 5 images allowed' });
-      return;
-    }
-    Alert.alert('Add Image', 'Choose source', [
+    if (images.length >= 5) { Toast.show({ type: 'error', text1: 'Maximum 5 images' }); return; }
+    Alert.alert('Add Photo', 'Choose source', [
       {
         text: 'Camera', onPress: async () => {
           const { status } = await ImagePicker.requestCameraPermissionsAsync();
           if (status !== 'granted') { Toast.show({ type: 'error', text1: 'Camera permission required' }); return; }
-          const result = await ImagePicker.launchCameraAsync({ quality: 0.8, aspect: [1, 1] });
-          if (!result.canceled) setImages(prev => [...prev, result.assets[0].uri].slice(0, 5));
+          const r = await ImagePicker.launchCameraAsync({ quality: 0.8, aspect: [1, 1] });
+          if (!r.canceled) setImages(p => [...p, r.assets[0].uri].slice(0, 5));
         },
       },
       {
         text: 'Library', onPress: async () => {
           const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
           if (status !== 'granted') { Toast.show({ type: 'error', text1: 'Photo library permission required' }); return; }
-          const result = await ImagePicker.launchImageLibraryAsync({
+          const r = await ImagePicker.launchImageLibraryAsync({
             quality: 0.8, aspect: [1, 1],
-            allowsMultipleSelection: true,
-            selectionLimit: 5 - images.length,
+            allowsMultipleSelection: true, selectionLimit: 5 - images.length,
           });
-          if (!result.canceled) setImages(prev => [...prev, ...result.assets.map(a => a.uri)].slice(0, 5));
+          if (!r.canceled) setImages(p => [...p, ...r.assets.map(a => a.uri)].slice(0, 5));
         },
       },
       { text: 'Cancel', style: 'cancel' },
     ]);
   }
 
-  function addVariantOption() {
-    if (!newOptionName.trim()) return;
-    const updated = [...variantOptions, { name: newOptionName.trim(), values: [] }];
+  function addOption() {
+    if (!newOptName.trim()) return;
+    const updated = [...variantOptions, { name: newOptName.trim(), values: [] }];
     setVariantOptions(updated);
-    setNewOptionName('');
+    setNewOptName('');
     setVariants(buildVariantCombos(updated, variants));
   }
 
-  function removeVariantOption(i: number) {
+  function removeOption(i: number) {
     const updated = variantOptions.filter((_, idx) => idx !== i);
     setVariantOptions(updated);
     setVariants(buildVariantCombos(updated, variants));
   }
 
-  function addValueToOption(optIdx: number) {
-    const val = (newOptionValues[optIdx] ?? '').trim();
-    if (!val) return;
-    if (variantOptions[optIdx].values.includes(val)) return;
-    const updated = variantOptions.map((o, i) =>
-      i === optIdx ? { ...o, values: [...o.values, val] } : o
-    );
+  function addValue(optIdx: number) {
+    const val = (newOptValues[optIdx] ?? '').trim();
+    if (!val || variantOptions[optIdx].values.includes(val)) return;
+    const updated = variantOptions.map((o, i) => i === optIdx ? { ...o, values: [...o.values, val] } : o);
     setVariantOptions(updated);
-    setNewOptionValues(prev => ({ ...prev, [optIdx]: '' }));
+    setNewOptValues(p => ({ ...p, [optIdx]: '' }));
     setVariants(buildVariantCombos(updated, variants));
   }
 
-  function removeValueFromOption(optIdx: number, val: string) {
-    const updated = variantOptions.map((o, i) =>
-      i === optIdx ? { ...o, values: o.values.filter(v => v !== val) } : o
-    );
+  function removeValue(optIdx: number, val: string) {
+    const updated = variantOptions.map((o, i) => i === optIdx ? { ...o, values: o.values.filter(v => v !== val) } : o);
     setVariantOptions(updated);
     setVariants(buildVariantCombos(updated, variants));
   }
 
   function updateVariant(id: string, field: 'stock' | 'price', value: string) {
-    setVariants(prev => prev.map(v =>
+    setVariants(p => p.map(v =>
       v.id === id ? { ...v, [field]: value === '' ? (field === 'stock' ? 0 : undefined) : parseFloat(value) } : v
     ));
   }
@@ -148,7 +159,6 @@ export default function NewProductScreen() {
     if (!name.trim()) { Toast.show({ type: 'error', text1: 'Product name is required' }); return; }
     if (!price.trim() || isNaN(parseFloat(price))) { Toast.show({ type: 'error', text1: 'Valid price is required' }); return; }
     if (!storeId) return;
-
     setSaving(true);
     try {
       let imageUrls: string[] = [];
@@ -159,228 +169,433 @@ export default function NewProductScreen() {
         );
         setUploading(false);
       }
-
       await createProduct({
-        storeId,
-        name: name.trim(),
-        description: description.trim(),
+        storeId, name: name.trim(), description: description.trim(),
         price: parseFloat(price),
         salePrice: salePrice.trim() ? parseFloat(salePrice) : undefined,
         stock: stock.trim() ? parseInt(stock, 10) : 0,
-        sku: sku.trim() || undefined,
-        category: category || undefined,
-        isFeatured,
-        isActive: true,
-        imageUrls,
+        sku: sku.trim() || undefined, category: category || undefined,
+        isFeatured, isActive, imageUrls,
         variantOptions: variantOptions.length ? variantOptions : undefined,
         variants: variants.length ? variants : undefined,
       } as any);
-
       Toast.show({ type: 'success', text1: 'Product created' });
       router.back();
-    } catch (e) {
+    } catch {
       Toast.show({ type: 'error', text1: 'Failed to create product' });
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   }
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
 
-        {/* Images */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">
-            Images ({images.length}/5)
-          </Text>
-          <View className="flex-row flex-wrap gap-2">
-            {images.map((uri, i) => (
-              <View key={i} className="relative">
-                <Image source={{ uri }} className="w-20 h-20 bg-[#F5F5F5]" />
-                <TouchableOpacity
-                  onPress={() => setImages(prev => prev.filter((_, idx) => idx !== i))}
-                  className="absolute -top-2 -right-2 bg-red-500 w-5 h-5 rounded-full items-center justify-center"
-                >
-                  <Ionicons name="close" size={12} color="#fff" />
-                </TouchableOpacity>
-              </View>
-            ))}
-            {images.length < 5 && (
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
               <TouchableOpacity
-                onPress={pickImages}
-                className="w-20 h-20 bg-[#F0F0F0] items-center justify-center border border-dashed border-[#CCCCCC]"
+                onPress={() => router.back()}
+                style={{
+                  width: 36, height: 36, borderRadius: 18,
+                  backgroundColor: '#1C1C1E',
+                  alignItems: 'center', justifyContent: 'center',
+                  marginRight: 14,
+                }}
               >
-                <Ionicons name="add" size={24} color="#AAAAAA" />
+                <Ionicons name="arrow-back" size={18} color="#fff" />
               </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>
+                  Add Product
+                </Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>
+                  Create and list a new product
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={handleSave}
+                disabled={saving || uploading}
+                style={{
+                  paddingHorizontal: 16, paddingVertical: 9,
+                  backgroundColor: '#6B6CF4', borderRadius: 20,
+                }}
+              >
+                {saving || uploading
+                  ? <ActivityIndicator size="small" color="#fff" />
+                  : <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Save</Text>
+                }
+              </TouchableOpacity>
+            </View>
+
+            {/* Image strip in dark header */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
+              {images.map((uri, i) => (
+                <View key={i} style={{ position: 'relative' }}>
+                  <Image
+                    source={{ uri }}
+                    style={{ width: 80, height: 80, borderRadius: 14, backgroundColor: '#1C1C1E' }}
+                    resizeMode="cover"
+                  />
+                  <TouchableOpacity
+                    onPress={() => setImages(p => p.filter((_, idx) => idx !== i))}
+                    style={{
+                      position: 'absolute', top: -6, right: -6,
+                      width: 22, height: 22, borderRadius: 11,
+                      backgroundColor: '#EF4444',
+                      alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name="close" size={12} color="#fff" />
+                  </TouchableOpacity>
+                  {i === 0 && (
+                    <View style={{
+                      position: 'absolute', bottom: 4, left: 4,
+                      backgroundColor: 'rgba(0,0,0,0.6)',
+                      borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2,
+                    }}>
+                      <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>COVER</Text>
+                    </View>
+                  )}
+                </View>
+              ))}
+              {images.length < 5 && (
+                <TouchableOpacity
+                  onPress={pickImages}
+                  style={{
+                    width: 80, height: 80, borderRadius: 14,
+                    backgroundColor: '#1C1C1E',
+                    alignItems: 'center', justifyContent: 'center',
+                    borderWidth: 1.5,
+                    borderColor: '#333',
+                    borderStyle: 'dashed',
+                  }}
+                >
+                  <Ionicons name="camera-outline" size={22} color="#555" />
+                  <Text style={{ color: '#555', fontSize: 9, fontWeight: '600', marginTop: 4 }}>
+                    {images.length === 0 ? 'ADD PHOTO' : `${images.length}/5`}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1,
+          backgroundColor: '#F2F2F7',
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          paddingTop: 24,
+          paddingHorizontal: 16,
+          paddingBottom: 48,
+          gap: 16,
+        }}>
+
+          {/* Product Info */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+            <SectionLabel>Product Info</SectionLabel>
+            <Field label="Product Name *">
+              <TextInput
+                style={INP}
+                placeholder="e.g. Black T-Shirt"
+                placeholderTextColor="#C7C7CC"
+                value={name}
+                onChangeText={setName}
+              />
+            </Field>
+            <Field label="Description">
+              <TextInput
+                style={[INP, { minHeight: 90, textAlignVertical: 'top', paddingTop: 13 }]}
+                placeholder="Describe your product..."
+                placeholderTextColor="#C7C7CC"
+                value={description}
+                onChangeText={setDesc}
+                multiline
+                numberOfLines={4}
+              />
+            </Field>
+          </View>
+
+          {/* Pricing */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+            <SectionLabel>Pricing</SectionLabel>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <Field label="Price *">
+                <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
+                  <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
+                  <TextInput
+                    style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
+                    placeholder="0.00"
+                    placeholderTextColor="#C7C7CC"
+                    value={price}
+                    onChangeText={setPrice}
+                    keyboardType="decimal-pad"
+                  />
+                </View>
+              </Field>
+              <Field label="Sale Price">
+                <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
+                  <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
+                  <TextInput
+                    style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
+                    placeholder="Optional"
+                    placeholderTextColor="#C7C7CC"
+                    value={salePrice}
+                    onChangeText={setSalePrice}
+                    keyboardType="decimal-pad"
+                  />
+                </View>
+              </Field>
+            </View>
+            {salePrice.trim() && parseFloat(salePrice) >= parseFloat(price || '0') && (
+              <View style={{
+                backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: 10, padding: 10,
+                flexDirection: 'row', alignItems: 'center', gap: 8,
+              }}>
+                <Ionicons name="warning-outline" size={14} color="#EF4444" />
+                <Text style={{ color: '#EF4444', fontSize: 12 }}>Sale price must be lower than the original price</Text>
+              </View>
             )}
           </View>
-        </Card>
 
-        {/* Basic info */}
-        <Card className="p-4 gap-3">
-          <Input label="Product Name *" value={name} onChangeText={setName} placeholder="e.g. Black T-Shirt" />
-          <Input
-            label="Description"
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Describe your product..."
-            multiline
-            numberOfLines={4}
-          />
-        </Card>
-
-        {/* Pricing */}
-        <Card className="p-4 gap-3">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Pricing</Text>
-          <Input label="Price *" value={price} onChangeText={setPrice} placeholder="0.00" keyboardType="decimal-pad" prefix="₦" />
-          <Input label="Sale Price" value={salePrice} onChangeText={setSalePrice} placeholder="Optional" keyboardType="decimal-pad" prefix="₦" />
-        </Card>
-
-        {/* Inventory */}
-        <Card className="p-4 gap-3">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Inventory</Text>
-          <Input label="Stock Quantity — optional" value={stock} onChangeText={setStock} placeholder="0" keyboardType="number-pad" />
-          <Input label="SKU" value={sku} onChangeText={setSku} placeholder="Optional" />
-        </Card>
-
-        {/* Category */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Category</Text>
-          <View className="flex-row flex-wrap gap-2">
-            <TouchableOpacity
-              onPress={() => setCategory('')}
-              className={`px-3 py-1.5 border ${category === '' ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-            >
-              <Text className={`text-[10px] font-bold uppercase tracking-widest ${category === '' ? 'text-white' : 'text-[#737373]'}`}>
-                None
-              </Text>
-            </TouchableOpacity>
-            {categories.map(cat => (
-              <TouchableOpacity
-                key={cat.id}
-                onPress={() => setCategory(cat.name)}
-                className={`px-3 py-1.5 border ${category === cat.name ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-              >
-                <Text className={`text-[10px] font-bold uppercase tracking-widest ${category === cat.name ? 'text-white' : 'text-[#737373]'}`}>
-                  {cat.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Card>
-
-        {/* Featured toggle */}
-        <Card className="p-4 flex-row items-center justify-between">
-          <View>
-            <Text className="text-sm font-bold text-[#0A0A0A]">Featured Product</Text>
-            <Text className="text-[11px] text-[#737373]">Show in featured section of your store</Text>
-          </View>
-          <Switch
-            value={isFeatured}
-            onValueChange={setIsFeatured}
-            trackColor={{ false: '#E5E5E5', true: '#0A0A0A' }}
-            thumbColor="#fff"
-          />
-        </Card>
-
-        {/* Variants */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">
-            Variants (optional)
-          </Text>
-          {variantOptions.map((opt, optIdx) => (
-            <View key={optIdx} className="mb-4 border border-[#E5E5E5] p-3">
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-sm font-bold text-[#0A0A0A]">{opt.name}</Text>
-                <TouchableOpacity onPress={() => removeVariantOption(optIdx)}>
-                  <Ionicons name="trash-outline" size={16} color="#ef4444" />
-                </TouchableOpacity>
-              </View>
-              <View className="flex-row flex-wrap gap-1.5 mb-2">
-                {opt.values.map(val => (
-                  <TouchableOpacity
-                    key={val}
-                    onPress={() => removeValueFromOption(optIdx, val)}
-                    className="flex-row items-center bg-[#F0F0F0] px-2 py-1 gap-1"
-                  >
-                    <Text className="text-[10px] font-bold text-[#0A0A0A]">{val}</Text>
-                    <Ionicons name="close" size={10} color="#AAAAAA" />
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <View className="flex-row gap-2">
+          {/* Inventory */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+            <SectionLabel>Inventory</SectionLabel>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <Field label="Stock Qty">
                 <TextInput
-                  value={newOptionValues[optIdx] ?? ''}
-                  onChangeText={val => setNewOptionValues(prev => ({ ...prev, [optIdx]: val }))}
-                  placeholder="Add value..."
-                  className="flex-1 border border-[#E5E5E5] px-3 py-2 text-sm text-[#0A0A0A]"
-                  onSubmitEditing={() => addValueToOption(optIdx)}
+                  style={INP}
+                  placeholder="0"
+                  placeholderTextColor="#C7C7CC"
+                  value={stock}
+                  onChangeText={setStock}
+                  keyboardType="number-pad"
                 />
-                <TouchableOpacity
-                  onPress={() => addValueToOption(optIdx)}
-                  className="bg-[#F0F0F0] px-3 py-2 justify-center"
-                >
-                  <Ionicons name="add" size={18} color="#0A0A0A" />
-                </TouchableOpacity>
+              </Field>
+              <Field label="SKU">
+                <TextInput
+                  style={INP}
+                  placeholder="Optional"
+                  placeholderTextColor="#C7C7CC"
+                  value={sku}
+                  onChangeText={setSku}
+                  autoCapitalize="characters"
+                />
+              </Field>
+            </View>
+          </View>
+
+          {/* Category */}
+          {categories.length > 0 && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+              <SectionLabel>Category</SectionLabel>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[{ id: '', name: 'None' }, ...categories].map(cat => {
+                  const active = category === cat.name || (cat.id === '' && category === '');
+                  return (
+                    <TouchableOpacity
+                      key={cat.id}
+                      onPress={() => setCategory(cat.id === '' ? '' : cat.name)}
+                      style={{
+                        paddingHorizontal: 14, paddingVertical: 8,
+                        borderRadius: 20,
+                        backgroundColor: active ? '#0D0D0D' : '#F2F2F7',
+                      }}
+                    >
+                      <Text style={{
+                        fontSize: 12, fontWeight: '600',
+                        color: active ? '#fff' : '#737373',
+                      }}>
+                        {cat.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </View>
-          ))}
-          <View className="flex-row gap-2 mb-2">
-            <TextInput
-              value={newOptionName}
-              onChangeText={setNewOptionName}
-              placeholder="Option name (e.g. Size)"
-              className="flex-1 border border-[#E5E5E5] px-3 py-2 text-sm text-[#0A0A0A]"
-              onSubmitEditing={addVariantOption}
-            />
-            <TouchableOpacity onPress={addVariantOption} className="bg-[#0A0A0A] px-3 py-2 justify-center">
-              <Text className="text-[10px] font-bold uppercase tracking-widest text-white">Add</Text>
-            </TouchableOpacity>
-          </View>
-        </Card>
+          )}
 
-        {/* Variant combos */}
-        {variants.length > 0 && (
-          <Card className="p-4">
-            <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">
-              Variant Pricing & Stock
-            </Text>
-            {variants.map((v) => (
-              <View key={v.id} className="mb-3 border border-[#E5E5E5] p-3">
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2">
-                  {Object.entries(v.options).map(([k, val]) => `${k}: ${val}`).join(' · ')}
-                </Text>
-                <View className="flex-row gap-3">
-                  <View className="flex-1">
-                    <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Price (₦)</Text>
-                    <TextInput
-                      value={v.price !== undefined ? String(v.price) : ''}
-                      onChangeText={val => updateVariant(v.id, 'price', val)}
-                      placeholder="Base price"
-                      keyboardType="decimal-pad"
-                      className="border border-[#E5E5E5] px-3 py-2 text-sm text-[#0A0A0A]"
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Stock</Text>
-                    <TextInput
-                      value={String(v.stock)}
-                      onChangeText={val => updateVariant(v.id, 'stock', val)}
-                      keyboardType="number-pad"
-                      className="border border-[#E5E5E5] px-3 py-2 text-sm text-[#0A0A0A]"
-                    />
-                  </View>
+          {/* Toggles */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+            <View style={{
+              flexDirection: 'row', alignItems: 'center',
+              paddingHorizontal: 16, paddingVertical: 14,
+              borderBottomWidth: 1, borderBottomColor: '#F2F2F7',
+            }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Live (Visible in store)</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Customers can see and buy this product</Text>
+              </View>
+              <Switch
+                value={isActive}
+                onValueChange={setActive}
+                trackColor={{ false: '#E5E5EA', true: '#6B6CF4' }}
+                thumbColor="#fff"
+              />
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Featured</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Show in your store's featured section</Text>
+              </View>
+              <Switch
+                value={isFeatured}
+                onValueChange={setFeatured}
+                trackColor={{ false: '#E5E5EA', true: '#6B6CF4' }}
+                thumbColor="#fff"
+              />
+            </View>
+          </View>
+
+          {/* Variants */}
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+            <View>
+              <SectionLabel>Variants</SectionLabel>
+              <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: -8, marginBottom: 14 }}>
+                e.g. Size, Color — leave empty if none
+              </Text>
+            </View>
+
+            {variantOptions.map((opt, optIdx) => (
+              <View key={optIdx} style={{
+                borderWidth: 1, borderColor: '#F2F2F7',
+                borderRadius: 14, padding: 14, gap: 10,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '700' }}>{opt.name}</Text>
+                  <TouchableOpacity onPress={() => removeOption(optIdx)}>
+                    <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                  </TouchableOpacity>
+                </View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {opt.values.map(val => (
+                    <TouchableOpacity
+                      key={val}
+                      onPress={() => removeValue(optIdx, val)}
+                      style={{
+                        flexDirection: 'row', alignItems: 'center', gap: 5,
+                        backgroundColor: '#EEF0FF',
+                        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20,
+                      }}
+                    >
+                      <Text style={{ color: '#6B6CF4', fontSize: 12, fontWeight: '600' }}>{val}</Text>
+                      <Ionicons name="close-circle" size={13} color="#6B6CF4" />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    style={[INP, { flex: 1 }]}
+                    value={newOptValues[optIdx] ?? ''}
+                    onChangeText={v => setNewOptValues(p => ({ ...p, [optIdx]: v }))}
+                    placeholder="Add value..."
+                    placeholderTextColor="#C7C7CC"
+                    onSubmitEditing={() => addValue(optIdx)}
+                    returnKeyType="done"
+                  />
+                  <TouchableOpacity
+                    onPress={() => addValue(optIdx)}
+                    style={{
+                      width: 46, height: 46, borderRadius: 12,
+                      backgroundColor: '#EEF0FF',
+                      alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name="add" size={20} color="#6B6CF4" />
+                  </TouchableOpacity>
                 </View>
               </View>
             ))}
-          </Card>
-        )}
 
-        <Button onPress={handleSave} loading={saving || uploading}>
-          {uploading ? 'Uploading images...' : 'Create Product'}
-        </Button>
+            {/* Add option row */}
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TextInput
+                style={[INP, { flex: 1 }]}
+                value={newOptName}
+                onChangeText={setNewOptName}
+                placeholder="Option name (e.g. Size)"
+                placeholderTextColor="#C7C7CC"
+                onSubmitEditing={addOption}
+                returnKeyType="done"
+              />
+              <TouchableOpacity
+                onPress={addOption}
+                style={{
+                  paddingHorizontal: 16, height: 46, borderRadius: 12,
+                  backgroundColor: '#0D0D0D',
+                  alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Add</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Variant combos pricing */}
+          {variants.length > 0 && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 12 }}>
+              <SectionLabel>Variant Pricing & Stock</SectionLabel>
+              {variants.map(v => (
+                <View key={v.id} style={{
+                  borderWidth: 1, borderColor: '#F2F2F7',
+                  borderRadius: 14, padding: 14, gap: 10,
+                }}>
+                  <Text style={{ color: '#0D0D0D', fontSize: 12, fontWeight: '700' }}>
+                    {Object.entries(v.options).map(([k, val]) => `${k}: ${val}`).join(' · ')}
+                  </Text>
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <Field label="Price (₦)">
+                      <TextInput
+                        style={INP}
+                        value={v.price !== undefined ? String(v.price) : ''}
+                        onChangeText={val => updateVariant(v.id, 'price', val)}
+                        placeholder="Base price"
+                        placeholderTextColor="#C7C7CC"
+                        keyboardType="decimal-pad"
+                      />
+                    </Field>
+                    <Field label="Stock">
+                      <TextInput
+                        style={INP}
+                        value={String(v.stock)}
+                        onChangeText={val => updateVariant(v.id, 'stock', val)}
+                        keyboardType="number-pad"
+                      />
+                    </Field>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* Save button */}
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={saving || uploading}
+            style={{
+              backgroundColor: '#6B6CF4',
+              borderRadius: 16,
+              paddingVertical: 16,
+              alignItems: 'center',
+              shadowColor: '#6B6CF4',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.35,
+              shadowRadius: 12,
+              elevation: 8,
+            }}
+          >
+            {saving || uploading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>
+                  {uploading ? 'Uploading photos...' : 'Create Product'}
+                </Text>
+            }
+          </TouchableOpacity>
+
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -219,15 +219,15 @@ export async function deleteDiscountCode(storeId: string, codeId: string): Promi
 export async function getAllCustomersForStore(storeId: string) {
   const snap = await getDocs(query(
     collection(db, 'stores', storeId, 'customers'),
-    orderBy('lastOrderAt', 'desc')
+    orderBy('updatedAt', 'desc')
   ));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-export async function getOrdersForCustomerInStore(storeId: string, customerId: string): Promise<Order[]> {
+export async function getOrdersForCustomerInStore(storeId: string, customerEmail: string): Promise<Order[]> {
   const snap = await getDocs(query(
     collection(db, 'stores', storeId, 'orders'),
-    where('customerId', '==', customerId),
+    where('customerEmail', '==', customerEmail),
     orderBy('createdAt', 'desc')
   ));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }) as Order);

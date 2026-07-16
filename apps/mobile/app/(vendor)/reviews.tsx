@@ -1,120 +1,191 @@
 import { useEffect, useState } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity, ScrollView,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId, getStoreProductReviews, getOrdersWithRatings } from '../../lib/firestore';
-import { formatDate } from '@kuxtoma/core';
-import { Card, Spinner, EmptyState, Badge } from '../../components/ui';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Spinner } from '../../components/ui';
 
-const TABS = [
-  { key: 'products', label: 'Product Reviews' },
-  { key: 'orders', label: 'Order Ratings' },
-];
+type Tab = 'products' | 'orders';
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <View className="flex-row gap-0.5">
+    <View style={{ flexDirection: 'row', gap: 2 }}>
       {[1, 2, 3, 4, 5].map(i => (
-        <Ionicons key={i} name={i <= rating ? 'star' : 'star-outline'} size={12} color={i <= rating ? '#F59E0B' : '#CCCCCC'} />
+        <Ionicons key={i} name={i <= rating ? 'star' : 'star-outline'} size={13} color={i <= rating ? '#F59E0B' : '#D1D1D6'} />
       ))}
     </View>
   );
 }
 
+function fmtDate(ts: any): string {
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function avgRating(items: any[], key: string) {
+  if (!items.length) return 0;
+  return items.reduce((s, i) => s + (Number(i[key]) || 0), 0) / items.length;
+}
+
 export default function ReviewsScreen() {
   const { user } = useAuth();
-  const [tab, setTab] = useState('products');
-  const [productReviews, setProductReviews] = useState<any[]>([]);
-  const [orderRatings, setOrderRatings] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const router   = useRouter();
+  const [tab, setTab]                   = useState<Tab>('products');
+  const [productReviews, setProduct]    = useState<any[]>([]);
+  const [orderRatings, setOrders]       = useState<any[]>([]);
+  const [loading, setLoading]           = useState(true);
 
   useEffect(() => {
     async function init() {
       if (!user) return;
       const s = await getStoreByVendorId(user.uid);
       if (!s) { setLoading(false); return; }
-      const [pr, or] = await Promise.all([
-        getStoreProductReviews(s.id),
-        getOrdersWithRatings(s.id),
-      ]);
-      setProductReviews(pr);
-      setOrderRatings(or);
-      setLoading(false);
+      const [pr, or] = await Promise.all([getStoreProductReviews(s.id), getOrdersWithRatings(s.id)]);
+      setProduct(pr); setOrders(or); setLoading(false);
     }
     init();
   }, [user]);
 
   if (loading) return <Spinner />;
 
-  return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <View className="bg-white border-b border-[#E5E5E5]">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 6 }}>
-          {TABS.map(t => (
-            <TouchableOpacity
-              key={t.key}
-              onPress={() => setTab(t.key)}
-              className={`px-3 py-1.5 ${tab === t.key ? 'bg-[#0A0A0A]' : 'bg-[#F5F5F5]'}`}
-            >
-              <Text className={`text-[10px] font-bold uppercase tracking-widest ${tab === t.key ? 'text-white' : 'text-[#737373]'}`}>
-                {t.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+  const avgProduct = avgRating(productReviews, 'rating');
+  const avgOrder   = avgRating(orderRatings, 'customerRating');
+  const activeList = tab === 'products' ? productReviews : orderRatings;
 
-      {tab === 'products' ? (
-        <FlatList
-          data={productReviews}
-          keyExtractor={r => r.id}
-          contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 32 }}
-          ListEmptyComponent={<EmptyState title="No reviews yet" description="Product reviews will appear here." />}
-          renderItem={({ item: review }) => (
-            <Card className="p-4">
-              <View className="flex-row items-start justify-between mb-2">
-                <View className="flex-1 mr-3">
-                  <Text className="text-sm font-bold text-[#0A0A0A]">{review.reviewerName ?? 'Anonymous'}</Text>
-                  <Text className="text-[11px] text-[#737373] mt-0.5">{formatDate(review.createdAt)}</Text>
-                </View>
-                <Stars rating={review.rating ?? 0} />
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+
+        {/* Dark header */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
+              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Reviews</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Customer feedback for your store</Text>
               </View>
-              {review.comment && (
-                <Text className="text-sm text-[#737373]">{review.comment}</Text>
-              )}
-              {review.productName && (
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mt-2">
-                  {review.productName}
+            </View>
+
+            {/* Rating summary chips */}
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
+              <View style={{ flex: 1, backgroundColor: '#1C1C1E', borderRadius: 14, padding: 14, alignItems: 'center' }}>
+                <Text style={{ color: '#F59E0B', fontSize: 22, fontWeight: '800' }}>
+                  {productReviews.length ? avgProduct.toFixed(1) : '—'}
                 </Text>
-              )}
-            </Card>
-          )}
-        />
-      ) : (
-        <FlatList
-          data={orderRatings}
-          keyExtractor={o => o.id}
-          contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 32 }}
-          ListEmptyComponent={<EmptyState title="No ratings yet" description="Order ratings will appear here." />}
-          renderItem={({ item: order }) => (
-            <Card className="p-4">
-              <View className="flex-row items-start justify-between mb-2">
-                <View className="flex-1 mr-3">
-                  <Text className="text-sm font-bold text-[#0A0A0A]">{order.customerName ?? order.customerEmail}</Text>
-                  <Text className="text-[11px] text-[#737373] mt-0.5">{formatDate(order.createdAt)}</Text>
-                </View>
-                <Stars rating={order.customerRating ?? 0} />
+                <Stars rating={Math.round(avgProduct)} />
+                <Text style={{ color: '#8E8E93', fontSize: 10, fontWeight: '600', marginTop: 6 }}>
+                  {productReviews.length} Product Review{productReviews.length !== 1 ? 's' : ''}
+                </Text>
               </View>
-              {order.customerFeedback && (
-                <Text className="text-sm text-[#737373]">{order.customerFeedback}</Text>
-              )}
-            </Card>
+              <View style={{ flex: 1, backgroundColor: '#1C1C1E', borderRadius: 14, padding: 14, alignItems: 'center' }}>
+                <Text style={{ color: '#F59E0B', fontSize: 22, fontWeight: '800' }}>
+                  {orderRatings.length ? avgOrder.toFixed(1) : '—'}
+                </Text>
+                <Stars rating={Math.round(avgOrder)} />
+                <Text style={{ color: '#8E8E93', fontSize: 10, fontWeight: '600', marginTop: 6 }}>
+                  {orderRatings.length} Order Rating{orderRatings.length !== 1 ? 's' : ''}
+                </Text>
+              </View>
+            </View>
+
+            {/* Tab pills */}
+            <View style={{ flexDirection: 'row', backgroundColor: '#1C1C1E', borderRadius: 14, padding: 4 }}>
+              {(['products', 'orders'] as Tab[]).map(t => (
+                <TouchableOpacity
+                  key={t}
+                  onPress={() => setTab(t)}
+                  style={{
+                    flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: 10,
+                    backgroundColor: tab === t ? '#fff' : 'transparent',
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: tab === t ? '#0D0D0D' : '#555' }}>
+                    {t === 'products' ? 'Product Reviews' : 'Order Ratings'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </SafeAreaView>
+
+        {/* Light body */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 10,
+        }}>
+
+          {activeList.length === 0 ? (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <Ionicons name="star-outline" size={22} color="#F59E0B" />
+              </View>
+              <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No reviews yet</Text>
+              <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center' }}>
+                {tab === 'products' ? 'Product reviews will appear here.' : 'Order ratings will appear here.'}
+              </Text>
+            </View>
+          ) : (
+            <View style={{ gap: 10 }}>
+              {tab === 'products'
+                ? productReviews.map(review => (
+                  <View key={review.id} style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <View style={{ flex: 1, marginRight: 12 }}>
+                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>
+                          {review.reviewerName ?? 'Anonymous'}
+                        </Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 2 }}>
+                          {fmtDate(review.createdAt)}
+                        </Text>
+                      </View>
+                      <Stars rating={review.rating ?? 0} />
+                    </View>
+                    {review.comment ? (
+                      <Text style={{ color: '#3C3C43', fontSize: 13, lineHeight: 19, marginBottom: 8 }}>
+                        {review.comment}
+                      </Text>
+                    ) : null}
+                    {review.productName ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#6B6CF4' }} />
+                        <Text style={{ color: '#6B6CF4', fontSize: 11, fontWeight: '600' }}>{review.productName}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ))
+                : orderRatings.map(order => (
+                  <View key={order.id} style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <View style={{ flex: 1, marginRight: 12 }}>
+                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>
+                          {order.customerName ?? order.customerEmail ?? 'Customer'}
+                        </Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 2 }}>
+                          {fmtDate(order.createdAt)}
+                        </Text>
+                      </View>
+                      <Stars rating={order.customerRating ?? 0} />
+                    </View>
+                    {order.customerFeedback ? (
+                      <Text style={{ color: '#3C3C43', fontSize: 13, lineHeight: 19 }}>
+                        {order.customerFeedback}
+                      </Text>
+                    ) : null}
+                  </View>
+                ))
+              }
+            </View>
           )}
-        />
-      )}
-    </SafeAreaView>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
