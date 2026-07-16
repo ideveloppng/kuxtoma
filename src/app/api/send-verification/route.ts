@@ -59,12 +59,18 @@ export async function POST(req: NextRequest) {
     });
 
     const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from: FROM,
-      to: email,
-      subject: `${code} is your Kuxtoma verification code`,
-      html: verificationEmailHtml(displayName ?? 'there', code),
-    });
+    const emailTimeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('Resend timeout')), 8000)
+    );
+    await Promise.race([
+      resend.emails.send({
+        from: FROM,
+        to: email,
+        subject: `${code} is your Kuxtoma verification code`,
+        html: verificationEmailHtml(displayName ?? 'there', code),
+      }),
+      emailTimeout,
+    ]);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

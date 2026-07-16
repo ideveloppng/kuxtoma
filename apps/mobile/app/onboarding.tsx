@@ -1,145 +1,119 @@
 import { useRef, useState } from 'react';
 import {
   View, Text, TouchableOpacity, FlatList, Dimensions,
-  StyleSheet, StatusBar, Animated,
+  StyleSheet, StatusBar, Animated, Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 
-const { width: W, height: H } = Dimensions.get('window');
-const PURPLE = '#6B6CF4';
+const { width: W } = Dimensions.get('window');
+const P = '#6B6CF4';
 
-// ─── Slide data ────────────────────────────────────────────────────────────────
+// ─── Slide illustrations ──────────────────────────────────────────────────────
 
-interface Card {
-  label: string;
-  value: string;
-  sub?: string;
-  icon?: string;
-  iconBg?: string;
-  accent?: boolean;
+function IllustrationStore() {
+  return (
+    <View style={il.wrap}>
+      {/* Rotating diamond rings */}
+      <View style={[il.ring, { width: 220, height: 220, borderRadius: 36, borderColor: 'rgba(107,108,244,0.12)', transform: [{ rotate: '45deg' }] }]} />
+      <View style={[il.ring, { width: 165, height: 165, borderRadius: 26, borderColor: 'rgba(107,108,244,0.22)', transform: [{ rotate: '45deg' }] }]} />
+      <View style={[il.ring, { width: 110, height: 110, borderRadius: 18, borderColor: 'rgba(107,108,244,0.4)', transform: [{ rotate: '45deg' }] }]} />
+      {/* Filled diamond */}
+      <View style={[il.diamond, { backgroundColor: P }]} />
+      {/* Icon above everything */}
+      <View style={il.iconLayer}>
+        <Ionicons name="storefront-outline" size={42} color="#fff" />
+      </View>
+    </View>
+  );
 }
 
-interface Slide {
-  id: string;
-  heroIcon: string;
-  heroColor: string;
-  title: string;
-  titleAccent: string;
-  subtitle: string;
-  cards: { tl: Card; tr: Card; bl: Card; br: Card };
+function IllustrationOrders() {
+  return (
+    <View style={il.wrap}>
+      {/* Floating order card */}
+      <View style={il.card}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
+          <View>
+            <Text style={il.cardMeta}>ORDER #1042</Text>
+            <Text style={il.cardAmount}>₦24,500</Text>
+          </View>
+          <View style={il.statusPill}>
+            <View style={il.statusDot} />
+            <Text style={il.statusText}>Delivered</Text>
+          </View>
+        </View>
+        {/* Skeleton item rows */}
+        {[0.7, 0.5, 0.6].map((w, i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: i < 2 ? 10 : 0 }}>
+            <View style={il.itemThumb} />
+            <View style={{ flex: 1, gap: 5 }}>
+              <View style={[il.skeletonLine, { width: `${w * 100}%` as any }]} />
+              <View style={[il.skeletonLine, { width: '35%', opacity: 0.4 }]} />
+            </View>
+          </View>
+        ))}
+      </View>
+      {/* Shadow card behind */}
+      <View style={il.cardShadow} />
+    </View>
+  );
 }
 
-const SLIDES: Slide[] = [
+function IllustrationRevenue() {
+  const bars = [28, 44, 32, 54, 38, 48, 60];
+  return (
+    <View style={il.wrap}>
+      {/* Revenue header card */}
+      <View style={il.revenueCard}>
+        <Text style={il.revenueLabel}>Total Revenue</Text>
+        <Text style={il.revenueAmount}>₦2,450,000</Text>
+        <View style={il.revenueBadge}>
+          <Ionicons name="trending-up" size={11} color="#4ADE80" />
+          <Text style={il.revenueBadgeText}>18.4% vs last month</Text>
+        </View>
+      </View>
+      {/* Bar chart */}
+      <View style={il.chartWrap}>
+        {bars.map((h, i) => (
+          <View key={i} style={il.barCol}>
+            <View style={[il.bar, { height: h, backgroundColor: i === bars.length - 1 ? P : 'rgba(107,108,244,0.28)' }]} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// ─── Slide data ───────────────────────────────────────────────────────────────
+
+const SLIDES = [
   {
     id: '1',
-    heroIcon: 'storefront-outline',
-    heroColor: '#6B6CF4',
-    title: 'Open your store,',
-    titleAccent: 'in minutes.',
-    subtitle: 'Everything you need to sell in Nigeria — set up your store in minutes and start receiving orders today.',
-    cards: {
-      tl: { label: 'Commission', value: '0%', sub: 'You keep it all', icon: 'shield-checkmark-outline', iconBg: '#4CAF50' },
-      tr: { label: 'Setup Time', value: '< 5 min', sub: 'Ready to sell', icon: 'flash-outline', iconBg: '#FF9800' },
-      bl: { label: 'Payments', value: 'Built-in', sub: 'Bank + Online', icon: 'card-outline', iconBg: PURPLE },
-      br: { label: 'Custom URL', value: 'Go Live', sub: 'Share your link', icon: 'link-outline', iconBg: '#E91E63' },
-    },
+    label: '01',
+    Illustration: IllustrationStore,
+    title: 'Your store,\nlive in minutes.',
+    sub: 'Create your store, add products, and start selling — no technical skills needed.',
   },
   {
     id: '2',
-    heroIcon: 'cube-outline',
-    heroColor: '#A78BFA',
-    title: 'Every order.',
-    titleAccent: 'Every customer.',
-    subtitle: 'Track orders, manage returns, and build lasting relationships — all from your pocket.',
-    cards: {
-      tl: { label: 'Orders', value: '124', sub: 'This month', icon: 'bag-handle-outline', iconBg: PURPLE },
-      tr: { label: 'Customers', value: '356', sub: 'Total', icon: 'people-outline', iconBg: '#FF9800' },
-      bl: { label: 'Returns', value: 'Easy', sub: 'Resolve fast', icon: 'arrow-undo-outline', iconBg: '#4CAF50' },
-      br: { label: 'Reviews', value: '4.8★', sub: 'Avg rating', icon: 'star-outline', iconBg: '#E91E63' },
-    },
+    label: '02',
+    Illustration: IllustrationOrders,
+    title: 'Every order,\nalways in control.',
+    sub: 'Track payments, update statuses, and keep customers informed — from anywhere.',
   },
   {
     id: '3',
-    heroIcon: 'trending-up-outline',
-    heroColor: '#818CF8',
-    title: 'Your store,',
-    titleAccent: 'your success.',
-    subtitle: 'Join thousands of vendors already growing their business with Kuxtoma.',
-    cards: {
-      tl: { label: 'Total Revenue', value: '₦2,450,000', sub: '↑ 18.4% vs last month', accent: true },
-      tr: { label: 'Orders', value: '124', sub: 'This month', icon: 'bag-outline', iconBg: PURPLE },
-      bl: { label: 'Products', value: '42', sub: 'Live', icon: 'checkbox-outline', iconBg: '#4CAF50' },
-      br: { label: 'Customers', value: '356', sub: 'Total', icon: 'people-outline', iconBg: '#FF9800' },
-    },
+    label: '03',
+    Illustration: IllustrationRevenue,
+    title: 'Grow your revenue,\nyour way.',
+    sub: 'Real-time analytics, zero platform cuts. Every naira you earn is yours to keep.',
   },
 ];
 
-// ─── Stat card ────────────────────────────────────────────────────────────────
-
-function StatCard({ card, style }: { card: Card; style?: object }) {
-  return (
-    <View style={[styles.card, style]}>
-      <Text style={styles.cardLabel}>{card.label}</Text>
-      <Text style={[styles.cardValue, card.accent && { color: '#FFFFFF' }]}>{card.value}</Text>
-      {card.sub && (
-        <View style={styles.cardSubRow}>
-          {card.accent && (
-            <View style={styles.accentBadge}>
-              <Text style={styles.accentBadgeText}>{card.sub}</Text>
-            </View>
-          )}
-          {!card.accent && <Text style={styles.cardSub}>{card.sub}</Text>}
-        </View>
-      )}
-      {card.icon && card.iconBg && (
-        <View style={[styles.cardIcon, { backgroundColor: card.iconBg }]}>
-          <Ionicons name={card.icon as any} size={14} color="#fff" />
-        </View>
-      )}
-    </View>
-  );
-}
-
-// ─── Single slide ────────────────────────────────────────────────────────────
-
-function SlideItem({ slide }: { slide: Slide }) {
-  return (
-    <View style={{ width: W, flex: 1 }}>
-      {/* Hero area */}
-      <View style={styles.hero}>
-        {/* Outer glow ring */}
-        <View style={[styles.glowOuter, { borderColor: slide.heroColor + '18' }]} />
-        <View style={[styles.glowMid, { borderColor: slide.heroColor + '30' }]} />
-
-        {/* Purple glow blob */}
-        <View style={[styles.glowBlob, { backgroundColor: slide.heroColor }]} />
-
-        {/* Hero icon */}
-        <View style={styles.heroIconWrap}>
-          <Ionicons name={slide.heroIcon as any} size={72} color="#FFFFFF" />
-        </View>
-
-        {/* Floating cards */}
-        <StatCard card={slide.cards.tl} style={styles.cardTL} />
-        <StatCard card={slide.cards.tr} style={styles.cardTR} />
-        <StatCard card={slide.cards.bl} style={styles.cardBL} />
-        <StatCard card={slide.cards.br} style={styles.cardBR} />
-      </View>
-
-      {/* Text area */}
-      <View style={styles.textArea}>
-        <Text style={styles.title}>{slide.title}</Text>
-        <Text style={[styles.title, { color: PURPLE }]}>{slide.titleAccent}</Text>
-        <Text style={styles.subtitle}>{slide.subtitle}</Text>
-      </View>
-    </View>
-  );
-}
-
-// ─── Main component ───────────────────────────────────────────────────────────
+// ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -147,217 +121,248 @@ export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
   const scrollX = useRef(new Animated.Value(0)).current;
 
-  async function complete(path: '/(auth)/login' | '/(auth)/register') {
+  async function finish(to: '/(auth)/login' | '/(auth)/register') {
     await AsyncStorage.setItem('onboarding_done', '1');
-    router.replace(path);
+    router.replace(to);
   }
 
-  function handleNext() {
+  function next() {
     if (index < SLIDES.length - 1) {
-      const next = index + 1;
-      flatRef.current?.scrollToIndex({ index: next, animated: true });
-      setIndex(next);
+      const n = index + 1;
+      flatRef.current?.scrollToIndex({ index: n, animated: true });
+      setIndex(n);
     } else {
-      complete('/(auth)/register');
+      finish('/(auth)/register');
     }
   }
+
+  const isLast = index === SLIDES.length - 1;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#0A0A0A' }}>
       <StatusBar barStyle="light-content" backgroundColor="#0A0A0A" />
 
-      {/* Skip */}
-      <SafeAreaView edges={['top']} style={styles.topBar}>
-        {index < SLIDES.length - 1 && (
-          <TouchableOpacity onPress={() => complete('/(auth)/login')} style={styles.skipBtn}>
-            <Text style={styles.skipText}>Skip</Text>
-          </TouchableOpacity>
-        )}
+      <SafeAreaView edges={['top']} style={{ backgroundColor: '#0A0A0A' }}>
+        {/* Header — logo left, counter right */}
+        <View style={s.header}>
+          <View style={s.logoRow}>
+            <Image
+              source={require('../assets/iconwhite.png')}
+              style={s.logoIcon}
+              resizeMode="contain"
+            />
+            <Text style={s.logoText}>Kuxtoma</Text>
+          </View>
+          <Text style={s.counter}>{SLIDES[index].label} / 03</Text>
+        </View>
       </SafeAreaView>
 
       {/* Slides */}
-      <FlatList
+      <Animated.FlatList
         ref={flatRef}
         data={SLIDES}
         horizontal
         pagingEnabled
         bounces={false}
         showsHorizontalScrollIndicator={false}
-        keyExtractor={(s) => s.id}
-        renderItem={({ item }) => <SlideItem slide={item} />}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
-          useNativeDriver: false,
-        })}
-        onMomentumScrollEnd={(e) => {
-          setIndex(Math.round(e.nativeEvent.contentOffset.x / W));
-        }}
+        keyExtractor={(item) => item.id}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+          { useNativeDriver: false }
+        )}
+        onMomentumScrollEnd={(e) =>
+          setIndex(Math.round(e.nativeEvent.contentOffset.x / W))
+        }
+        renderItem={({ item }) => (
+          <View style={{ width: W }}>
+            <item.Illustration />
+            <View style={s.textBlock}>
+              <Text style={s.title}>{item.title}</Text>
+              <Text style={s.sub}>{item.sub}</Text>
+            </View>
+          </View>
+        )}
         style={{ flex: 1 }}
       />
 
-      {/* Bottom controls */}
-      <SafeAreaView edges={['bottom']} style={styles.bottom}>
-        {/* Dots */}
-        <View style={styles.dots}>
+      {/* Footer */}
+      <SafeAreaView edges={['bottom']} style={s.footer}>
+        {/* Progress bar */}
+        <View style={s.progressTrack}>
           {SLIDES.map((_, i) => {
-            const inputRange = [(i - 1) * W, i * W, (i + 1) * W];
-            const width = scrollX.interpolate({ inputRange, outputRange: [8, 24, 8], extrapolate: 'clamp' });
-            const opacity = scrollX.interpolate({ inputRange, outputRange: [0.3, 1, 0.3], extrapolate: 'clamp' });
+            const opacity = scrollX.interpolate({
+              inputRange: [(i - 1) * W, i * W, (i + 1) * W],
+              outputRange: [0.25, 1, 0.25],
+              extrapolate: 'clamp',
+            });
+            const width = scrollX.interpolate({
+              inputRange: [(i - 1) * W, i * W, (i + 1) * W],
+              outputRange: [20, 36, 20],
+              extrapolate: 'clamp',
+            });
             return (
-              <Animated.View key={i} style={[styles.dot, { width, opacity }]} />
+              <Animated.View key={i} style={[s.progressDot, { opacity, width }]} />
             );
           })}
         </View>
 
         {/* CTA */}
-        <TouchableOpacity onPress={handleNext} style={styles.cta} activeOpacity={0.85}>
-          <Text style={styles.ctaText}>
-            {index === SLIDES.length - 1 ? 'Get Started' : 'Next'}
-          </Text>
-          <Ionicons name="arrow-forward" size={18} color="#fff" />
+        <TouchableOpacity onPress={next} style={s.cta} activeOpacity={0.88}>
+          <Text style={s.ctaText}>{isLast ? 'Get Started' : 'Continue'}</Text>
+          <Ionicons name="arrow-forward" size={17} color="#fff" />
         </TouchableOpacity>
 
-        {/* Log in */}
-        <TouchableOpacity onPress={() => complete('/(auth)/login')} style={styles.loginBtn}>
-          <Text style={styles.loginText}>Log in</Text>
+        {/* Login link */}
+        <TouchableOpacity onPress={() => finish('/(auth)/login')} style={s.loginBtn}>
+          <Text style={s.loginText}>
+            Already have an account? <Text style={{ color: P, fontWeight: '700' }}>Log in</Text>
+          </Text>
         </TouchableOpacity>
       </SafeAreaView>
     </View>
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
+// ─── Illustration styles ──────────────────────────────────────────────────────
 
-const CARD_W = W * 0.38;
-
-const styles = StyleSheet.create({
-  topBar: {
-    alignItems: 'flex-end',
-    paddingHorizontal: 24,
-    paddingTop: 8,
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    zIndex: 10,
-  },
-  skipBtn: { paddingVertical: 8, paddingHorizontal: 4 },
-  skipText: { color: 'rgba(255,255,255,0.5)', fontSize: 15, fontWeight: '600' },
-
-  // ── Hero ──
-  hero: {
-    height: H * 0.52,
+const il = StyleSheet.create({
+  wrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-  },
-  glowOuter: {
-    position: 'absolute',
-    width: 300,
     height: 300,
-    borderRadius: 150,
-    borderWidth: 1,
-  },
-  glowMid: {
-    position: 'absolute',
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    borderWidth: 1,
-  },
-  glowBlob: {
-    position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    opacity: 0.25,
-  },
-  heroIconWrap: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(107,108,244,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(107,108,244,0.3)',
-  },
-
-  // ── Stat cards ──
-  card: {
-    position: 'absolute',
-    width: CARD_W,
-    backgroundColor: 'rgba(22,22,32,0.92)',
-    borderRadius: 18,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  cardTL: { top: 20, left: 16 },
-  cardTR: { top: 40, right: 16 },
-  cardBL: { bottom: 30, left: 16 },
-  cardBR: { bottom: 10, right: 16 },
-  cardLabel: { fontSize: 10, color: 'rgba(255,255,255,0.45)', fontWeight: '600', letterSpacing: 0.3, marginBottom: 3 },
-  cardValue: { fontSize: 19, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.3 },
-  cardSubRow: { marginTop: 3 },
-  cardSub: { fontSize: 11, color: 'rgba(255,255,255,0.4)' },
-  accentBadge: { backgroundColor: '#1A3A2A', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start', marginTop: 2 },
-  accentBadgeText: { fontSize: 10, color: '#4CAF50', fontWeight: '700' },
-  cardIcon: {
-    position: 'absolute',
-    bottom: 12,
-    right: 12,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // ── Text area ──
-  textArea: {
-    paddingHorizontal: 28,
-    paddingTop: 8,
-  },
-  title: {
-    fontSize: 34,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.8,
-    lineHeight: 40,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.5)',
-    lineHeight: 22,
     marginTop: 12,
   },
-
-  // ── Bottom ──
-  bottom: {
-    paddingHorizontal: 24,
-    paddingBottom: 8,
+  ring: {
+    position: 'absolute',
+    borderWidth: 1,
   },
-  dots: {
+  diamond: {
+    position: 'absolute',
+    width: 72,
+    height: 72,
+    borderRadius: 14,
+    transform: [{ rotate: '45deg' }],
+  },
+  iconLayer: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Orders
+  card: {
+    width: W * 0.78,
+    backgroundColor: '#131320',
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    zIndex: 2,
+  },
+  cardShadow: {
+    position: 'absolute',
+    width: W * 0.78,
+    height: 120,
+    backgroundColor: '#0E0E1A',
+    borderRadius: 24,
+    top: 16,
+    zIndex: 1,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.03)',
+    transform: [{ scaleX: 0.94 }],
+  },
+  cardMeta: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '700', letterSpacing: 1, marginBottom: 3 },
+  cardAmount: { fontSize: 22, color: '#fff', fontWeight: '800' },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(74,222,128,0.1)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#4ADE80' },
+  statusText: { fontSize: 11, color: '#4ADE80', fontWeight: '700' },
+  itemThumb: { width: 38, height: 38, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)' },
+  skeletonLine: { height: 7, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 4 },
+  // Revenue
+  revenueCard: {
+    width: W * 0.78,
+    backgroundColor: P,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 10,
+  },
+  revenueLabel: { fontSize: 11, color: 'rgba(255,255,255,0.7)', fontWeight: '600', marginBottom: 4 },
+  revenueAmount: { fontSize: 26, color: '#fff', fontWeight: '800', letterSpacing: -0.5 },
+  revenueBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
+  revenueBadgeText: { fontSize: 11, color: '#4ADE80', fontWeight: '700' },
+  chartWrap: {
+    width: W * 0.78,
+    backgroundColor: '#131320',
+    borderRadius: 20,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 7,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+  barCol: { flex: 1, alignItems: 'center' },
+  bar: { width: '100%', borderRadius: 5 },
+});
+
+// ─── Screen styles ────────────────────────────────────────────────────────────
+
+const s = StyleSheet.create({
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoIcon: { width: 26, height: 26 },
+  logoText: { fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: -0.3 },
+  counter: { fontSize: 12, color: 'rgba(255,255,255,0.3)', fontWeight: '600', letterSpacing: 1 },
+
+  textBlock: {
+    paddingHorizontal: 28,
+    paddingTop: 28,
+  },
+  title: {
+    fontSize: 36,
+    fontWeight: '800',
+    color: '#fff',
+    letterSpacing: -0.8,
+    lineHeight: 44,
+    marginBottom: 12,
+  },
+  sub: {
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.45)',
+    lineHeight: 23,
+  },
+
+  footer: {
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 8,
+  },
+  progressTrack: {
+    flexDirection: 'row',
     gap: 6,
     marginBottom: 20,
   },
-  dot: {
-    height: 6,
+  progressDot: {
+    height: 5,
     borderRadius: 3,
-    backgroundColor: PURPLE,
+    backgroundColor: P,
   },
   cta: {
-    backgroundColor: PURPLE,
+    backgroundColor: P,
     borderRadius: 16,
-    height: 58,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 14,
   },
-  ctaText: { fontSize: 16, fontWeight: '700', color: '#fff', letterSpacing: 0.2 },
-  loginBtn: { alignItems: 'center', paddingVertical: 10 },
-  loginText: { fontSize: 15, color: 'rgba(255,255,255,0.55)', fontWeight: '600' },
+  ctaText: { fontSize: 16, fontWeight: '700', color: '#fff' },
+  loginBtn: { alignItems: 'center', paddingVertical: 6 },
+  loginText: { fontSize: 14, color: 'rgba(255,255,255,0.4)' },
 });

@@ -69,18 +69,28 @@ export default function VerifyScreen() {
   async function handleResend() {
     if (countdown > 0) return;
     setResending(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      await fetch(`${BASE_URL}/api/send-verification`, {
+      const res = await fetch(`${BASE_URL}/api/send-verification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid, email, displayName: name, role: 'vendor' }),
+        signal: controller.signal,
       });
-      Toast.show({ type: 'success', text1: 'Code resent to ' + email });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('send_failed');
+      Toast.show({ type: 'success', text1: 'Code resent — check your inbox' });
       setCode(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
       startCountdown();
-    } catch {
-      Toast.show({ type: 'error', text1: 'Could not resend code' });
+    } catch (e: any) {
+      clearTimeout(timer);
+      if (e.name === 'AbortError') {
+        Toast.show({ type: 'info', text1: 'Request timed out — check spam or try again' });
+      } else {
+        Toast.show({ type: 'error', text1: 'Could not resend code. Try again.' });
+      }
     } finally {
       setResending(false);
     }

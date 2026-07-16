@@ -91,6 +91,7 @@ function VendorRegisterPageInner() {
   const [verifyEmail,   setVerifyEmail]   = useState('');
   const [verifyCode,    setVerifyCode]    = useState('');
   const [verifyLoading, setVerifyLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
   const [isRecovery,    setIsRecovery]    = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -258,17 +259,30 @@ function VendorRegisterPageInner() {
   }
 
   async function handleResendCode() {
-    if (!verifyUid || !verifyEmail) return;
+    if (!verifyUid || !verifyEmail || resendLoading) return;
+    setResendLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      await fetch('/api/send-verification', {
+      const res = await fetch('/api/send-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid: verifyUid, email: verifyEmail, displayName: form.displayName, role: 'vendor' }),
+        signal: controller.signal,
       });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('send_failed');
       setVerifyCode('');
       toast.success('New code sent. Check your inbox.');
-    } catch {
-      toast.error('Could not resend. Please try again.');
+    } catch (e: unknown) {
+      clearTimeout(timer);
+      if ((e as { name?: string }).name === 'AbortError') {
+        toast.error('Request timed out — check spam or try again.');
+      } else {
+        toast.error('Could not resend. Please try again.');
+      }
+    } finally {
+      setResendLoading(false);
     }
   }
 
@@ -325,9 +339,10 @@ function VendorRegisterPageInner() {
                 <button
                   type="button"
                   onClick={handleResendCode}
-                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                  disabled={resendLoading}
+                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors disabled:opacity-40"
                 >
-                  Resend code
+                  {resendLoading ? 'Sending…' : 'Resend code'}
                 </button>
                 {!isRecovery && (
                   <div className="border-t border-[#E5E5E5] pt-3">
