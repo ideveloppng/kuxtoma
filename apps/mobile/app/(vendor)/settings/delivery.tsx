@@ -1,29 +1,29 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, updateStore } from '../../../lib/firestore';
 import type { Store, DeliveryZone } from '@kuxtoma/core';
-import { Card, Button, Input, Spinner } from '../../../components/ui';
+import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 const NIGERIAN_STATES = [
-  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
-  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo',
-  'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa',
-  'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba',
-  'Yobe', 'Zamfara',
+  'Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno',
+  'Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo',
+  'Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa',
+  'Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara',
 ];
 
 function uuid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
 
 export default function DeliveryScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [zones, setZones] = useState<DeliveryZone[]>([]);
   const [defaultFee, setDefaultFee] = useState('');
   const [freeAbove, setFreeAbove] = useState('');
@@ -77,7 +77,7 @@ export default function DeliveryScreen() {
         defaultDeliveryFee: defaultFee ? parseFloat(defaultFee) : undefined,
         freeDeliveryAbove: freeAbove ? parseFloat(freeAbove) : undefined,
       });
-      Toast.show({ type: 'success', text1: 'Delivery settings saved' });
+      Toast.show({ type: 'success', text1: 'Delivery settings saved!' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to save' });
     } finally {
@@ -88,93 +88,167 @@ export default function DeliveryScreen() {
   if (loading) return <Spinner />;
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}>
-        {/* Global defaults */}
-        <Card className="p-4 gap-3">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Global Settings</Text>
-          <Input
-            label="Default Delivery Fee (₦)"
-            value={defaultFee}
-            onChangeText={setDefaultFee}
-            keyboardType="decimal-pad"
-            placeholder="Used when no zone matches"
-          />
-          <Input
-            label="Free Delivery Above (₦)"
-            value={freeAbove}
-            onChangeText={setFreeAbove}
-            keyboardType="decimal-pad"
-            placeholder="e.g. 20000 — leave empty to disable"
-          />
-        </Card>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
 
-        {/* Zones */}
-        <TouchableOpacity onPress={addZone} className="bg-[#0A0A0A] py-3.5 items-center">
-          <Text className="text-[11px] font-bold uppercase tracking-widest text-white">+ Add Delivery Zone</Text>
-        </TouchableOpacity>
-
-        {zones.map(zone => (
-          <Card key={zone.id} className="overflow-hidden">
-            <TouchableOpacity
-              onPress={() => setExpandedZone(expandedZone === zone.id ? null : zone.id)}
-              className="flex-row items-center px-4 py-3"
-            >
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-[#0A0A0A]">{zone.name || 'Unnamed Zone'}</Text>
-                <Text className="text-[11px] text-[#737373] mt-0.5">
-                  {zone.states.length} state{zone.states.length !== 1 ? 's' : ''} · ₦{zone.fee.toLocaleString()}
-                </Text>
-              </View>
-              <View className="flex-row gap-2 items-center">
-                <TouchableOpacity onPress={() => removeZone(zone.id)}>
-                  <Ionicons name="trash-outline" size={18} color="#ef4444" />
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity
+                  onPress={() => router.back()}
+                  style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+                >
+                  <Ionicons name="arrow-back" size={18} color="#fff" />
                 </TouchableOpacity>
-                <Ionicons name={expandedZone === zone.id ? 'chevron-up' : 'chevron-down'} size={16} color="#AAAAAA" />
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Delivery Zones</Text>
               </View>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={addZone}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6B6CF4', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}
+              >
+                <Ionicons name="add" size={16} color="#fff" />
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Add Zone</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </SafeAreaView>
 
-            {expandedZone === zone.id && (
-              <View className="px-4 pb-4 border-t border-[#F0F0F0] gap-3 pt-3">
-                <View>
-                  <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Zone Name</Text>
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 20,
+        }}>
+
+          {/* Global defaults */}
+          <View>
+            <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+              Global Defaults
+            </Text>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+              {[
+                { label: 'Default Delivery Fee (₦)', value: defaultFee, set: setDefaultFee, placeholder: 'Used when no zone matches' },
+                { label: 'Free Delivery Above (₦)',  value: freeAbove, set: setFreeAbove,  placeholder: 'e.g. 20000 — leave empty to disable' },
+              ].map(f => (
+                <View key={f.label}>
+                  <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>{f.label}</Text>
                   <TextInput
-                    value={zone.name}
-                    onChangeText={v => updateZone(zone.id, 'name', v)}
-                    placeholder="e.g. Lagos, South West"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
-                  />
-                </View>
-                <View>
-                  <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Delivery Fee (₦)</Text>
-                  <TextInput
-                    value={String(zone.fee)}
-                    onChangeText={v => updateZone(zone.id, 'fee', parseFloat(v) || 0)}
+                    value={f.value}
+                    onChangeText={f.set}
+                    placeholder={f.placeholder}
+                    placeholderTextColor="#C7C7CC"
                     keyboardType="decimal-pad"
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm text-[#0A0A0A]"
+                    style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: '#0D0D0D' }}
                   />
                 </View>
-                <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">States</Text>
-                <View className="flex-row flex-wrap gap-1.5">
-                  {NIGERIAN_STATES.map(state => (
-                    <TouchableOpacity
-                      key={state}
-                      onPress={() => toggleState(zone.id, state)}
-                      className={`px-2.5 py-1 border ${zone.states.includes(state) ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-                    >
-                      <Text className={`text-[9px] font-bold uppercase tracking-widest ${zone.states.includes(state) ? 'text-white' : 'text-[#737373]'}`}>
-                        {state}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            )}
-          </Card>
-        ))}
+              ))}
+            </View>
+          </View>
 
-        <Button onPress={handleSave} loading={saving}>Save Delivery Settings</Button>
+          {/* Zones */}
+          {zones.length > 0 && (
+            <View>
+              <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+                Zones ({zones.length})
+              </Text>
+              <View style={{ gap: 10 }}>
+                {zones.map(zone => (
+                  <View key={zone.id} style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+                    {/* Zone header row */}
+                    <TouchableOpacity
+                      onPress={() => setExpandedZone(expandedZone === zone.id ? null : zone.id)}
+                      style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 }}
+                    >
+                      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#F0FFF4', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                        <Ionicons name="car-outline" size={16} color="#10B981" />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{zone.name || 'Unnamed Zone'}</Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>
+                          {zone.states.length} state{zone.states.length !== 1 ? 's' : ''} · ₦{zone.fee.toLocaleString()}
+                        </Text>
+                      </View>
+                      <TouchableOpacity onPress={() => removeZone(zone.id)} style={{ padding: 6, marginRight: 4 }}>
+                        <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                      </TouchableOpacity>
+                      <Ionicons name={expandedZone === zone.id ? 'chevron-up' : 'chevron-down'} size={14} color="#C7C7CC" />
+                    </TouchableOpacity>
+
+                    {/* Expanded */}
+                    {expandedZone === zone.id && (
+                      <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', padding: 16, gap: 14 }}>
+                        <View>
+                          <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>Zone Name</Text>
+                          <TextInput
+                            value={zone.name}
+                            onChangeText={v => updateZone(zone.id, 'name', v)}
+                            placeholder="e.g. Lagos, South West"
+                            placeholderTextColor="#C7C7CC"
+                            style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: '#0D0D0D' }}
+                          />
+                        </View>
+                        <View>
+                          <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>Delivery Fee (₦)</Text>
+                          <TextInput
+                            value={String(zone.fee)}
+                            onChangeText={v => updateZone(zone.id, 'fee', parseFloat(v) || 0)}
+                            keyboardType="decimal-pad"
+                            placeholderTextColor="#C7C7CC"
+                            style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: '#0D0D0D' }}
+                          />
+                        </View>
+                        <View>
+                          <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>States</Text>
+                          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                            {NIGERIAN_STATES.map(state => {
+                              const selected = zone.states.includes(state);
+                              return (
+                                <TouchableOpacity
+                                  key={state}
+                                  onPress={() => toggleState(zone.id, state)}
+                                  style={{
+                                    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8,
+                                    backgroundColor: selected ? '#6B6CF4' : '#F2F2F7',
+                                  }}
+                                >
+                                  <Text style={{ fontSize: 11, fontWeight: '600', color: selected ? '#fff' : '#737373' }}>
+                                    {state}
+                                  </Text>
+                                </TouchableOpacity>
+                              );
+                            })}
+                          </View>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {zones.length === 0 && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 32, alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#F0FFF4', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <Ionicons name="car-outline" size={22} color="#10B981" />
+              </View>
+              <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700', marginBottom: 4 }}>No zones yet</Text>
+              <Text style={{ color: '#8E8E93', fontSize: 12, textAlign: 'center' }}>Tap "Add Zone" to define delivery areas and fees.</Text>
+            </View>
+          )}
+
+          {/* Save */}
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={saving}
+            style={{ backgroundColor: '#6B6CF4', borderRadius: 16, paddingVertical: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}
+          >
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Delivery Settings'}</Text>
+          </TouchableOpacity>
+
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, checkSlugAvailable, updateStore } from '../../../lib/firestore';
 import type { Store } from '@kuxtoma/core';
-import { Card, Button, Input, Spinner, Badge } from '../../../components/ui';
+import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 const WEB_BASE = 'https://kuxtoma.com';
 
@@ -39,134 +40,214 @@ export default function StoreUrlScreen() {
     try {
       const available = await checkSlugAvailable(slug.trim());
       setSlugAvailable(available);
-    } finally {
-      setCheckingSlug(false);
-    }
+    } finally { setCheckingSlug(false); }
   }
 
   async function saveSlug() {
     if (!store || !slug.trim()) return;
-    if (slugAvailable === false) {
-      Toast.show({ type: 'error', text1: 'Slug is not available' });
-      return;
-    }
+    if (slugAvailable === false) { Toast.show({ type: 'error', text1: 'Slug is not available' }); return; }
     setSavingSlug(true);
     try {
       await updateStore(store.id, { slug: slug.trim() });
       setStore(prev => prev ? { ...prev, slug: slug.trim() } : null);
-      Toast.show({ type: 'success', text1: 'Store URL saved' });
+      Toast.show({ type: 'success', text1: 'Store URL saved!' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to save URL' });
-    } finally {
-      setSavingSlug(false);
-    }
+    } finally { setSavingSlug(false); }
   }
-
-  const plan = store?.plan ?? 'starter';
-  const hasGrowth = ['growth', 'premium', 'enterprise'].includes(plan);
-  const hasPremium = ['premium', 'enterprise'].includes(plan);
 
   if (loading) return <Spinner />;
 
+  const plan       = store?.plan ?? 'starter';
+  const hasGrowth  = ['growth', 'premium', 'enterprise'].includes(plan);
+  const hasPremium = ['premium', 'enterprise'].includes(plan);
+
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}>
-        {/* Store slug */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Store URL</Text>
-          <Text className="text-[11px] text-[#737373] mb-2">
-            Your store is accessible at:{' '}
-            <Text className="font-bold text-[#0A0A0A]">{WEB_BASE}/{slug || store?.slug || '...'}</Text>
-          </Text>
-          <Input
-            label="Store Slug"
-            value={slug}
-            onChangeText={v => { setSlug(v.toLowerCase().replace(/[^a-z0-9-]/g, '-')); setSlugAvailable(null); }}
-            placeholder="your-store-slug"
-            autoCapitalize="none"
-          />
-          {slugAvailable !== null && (
-            <View className="mt-1">
-              <Badge variant={slugAvailable ? 'success' : 'error'}>
-                {slugAvailable ? 'Available' : 'Not available'}
-              </Badge>
-            </View>
-          )}
-          <View className="mt-3 gap-2">
-            <TouchableOpacity
-              onPress={checkSlug}
-              disabled={checkingSlug || !slug.trim()}
-              className="border border-[#E5E5E5] py-2.5 items-center"
-            >
-              <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
-                {checkingSlug ? 'Checking...' : 'Check Availability'}
-              </Text>
-            </TouchableOpacity>
-            <Button onPress={saveSlug} loading={savingSlug} disabled={!slug.trim() || slugAvailable === false}>
-              Save URL
-            </Button>
-          </View>
-        </Card>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
 
-        {/* Subdomain (Growth+) */}
-        <Card className="overflow-hidden">
-          <View className="p-4">
-            <View className="flex-row items-center gap-2 mb-1">
-              <Text className="text-sm font-bold text-[#0A0A0A]">Custom Subdomain</Text>
-              <Badge variant="info">Growth+</Badge>
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
+              </TouchableOpacity>
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Store URL</Text>
             </View>
-            <Text className="text-[11px] text-[#737373]">
-              {hasGrowth
-                ? `Your store is at: ${store?.subdomain ? `${store.subdomain}.kuxtoma.com` : 'Not configured — contact support'}`
-                : 'Use your own subdomain like yourstore.kuxtoma.com'}
+          </View>
+        </SafeAreaView>
+
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 20,
+        }}>
+
+          {/* Slug section */}
+          <View>
+            <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+              Store URL
             </Text>
-          </View>
-          {!hasGrowth && (
-            <View className="border-t border-[#E5E5E5] px-4 py-3">
-              <TouchableOpacity onPress={() => router.push('/(vendor)/plan')}>
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#6B6CF4]">Upgrade to Growth</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </Card>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
+              {/* Preview */}
+              <View style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="link-outline" size={14} color="#8E8E93" />
+                <Text style={{ fontSize: 12, color: '#8E8E93' }}>{WEB_BASE}/</Text>
+                <Text style={{ fontSize: 12, color: '#0D0D0D', fontWeight: '700' }}>{slug || store?.slug || '…'}</Text>
+              </View>
 
-        {/* Custom domain (Premium+) */}
-        <Card className="overflow-hidden">
-          <View className="p-4">
-            <View className="flex-row items-center gap-2 mb-1">
-              <Text className="text-sm font-bold text-[#0A0A0A]">Custom Domain</Text>
-              <Badge variant="warning">Premium+</Badge>
+              {/* Input */}
+              <View>
+                <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>Store Slug</Text>
+                <TextInput
+                  value={slug}
+                  onChangeText={v => { setSlug(v.toLowerCase().replace(/[^a-z0-9-]/g, '-')); setSlugAvailable(null); }}
+                  placeholder="your-store-slug"
+                  placeholderTextColor="#C7C7CC"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: '#0D0D0D' }}
+                />
+              </View>
+
+              {/* Availability pill */}
+              {slugAvailable !== null && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Ionicons
+                    name={slugAvailable ? 'checkmark-circle' : 'close-circle'}
+                    size={16}
+                    color={slugAvailable ? '#10B981' : '#EF4444'}
+                  />
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: slugAvailable ? '#10B981' : '#EF4444' }}>
+                    {slugAvailable ? 'Available' : 'Not available'}
+                  </Text>
+                </View>
+              )}
+
+              {/* Buttons */}
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={checkSlug}
+                  disabled={checkingSlug || !slug.trim()}
+                  style={{ flex: 1, backgroundColor: '#F2F2F7', borderRadius: 12, paddingVertical: 13, alignItems: 'center', opacity: (!slug.trim() || checkingSlug) ? 0.5 : 1 }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#0D0D0D' }}>
+                    {checkingSlug ? 'Checking…' : 'Check'}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={saveSlug}
+                  disabled={savingSlug || !slug.trim() || slugAvailable === false}
+                  style={{ flex: 1, backgroundColor: '#6B6CF4', borderRadius: 12, paddingVertical: 13, alignItems: 'center', opacity: (savingSlug || !slug.trim() || slugAvailable === false) ? 0.5 : 1 }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>
+                    {savingSlug ? 'Saving…' : 'Save URL'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
-            {hasPremium ? (
-              <>
-                {store?.customDomain ? (
-                  <>
-                    <Text className="text-sm font-bold text-[#0A0A0A]">{store.customDomain}</Text>
-                    <Badge variant={
-                      store.customDomainStatus === 'active' ? 'success'
-                        : store.customDomainStatus === 'failed' ? 'error'
-                        : 'warning'
-                    } className="mt-1">
-                      {store.customDomainStatus ?? 'pending'}
-                    </Badge>
-                  </>
-                ) : (
-                  <Text className="text-[11px] text-[#737373]">No custom domain configured. Contact support to set one up.</Text>
-                )}
-              </>
-            ) : (
-              <Text className="text-[11px] text-[#737373]">Connect your own domain like www.yourstore.com</Text>
-            )}
           </View>
-          {!hasPremium && (
-            <View className="border-t border-[#E5E5E5] px-4 py-3">
-              <TouchableOpacity onPress={() => router.push('/(vendor)/plan')}>
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#6B6CF4]">Upgrade to Premium</Text>
-              </TouchableOpacity>
+
+          {/* Subdomain */}
+          <View>
+            <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+              Custom Subdomain
+            </Text>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+              <View style={{ padding: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="globe-outline" size={16} color="#6B6CF4" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>yourstore.kuxtoma.com</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                      <View style={{ backgroundColor: '#EEF0FF', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                        <Text style={{ color: '#6B6CF4', fontSize: 10, fontWeight: '700' }}>GROWTH+</Text>
+                      </View>
+                      {hasGrowth && <View style={{ backgroundColor: 'rgba(16,185,129,0.1)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                        <Text style={{ color: '#10B981', fontSize: 10, fontWeight: '700' }}>ACTIVE</Text>
+                      </View>}
+                    </View>
+                  </View>
+                </View>
+                {hasGrowth ? (
+                  <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                    {store?.subdomain ? `Your store: ${store.subdomain}.kuxtoma.com` : 'Contact support to configure your subdomain.'}
+                  </Text>
+                ) : (
+                  <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                    Use your own subdomain on the Growth plan or higher.
+                  </Text>
+                )}
+              </View>
+              {!hasGrowth && (
+                <TouchableOpacity
+                  onPress={() => router.push('/(vendor)/plan')}
+                  style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                >
+                  <Text style={{ color: '#6B6CF4', fontSize: 13, fontWeight: '700' }}>Upgrade to Growth</Text>
+                  <Ionicons name="chevron-forward" size={14} color="#6B6CF4" />
+                </TouchableOpacity>
+              )}
             </View>
-          )}
-        </Card>
+          </View>
+
+          {/* Custom Domain */}
+          <View>
+            <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+              Custom Domain
+            </Text>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+              <View style={{ padding: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="shield-checkmark-outline" size={16} color="#F59E0B" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>www.yourstore.com</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                      <View style={{ backgroundColor: '#FFF7ED', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                        <Text style={{ color: '#F59E0B', fontSize: 10, fontWeight: '700' }}>PREMIUM+</Text>
+                      </View>
+                      {hasPremium && store?.customDomainStatus && (
+                        <View style={{ backgroundColor: store.customDomainStatus === 'active' ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                          <Text style={{ color: store.customDomainStatus === 'active' ? '#10B981' : '#F59E0B', fontSize: 10, fontWeight: '700' }}>
+                            {store.customDomainStatus.toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                </View>
+                {hasPremium ? (
+                  <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                    {store?.customDomain ?? 'No custom domain configured. Contact support to set one up.'}
+                  </Text>
+                ) : (
+                  <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                    Connect your own domain on the Premium plan or higher.
+                  </Text>
+                )}
+              </View>
+              {!hasPremium && (
+                <TouchableOpacity
+                  onPress={() => router.push('/(vendor)/plan')}
+                  style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                >
+                  <Text style={{ color: '#F59E0B', fontSize: 13, fontWeight: '700' }}>Upgrade to Premium</Text>
+                  <Ionicons name="chevron-forward" size={14} color="#F59E0B" />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

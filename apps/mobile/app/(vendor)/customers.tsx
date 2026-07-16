@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import { getStoreByVendorId, getAllCustomersForStore } from '../../lib/firestore';
+import { getStoreByVendorId, getAllCustomersForStore, getOrdersForStore } from '../../lib/firestore';
 import { formatCurrency } from '@kuxtoma/core';
+import type { Order } from '@kuxtoma/core';
 import { Spinner } from '../../components/ui';
 
 function getInitials(name: string) {
@@ -13,45 +14,90 @@ function getInitials(name: string) {
 }
 
 const AVATAR_COLORS = ['#6B6CF4', '#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6'];
-
 function avatarColor(str: string) {
   let hash = 0;
   for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
+const PAID_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];
+
+interface CustomerRow {
+  id: string;
+  name: string;
+  email: string;
+  totalSpend: number;
+  orderCount: number;
+}
+
 export default function CustomersScreen() {
   const { user }  = useAuth();
   const router    = useRouter();
   const [storeId, setStoreId]       = useState('');
-  const [customers, setCustomers]   = useState<any[]>([]);
+  const [customers, setCustomers]   = useState<CustomerRow[]>([]);
   const [search, setSearch]         = useState('');
   const [loading, setLoading]       = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    async function init() {
-      if (!user) return;
-      const s = await getStoreByVendorId(user.uid);
-      if (!s) { setLoading(false); return; }
-      setStoreId(s.id);
-      setCustomers(await getAllCustomersForStore(s.id));
-      setLoading(false);
+  async function load() {
+    if (!user) return;
+    const s = await getStoreByVendorId(user.uid);
+    if (!s) { setLoading(false); setRefreshing(false); return; }
+    setStoreId(s.id);
+
+    // Fetch both in parallel
+    const [rawCustomers, orders] = await Promise.all([
+      getAllCustomersForStore(s.id),
+      getOrdersForStore(s.id),
+    ]);
+
+    // Aggregate spend and order count per customer email from orders
+    const statsByEmail: Record<string, { totalSpend: number; orderCount: number }> = {};
+    for (const order of orders as Order[]) {
+      const email = order.customerEmail?.toLowerCase();
+      if (!email) continue;
+      if (!statsByEmail[email]) statsByEmail[email] = { totalSpend: 0, orderCount: 0 };
+      statsByEmail[email].orderCount += 1;
+      if (PAID_STATUSES.includes(order.status)) {
+        statsByEmail[email].totalSpend += order.total ?? 0;
+      }
     }
-    init();
-  }, [user]);
+
+    const rows: CustomerRow[] = rawCustomers.map((c: any) => {
+      const email = (c.email ?? '').toLowerCase();
+      const stats = statsByEmail[email] ?? { totalSpend: 0, orderCount: 0 };
+      return {
+        id:         c.id ?? email,
+        name:       c.displayName ?? c.name ?? email.split('@')[0],
+        email:      c.email ?? '',
+        totalSpend: stats.totalSpend,
+        orderCount: stats.orderCount,
+      };
+    });
+
+    setCustomers(rows);
+    setLoading(false);
+    setRefreshing(false);
+  }
+
+  useEffect(() => { load(); }, [user]);
 
   const filtered = customers.filter(c => {
     const q = search.toLowerCase();
-    return !q || c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q);
+    return !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
   });
 
   if (loading) return <Spinner />;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-
-        {/* Dark header */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#fff" />}
+      >
+        {/* ── Dark header ── */}
         <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
           <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
@@ -63,11 +109,11 @@ export default function CustomersScreen() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Customers</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{customers.length} total customers</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{customers.length} total customer{customers.length !== 1 ? 's' : ''}</Text>
               </View>
             </View>
 
-            {/* Search bar in dark header */}
+            {/* Search bar */}
             <View style={{
               flexDirection: 'row', alignItems: 'center', gap: 10,
               backgroundColor: '#1C1C1E', borderRadius: 14,
@@ -77,7 +123,7 @@ export default function CustomersScreen() {
               <Ionicons name="search-outline" size={16} color="#555" />
               <TextInput
                 style={{ flex: 1, fontSize: 14, color: '#fff' }}
-                placeholder="Search by name or email..."
+                placeholder="Search by name or email…"
                 placeholderTextColor="#555"
                 value={search}
                 onChangeText={setSearch}
@@ -92,7 +138,7 @@ export default function CustomersScreen() {
           </View>
         </SafeAreaView>
 
-        {/* Light body */}
+        {/* ── Light body ── */}
         <View style={{
           flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
           paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48,
@@ -113,12 +159,11 @@ export default function CustomersScreen() {
           ) : (
             <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden', marginTop: 4 }}>
               {filtered.map((customer, i) => {
-                const displayName = customer.name ?? customer.email ?? '?';
-                const initials    = getInitials(displayName);
-                const bgColor     = avatarColor(customer.email ?? displayName);
+                const initials = getInitials(customer.name);
+                const bgColor  = avatarColor(customer.email);
                 return (
                   <TouchableOpacity
-                    key={customer.id ?? customer.email}
+                    key={customer.id}
                     onPress={() => router.push(`/(vendor)/customer/${encodeURIComponent(customer.email)}?storeId=${storeId}`)}
                     style={{
                       flexDirection: 'row', alignItems: 'center',
@@ -128,19 +173,14 @@ export default function CustomersScreen() {
                     }}
                   >
                     {/* Avatar */}
-                    <View style={{
-                      width: 42, height: 42, borderRadius: 21,
-                      backgroundColor: bgColor,
-                      alignItems: 'center', justifyContent: 'center',
-                      marginRight: 12,
-                    }}>
+                    <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bgColor, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                       <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>{initials}</Text>
                     </View>
 
                     {/* Info */}
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }} numberOfLines={1}>
-                        {displayName}
+                        {customer.name}
                       </Text>
                       <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 1 }} numberOfLines={1}>
                         {customer.email}
@@ -150,10 +190,10 @@ export default function CustomersScreen() {
                     {/* Stats */}
                     <View style={{ alignItems: 'flex-end', marginRight: 8 }}>
                       <Text style={{ color: '#0D0D0D', fontSize: 13, fontWeight: '700' }}>
-                        {formatCurrency(customer.totalSpend ?? 0)}
+                        {formatCurrency(customer.totalSpend)}
                       </Text>
                       <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>
-                        {customer.orderCount ?? 0} order{customer.orderCount !== 1 ? 's' : ''}
+                        {customer.orderCount} order{customer.orderCount !== 1 ? 's' : ''}
                       </Text>
                     </View>
                     <Ionicons name="chevron-forward" size={14} color="#C7C7CC" />

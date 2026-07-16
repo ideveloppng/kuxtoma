@@ -1,14 +1,38 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Switch } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Switch, KeyboardAvoidingView, Platform } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, updateStore } from '../../../lib/firestore';
 import type { Store } from '@kuxtoma/core';
-import { Card, Button, Input, Spinner } from '../../../components/ui';
+import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+function Field({ label, value, onChangeText, placeholder, keyboardType, secureTextEntry, autoCapitalize }: {
+  label: string; value: string; onChangeText: (v: string) => void;
+  placeholder?: string; keyboardType?: any; secureTextEntry?: boolean; autoCapitalize?: any;
+}) {
+  return (
+    <View>
+      <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#C7C7CC"
+        keyboardType={keyboardType ?? 'default'}
+        secureTextEntry={secureTextEntry}
+        autoCapitalize={autoCapitalize ?? 'none'}
+        style={{ backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: '#0D0D0D' }}
+      />
+    </View>
+  );
+}
 
 export default function PaymentSettingsScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,7 +76,7 @@ export default function PaymentSettingsScreen() {
         paystackPublicKey: paystackPublicKey.trim() || undefined,
         paystackSecretKey: paystackSecretKey.trim() || undefined,
       });
-      Toast.show({ type: 'success', text1: 'Payment settings saved' });
+      Toast.show({ type: 'success', text1: 'Payment settings saved!' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to save' });
     } finally {
@@ -63,58 +87,109 @@ export default function PaymentSettingsScreen() {
   if (loading) return <Spinner />;
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}>
-        {/* Bank transfer */}
-        <Card className="p-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <View>
-              <Text className="text-sm font-bold text-[#0A0A0A]">Bank Transfer</Text>
-              <Text className="text-[11px] text-[#737373]">Accept manual bank transfers</Text>
-            </View>
-            <Switch
-              value={enableBankTransfer}
-              onValueChange={setEnableBankTransfer}
-              trackColor={{ false: '#E5E5E5', true: '#0A0A0A' }}
-              thumbColor="#fff"
-            />
-          </View>
-          {enableBankTransfer && (
-            <View className="gap-3">
-              <Input label="Bank Name" value={bankName} onChangeText={setBankName} placeholder="e.g. Zenith Bank" />
-              <Input label="Account Number" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="number-pad" placeholder="10-digit account number" />
-              <Input label="Account Name" value={bankAccountName} onChangeText={setBankAccountName} placeholder="Account holder name" />
-            </View>
-          )}
-        </Card>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
 
-        {/* Online payments */}
-        <Card className="p-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <View>
-              <Text className="text-sm font-bold text-[#0A0A0A]">Online Payments (Paystack)</Text>
-              <Text className="text-[11px] text-[#737373]">Accept card payments via Paystack</Text>
+          {/* ── Dark header ── */}
+          <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+            <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity
+                  onPress={() => router.back()}
+                  style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+                >
+                  <Ionicons name="arrow-back" size={18} color="#fff" />
+                </TouchableOpacity>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Payment Methods</Text>
+              </View>
             </View>
-            <Switch
-              value={enableOnlinePayments}
-              onValueChange={setEnableOnlinePayments}
-              trackColor={{ false: '#E5E5E5', true: '#0A0A0A' }}
-              thumbColor="#fff"
-            />
-          </View>
-          {enableOnlinePayments && (
-            <View className="gap-3">
-              <Input label="Paystack Public Key" value={paystackPublicKey} onChangeText={setPaystackPublicKey} placeholder="pk_live_..." autoCapitalize="none" />
-              <Input label="Paystack Secret Key" value={paystackSecretKey} onChangeText={setPaystackSecretKey} placeholder="sk_live_..." autoCapitalize="none" secureTextEntry />
-              <Text className="text-[10px] text-[#737373]">
-                Find these in your Paystack dashboard → Settings → API Keys.
+          </SafeAreaView>
+
+          {/* ── Light body ── */}
+          <View style={{
+            flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+            paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 20,
+          }}>
+
+            {/* Bank Transfer */}
+            <View>
+              <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+                Bank Transfer
               </Text>
+              <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+                    <Ionicons name="business-outline" size={18} color="#10B981" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>Accept Bank Transfers</Text>
+                    <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 1 }}>Customers pay directly to your account</Text>
+                  </View>
+                  <Switch
+                    value={enableBankTransfer}
+                    onValueChange={setEnableBankTransfer}
+                    trackColor={{ false: '#E5E5E5', true: '#10B981' }}
+                    thumbColor="#fff"
+                  />
+                </View>
+                {enableBankTransfer && (
+                  <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', padding: 16, gap: 14 }}>
+                    <Field label="Bank Name" value={bankName} onChangeText={setBankName} placeholder="e.g. Zenith Bank" autoCapitalize="words" />
+                    <Field label="Account Number" value={bankAccountNumber} onChangeText={setBankAccountNumber} placeholder="10-digit account number" keyboardType="number-pad" />
+                    <Field label="Account Name" value={bankAccountName} onChangeText={setBankAccountName} placeholder="Account holder name" autoCapitalize="words" />
+                  </View>
+                )}
+              </View>
             </View>
-          )}
-        </Card>
 
-        <Button onPress={handleSave} loading={saving}>Save Payment Settings</Button>
-      </ScrollView>
-    </SafeAreaView>
+            {/* Online Payments */}
+            <View>
+              <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+                Online Payments
+              </Text>
+              <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+                    <Ionicons name="card-outline" size={18} color="#6B6CF4" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>Paystack</Text>
+                    <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 1 }}>Accept card & mobile money payments</Text>
+                  </View>
+                  <Switch
+                    value={enableOnlinePayments}
+                    onValueChange={setEnableOnlinePayments}
+                    trackColor={{ false: '#E5E5E5', true: '#6B6CF4' }}
+                    thumbColor="#fff"
+                  />
+                </View>
+                {enableOnlinePayments && (
+                  <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', padding: 16, gap: 14 }}>
+                    <Field label="Public Key" value={paystackPublicKey} onChangeText={setPaystackPublicKey} placeholder="pk_live_…" />
+                    <Field label="Secret Key" value={paystackSecretKey} onChangeText={setPaystackSecretKey} placeholder="sk_live_…" secureTextEntry />
+                    <View style={{ backgroundColor: '#F2F2F7', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 }}>
+                      <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                        Find your API keys in your Paystack dashboard → Settings → API Keys.
+                      </Text>
+                    </View>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            {/* Save */}
+            <TouchableOpacity
+              onPress={handleSave}
+              disabled={saving}
+              style={{ backgroundColor: '#6B6CF4', borderRadius: 16, paddingVertical: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}
+            >
+              <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Payment Settings'}</Text>
+            </TouchableOpacity>
+
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }

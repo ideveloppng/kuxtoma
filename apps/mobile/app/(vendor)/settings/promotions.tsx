@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, updateStore } from '../../../lib/firestore';
 import type { Store } from '@kuxtoma/core';
-import { Card, Button, Input, Spinner } from '../../../components/ui';
+import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-const COLORS = [
-  { key: 'black', label: 'Black', bg: 'bg-[#0A0A0A]' },
-  { key: 'red', label: 'Red', bg: 'bg-red-600' },
-  { key: 'green', label: 'Green', bg: 'bg-green-600' },
-  { key: 'amber', label: 'Amber', bg: 'bg-amber-500' },
-  { key: 'blue', label: 'Blue', bg: 'bg-blue-600' },
-] as const;
+const COLORS: { key: Store['announcementColor']; label: string; hex: string }[] = [
+  { key: 'black', label: 'Black',  hex: '#0D0D0D' },
+  { key: 'red',   label: 'Red',    hex: '#DC2626' },
+  { key: 'green', label: 'Green',  hex: '#16A34A' },
+  { key: 'amber', label: 'Amber',  hex: '#F59E0B' },
+  { key: 'blue',  label: 'Blue',   hex: '#2563EB' },
+];
 
 export default function PromotionsScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [announcementText, setAnnouncementText] = useState('');
   const [announcementColor, setAnnouncementColor] = useState<Store['announcementColor']>('black');
 
@@ -45,7 +47,7 @@ export default function PromotionsScreen() {
         announcementText: announcementText.trim() || undefined,
         announcementColor,
       });
-      Toast.show({ type: 'success', text1: 'Promotions saved' });
+      Toast.show({ type: 'success', text1: 'Promotions saved!' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to save' });
     } finally {
@@ -55,44 +57,109 @@ export default function PromotionsScreen() {
 
   if (loading) return <Spinner />;
 
-  return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }}>
-        {/* Announcement bar */}
-        <Card className="p-4">
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Announcement Bar</Text>
-          <Text className="text-[11px] text-[#737373] mb-3">
-            Show a banner at the top of your storefront. Leave empty to hide.
-          </Text>
-          <Input
-            label="Announcement Text"
-            value={announcementText}
-            onChangeText={setAnnouncementText}
-            placeholder="e.g. Free shipping on orders over ₦10,000!"
-            multiline
-          />
-          <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mt-4 mb-2">Bar Color</Text>
-          <View className="flex-row gap-2 flex-wrap">
-            {COLORS.map(c => (
-              <TouchableOpacity
-                key={c.key}
-                onPress={() => setAnnouncementColor(c.key)}
-                className={`px-3 py-2 flex-row items-center gap-2 border ${announcementColor === c.key ? 'border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-              >
-                <View className={`w-3 h-3 rounded-full ${c.bg}`} />
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">{c.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {announcementText.trim() && (
-            <View className={`mt-4 px-4 py-2.5 ${COLORS.find(c => c.key === announcementColor)?.bg ?? 'bg-[#0A0A0A]'}`}>
-              <Text className="text-[11px] font-bold text-white text-center">{announcementText}</Text>
-            </View>
-          )}
-        </Card>
+  const currentColorHex = COLORS.find(c => c.key === announcementColor)?.hex ?? '#0D0D0D';
 
-        <Button onPress={handleSave} loading={saving}>Save Promotions</Button>
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
+              </TouchableOpacity>
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Promotions</Text>
+            </View>
+          </View>
+        </SafeAreaView>
+
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 20,
+        }}>
+
+          {/* Announcement bar */}
+          <View>
+            <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 }}>
+              Announcement Bar
+            </Text>
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 16 }}>
+              <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
+                Shows a banner at the top of your storefront. Leave empty to hide it.
+              </Text>
+
+              {/* Text input */}
+              <View>
+                <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 6 }}>Announcement Text</Text>
+                <TextInput
+                  value={announcementText}
+                  onChangeText={setAnnouncementText}
+                  placeholder="e.g. Free shipping on orders over ₦10,000!"
+                  placeholderTextColor="#C7C7CC"
+                  multiline
+                  style={{
+                    backgroundColor: '#F2F2F7', borderRadius: 12, paddingHorizontal: 14,
+                    paddingVertical: 13, fontSize: 14, color: '#0D0D0D', minHeight: 72, textAlignVertical: 'top',
+                  }}
+                />
+              </View>
+
+              {/* Color picker */}
+              <View>
+                <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Bar Colour</Text>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  {COLORS.map(c => (
+                    <TouchableOpacity
+                      key={c.key as string}
+                      onPress={() => setAnnouncementColor(c.key)}
+                      style={{ alignItems: 'center', gap: 5 }}
+                    >
+                      <View style={{
+                        width: 38, height: 38, borderRadius: 19,
+                        backgroundColor: c.hex,
+                        borderWidth: announcementColor === c.key ? 3 : 0,
+                        borderColor: '#6B6CF4',
+                        shadowColor: announcementColor === c.key ? '#6B6CF4' : 'transparent',
+                        shadowOpacity: 0.4, shadowRadius: 6, elevation: 4,
+                      }} />
+                      <Text style={{ color: '#8E8E93', fontSize: 9, fontWeight: '600' }}>{c.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              {/* Preview */}
+              {announcementText.trim() ? (
+                <View style={{ borderRadius: 10, backgroundColor: currentColorHex, paddingHorizontal: 14, paddingVertical: 10 }}>
+                  <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', textAlign: 'center' }}>
+                    {announcementText}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ borderRadius: 10, backgroundColor: '#F2F2F7', paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: '#E5E5E5', borderStyle: 'dashed' }}>
+                  <Text style={{ color: '#C7C7CC', fontSize: 12, textAlign: 'center' }}>Preview will appear here</Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Save */}
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={saving}
+            style={{ backgroundColor: '#6B6CF4', borderRadius: 16, paddingVertical: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}
+          >
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Promotions'}</Text>
+          </TouchableOpacity>
+
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
