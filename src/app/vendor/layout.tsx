@@ -98,9 +98,9 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     }
 
     if (profile === null) {
-      toast.error('Vendor profile not found. Please register again.');
-      signOut();
-      router.replace('/vendor/register');
+      // Keep the user signed in so the register page can detect their uid and
+      // offer a recovery flow (resend code, complete registration).
+      router.replace('/vendor/register?recover=1');
       return;
     }
 

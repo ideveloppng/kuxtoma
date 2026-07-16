@@ -1,15 +1,41 @@
 import '../global.css';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import * as Notifications from 'expo-notifications';
 import { AuthProvider, useAuth } from '../context/AuthContext';
+import { registerForPushNotifications } from '../lib/notifications';
 
 function RootNavigator() {
   const { user, profile, loading } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const notifListener = useRef<Notifications.EventSubscription | null>(null);
+  const responseListener = useRef<Notifications.EventSubscription | null>(null);
+
+  // Register push token once the vendor is signed in
+  useEffect(() => {
+    if (user && profile?.role === 'vendor') {
+      registerForPushNotifications(user.uid).catch(() => {});
+    }
+  }, [user?.uid, profile?.role]);
+
+  // Foreground notification listener
+  useEffect(() => {
+    notifListener.current = Notifications.addNotificationReceivedListener(() => {
+      // Toast is shown automatically via setNotificationHandler above
+    });
+    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as Record<string, string> | undefined;
+      if (data?.route) router.push(data.route as any);
+    });
+    return () => {
+      notifListener.current?.remove();
+      responseListener.current?.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (loading) return;

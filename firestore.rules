@@ -149,6 +149,13 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ─── pushNotificationLogs ─────────────────────────────────────────────────
+
+    match /pushNotificationLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     // ─── helpArticles ─────────────────────────────────────────────────────────
 
     match /helpArticles/{articleId} {

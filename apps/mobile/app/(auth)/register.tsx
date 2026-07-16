@@ -47,11 +47,11 @@ export default function RegisterScreen() {
       await fetch(`${BASE_URL}/api/send-verification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), name: name.trim() }),
+        body: JSON.stringify({ uid: user.uid, email: email.trim().toLowerCase(), displayName: name.trim(), role: 'vendor' }),
       });
       router.push({
         pathname: '/(auth)/verify',
-        params: { uid: user.uid, email: email.trim().toLowerCase(), name: name.trim() },
+        params: { uid: user.uid, email: email.trim().toLowerCase(), name: name.trim(), phone: phone.trim() },
       });
     } catch (e: any) {
       const msg = e.code === 'auth/email-already-in-use'

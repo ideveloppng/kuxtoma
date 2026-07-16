@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { setUser } from '../../../lib/firestore';
@@ -81,7 +81,7 @@ function PasswordInput({
 }
 
 function VendorRegisterPageInner() {
-  const { createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile } = useAuth();
+  const { user, profile, loading: authLoading, createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile } = useAuth();
   const router = useRouter();
 
   const [tab, setTab]         = useState<Tab>('register');
@@ -91,6 +91,7 @@ function VendorRegisterPageInner() {
   const [verifyEmail,   setVerifyEmail]   = useState('');
   const [verifyCode,    setVerifyCode]    = useState('');
   const [verifyLoading, setVerifyLoading] = useState(false);
+  const [isRecovery,    setIsRecovery]    = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
@@ -102,6 +103,27 @@ function VendorRegisterPageInner() {
   const [resetLoading, setResetLoading] = useState(false);
 
   const [form, setFormState] = useState({ email: '', password: '', displayName: '', phone: '' });
+
+  // Recovery: user is signed in (from a previous partial registration) but has
+  // no Firestore profile. Send them a new verification code automatically.
+  useEffect(() => {
+    if (!authLoading && user && profile === null && !verifyStep) {
+      setIsRecovery(true);
+      setVerifyUid(user.uid);
+      setVerifyEmail(user.email ?? '');
+      setVerifyStep(true);
+      fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName ?? 'Vendor',
+          role: 'vendor',
+        }),
+      });
+    }
+  }, [authLoading, user, profile, verifyStep]);
 
   function set(field: string, value: string) {
     setFormState((p) => ({ ...p, [field]: value }));
@@ -204,12 +226,15 @@ function VendorRegisterPageInner() {
         return;
       }
       // Email confirmed — now write the Firestore vendor profile for the first time.
+      // In recovery mode, fall back to the Firebase Auth display name since the
+      // registration form was never filled in.
+      const displayName = form.displayName || user?.displayName || 'Vendor';
       await setUser(verifyUid, {
         uid: verifyUid,
         email: verifyEmail,
-        displayName: form.displayName,
+        displayName,
         role: 'vendor',
-        phone: form.phone,
+        ...(form.phone ? { phone: form.phone } : {}),
         emailVerified: true,
       } as UserProfile);
       toast.success('Email verified!');
@@ -267,9 +292,14 @@ function VendorRegisterPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">Check your inbox</h2>
+                  <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">
+                    {isRecovery ? 'Complete your registration' : 'Check your inbox'}
+                  </h2>
                   <p className="text-sm text-[#737373] leading-relaxed">
-                    We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.
+                    {isRecovery
+                      ? <>Your account was created but never fully activated. We sent a new 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it to complete your registration.</>
+                      : <>We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.</>
+                    }
                   </p>
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -302,18 +332,20 @@ function VendorRegisterPageInner() {
                 >
                   Resend code
                 </button>
-                <div className="border-t border-[#E5E5E5] pt-3">
-                  <p className="text-[11px] text-[#737373] text-center">
-                    Wrong email address?{' '}
-                    <button
-                      type="button"
-                      onClick={handleGoBack}
-                      className="font-bold text-[#0A0A0A] hover:underline"
-                    >
-                      Go back and correct it
-                    </button>
-                  </p>
-                </div>
+                {!isRecovery && (
+                  <div className="border-t border-[#E5E5E5] pt-3">
+                    <p className="text-[11px] text-[#737373] text-center">
+                      Wrong email address?{' '}
+                      <button
+                        type="button"
+                        onClick={handleGoBack}
+                        className="font-bold text-[#0A0A0A] hover:underline"
+                      >
+                        Go back and correct it
+                      </button>
+                    </p>
+                  </div>
+                )}
               </div>
             </form>
           </div>

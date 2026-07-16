@@ -6,6 +6,7 @@ import {
   getDoc, getDocs, addDoc, updateDoc, deleteDoc,
   query, where, orderBy, limit, serverTimestamp, Timestamp,
   runTransaction, increment, onSnapshot, writeBatch, setDoc,
+  arrayUnion, arrayRemove,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from './firebase';
@@ -404,4 +405,20 @@ export async function getHelpArticles(publishedOnly = true) {
     : query(collection(db, 'helpArticles'), orderBy('order', 'asc'));
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+// ─── Push notification tokens ─────────────────────────────────────────────────
+
+export async function registerPushToken(uid: string, token: string): Promise<void> {
+  await updateDoc(doc(db, 'vendors', uid), {
+    expoPushTokens: arrayUnion(token),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function unregisterPushToken(uid: string, token: string): Promise<void> {
+  await updateDoc(doc(db, 'vendors', uid), {
+    expoPushTokens: arrayRemove(token),
+    updatedAt: serverTimestamp(),
+  });
 }

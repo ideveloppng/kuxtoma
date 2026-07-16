@@ -17,6 +17,7 @@ export interface UserProfile {
   phone?: string;
   savedAddress?: string;
   emailVerified?: boolean;
+  expoPushTokens?: string[];
   // Vendor-to-vendor referral
   referralCode?: string;
   referralBalance?: number;     // available commission in NGN
@@ -429,6 +430,20 @@ export interface ContactMessage {
   message: string;
   status: 'unread' | 'read';
   createdAt: Timestamp;
+}
+
+export interface PushNotificationLog {
+  id: string;
+  title: string;
+  body: string;
+  target: 'all' | 'plan' | 'vendor';
+  targetPlan?: string;
+  targetVendorUid?: string;
+  targetVendorName?: string;
+  sentCount: number;
+  failedCount: number;
+  sentAt: Timestamp;
+  sentByUid: string;
 }
 
 export interface HelpArticle {

@@ -15,7 +15,7 @@ const P = '#6B6CF4';
 const SH = Dimensions.get('window').height;
 
 export default function VerifyScreen() {
-  const { uid, email, name } = useLocalSearchParams<{ uid: string; email: string; name: string }>();
+  const { uid, email, name, phone } = useLocalSearchParams<{ uid: string; email: string; name: string; phone?: string }>();
   const { refreshProfile } = useAuth();
   const router = useRouter();
   const [code, setCode] = useState(['', '', '', '', '', '']);
@@ -51,11 +51,11 @@ export default function VerifyScreen() {
       const res = await fetch(`${BASE_URL}/api/verify-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code: fullCode }),
+        body: JSON.stringify({ uid, code: fullCode }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Invalid code');
-      await setUser(uid, { uid, email, displayName: name, role: 'vendor', emailVerified: true }, 'vendor');
+      await setUser(uid, { uid, email, displayName: name, role: 'vendor', emailVerified: true, ...(phone ? { phone } : {}) }, 'vendor');
       await refreshProfile();
       Toast.show({ type: 'success', text1: 'Email verified! Welcome to Kuxtoma.' });
       router.replace('/(vendor)/(tabs)/');

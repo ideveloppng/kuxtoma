@@ -17,6 +17,7 @@ export interface UserProfile {
   phone?: string;
   savedAddress?: string;
   emailVerified?: boolean;
+  expoPushTokens?: string[];
   // Vendor-to-vendor referral
   referralCode?: string;
   referralBalance?: number;     // available commission in NGN

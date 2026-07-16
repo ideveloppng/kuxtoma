@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, signOut as firebaseSignOut,
-  sendPasswordResetEmail, updatePassword,
+  sendPasswordResetEmail, updatePassword, updateProfile,
   type User,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
@@ -49,6 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function signUp(email: string, password: string, displayName: string): Promise<User> {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName });
     return cred.user;
   }
 
