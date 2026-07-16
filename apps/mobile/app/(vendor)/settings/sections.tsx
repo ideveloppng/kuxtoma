@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, updateStore, getCategories } from '../../../lib/firestore';
 import type { Store, StoreSection, Category } from '@kuxtoma/core';
-import { Card, Button, Spinner } from '../../../components/ui';
+import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-const SECTION_TYPES: { key: StoreSection['type']; label: string }[] = [
-  { key: 'new_arrivals', label: 'New Arrivals' },
-  { key: 'featured', label: 'Featured' },
-  { key: 'category', label: 'By Category' },
-  { key: 'on_sale', label: 'On Sale' },
-  { key: 'best_sellers', label: 'Best Sellers' },
+const SECTION_TYPES: { key: StoreSection['type']; label: string; icon: string; color: string; bg: string }[] = [
+  { key: 'new_arrivals', label: 'New Arrivals', icon: '✨', color: '#6B6CF4', bg: '#EEF0FF' },
+  { key: 'featured',     label: 'Featured',     icon: '⭐', color: '#F59E0B', bg: '#FFF7ED' },
+  { key: 'category',     label: 'By Category',  icon: '🗂️', color: '#10B981', bg: '#ECFDF5' },
+  { key: 'on_sale',      label: 'On Sale',      icon: '🏷️', color: '#EF4444', bg: '#FEF2F2' },
+  { key: 'best_sellers', label: 'Best Sellers', icon: '🔥', color: '#F97316', bg: '#FFF7ED' },
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
@@ -22,6 +23,7 @@ function uuid() { return Math.random().toString(36).slice(2) + Date.now().toStri
 
 export default function SectionsScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const [store, setStore] = useState<Store | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [sections, setSections] = useState<StoreSection[]>([]);
@@ -80,9 +82,9 @@ export default function SectionsScreen() {
     setSaving(true);
     try {
       await updateStore(store.id, { sections });
-      Toast.show({ type: 'success', text1: 'Sections saved' });
+      Toast.show({ type: 'success', text1: 'Sections saved!' });
     } catch {
-      Toast.show({ type: 'error', text1: 'Failed to save' });
+      Toast.show({ type: 'error', text1: 'Failed to save sections' });
     } finally {
       setSaving(false);
     }
@@ -91,79 +93,201 @@ export default function SectionsScreen() {
   if (loading) return <Spinner />;
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: 60 }}>
-        <TouchableOpacity onPress={addSection} className="bg-[#0A0A0A] py-3.5 items-center mb-2">
-          <Text className="text-[11px] font-bold uppercase tracking-widest text-white">+ Add Section</Text>
-        </TouchableOpacity>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
 
-        {sections.map((section, i) => (
-          <Card key={section.id} className="p-4">
-            <View className="flex-row items-center justify-between mb-3">
-              <View className="flex-row gap-2">
-                <TouchableOpacity onPress={() => moveUp(i)} disabled={i === 0}>
-                  <Ionicons name="chevron-up" size={18} color={i === 0 ? '#CCCCCC' : '#737373'} />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => moveDown(i)} disabled={i === sections.length - 1}>
-                  <Ionicons name="chevron-down" size={18} color={i === sections.length - 1 ? '#CCCCCC' : '#737373'} />
-                </TouchableOpacity>
+        {/* ── Dark header ── */}
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#1C1C1E', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+              >
+                <Ionicons name="arrow-back" size={18} color="#fff" />
+              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Store Sections</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>
+                  {sections.length} section{sections.length !== 1 ? 's' : ''} on your storefront
+                </Text>
               </View>
-              <TouchableOpacity onPress={() => removeSection(section.id)}>
-                <Ionicons name="trash-outline" size={18} color="#ef4444" />
+              <TouchableOpacity
+                onPress={addSection}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6B6CF4', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}
+              >
+                <Ionicons name="add" size={16} color="#fff" />
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Add</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </SafeAreaView>
 
-            <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Type</Text>
-            <View className="flex-row flex-wrap gap-1.5 mb-3">
-              {SECTION_TYPES.map(t => (
-                <TouchableOpacity
-                  key={t.key}
-                  onPress={() => updateSection(section.id, 'type', t.key)}
-                  className={`px-2.5 py-1.5 border ${section.type === t.key ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-                >
-                  <Text className={`text-[9px] font-bold uppercase tracking-widest ${section.type === t.key ? 'text-white' : 'text-[#737373]'}`}>
-                    {t.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+        {/* ── Light body ── */}
+        <View style={{
+          flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+          paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 12,
+        }}>
+
+          {sections.length === 0 ? (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+                <Ionicons name="grid-outline" size={24} color="#6B6CF4" />
+              </View>
+              <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No sections yet</Text>
+              <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
+                Tap "Add" to create sections that appear on your storefront homepage.
+              </Text>
             </View>
+          ) : (
+            sections.map((section, i) => {
+              const typeCfg = SECTION_TYPES.find(t => t.key === section.type) ?? SECTION_TYPES[0];
+              return (
+                <View key={section.id} style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
 
-            {section.type === 'category' && (
-              <>
-                <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Category</Text>
-                <View className="flex-row flex-wrap gap-1.5 mb-3">
-                  {categories.map(cat => (
-                    <TouchableOpacity
-                      key={cat.id}
-                      onPress={() => updateSection(section.id, 'category', cat.name)}
-                      className={`px-2.5 py-1.5 border ${section.category === cat.name ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-                    >
-                      <Text className={`text-[9px] font-bold uppercase tracking-widest ${section.category === cat.name ? 'text-white' : 'text-[#737373]'}`}>
-                        {cat.name}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                  {/* Section header row */}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12 }}>
+                    {/* Position badge */}
+                    <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
+                      <Text style={{ color: '#8E8E93', fontSize: 12, fontWeight: '800' }}>{i + 1}</Text>
+                    </View>
+
+                    {/* Type icon + label */}
+                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: typeCfg.bg, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14 }}>{typeCfg.icon}</Text>
+                      </View>
+                      <View>
+                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{typeCfg.label}</Text>
+                        {section.type === 'category' && section.category && (
+                          <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{section.category}</Text>
+                        )}
+                      </View>
+                    </View>
+
+                    {/* Up / Down / Remove */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <TouchableOpacity
+                        onPress={() => moveUp(i)}
+                        disabled={i === 0}
+                        style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.35 : 1 }}
+                      >
+                        <Ionicons name="chevron-up" size={16} color="#0D0D0D" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => moveDown(i)}
+                        disabled={i === sections.length - 1}
+                        style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', opacity: i === sections.length - 1 ? 0.35 : 1 }}
+                      >
+                        <Ionicons name="chevron-down" size={16} color="#0D0D0D" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => removeSection(section.id)}
+                        style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: 'rgba(239,68,68,0.08)', alignItems: 'center', justifyContent: 'center', marginLeft: 4 }}
+                      >
+                        <Ionicons name="trash-outline" size={15} color="#EF4444" />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  {/* Type picker */}
+                  <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
+                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Section Type</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {SECTION_TYPES.map(t => {
+                        const active = section.type === t.key;
+                        return (
+                          <TouchableOpacity
+                            key={t.key as string}
+                            onPress={() => updateSection(section.id, 'type', t.key)}
+                            style={{
+                              flexDirection: 'row', alignItems: 'center', gap: 6,
+                              paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
+                              backgroundColor: active ? t.bg : '#F2F2F7',
+                              borderWidth: active ? 1.5 : 0,
+                              borderColor: active ? t.color + '66' : 'transparent',
+                            }}
+                          >
+                            <Text style={{ fontSize: 12 }}>{t.icon}</Text>
+                            <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? t.color : '#737373' }}>
+                              {t.label}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+
+                  {/* Category picker (only shown for 'category' type) */}
+                  {section.type === 'category' && (
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
+                      <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Category</Text>
+                      {categories.length === 0 ? (
+                        <Text style={{ color: '#C7C7CC', fontSize: 12 }}>No categories — add some in the Categories page first.</Text>
+                      ) : (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                          {categories.map(cat => {
+                            const active = section.category === cat.name;
+                            return (
+                              <TouchableOpacity
+                                key={cat.id}
+                                onPress={() => updateSection(section.id, 'category', cat.name)}
+                                style={{
+                                  paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
+                                  backgroundColor: active ? '#6B6CF4' : '#F2F2F7',
+                                }}
+                              >
+                                <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? '#fff' : '#737373' }}>
+                                  {cat.name}
+                                </Text>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+                      )}
+                    </View>
+                  )}
+
+                  {/* Display limit picker */}
+                  <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
+                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Display Limit</Text>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {LIMITS.map(l => {
+                        const active = section.limit === l;
+                        return (
+                          <TouchableOpacity
+                            key={l}
+                            onPress={() => updateSection(section.id, 'limit', l)}
+                            style={{
+                              width: 44, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+                              backgroundColor: active ? '#6B6CF4' : '#F2F2F7',
+                            }}
+                          >
+                            <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : '#737373' }}>{l}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+
                 </View>
-              </>
-            )}
+              );
+            })
+          )}
 
-            <Text className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Display Limit</Text>
-            <View className="flex-row gap-1.5">
-              {LIMITS.map(l => (
-                <TouchableOpacity
-                  key={l}
-                  onPress={() => updateSection(section.id, 'limit', l)}
-                  className={`px-3 py-1.5 border ${section.limit === l ? 'bg-[#0A0A0A] border-[#0A0A0A]' : 'border-[#E5E5E5]'}`}
-                >
-                  <Text className={`text-[10px] font-bold ${section.limit === l ? 'text-white' : 'text-[#737373]'}`}>{l}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </Card>
-        ))}
+          {/* Save */}
+          {sections.length > 0 && (
+            <TouchableOpacity
+              onPress={handleSave}
+              disabled={saving}
+              style={{ backgroundColor: '#6B6CF4', borderRadius: 16, paddingVertical: 16, alignItems: 'center', opacity: saving ? 0.6 : 1, marginTop: 8 }}
+            >
+              <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Sections'}</Text>
+            </TouchableOpacity>
+          )}
 
-        <Button onPress={handleSave} loading={saving}>Save Sections</Button>
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

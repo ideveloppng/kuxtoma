@@ -105,6 +105,7 @@ export default function MoreScreen() {
         { label: 'Payment Methods',  icon: 'wallet-outline',      route: '/(vendor)/settings/payment' },
         { label: 'Delivery Zones',   icon: 'car-outline',         route: '/(vendor)/settings/delivery' },
         { label: 'Promotions',       icon: 'megaphone-outline',   route: '/(vendor)/settings/promotions' },
+        { label: 'Store Sections',   icon: 'layers-outline',      route: '/(vendor)/settings/sections' },
         { label: 'Social Links',     icon: 'logo-instagram',      route: '/(vendor)/settings/social' },
       ],
     },
