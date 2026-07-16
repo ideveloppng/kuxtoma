@@ -73,7 +73,7 @@ export default function VerifyScreen() {
       await fetch(`${BASE_URL}/api/send-verification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name }),
+        body: JSON.stringify({ uid, email, displayName: name, role: 'vendor' }),
       });
       Toast.show({ type: 'success', text1: 'Code resent to ' + email });
       setCode(['', '', '', '', '', '']);
@@ -110,7 +110,7 @@ export default function VerifyScreen() {
       </SafeAreaView>
 
       {/* White card */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
           <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 8 }}>

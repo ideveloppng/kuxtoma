@@ -169,15 +169,12 @@ function VendorRegisterPageInner() {
       // email verification so wrong-email signups leave no orphan records.
       const uid = await createAuthUser(form.email, form.password, form.displayName);
 
-      try {
-        await fetch('/api/send-verification', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uid, email: form.email, displayName: form.displayName, role: 'vendor' }),
-        });
-      } catch {
-        toast.error('Could not send verification email — use Resend code below.');
-      }
+      // Fire-and-forget — don't block showing the verify step on email delivery
+      fetch('/api/send-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid, email: form.email, displayName: form.displayName, role: 'vendor' }),
+      }).catch(() => toast.error('Could not send verification email — use Resend code below.'));
 
       setVerifyUid(uid);
       setVerifyEmail(form.email);

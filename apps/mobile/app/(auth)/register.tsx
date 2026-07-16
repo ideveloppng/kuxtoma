@@ -44,11 +44,12 @@ export default function RegisterScreen() {
     setLoading(true);
     try {
       const user = await signUp(email.trim().toLowerCase(), password, name.trim());
-      await fetch(`${BASE_URL}/api/send-verification`, {
+      // Fire-and-forget — don't block navigation on email delivery
+      fetch(`${BASE_URL}/api/send-verification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid: user.uid, email: email.trim().toLowerCase(), displayName: name.trim(), role: 'vendor' }),
-      });
+      }).catch(() => {});
       router.push({
         pathname: '/(auth)/verify',
         params: { uid: user.uid, email: email.trim().toLowerCase(), name: name.trim(), phone: phone.trim() },
@@ -87,11 +88,11 @@ export default function RegisterScreen() {
       </SafeAreaView>
 
       {/* White card */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
           <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <ScrollView
-              contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: 12 }}
+              contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: 36 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
