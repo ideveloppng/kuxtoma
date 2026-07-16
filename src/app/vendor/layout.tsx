@@ -14,43 +14,58 @@ import toast from 'react-hot-toast';
 import WhatsAppWidget from '../../components/WhatsAppWidget';
 import PageLoader from '../../components/PageLoader';
 
-const NAV_GROUPS = [
-  {
-    label: 'Store',
-    items: [
-      { href: '/vendor',            label: 'Dashboard' },
-      { href: '/vendor/products',   label: 'Products' },
-      { href: '/vendor/categories', label: 'Categories' },
-    ],
-  },
-  {
-    label: 'Commerce',
-    items: [
-      { href: '/vendor/orders',    label: 'Orders' },
-      { href: '/vendor/returns',   label: 'Returns' },
-      { href: '/vendor/customers', label: 'Customers' },
-      { href: '/vendor/reviews',   label: 'Reviews' },
-      { href: '/vendor/discounts', label: 'Discounts' },
-    ],
-  },
-  {
-    label: 'Growth',
-    items: [
-      { href: '/vendor/analytics', label: 'Analytics' },
-      { href: '/vendor/referrals', label: 'Referrals' },
-    ],
-  },
-  {
-    label: 'Account',
-    items: [
-      { href: '/vendor/plan', label: 'Plan & Billing' },
-      { href: '/vendor/help', label: 'Help Center' },
-      // Settings handled separately as expandable
-    ],
-  },
-];
+type NavGroup = { label: string; items: { href: string; label: string }[] };
 
-const NAV_FLAT = NAV_GROUPS.flatMap((g) => g.items);
+function buildNavGroups(storeType?: string): NavGroup[] {
+  const storeGroup: NavGroup = storeType === 'fashion'
+    ? {
+        label: 'Fashion',
+        items: [
+          { href: '/vendor',                   label: 'Dashboard' },
+          { href: '/vendor/fashion/styles',    label: 'Styles' },
+          { href: '/vendor/fashion/template',  label: 'Fabrics & Measurements' },
+          { href: '/vendor/fashion/orders',    label: 'Custom Orders' },
+          { href: '/vendor/customers',         label: 'Customers' },
+        ],
+      }
+    : storeType === 'salon'
+    ? {
+        label: 'Salon',
+        items: [
+          { href: '/vendor',                       label: 'Dashboard' },
+          { href: '/vendor/salon/services',        label: 'Services' },
+          { href: '/vendor/salon/availability',    label: 'Availability' },
+          { href: '/vendor/salon/blocked',         label: 'Blocked Dates' },
+          { href: '/vendor/salon/appointments',    label: 'Appointments' },
+          { href: '/vendor/customers',             label: 'Customers' },
+        ],
+      }
+    : {
+        label: 'Store',
+        items: [
+          { href: '/vendor',            label: 'Dashboard' },
+          { href: '/vendor/products',   label: 'Products' },
+          { href: '/vendor/categories', label: 'Categories' },
+        ],
+      };
+
+  const commerceGroup: NavGroup = storeType === 'fashion' || storeType === 'salon'
+    ? { label: 'Commerce', items: [{ href: '/vendor/reviews', label: 'Reviews' }, { href: '/vendor/discounts', label: 'Discounts' }] }
+    : { label: 'Commerce', items: [
+        { href: '/vendor/orders',    label: 'Orders' },
+        { href: '/vendor/returns',   label: 'Returns' },
+        { href: '/vendor/customers', label: 'Customers' },
+        { href: '/vendor/reviews',   label: 'Reviews' },
+        { href: '/vendor/discounts', label: 'Discounts' },
+      ]};
+
+  return [
+    storeGroup,
+    commerceGroup,
+    { label: 'Growth', items: [{ href: '/vendor/analytics', label: 'Analytics' }, { href: '/vendor/referrals', label: 'Referrals' }] },
+    { label: 'Account', items: [{ href: '/vendor/plan', label: 'Plan & Billing' }, { href: '/vendor/help', label: 'Help Center' }] },
+  ];
+}
 
 const SETTINGS_SUB = [
   { href: '/vendor/settings/account',    label: 'Account' },
@@ -170,9 +185,11 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     }
   }
 
+  const navGroups = buildNavGroups(store?.storeType);
+  const navFlat = navGroups.flatMap((g) => g.items);
   const currentLabel = pathname.startsWith('/vendor/settings')
     ? 'Settings'
-    : NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
+    : navFlat.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
 
   return (
     <div className={`${poppins.className} flex h-screen bg-[#F5F5F5] overflow-hidden`}>
@@ -229,7 +246,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         </div>
 
         <nav className="flex-1 py-3 overflow-y-auto">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.label}>
               <p className="px-4 pt-4 pb-1 text-[9px] font-bold tracking-widest text-white/25 uppercase">{group.label}</p>
               {group.items.map((item) => {

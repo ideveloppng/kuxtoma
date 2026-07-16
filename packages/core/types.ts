@@ -77,6 +77,8 @@ export interface InfluencerSettings {
   holdPeriodDays: number;  // e.g. 14
 }
 
+export type StoreType = 'storefront' | 'fashion' | 'salon';
+
 export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 
 export interface StoreSection {
@@ -105,6 +107,7 @@ export interface Store {
   id: string;
   vendorId: string;
   vendorEmail: string;
+  storeType?: StoreType;
   name: string;
   slug: string;
   description: string;
@@ -439,6 +442,164 @@ export interface HelpArticle {
   category: string;
   order: number;
   isPublished: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+// ─── Fashion Designer ─────────────────────────────────────────────────────────
+
+export interface FashionStyle {
+  id: string;
+  storeId: string;
+  name: string;
+  description?: string;
+  imageUrls: string[];
+  basePrice: number;
+  estimatedDays: number;
+  isActive: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface FabricOption {
+  id: string;
+  name: string;
+  priceExtra: number;
+  imageUrl?: string;
+}
+
+export interface MeasurementField {
+  id: string;
+  label: string;
+  unit: 'inches' | 'cm';
+  hint?: string;
+  required: boolean;
+}
+
+export interface MeasurementTemplate {
+  storeId: string;
+  fields: MeasurementField[];
+  fabrics: FabricOption[];
+  depositPercent: number;
+  updatedAt: Timestamp;
+}
+
+export type CustomOrderStatus =
+  | 'pending'
+  | 'deposit_paid'
+  | 'in_progress'
+  | 'ready_for_fitting'
+  | 'alterations'
+  | 'completed'
+  | 'balance_paid'
+  | 'delivered'
+  | 'cancelled';
+
+export interface CustomOrder {
+  id: string;
+  storeId: string;
+  styleId: string;
+  styleName: string;
+  styleImageUrl?: string;
+  fabricId: string;
+  fabricName: string;
+  measurements: Record<string, string>;
+  customerNote?: string;
+  referenceImageUrl?: string;
+  customerId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  basePrice: number;
+  fabricExtra: number;
+  totalPrice: number;
+  depositAmount: number;
+  depositPaid: boolean;
+  depositPaidAt?: Timestamp;
+  depositReference?: string;
+  balancePaid: boolean;
+  balancePaidAt?: Timestamp;
+  status: CustomOrderStatus;
+  designerNote?: string;
+  estimatedCompletionDate?: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+// ─── Salon ────────────────────────────────────────────────────────────────────
+
+export interface SalonService {
+  id: string;
+  storeId: string;
+  name: string;
+  description?: string;
+  category: string;
+  price: number;
+  durationMinutes: number;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface DayAvailability {
+  open: boolean;
+  from: string;
+  to: string;
+}
+
+export interface SalonAvailability {
+  storeId: string;
+  monday:    DayAvailability;
+  tuesday:   DayAvailability;
+  wednesday: DayAvailability;
+  thursday:  DayAvailability;
+  friday:    DayAvailability;
+  saturday:  DayAvailability;
+  sunday:    DayAvailability;
+  slotIntervalMinutes: number;
+  bufferMinutes: number;
+  depositPercent: number;
+  maxAdvanceBookingDays: number;
+  updatedAt: Timestamp;
+}
+
+export interface BlockedSlot {
+  id: string;
+  storeId: string;
+  date: string;
+  from?: string;
+  to?: string;
+  reason?: string;
+  createdAt: Timestamp;
+}
+
+export type AppointmentStatus =
+  | 'confirmed'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show';
+
+export interface Appointment {
+  id: string;
+  storeId: string;
+  serviceId: string;
+  serviceName: string;
+  servicePrice: number;
+  serviceDurationMinutes: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  customerId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  customerNote?: string;
+  status: AppointmentStatus;
+  depositPaid: boolean;
+  depositAmount: number;
+  depositReference?: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

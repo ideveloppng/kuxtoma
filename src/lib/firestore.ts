@@ -22,7 +22,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionStyle, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1218,4 +1218,130 @@ export async function updateHelpArticle(id: string, data: Partial<Omit<HelpArtic
 
 export async function deleteHelpArticle(id: string): Promise<void> {
   await deleteDoc(doc(db, 'helpArticles', id));
+}
+
+// ─── Fashion Designer ─────────────────────────────────────────────────────────
+
+export async function getFashionStyles(storeId: string): Promise<FashionStyle[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'fashionStyles'), orderBy('createdAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as FashionStyle));
+}
+
+export async function createFashionStyle(storeId: string, data: Omit<FashionStyle, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'fashionStyles'), {
+    ...data, storeId, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateFashionStyle(storeId: string, styleId: string, data: Partial<Omit<FashionStyle, 'id' | 'storeId' | 'createdAt'>>): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'fashionStyles', styleId), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function deleteFashionStyle(storeId: string, styleId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'fashionStyles', styleId));
+}
+
+export async function getMeasurementTemplate(storeId: string): Promise<MeasurementTemplate | null> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'fashionConfig', 'template'));
+  if (!snap.exists()) return null;
+  return snap.data() as MeasurementTemplate;
+}
+
+export async function saveMeasurementTemplate(storeId: string, data: Omit<MeasurementTemplate, 'storeId' | 'updatedAt'>): Promise<void> {
+  await setDoc(doc(db, 'stores', storeId, 'fashionConfig', 'template'), {
+    ...data, storeId, updatedAt: serverTimestamp(),
+  });
+}
+
+export async function getCustomOrders(storeId: string): Promise<CustomOrder[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'customOrders'), orderBy('createdAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as CustomOrder));
+}
+
+export async function placeCustomOrder(storeId: string, data: Omit<CustomOrder, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'customOrders'), {
+    ...data, storeId, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateCustomOrderStatus(storeId: string, orderId: string, status: CustomOrderStatus, designerNote?: string): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'customOrders', orderId), {
+    status,
+    ...(designerNote !== undefined ? { designerNote } : {}),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+// ─── Salon ────────────────────────────────────────────────────────────────────
+
+export async function getSalonServices(storeId: string): Promise<SalonService[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'salonServices'), orderBy('category', 'asc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as SalonService));
+}
+
+export async function createSalonService(storeId: string, data: Omit<SalonService, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'salonServices'), {
+    ...data, storeId, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateSalonService(storeId: string, serviceId: string, data: Partial<Omit<SalonService, 'id' | 'storeId' | 'createdAt'>>): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'salonServices', serviceId), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function deleteSalonService(storeId: string, serviceId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'salonServices', serviceId));
+}
+
+export async function getSalonAvailability(storeId: string): Promise<SalonAvailability | null> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'salonConfig', 'availability'));
+  if (!snap.exists()) return null;
+  return snap.data() as SalonAvailability;
+}
+
+export async function saveSalonAvailability(storeId: string, data: Omit<SalonAvailability, 'storeId' | 'updatedAt'>): Promise<void> {
+  await setDoc(doc(db, 'stores', storeId, 'salonConfig', 'availability'), {
+    ...data, storeId, updatedAt: serverTimestamp(),
+  });
+}
+
+export async function getBlockedSlots(storeId: string): Promise<BlockedSlot[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'blockedSlots'), orderBy('date', 'asc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as BlockedSlot));
+}
+
+export async function addBlockedSlot(storeId: string, data: Omit<BlockedSlot, 'id' | 'storeId' | 'createdAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'blockedSlots'), {
+    ...data, storeId, createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function deleteBlockedSlot(storeId: string, slotId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'blockedSlots', slotId));
+}
+
+export async function getAppointments(storeId: string, date?: string): Promise<Appointment[]> {
+  const base = collection(db, 'stores', storeId, 'appointments');
+  const q = date
+    ? query(base, where('date', '==', date), orderBy('startTime', 'asc'))
+    : query(base, orderBy('date', 'asc'), orderBy('startTime', 'asc'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Appointment));
+}
+
+export async function bookAppointment(storeId: string, data: Omit<Appointment, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'appointments'), {
+    ...data, storeId, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateAppointmentStatus(storeId: string, appointmentId: string, status: AppointmentStatus): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'appointments', appointmentId), {
+    status, updatedAt: serverTimestamp(),
+  });
 }

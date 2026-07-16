@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { getStoreByVendorId, createStore, updateStore, checkSlugAvailable, setUser } from '../../../../lib/firestore';
-import type { Store } from '../../../../lib/types';
+import type { Store, StoreType } from '../../../../lib/types';
 import { Input, Textarea } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -24,6 +24,7 @@ export default function SettingsProfilePage() {
   const [saving, setSaving] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [storeType, setStoreType] = useState<StoreType>('storefront');
   const [form, setForm] = useState({
     name: '', category: '', description: '', contactEmail: '',
     contactPhone: '', whatsappNumber: '', address: '',
@@ -34,6 +35,7 @@ export default function SettingsProfilePage() {
     getStoreByVendorId(user.uid).then((s) => {
       setStore(s);
       if (s) {
+        setStoreType(s.storeType ?? 'storefront');
         setForm({
           name: s.name,
           category: s.category ?? '',
@@ -90,6 +92,7 @@ export default function SettingsProfilePage() {
         const storeId = await createStore({
           vendorId: user.uid,
           vendorEmail: profile.email ?? '',
+          storeType,
           name: form.name.trim(),
           slug,
           description: form.description,
@@ -162,6 +165,36 @@ export default function SettingsProfilePage() {
           <p className="text-sm text-[#737373]">
             Fill in your store details below. Once you save, your store goes live instantly — no approval needed.
           </p>
+        </div>
+      )}
+
+      {isFirstSetup && (
+        <div className="border border-[#E5E5E5] bg-white">
+          <div className="px-6 py-4 border-b border-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Business Type</p>
+            <p className="text-xs text-[#737373] mt-0.5">Choose the type that best describes your business. This shapes your dashboard and storefront.</p>
+          </div>
+          <div className="px-6 py-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {([
+              { value: 'storefront', label: 'Online Store', desc: 'Sell physical products, manage inventory, and process orders with delivery.' },
+              { value: 'fashion',    label: 'Fashion Designer', desc: 'Custom-made clothing: styles, fabrics, measurements, and bespoke orders.' },
+              { value: 'salon',      label: 'Salon / Spa', desc: 'Appointment-based services: working hours, time slots, and bookings.' },
+            ] as { value: StoreType; label: string; desc: string }[]).map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setStoreType(t.value)}
+                className={`text-left p-4 border-2 transition-colors ${
+                  storeType === t.value
+                    ? 'border-black bg-black text-white'
+                    : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
+                }`}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-widest mb-1.5">{t.label}</p>
+                <p className={`text-xs leading-relaxed ${storeType === t.value ? 'text-white/70' : 'text-[#737373]'}`}>{t.desc}</p>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
