@@ -149,6 +149,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ─── helpArticles ─────────────────────────────────────────────────────────
+
+    match /helpArticles/{articleId} {
+      // Any signed-in user (vendors) can read published articles; admins see all
+      allow read: if isAdmin() || (isSignedIn() && resource.data.isPublished == true);
+      allow create, update, delete: if isAdmin();
+    }
+
     // ─── emailTemplates ───────────────────────────────────────────────────────
 
     match /emailTemplates/{templateId} {

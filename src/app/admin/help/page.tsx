@@ -103,6 +103,23 @@ export default function AdminHelpPage() {
     }
   }
 
+  const [seeding, setSeeding] = useState(false);
+
+  async function handleSeed() {
+    setSeeding(true);
+    try {
+      const res = await fetch('/api/admin/seed-help', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      toast.success(data.message);
+      await load();
+    } catch (err: any) {
+      toast.error(err.message ?? 'Seed failed');
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   const categories = Array.from(new Set(articles.map((a) => a.category))).filter(Boolean);
 
   return (
@@ -229,7 +246,15 @@ export default function AdminHelpPage() {
       ) : articles.length === 0 ? (
         <div className="border border-[#E5E5E5] bg-white px-8 py-12 text-center">
           <p className="text-sm font-bold text-[#0A0A0A] mb-1">No help articles yet</p>
-          <p className="text-[12px] text-[#737373]">Create your first article to populate the vendor Help Center.</p>
+          <p className="text-[12px] text-[#737373] mb-6">Create your first article to populate the vendor Help Center.</p>
+          <button
+            onClick={handleSeed}
+            disabled={seeding}
+            className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[#222] transition-colors disabled:opacity-40 flex items-center gap-2 mx-auto"
+          >
+            {seeding && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+            Seed 7 Demo Articles
+          </button>
         </div>
       ) : (
         <div className="border border-[#E5E5E5] bg-white overflow-hidden">
