@@ -69,7 +69,7 @@ export default function RegisterScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: '#0D0D0D' }}>
         <View style={{ height: SH * 0.24, justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => router.replace('/onboarding')}
             style={{ position: 'absolute', top: 0, left: 20 }}
           >
             <Ionicons name="chevron-back" size={26} color="#fff" />

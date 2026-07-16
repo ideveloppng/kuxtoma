@@ -40,8 +40,9 @@ function RootNavigator() {
   useEffect(() => {
     if (loading) return;
     const inAuth = segments[0] === '(auth)';
+    const inOnboarding = segments[0] === 'onboarding';
     if (!user) {
-      if (!inAuth) router.replace('/(auth)/login');
+      if (!inAuth && !inOnboarding) router.replace('/(auth)/login');
     } else if (profile) {
       if (profile.role === 'influencer') {
         if (segments[0] !== '(partner)') router.replace('/(partner)/(tabs)/');
@@ -53,6 +54,8 @@ function RootNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="onboarding" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(vendor)" />
       <Stack.Screen name="(partner)" />

@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView,
   Platform, ScrollView, ActivityIndicator, Dimensions, Image,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -14,6 +14,7 @@ const SH = Dimensions.get('window').height;
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -42,6 +43,12 @@ export default function LoginScreen() {
       {/* Dark top — logo centered, fixed height so card stays compact */}
       <SafeAreaView edges={['top']} style={{ backgroundColor: '#0D0D0D' }}>
         <View style={{ height: SH * 0.24, justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity
+            onPress={() => router.replace('/onboarding')}
+            style={{ position: 'absolute', top: 0, left: 20 }}
+          >
+            <Ionicons name="chevron-back" size={26} color="#fff" />
+          </TouchableOpacity>
           <View style={{ width: 72, height: 72, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 12, padding: 10 }}>
             <Image
               source={require('../../assets/iconwhite.png')}
