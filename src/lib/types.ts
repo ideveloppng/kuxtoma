@@ -430,3 +430,14 @@ export interface ContactMessage {
   status: 'unread' | 'read';
   createdAt: Timestamp;
 }
+
+export interface HelpArticle {
+  id: string;
+  title: string;
+  body: string;
+  category: string;
+  order: number;
+  isPublished: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const SETTINGS_TABS = [
+  { href: '/vendor/settings/account',    label: 'Account' },
   { href: '/vendor/settings/profile',    label: 'Profile' },
   { href: '/vendor/settings/social',     label: 'Social' },
   { href: '/vendor/settings/url',        label: 'Store URL' },

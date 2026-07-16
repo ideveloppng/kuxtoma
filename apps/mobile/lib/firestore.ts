@@ -395,3 +395,13 @@ export async function saveContactMessage(data: Omit<ContactMessage, 'id' | 'crea
     ...data, read: false, createdAt: serverTimestamp(),
   });
 }
+
+// ─── Help Articles ────────────────────────────────────────────────────────────
+
+export async function getHelpArticles(publishedOnly = true) {
+  const q = publishedOnly
+    ? query(collection(db, 'helpArticles'), where('isPublished', '==', true), orderBy('order', 'asc'))
+    : query(collection(db, 'helpArticles'), orderBy('order', 'asc'));
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}

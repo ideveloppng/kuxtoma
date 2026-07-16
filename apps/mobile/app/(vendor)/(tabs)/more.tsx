@@ -100,13 +100,15 @@ export default function MoreScreen() {
     {
       title: 'Settings',
       items: [
-        { label: 'Profile & Store',  icon: 'storefront-outline', route: '/(vendor)/settings/profile' },
+        { label: 'My Account',        icon: 'person-outline',      route: '/(vendor)/settings/account' },
+        { label: 'Profile & Store',  icon: 'storefront-outline',  route: '/(vendor)/settings/profile' },
         { label: 'Store URL',        icon: 'link-outline',        route: '/(vendor)/settings/url' },
         { label: 'Payment Methods',  icon: 'wallet-outline',      route: '/(vendor)/settings/payment' },
         { label: 'Delivery Zones',   icon: 'car-outline',         route: '/(vendor)/settings/delivery' },
         { label: 'Promotions',       icon: 'megaphone-outline',   route: '/(vendor)/settings/promotions' },
         { label: 'Store Sections',   icon: 'layers-outline',      route: '/(vendor)/settings/sections' },
         { label: 'Social Links',     icon: 'logo-instagram',      route: '/(vendor)/settings/social' },
+        { label: 'Help Center',      icon: 'help-circle-outline', route: '/(vendor)/help' },
       ],
     },
     {

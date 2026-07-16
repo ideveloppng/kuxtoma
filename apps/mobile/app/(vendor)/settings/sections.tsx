@@ -9,12 +9,14 @@ import type { Store, StoreSection, Category } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
-const SECTION_TYPES: { key: StoreSection['type']; label: string; icon: string; color: string; bg: string }[] = [
-  { key: 'new_arrivals', label: 'New Arrivals', icon: '✨', color: '#6B6CF4', bg: '#EEF0FF' },
-  { key: 'featured',     label: 'Featured',     icon: '⭐', color: '#F59E0B', bg: '#FFF7ED' },
-  { key: 'category',     label: 'By Category',  icon: '🗂️', color: '#10B981', bg: '#ECFDF5' },
-  { key: 'on_sale',      label: 'On Sale',      icon: '🏷️', color: '#EF4444', bg: '#FEF2F2' },
-  { key: 'best_sellers', label: 'Best Sellers', icon: '🔥', color: '#F97316', bg: '#FFF7ED' },
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const SECTION_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
+  { key: 'new_arrivals', label: 'New Arrivals', icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
+  { key: 'featured',     label: 'Featured',     icon: 'star-outline',       color: '#F59E0B', bg: '#FFF7ED' },
+  { key: 'category',     label: 'By Category',  icon: 'grid-outline',       color: '#10B981', bg: '#ECFDF5' },
+  { key: 'on_sale',      label: 'On Sale',       icon: 'pricetag-outline',   color: '#EF4444', bg: '#FEF2F2' },
+  { key: 'best_sellers', label: 'Best Sellers', icon: 'flame-outline',      color: '#F97316', bg: '#FFF7ED' },
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
@@ -155,7 +157,7 @@ export default function SectionsScreen() {
                     {/* Type icon + label */}
                     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: typeCfg.bg, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 14 }}>{typeCfg.icon}</Text>
+                        <Ionicons name={typeCfg.icon} size={15} color={typeCfg.color} />
                       </View>
                       <View>
                         <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{typeCfg.label}</Text>
@@ -208,7 +210,7 @@ export default function SectionsScreen() {
                               borderColor: active ? t.color + '66' : 'transparent',
                             }}
                           >
-                            <Text style={{ fontSize: 12 }}>{t.icon}</Text>
+                            <Ionicons name={t.icon} size={13} color={active ? t.color : '#737373'} />
                             <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? t.color : '#737373' }}>
                               {t.label}
                             </Text>

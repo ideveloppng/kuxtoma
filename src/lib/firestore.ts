@@ -22,7 +22,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1193,4 +1193,29 @@ export async function storeHasProducts(storeId: string): Promise<boolean> {
 export async function storeHasCategories(storeId: string): Promise<boolean> {
   const snap = await getDocs(query(collection(db, 'stores', storeId, 'categories'), limit(1)));
   return !snap.empty;
+}
+
+// ─── Help Articles ────────────────────────────────────────────────────────────
+
+export async function getHelpArticles(publishedOnly = true): Promise<HelpArticle[]> {
+  const q = publishedOnly
+    ? query(collection(db, 'helpArticles'), where('isPublished', '==', true), orderBy('order', 'asc'))
+    : query(collection(db, 'helpArticles'), orderBy('order', 'asc'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as HelpArticle));
+}
+
+export async function createHelpArticle(data: Omit<HelpArticle, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'helpArticles'), {
+    ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateHelpArticle(id: string, data: Partial<Omit<HelpArticle, 'id' | 'createdAt'>>): Promise<void> {
+  await updateDoc(doc(db, 'helpArticles', id), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function deleteHelpArticle(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'helpArticles', id));
 }

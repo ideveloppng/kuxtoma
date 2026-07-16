@@ -41,6 +41,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/admin/domains',  label: 'Domains' },
       { href: '/admin/messages', label: 'Messages' },
+      { href: '/admin/help',     label: 'Help Articles' },
       { href: '/admin/settings', label: 'Settings' },
     ],
   },

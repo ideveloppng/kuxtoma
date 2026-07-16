@@ -44,6 +44,7 @@ const NAV_GROUPS = [
     label: 'Account',
     items: [
       { href: '/vendor/plan', label: 'Plan & Billing' },
+      { href: '/vendor/help', label: 'Help Center' },
       // Settings handled separately as expandable
     ],
   },
@@ -52,6 +53,7 @@ const NAV_GROUPS = [
 const NAV_FLAT = NAV_GROUPS.flatMap((g) => g.items);
 
 const SETTINGS_SUB = [
+  { href: '/vendor/settings/account',    label: 'Account' },
   { href: '/vendor/settings/profile',    label: 'Profile' },
   { href: '/vendor/settings/social',     label: 'Social' },
   { href: '/vendor/settings/url',        label: 'Store URL' },
