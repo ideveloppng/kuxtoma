@@ -8,7 +8,7 @@ import {
   runTransaction, increment, onSnapshot, writeBatch, setDoc,
   arrayUnion, arrayRemove,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytes, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
@@ -363,6 +363,15 @@ export async function uploadImage(
   const blob = await response.blob();
   const storageRef = ref(storage, path);
   await uploadBytes(storageRef, blob);
+  return getDownloadURL(storageRef);
+}
+
+export async function uploadBase64Image(
+  base64: string,
+  path: string
+): Promise<string> {
+  const storageRef = ref(storage, path);
+  await uploadString(storageRef, base64, 'base64');
   return getDownloadURL(storageRef);
 }
 
