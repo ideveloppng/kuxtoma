@@ -98,12 +98,17 @@ export default function FashionStorefront() {
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mx-auto mb-4">
               <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
             </svg>
-            <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA]">No styles available yet</p>
-            {store?.contactEmail && (
-              <p className="text-sm text-[#737373] mt-3">
-                Contact us at <a href={`mailto:${store.contactEmail}`} className="underline">{store.contactEmail}</a> for custom requests.
-              </p>
-            )}
+            <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA] mb-2">No styles available yet</p>
+            <p className="text-sm text-[#737373] mb-6">Have something specific in mind? Send us a request.</p>
+            <Link
+              href={`/${slug}/custom-request`}
+              className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-[#1A1A1A] transition-colors"
+            >
+              Make a Custom Request
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </Link>
           </div>
         )}
 
