@@ -284,6 +284,56 @@ service cloud.firestore {
         allow write: if true; // unauthenticated visitors increment counters
       }
 
+      // ── fashion: styles ──────────────────────────────────────────────────────
+      match /fashionStyles/{styleId} {
+        allow read: if true; // public — storefront shows styles for customers
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── fashion: measurement template + config ───────────────────────────────
+      match /fashionConfig/{docId} {
+        allow read: if true; // customers read fields when placing a custom order
+        allow write: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── fashion: custom orders ───────────────────────────────────────────────
+      match /customOrders/{orderId} {
+        allow read: if isStoreVendor(storeId) || isAdmin()
+          || (isSignedIn() && resource.data.customerId == request.auth.uid);
+        allow create: if isSignedIn()
+          && request.resource.data.customerId == request.auth.uid;
+        allow update: if isStoreVendor(storeId) || isAdmin();
+        allow delete: if isAdmin();
+      }
+
+      // ── salon: services ──────────────────────────────────────────────────────
+      match /salonServices/{serviceId} {
+        allow read: if true; // public — storefront shows services for booking
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── salon: availability config ───────────────────────────────────────────
+      match /salonConfig/{docId} {
+        allow read: if true; // customers read availability to pick a slot
+        allow write: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── salon: blocked slots ─────────────────────────────────────────────────
+      match /blockedSlots/{slotId} {
+        allow read: if true; // customers need to see blocked dates when booking
+        allow create, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── salon: appointments ──────────────────────────────────────────────────
+      match /appointments/{appointmentId} {
+        allow read: if isStoreVendor(storeId) || isAdmin()
+          || (isSignedIn() && resource.data.customerId == request.auth.uid);
+        allow create: if isSignedIn()
+          && request.resource.data.customerId == request.auth.uid;
+        allow update: if isStoreVendor(storeId) || isAdmin();
+        allow delete: if isAdmin();
+      }
+
       // ── store customer roster (populated when an order is placed) ────────────
       match /customers/{customerId} {
         // Customer needs read on their own entry so upsertStoreCustomer can
