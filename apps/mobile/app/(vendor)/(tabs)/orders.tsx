@@ -158,10 +158,10 @@ export default function OrdersScreen() {
           paddingTop: 20,
           paddingHorizontal: 16,
           paddingBottom: 110,
-          gap: 16,
         }}>
 
           {/* Filter pills */}
+          <View style={{ height: 40, marginBottom: 16 }}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -200,10 +200,11 @@ export default function OrdersScreen() {
               );
             })}
           </ScrollView>
+          </View>
 
           {/* Orders list */}
           {filtered.length === 0 ? (
-            <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 36, alignItems: 'center' }}>
+            <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 36, alignItems: 'center', marginBottom: 16 }}>
               <View style={{
                 width: 56, height: 56, borderRadius: 28,
                 backgroundColor: '#F2F2F7',
