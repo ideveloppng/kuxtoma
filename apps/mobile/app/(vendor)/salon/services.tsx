@@ -42,11 +42,12 @@ export default function SalonServicesScreen() {
   const [services, setServices] = useState<SalonService[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [showCatPicker, setShowCatPicker] = useState(false);
+  const [showCatDropdown, setShowCatDropdown] = useState(false);
   const [editing, setEditing] = useState<SalonService | null>(null);
   const [draft, setDraft] = useState(EMPTY);
   const [pickedUris, setPickedUris] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -63,6 +64,8 @@ export default function SalonServicesScreen() {
     setEditing(null);
     setDraft(EMPTY);
     setPickedUris([]);
+    setError('');
+    setShowCatDropdown(false);
     setShowForm(true);
   }
 
@@ -77,6 +80,8 @@ export default function SalonServicesScreen() {
       durationMinutes: String(svc.durationMinutes),
     });
     setPickedUris([]);
+    setError('');
+    setShowCatDropdown(false);
     setShowForm(true);
   }
 
@@ -91,10 +96,6 @@ export default function SalonServicesScreen() {
     }
   }
 
-  async function removePickedUri(uri: string) {
-    setPickedUris((prev) => prev.filter((u) => u !== uri));
-  }
-
   async function removeExistingImage(url: string) {
     if (!editing) return;
     const updated = (editing.imageUrls ?? []).filter((u) => u !== url);
@@ -104,10 +105,11 @@ export default function SalonServicesScreen() {
   }
 
   async function handleSave() {
-    if (!draft.name.trim() || !draft.category || !draft.price || !draft.durationMinutes) {
-      Toast.show({ type: 'error', text1: 'Name, category, price and duration are required' });
-      return;
-    }
+    if (!draft.name.trim()) { setError('Service name is required.'); return; }
+    if (!draft.category)    { setError('Please select a category.'); return; }
+    if (!draft.price)       { setError('Price is required.'); return; }
+    if (!draft.durationMinutes) { setError('Duration is required.'); return; }
+    setError('');
     setSaving(true);
     try {
       let imageUrls: string[] = editing?.imageUrls ?? [];
@@ -211,11 +213,7 @@ export default function SalonServicesScreen() {
               services.map((svc) => (
                 <View key={svc.id} style={S.card}>
                   {(svc.imageUrls ?? []).length > 0 && (
-                    <Image
-                      source={{ uri: svc.imageUrls![0] }}
-                      style={{ width: '100%', height: 160 }}
-                      resizeMode="cover"
-                    />
+                    <Image source={{ uri: svc.imageUrls![0] }} style={{ width: '100%', height: 160 }} resizeMode="cover" />
                   )}
                   <View style={{ padding: 16 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
@@ -262,9 +260,10 @@ export default function SalonServicesScreen() {
         )}
       </View>
 
-      {/* Add/Edit Modal */}
+      {/* Single form modal — category picker is inline, no stacked modals */}
       <Modal visible={showForm} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowForm(false)}>
         <View style={{ flex: 1, backgroundColor: '#F2F2F7' }}>
+          {/* Header */}
           <View style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}>
             <Text style={{ fontSize: 18, fontWeight: '800', color: '#0D0D0D' }}>{editing ? 'Edit Service' : 'New Service'}</Text>
             <TouchableOpacity onPress={() => setShowForm(false)}>
@@ -272,131 +271,174 @@ export default function SalonServicesScreen() {
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-            {/* Name */}
-            <View>
-              <Text style={S.label}>Service Name *</Text>
-              <TextInput style={S.input} value={draft.name} onChangeText={(v) => setDraft((p) => ({ ...p, name: v }))} placeholder="e.g. Full Hair Braiding" placeholderTextColor="#C7C7CC" />
-            </View>
+          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
 
-            {/* Category */}
-            <View>
-              <Text style={S.label}>Category *</Text>
-              <TouchableOpacity onPress={() => setShowCatPicker(true)} style={[S.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-                <Text style={{ fontSize: 15, color: draft.category ? '#0D0D0D' : '#C7C7CC' }}>{draft.category || 'Select category...'}</Text>
-                <Ionicons name="chevron-down" size={16} color="#C7C7CC" />
-              </TouchableOpacity>
-            </View>
+            {/* Inline error */}
+            {!!error && (
+              <View style={{ backgroundColor: '#FEE2E2', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+                <Text style={{ color: '#DC2626', fontSize: 13, fontWeight: '600' }}>{error}</Text>
+              </View>
+            )}
+
+            {/* Name */}
+            <Text style={[S.label, { marginBottom: 6 }]}>Service Name *</Text>
+            <TextInput
+              style={[S.input, { marginBottom: 16 }]}
+              value={draft.name}
+              onChangeText={(v) => setDraft((p) => ({ ...p, name: v }))}
+              placeholder="e.g. Full Hair Braiding"
+              placeholderTextColor="#C7C7CC"
+            />
+
+            {/* Category — inline dropdown */}
+            <Text style={[S.label, { marginBottom: 6 }]}>Category *</Text>
+            <TouchableOpacity
+              onPress={() => setShowCatDropdown((v) => !v)}
+              style={[S.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: showCatDropdown ? 0 : 16 }]}
+            >
+              <Text style={{ fontSize: 15, color: draft.category ? '#0D0D0D' : '#C7C7CC' }}>
+                {draft.category || 'Select category…'}
+              </Text>
+              <Ionicons name={showCatDropdown ? 'chevron-up' : 'chevron-down'} size={16} color="#C7C7CC" />
+            </TouchableOpacity>
+
+            {showCatDropdown && (
+              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderTopWidth: 0, borderColor: '#E5E5EA', borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginBottom: 16, overflow: 'hidden' }}>
+                {SERVICE_CATEGORIES.map((cat, i) => (
+                  <TouchableOpacity
+                    key={cat}
+                    onPress={() => { setDraft((p) => ({ ...p, category: cat })); setShowCatDropdown(false); setError(''); }}
+                    style={{
+                      paddingHorizontal: 16, paddingVertical: 14,
+                      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                      borderTopWidth: i > 0 ? 1 : 0, borderTopColor: '#F2F2F7',
+                      backgroundColor: draft.category === cat ? '#F5F3FF' : '#fff',
+                    }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: '500', color: '#0D0D0D' }}>{cat}</Text>
+                    {draft.category === cat && <Ionicons name="checkmark" size={18} color="#6B6CF4" />}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
 
             {/* Description */}
-            <View>
-              <Text style={S.label}>Description</Text>
-              <TextInput style={[S.input, { height: 80, textAlignVertical: 'top' }]} value={draft.description} onChangeText={(v) => setDraft((p) => ({ ...p, description: v }))} placeholder="Describe the service..." placeholderTextColor="#C7C7CC" multiline />
-            </View>
+            <Text style={[S.label, { marginBottom: 6 }]}>Description</Text>
+            <TextInput
+              style={[S.input, { height: 80, textAlignVertical: 'top', marginBottom: 16 }]}
+              value={draft.description}
+              onChangeText={(v) => setDraft((p) => ({ ...p, description: v }))}
+              placeholder="Describe the service..."
+              placeholderTextColor="#C7C7CC"
+              multiline
+            />
 
             {/* Price + Sale Price */}
-            <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
               <View style={{ flex: 1 }}>
-                <Text style={S.label}>Price (₦) *</Text>
-                <TextInput style={S.input} value={draft.price} onChangeText={(v) => setDraft((p) => ({ ...p, price: v }))} keyboardType="numeric" placeholder="5000" placeholderTextColor="#C7C7CC" />
+                <Text style={[S.label, { marginBottom: 6 }]}>Price (₦) *</Text>
+                <TextInput
+                  style={S.input}
+                  value={draft.price}
+                  onChangeText={(v) => setDraft((p) => ({ ...p, price: v }))}
+                  keyboardType="numeric"
+                  placeholder="5000"
+                  placeholderTextColor="#C7C7CC"
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={S.label}>Sale Price (₦)</Text>
-                <TextInput style={S.input} value={draft.salePrice} onChangeText={(v) => setDraft((p) => ({ ...p, salePrice: v }))} keyboardType="numeric" placeholder="Optional" placeholderTextColor="#C7C7CC" />
+                <Text style={[S.label, { marginBottom: 6 }]}>Sale Price (₦)</Text>
+                <TextInput
+                  style={S.input}
+                  value={draft.salePrice}
+                  onChangeText={(v) => setDraft((p) => ({ ...p, salePrice: v }))}
+                  keyboardType="numeric"
+                  placeholder="Optional"
+                  placeholderTextColor="#C7C7CC"
+                />
               </View>
             </View>
 
             {/* Duration */}
-            <View>
-              <Text style={S.label}>Duration (min) *</Text>
-              <TextInput style={S.input} value={draft.durationMinutes} onChangeText={(v) => setDraft((p) => ({ ...p, durationMinutes: v }))} keyboardType="numeric" placeholder="60" placeholderTextColor="#C7C7CC" />
-            </View>
+            <Text style={[S.label, { marginBottom: 6 }]}>Duration (minutes) *</Text>
+            <TextInput
+              style={[S.input, { marginBottom: 16 }]}
+              value={draft.durationMinutes}
+              onChangeText={(v) => setDraft((p) => ({ ...p, durationMinutes: v }))}
+              keyboardType="numeric"
+              placeholder="60"
+              placeholderTextColor="#C7C7CC"
+            />
 
             {/* Photos */}
-            <View>
-              <Text style={S.label}>
-                Photos{existingImages.length > 0 ? ' (new photos add to existing)' : ''}
+            <Text style={[S.label, { marginBottom: 6 }]}>
+              Photos{existingImages.length > 0 ? ' (new photos add to existing)' : ''}
+            </Text>
+
+            {/* Existing images */}
+            {existingImages.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {existingImages.map((url, i) => (
+                    <View key={i} style={{ position: 'relative' }}>
+                      <Image source={{ uri: url }} style={{ width: 80, height: 80, borderRadius: 8 }} resizeMode="cover" />
+                      <TouchableOpacity
+                        onPress={() => removeExistingImage(url)}
+                        style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            )}
+
+            {/* New picked images */}
+            {pickedUris.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {pickedUris.map((uri, i) => (
+                    <View key={i} style={{ position: 'relative' }}>
+                      <Image source={{ uri }} style={{ width: 80, height: 80, borderRadius: 8 }} resizeMode="cover" />
+                      <TouchableOpacity
+                        onPress={() => setPickedUris((prev) => prev.filter((u) => u !== uri))}
+                        style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            )}
+
+            <TouchableOpacity
+              onPress={pickImages}
+              style={{ borderWidth: 1, borderColor: '#E5E5EA', borderStyle: 'dashed', borderRadius: 12, paddingVertical: 14, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8, backgroundColor: '#F9F9F9', marginBottom: 8 }}
+            >
+              <Ionicons name="camera-outline" size={20} color="#8E8E93" />
+              <Text style={{ fontSize: 14, color: '#8E8E93', fontWeight: '600' }}>
+                {pickedUris.length > 0
+                  ? `${pickedUris.length} photo${pickedUris.length !== 1 ? 's' : ''} selected — add more`
+                  : 'Add photos'}
               </Text>
+            </TouchableOpacity>
 
-              {/* Existing images */}
-              {existingImages.length > 0 && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    {existingImages.map((url, i) => (
-                      <View key={i} style={{ position: 'relative' }}>
-                        <Image source={{ uri: url }} style={{ width: 80, height: 80, borderRadius: 8 }} resizeMode="cover" />
-                        <TouchableOpacity
-                          onPress={() => removeExistingImage(url)}
-                          style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
-                        >
-                          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
-              )}
-
-              {/* New picked images */}
-              {pickedUris.length > 0 && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    {pickedUris.map((uri, i) => (
-                      <View key={i} style={{ position: 'relative' }}>
-                        <Image source={{ uri }} style={{ width: 80, height: 80, borderRadius: 8 }} resizeMode="cover" />
-                        <TouchableOpacity
-                          onPress={() => removePickedUri(uri)}
-                          style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
-                        >
-                          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
-              )}
-
-              <TouchableOpacity
-                onPress={pickImages}
-                style={{ borderWidth: 1, borderColor: '#E5E5EA', borderStyle: 'dashed', borderRadius: 12, paddingVertical: 14, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8, backgroundColor: '#F9F9F9' }}
-              >
-                <Ionicons name="camera-outline" size={20} color="#8E8E93" />
-                <Text style={{ fontSize: 14, color: '#8E8E93', fontWeight: '600' }}>
-                  {pickedUris.length > 0 ? `${pickedUris.length} photo${pickedUris.length !== 1 ? 's' : ''} selected — add more` : 'Add photos'}
-                </Text>
-              </TouchableOpacity>
-            </View>
           </ScrollView>
 
+          {/* Save button */}
           <View style={{ padding: 16, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F2F2F7' }}>
-            <TouchableOpacity onPress={handleSave} disabled={saving} style={{ backgroundColor: '#6B6CF4', paddingVertical: 16, borderRadius: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}>
+            <TouchableOpacity
+              onPress={handleSave}
+              disabled={saving}
+              style={{ backgroundColor: '#6B6CF4', paddingVertical: 16, borderRadius: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}
+            >
               {saving
                 ? <ActivityIndicator color="#fff" />
                 : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Add Service'}</Text>}
             </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
-
-      {/* Category picker */}
-      <Modal visible={showCatPicker} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowCatPicker(false)}>
-        <View style={{ flex: 1, backgroundColor: '#F2F2F7' }}>
-          <View style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: '#0D0D0D' }}>Category</Text>
-            <TouchableOpacity onPress={() => setShowCatPicker(false)}><Ionicons name="close" size={24} color="#8E8E93" /></TouchableOpacity>
-          </View>
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>
-            {SERVICE_CATEGORIES.map((cat) => (
-              <TouchableOpacity
-                key={cat}
-                onPress={() => { setDraft((p) => ({ ...p, category: cat })); setShowCatPicker(false); }}
-                style={{ backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-              >
-                <Text style={{ fontSize: 16, fontWeight: '600', color: '#0D0D0D' }}>{cat}</Text>
-                {draft.category === cat && <Ionicons name="checkmark" size={20} color="#6B6CF4" />}
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
         </View>
       </Modal>
     </View>
