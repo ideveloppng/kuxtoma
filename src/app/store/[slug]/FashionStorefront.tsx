@@ -316,34 +316,59 @@ export default function FashionStorefront() {
                     <div key={section.id}>
                       <div className="flex items-baseline justify-between mb-6">
                         <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]">{section.title}</h3>
-                        {styles.length > items.length && (
-                          <button
-                            onClick={() => document.getElementById('all-styles')?.scrollIntoView({ behavior: 'smooth' })}
-                            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                          >
-                            View All →
-                          </button>
-                        )}
+                        <Link
+                          href={`/${slug}/styles`}
+                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                        >
+                          View All →
+                        </Link>
                       </div>
                       {grid(items)}
                     </div>
                   );
                 })}
-                {/* Show remaining styles not covered by sections */}
-                <div id="all-styles">
-                  <div className="flex items-baseline justify-between mb-6">
-                    <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]">All Styles</h3>
-                    <p className="text-[11px] text-[#737373]">{styles.length} style{styles.length !== 1 ? 's' : ''}</p>
-                  </div>
-                  {grid(styles)}
-                </div>
               </div>
             );
           }
 
-          return grid(styles);
+          return (
+            <div>
+              {grid(styles.slice(0, 8))}
+              {styles.length > 8 && (
+                <div className="text-center mt-10">
+                  <Link
+                    href={`/${slug}/styles`}
+                    className="inline-flex items-center gap-2 border border-[#0A0A0A] text-[#0A0A0A] px-8 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[#0A0A0A] hover:text-white transition-colors"
+                  >
+                    Browse All {styles.length} Styles →
+                  </Link>
+                </div>
+              )}
+            </div>
+          );
         })()}
       </section>
+
+      {/* ── Browse all styles CTA ────────────────────────────────────── */}
+      {!loading && styles.length > 0 && (
+        <div className={`${CONTAINER} py-8`}>
+          <Link
+            href={`/${slug}/styles`}
+            className="flex items-center justify-between w-full border border-[#E5E5E5] px-6 sm:px-8 py-5 hover:border-[#0A0A0A] group transition-colors"
+          >
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Catalogue</p>
+              <p className="text-sm font-bold text-[#0A0A0A]">
+                Browse all {styles.length} style{styles.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              className="text-[#AAAAAA] group-hover:text-[#0A0A0A] group-hover:translate-x-1 transition-all">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </Link>
+        </div>
+      )}
 
       {/* ── Custom order CTA ──────────────────────────────────────────── */}
       {!loading && (
