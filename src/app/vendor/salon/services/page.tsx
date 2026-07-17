@@ -1,5 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../../../../config/firebase';
 import { useAuth } from '../../../../context/AuthContext';
 import { getStoreByVendorId, getSalonServices, createSalonService, updateSalonService, deleteSalonService } from '../../../../lib/firestore';
 import type { SalonService } from '../../../../lib/types';
@@ -7,10 +10,25 @@ import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
 
-type Draft = { name: string; category: string; description: string; price: string; durationMinutes: string };
-const EMPTY: Draft = { name: '', category: '', description: '', price: '', durationMinutes: '60' };
+type Draft = { name: string; category: string; description: string; price: string; salePrice: string; durationMinutes: string };
+const EMPTY: Draft = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60' };
 
 const SERVICE_CATEGORIES = ['Hair', 'Nails', 'Skin & Facials', 'Waxing', 'Massage', 'Makeup', 'Lashes & Brows', 'Other'];
+
+async function resizeImage(file: File, maxDim = 1200): Promise<Blob> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', 0.82);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
 
 export default function SalonServicesPage() {
   const { user } = useAuth();
@@ -20,8 +38,10 @@ export default function SalonServicesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<SalonService | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -36,12 +56,21 @@ export default function SalonServicesPage() {
   function openNew() {
     setEditing(null);
     setDraft(EMPTY);
+    setImageFiles([]);
     setShowForm(true);
   }
 
   function openEdit(svc: SalonService) {
     setEditing(svc);
-    setDraft({ name: svc.name, category: svc.category, description: svc.description ?? '', price: String(svc.price), durationMinutes: String(svc.durationMinutes) });
+    setDraft({
+      name: svc.name,
+      category: svc.category,
+      description: svc.description ?? '',
+      price: String(svc.price),
+      salePrice: svc.salePrice != null ? String(svc.salePrice) : '',
+      durationMinutes: String(svc.durationMinutes),
+    });
+    setImageFiles([]);
     setShowForm(true);
   }
 
@@ -53,14 +82,31 @@ export default function SalonServicesPage() {
     }
     setSaving(true);
     try {
+      let imageUrls: string[] = editing?.imageUrls ?? [];
+      if (imageFiles.length > 0) {
+        const uploads = await Promise.all(
+          imageFiles.map(async (file, i) => {
+            const blob = await resizeImage(file);
+            const r = ref(storage, `stores/${storeId}/salonServices/${Date.now()}-${i}.jpg`);
+            await uploadBytes(r, blob, { contentType: 'image/jpeg' });
+            return getDownloadURL(r);
+          })
+        );
+        imageUrls = [...imageUrls, ...uploads];
+      }
+
+      const salePrice = draft.salePrice.trim() ? Number(draft.salePrice) : undefined;
       const payload = {
         name: draft.name.trim(),
         category: draft.category,
-        description: draft.description.trim() || undefined,
+        ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
         price: Number(draft.price),
+        ...(salePrice !== undefined ? { salePrice } : {}),
         durationMinutes: Number(draft.durationMinutes),
+        imageUrls,
         isActive: editing?.isActive ?? true,
       };
+
       if (editing) {
         await updateSalonService(storeId, editing.id, payload);
         setServices((p) => p.map((s) => s.id === editing.id ? { ...s, ...payload } : s));
@@ -76,6 +122,13 @@ export default function SalonServicesPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function removeImage(url: string, svc: SalonService) {
+    const updated = (svc.imageUrls ?? []).filter((u) => u !== url);
+    await updateSalonService(storeId, svc.id, { imageUrls: updated });
+    setServices((p) => p.map((s) => s.id === svc.id ? { ...s, imageUrls: updated } : s));
+    if (editing?.id === svc.id) setEditing((e) => e ? { ...e, imageUrls: updated } : e);
   }
 
   async function toggleActive(svc: SalonService) {
@@ -127,6 +180,7 @@ export default function SalonServicesPage() {
           <form onSubmit={handleSave}>
             <div className="px-6 py-5 space-y-4">
               <Input label="Service Name" required value={draft.name} onChange={(e) => setDraft(p => ({ ...p, name: e.target.value }))} />
+
               <div className="flex flex-col gap-1.5">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
                 <select
@@ -139,14 +193,64 @@ export default function SalonServicesPage() {
                   {SERVICE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
+
               <Textarea label="Description (optional)" value={draft.description} onChange={(e) => setDraft(p => ({ ...p, description: e.target.value }))} />
+
               <div className="grid grid-cols-2 gap-4">
                 <Input label="Price (₦)" type="number" required value={draft.price} onChange={(e) => setDraft(p => ({ ...p, price: e.target.value }))} />
-                <Input label="Duration (minutes)" type="number" required value={draft.durationMinutes} onChange={(e) => setDraft(p => ({ ...p, durationMinutes: e.target.value }))} />
+                <Input label="Sale Price (₦, optional)" type="number" value={draft.salePrice} onChange={(e) => setDraft(p => ({ ...p, salePrice: e.target.value }))} />
+              </div>
+
+              <Input label="Duration (minutes)" type="number" required value={draft.durationMinutes} onChange={(e) => setDraft(p => ({ ...p, durationMinutes: e.target.value }))} />
+
+              {/* Images */}
+              <div className="flex flex-col gap-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  Photos {editing && (editing.imageUrls ?? []).length > 0 ? '(new photos add to existing)' : ''}
+                </label>
+
+                {/* Existing images */}
+                {editing && (editing.imageUrls ?? []).length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {editing.imageUrls!.map((url, i) => (
+                      <div key={i} className="relative w-20 h-20">
+                        <Image src={url} alt="" fill className="object-cover border border-[#E5E5E5]" />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(url, editing)}
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-600 text-white flex items-center justify-center text-xs"
+                        >×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => setImageFiles(Array.from(e.target.files ?? []))}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="border border-dashed border-[#E5E5E5] px-4 py-3 text-[11px] text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors text-left"
+                >
+                  {imageFiles.length > 0
+                    ? `${imageFiles.length} photo${imageFiles.length !== 1 ? 's' : ''} selected`
+                    : '+ Add photos'}
+                </button>
               </div>
             </div>
+
             <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-3">
-              <Button type="submit" loading={saving}>{editing ? 'Save Changes' : 'Add Service'}</Button>
+              <Button type="submit" loading={saving}>
+                {saving
+                  ? imageFiles.length > 0 ? 'Uploading…' : 'Saving…'
+                  : editing ? 'Save Changes' : 'Add Service'}
+              </Button>
               <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">Cancel</button>
             </div>
           </form>
@@ -167,6 +271,12 @@ export default function SalonServicesPage() {
               <div className="space-y-2">
                 {svcs.map((svc) => (
                   <div key={svc.id} className="border border-[#E5E5E5] bg-white px-4 py-3 flex items-center gap-4">
+                    {/* Thumbnail */}
+                    {(svc.imageUrls ?? []).length > 0 && (
+                      <div className="relative w-14 h-14 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
+                        <Image src={svc.imageUrls![0]} alt={svc.name} fill className="object-cover" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <p className="text-sm font-bold text-[#0A0A0A]">{svc.name}</p>
@@ -174,10 +284,20 @@ export default function SalonServicesPage() {
                           {svc.isActive ? 'Active' : 'Hidden'}
                         </span>
                       </div>
-                      {svc.description && <p className="text-xs text-[#737373] mb-1">{svc.description}</p>}
+                      {svc.description && <p className="text-xs text-[#737373] mb-1 truncate">{svc.description}</p>}
                       <p className="text-xs text-[#0A0A0A]">
-                        <span className="font-bold">₦{svc.price.toLocaleString()}</span>
+                        {svc.salePrice != null ? (
+                          <>
+                            <span className="font-bold text-red-600">₦{svc.salePrice.toLocaleString()}</span>
+                            <span className="text-[#AAAAAA] line-through ml-1.5">₦{svc.price.toLocaleString()}</span>
+                          </>
+                        ) : (
+                          <span className="font-bold">₦{svc.price.toLocaleString()}</span>
+                        )}
                         <span className="text-[#737373] ml-2">· {svc.durationMinutes} min</span>
+                        {(svc.imageUrls ?? []).length > 0 && (
+                          <span className="text-[#737373] ml-2">· {svc.imageUrls!.length} photo{svc.imageUrls!.length !== 1 ? 's' : ''}</span>
+                        )}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
