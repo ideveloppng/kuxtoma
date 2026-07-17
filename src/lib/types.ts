@@ -582,6 +582,7 @@ export interface SalonService {
   imageUrl?: string;
   imageUrls?: string[];
   isActive: boolean;
+  isFeatured?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

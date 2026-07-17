@@ -10,8 +10,8 @@ import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
 
-type Draft = { name: string; category: string; description: string; price: string; salePrice: string; durationMinutes: string };
-const EMPTY: Draft = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60' };
+type Draft = { name: string; category: string; description: string; price: string; salePrice: string; durationMinutes: string; isFeatured: boolean };
+const EMPTY: Draft = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60', isFeatured: false };
 
 const SERVICE_CATEGORIES = ['Hair', 'Nails', 'Skin & Facials', 'Waxing', 'Massage', 'Makeup', 'Lashes & Brows', 'Other'];
 
@@ -69,6 +69,7 @@ export default function SalonServicesPage() {
       price: String(svc.price),
       salePrice: svc.salePrice != null ? String(svc.salePrice) : '',
       durationMinutes: String(svc.durationMinutes),
+      isFeatured: svc.isFeatured ?? false,
     });
     setImageFiles([]);
     setShowForm(true);
@@ -105,6 +106,7 @@ export default function SalonServicesPage() {
         durationMinutes: Number(draft.durationMinutes),
         imageUrls,
         isActive: editing?.isActive ?? true,
+        isFeatured: draft.isFeatured,
       };
 
       if (editing) {
@@ -203,6 +205,21 @@ export default function SalonServicesPage() {
 
               <Input label="Duration (minutes)" type="number" required value={draft.durationMinutes} onChange={(e) => setDraft(p => ({ ...p, durationMinutes: e.target.value }))} />
 
+              {/* Featured toggle */}
+              <div className="flex items-center justify-between py-1">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Featured</p>
+                  <p className="text-[10px] text-[#737373] mt-0.5">Show in your Featured Services section</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDraft(p => ({ ...p, isFeatured: !p.isFeatured }))}
+                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+                >
+                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
+                </button>
+              </div>
+
               {/* Images */}
               <div className="flex flex-col gap-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
@@ -283,6 +300,9 @@ export default function SalonServicesPage() {
                         <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${svc.isActive ? 'bg-green-100 text-green-700' : 'bg-[#F5F5F5] text-[#737373]'}`}>
                           {svc.isActive ? 'Active' : 'Hidden'}
                         </span>
+                        {svc.isFeatured && (
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-amber-100 text-amber-700">Featured</span>
+                        )}
                       </div>
                       {svc.description && <p className="text-xs text-[#737373] mb-1 truncate">{svc.description}</p>}
                       <p className="text-xs text-[#0A0A0A]">

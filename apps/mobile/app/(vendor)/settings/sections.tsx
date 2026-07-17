@@ -4,29 +4,50 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, updateStore, getCategories, getFashionCategories } from '../../../lib/firestore';
-import type { Store, StoreSection, Category, FashionCategory } from '@kuxtoma/core';
+import {
+  getStoreByVendorId, updateStore,
+  getCategories, getFashionCategories, getSalonCategories,
+} from '../../../lib/firestore';
+import type { Store, StoreSection, Category, FashionCategory, SalonCategory } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const PRODUCT_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
-  { key: 'new_arrivals', label: 'New Arrivals',     icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
-  { key: 'featured',     label: 'Featured',         icon: 'star-outline',       color: '#F59E0B', bg: '#FFF7ED' },
-  { key: 'category',     label: 'By Category',      icon: 'grid-outline',       color: '#10B981', bg: '#ECFDF5' },
-  { key: 'on_sale',      label: 'On Sale',           icon: 'pricetag-outline',   color: '#EF4444', bg: '#FEF2F2' },
-  { key: 'best_sellers', label: 'Best Sellers',     icon: 'flame-outline',      color: '#F97316', bg: '#FFF7ED' },
+  { key: 'new_arrivals', label: 'New Arrivals',    icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
+  { key: 'featured',     label: 'Featured',        icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED' },
+  { key: 'category',     label: 'By Category',     icon: 'grid-outline',      color: '#10B981', bg: '#ECFDF5' },
+  { key: 'on_sale',      label: 'On Sale',          icon: 'pricetag-outline',  color: '#EF4444', bg: '#FEF2F2' },
+  { key: 'best_sellers', label: 'Best Sellers',    icon: 'flame-outline',     color: '#F97316', bg: '#FFF7ED' },
 ];
 
 const FASHION_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string; desc: string }[] = [
-  { key: 'featured_styles', label: 'Featured Styles', icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED', desc: 'Styles you have marked as Featured.' },
-  { key: 'new_styles',      label: 'New Styles',      icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF', desc: 'Most recently added styles.' },
-  { key: 'on_sale_styles',  label: 'On Sale',         icon: 'pricetag-outline',  color: '#EF4444', bg: '#FEF2F2', desc: 'Styles with a sale price set.' },
-  { key: 'category_styles', label: 'By Category',     icon: 'grid-outline',      color: '#10B981', bg: '#ECFDF5', desc: 'Styles from a specific category.' },
+  { key: 'featured_styles', label: 'Featured Styles', icon: 'star-outline',     color: '#F59E0B', bg: '#FFF7ED', desc: 'Styles you have marked as Featured.' },
+  { key: 'new_styles',      label: 'New Styles',      icon: 'sparkles-outline', color: '#6B6CF4', bg: '#EEF0FF', desc: 'Most recently added styles.' },
+  { key: 'on_sale_styles',  label: 'On Sale',         icon: 'pricetag-outline', color: '#EF4444', bg: '#FEF2F2', desc: 'Styles with a sale price set.' },
+  { key: 'category_styles', label: 'By Category',     icon: 'grid-outline',     color: '#10B981', bg: '#ECFDF5', desc: 'Styles from a specific category.' },
+];
+
+const SALON_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string; desc: string }[] = [
+  { key: 'featured_services', label: 'Featured Services', icon: 'star-outline',     color: '#F59E0B', bg: '#FFF7ED', desc: 'Services you have marked as Featured.' },
+  { key: 'new_services',      label: 'New Services',      icon: 'sparkles-outline', color: '#6B6CF4', bg: '#EEF0FF', desc: 'Most recently added services.' },
+  { key: 'on_sale_services',  label: 'On Sale',           icon: 'pricetag-outline', color: '#EF4444', bg: '#FEF2F2', desc: 'Services with a sale price set.' },
+  { key: 'category_services', label: 'By Category',       icon: 'grid-outline',     color: '#10B981', bg: '#ECFDF5', desc: 'Services from a specific category.' },
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
+
+const AUTO_TITLE: Partial<Record<StoreSection['type'], string>> = {
+  featured_styles:    'Featured Styles',
+  new_styles:         'New Styles',
+  on_sale_styles:     'On Sale',
+  category_styles:    'By Category',
+  featured_services:  'Featured Services',
+  new_services:       'New Services',
+  on_sale_services:   'On Sale',
+  category_services:  'By Category',
+};
 
 function uuid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
 
@@ -36,13 +57,15 @@ export default function SectionsScreen() {
   const [store, setStore] = useState<Store | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [fashionCategories, setFashionCategories] = useState<FashionCategory[]>([]);
+  const [salonCategories, setSalonCategories] = useState<SalonCategory[]>([]);
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const isFashion = store?.storeType === 'fashion';
-  const availableTypes = isFashion ? FASHION_TYPES : PRODUCT_TYPES;
-  const defaultType: StoreSection['type'] = isFashion ? 'featured_styles' : 'new_arrivals';
+  const isSalon   = store?.storeType === 'salon';
+  const availableTypes = isFashion ? FASHION_TYPES : isSalon ? SALON_TYPES : PRODUCT_TYPES;
+  const defaultType: StoreSection['type'] = isFashion ? 'featured_styles' : isSalon ? 'featured_services' : 'new_arrivals';
 
   useEffect(() => {
     async function init() {
@@ -51,39 +74,33 @@ export default function SectionsScreen() {
       if (!s) { setLoading(false); return; }
       setStore(s);
       setSections(s.sections ?? []);
-      const [cats, fashCats] = await Promise.all([getCategories(s.id), getFashionCategories(s.id)]);
+      const [cats, fashCats, salonCats] = await Promise.all([
+        getCategories(s.id),
+        getFashionCategories(s.id),
+        getSalonCategories(s.id),
+      ]);
       setCategories(cats);
       setFashionCategories(fashCats);
+      setSalonCategories(salonCats);
       setLoading(false);
     }
     init();
   }, [user]);
 
-  const FASHION_AUTO_TITLE: Partial<Record<StoreSection['type'], string>> = {
-    featured_styles: 'Featured Styles',
-    new_styles: 'New Styles',
-    on_sale_styles: 'On Sale',
-    category_styles: 'Category',
-  };
-
   function addSection() {
     setSections(prev => [...prev, {
       id: uuid(),
-      title: isFashion ? (FASHION_AUTO_TITLE[defaultType] ?? 'New Section') : 'New Section',
+      title: AUTO_TITLE[defaultType] ?? 'New Section',
       type: defaultType,
       limit: 8,
     }]);
   }
 
   function removeSection(id: string) {
-    Alert.alert(
-      isFashion ? 'Remove Section' : 'Remove Section',
-      isFashion ? 'Remove this section from your fashion storefront?' : 'Remove this section from your storefront?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => setSections(prev => prev.filter(s => s.id !== id)) },
-      ],
-    );
+    Alert.alert('Remove Section', 'Remove this section from your storefront?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => setSections(prev => prev.filter(s => s.id !== id)) },
+    ]);
   }
 
   function moveUp(i: number) {
@@ -121,6 +138,9 @@ export default function SectionsScreen() {
     }
   }
 
+  const storeLabel = isFashion ? 'Fashion' : isSalon ? 'Salon' : 'Settings';
+  const screenTitle = isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Store Sections';
+
   if (loading) return <Spinner />;
 
   return (
@@ -139,10 +159,10 @@ export default function SectionsScreen() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>
-                  {isFashion ? 'Fashion' : 'Settings'}
+                  {storeLabel}
                 </Text>
                 <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>
-                  {isFashion ? 'Style Sections' : 'Store Sections'}
+                  {screenTitle}
                 </Text>
                 <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>
                   {sections.length} section{sections.length !== 1 ? 's' : ''} on your storefront
@@ -165,35 +185,40 @@ export default function SectionsScreen() {
           paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 12,
         }}>
 
-          {/* Fashion info banner */}
-          {isFashion && (
+          {/* Info banner */}
+          {(isFashion || isSalon) && (
             <View style={{ backgroundColor: '#EEF0FF', borderRadius: 14, padding: 14, flexDirection: 'row', gap: 10 }}>
               <Ionicons name="information-circle-outline" size={18} color="#6B6CF4" style={{ marginTop: 1 }} />
               <Text style={{ flex: 1, color: '#6B6CF4', fontSize: 12, lineHeight: 18 }}>
-                Style sections group and highlight your styles on the fashion storefront homepage.
+                {isFashion
+                  ? 'Style sections group and highlight your styles on the fashion storefront homepage.'
+                  : 'Service sections group and highlight your services on the salon storefront homepage.'}
               </Text>
             </View>
           )}
 
           {sections.length === 0 ? (
             <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: isFashion ? '#FFF7ED' : '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
-                <Ionicons name={isFashion ? 'shirt-outline' : 'grid-outline'} size={24} color={isFashion ? '#F59E0B' : '#6B6CF4'} />
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: isFashion ? '#FFF7ED' : isSalon ? '#ECFDF5' : '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+                <Ionicons name={isFashion ? 'shirt-outline' : isSalon ? 'cut-outline' : 'grid-outline'} size={24} color={isFashion ? '#F59E0B' : isSalon ? '#10B981' : '#6B6CF4'} />
               </View>
               <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No sections yet</Text>
               <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
-                {isFashion
-                  ? 'Tap "Add" to create style sections for your fashion storefront.'
-                  : 'Tap "Add" to create sections that appear on your storefront homepage.'}
+                Tap "Add" to create sections for your storefront homepage.
               </Text>
             </View>
           ) : (
             sections.map((section, i) => {
               const typeCfg = availableTypes.find(t => t.key === section.type) ?? availableTypes[0];
+              const needsCategory = section.type === 'category' || section.type === 'category_styles' || section.type === 'category_services';
+              const catSource = section.type === 'category_styles' ? fashionCategories
+                : section.type === 'category_services' ? salonCategories
+                : categories;
+
               return (
                 <View key={section.id} style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
 
-                  {/* Section header row */}
+                  {/* Header row */}
                   <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12 }}>
                     <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
                       <Text style={{ color: '#8E8E93', fontSize: 12, fontWeight: '800' }}>{i + 1}</Text>
@@ -204,7 +229,9 @@ export default function SectionsScreen() {
                       </View>
                       <View>
                         <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{section.title || typeCfg.label}</Text>
-                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{typeCfg.label}</Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>
+                          {typeCfg.label}{section.category ? ` · ${section.category}` : ''}
+                        </Text>
                       </View>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -231,9 +258,7 @@ export default function SectionsScreen() {
 
                   {/* Type picker */}
                   <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
-                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>
-                      {isFashion ? 'Section Type' : 'Section Type'}
-                    </Text>
+                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Section Type</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                       {availableTypes.map(t => {
                         const active = section.type === t.key;
@@ -242,7 +267,8 @@ export default function SectionsScreen() {
                             key={t.key as string}
                             onPress={() => {
                               updateSection(section.id, 'type', t.key);
-                              updateSection(section.id, 'title', FASHION_AUTO_TITLE[t.key] ?? t.label);
+                              updateSection(section.id, 'title', AUTO_TITLE[t.key] ?? t.label);
+                              updateSection(section.id, 'category', '');
                             }}
                             style={{
                               flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -260,56 +286,39 @@ export default function SectionsScreen() {
                         );
                       })}
                     </View>
-                    {/* Fashion type description */}
-                    {isFashion && (
+                    {'desc' in typeCfg && (
                       <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 8, lineHeight: 16 }}>
-                        {(FASHION_TYPES.find(t => t.key === section.type) ?? FASHION_TYPES[0]).desc}
+                        {(typeCfg as { desc: string }).desc}
                       </Text>
                     )}
                   </View>
 
-                  {/* Category picker — fashion category_styles */}
-                  {isFashion && section.type === 'category_styles' && (
-                    <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
-                      <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Fashion Category</Text>
-                      {fashionCategories.length === 0 ? (
-                        <Text style={{ color: '#C7C7CC', fontSize: 12 }}>No categories yet — add them in Fashion → Categories first.</Text>
-                      ) : (
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                          {fashionCategories.map(cat => {
-                            const active = section.category === cat.name;
-                            return (
-                              <TouchableOpacity
-                                key={cat.id}
-                                onPress={() => { updateSection(section.id, 'category', cat.name); updateSection(section.id, 'title', cat.name); }}
-                                style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: active ? '#10B981' : '#F2F2F7' }}
-                              >
-                                <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? '#fff' : '#737373' }}>{cat.name}</Text>
-                              </TouchableOpacity>
-                            );
-                          })}
-                        </View>
-                      )}
-                    </View>
-                  )}
-
-                  {/* Category picker — product stores only */}
-                  {!isFashion && section.type === 'category' && (
+                  {/* Category picker */}
+                  {needsCategory && (
                     <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
                       <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Category</Text>
-                      {categories.length === 0 ? (
-                        <Text style={{ color: '#C7C7CC', fontSize: 12 }}>No categories — add some in the Categories page first.</Text>
+                      {catSource.length === 0 ? (
+                        <Text style={{ color: '#C7C7CC', fontSize: 12 }}>
+                          {section.type === 'category_styles'
+                            ? 'No categories — add them in Fashion → Categories first.'
+                            : section.type === 'category_services'
+                            ? 'No categories — add them in Salon → Categories first.'
+                            : 'No categories — add some in the Categories page first.'}
+                        </Text>
                       ) : (
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                          {categories.map(cat => {
+                          {catSource.map(cat => {
                             const active = section.category === cat.name;
                             return (
                               <TouchableOpacity
                                 key={cat.id}
-                                onPress={() => updateSection(section.id, 'category', cat.name)}
+                                onPress={() => {
+                                  updateSection(section.id, 'category', cat.name);
+                                  updateSection(section.id, 'title', cat.name);
+                                }}
                                 style={{
                                   paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
-                                  backgroundColor: active ? '#6B6CF4' : '#F2F2F7',
+                                  backgroundColor: active ? '#10B981' : '#F2F2F7',
                                 }}
                               >
                                 <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? '#fff' : '#737373' }}>
@@ -326,7 +335,7 @@ export default function SectionsScreen() {
                   {/* Display limit picker */}
                   <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
                     <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>
-                      {isFashion ? 'Styles shown' : 'Display Limit'}
+                      {isFashion ? 'Styles shown' : isSalon ? 'Services shown' : 'Display Limit'}
                     </Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {LIMITS.map(l => {

@@ -18,7 +18,7 @@ import type { SalonService } from '@kuxtoma/core';
 
 const SERVICE_CATEGORIES = ['Hair', 'Nails', 'Skin & Facials', 'Waxing', 'Massage', 'Makeup', 'Lashes & Brows', 'Other'];
 
-const EMPTY = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60' };
+const EMPTY = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60', isFeatured: false };
 
 const S = {
   input: {
@@ -78,6 +78,7 @@ export default function SalonServicesScreen() {
       price: String(svc.price),
       salePrice: svc.salePrice != null ? String(svc.salePrice) : '',
       durationMinutes: String(svc.durationMinutes),
+      isFeatured: svc.isFeatured ?? false,
     });
     setPickedUris([]);
     setError('');
@@ -132,6 +133,7 @@ export default function SalonServicesScreen() {
         durationMinutes: Number(draft.durationMinutes),
         imageUrls,
         isActive: editing?.isActive ?? true,
+        isFeatured: draft.isFeatured,
       };
 
       if (editing) {
@@ -218,10 +220,17 @@ export default function SalonServicesScreen() {
                   <View style={{ padding: 16 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
                       <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D0D0D', flex: 1 }}>{svc.name}</Text>
-                      <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: svc.isActive ? '#D1FAE5' : '#F2F2F7' }}>
-                        <Text style={{ fontSize: 10, fontWeight: '700', color: svc.isActive ? '#059669' : '#8E8E93' }}>
-                          {svc.isActive ? 'Active' : 'Hidden'}
-                        </Text>
+                      <View style={{ flexDirection: 'row', gap: 6 }}>
+                        {svc.isFeatured && (
+                          <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: '#FEF3C7' }}>
+                            <Text style={{ fontSize: 10, fontWeight: '700', color: '#D97706' }}>Featured</Text>
+                          </View>
+                        )}
+                        <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: svc.isActive ? '#D1FAE5' : '#F2F2F7' }}>
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: svc.isActive ? '#059669' : '#8E8E93' }}>
+                            {svc.isActive ? 'Active' : 'Hidden'}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                     <Text style={{ fontSize: 12, color: '#6B6CF4', fontWeight: '600', marginBottom: 4 }}>{svc.category}</Text>
@@ -369,6 +378,24 @@ export default function SalonServicesScreen() {
               placeholder="60"
               placeholderTextColor="#C7C7CC"
             />
+
+            {/* Featured toggle */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14 }}>
+              <View>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#0D0D0D' }}>Featured</Text>
+                <Text style={{ fontSize: 12, color: '#8E8E93', marginTop: 2 }}>Show in Featured Services section</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setDraft((p) => ({ ...p, isFeatured: !p.isFeatured }))}
+                style={{ width: 48, height: 28, borderRadius: 14, backgroundColor: draft.isFeatured ? '#6B6CF4' : '#E5E5EA', justifyContent: 'center', paddingHorizontal: 2 }}
+              >
+                <View style={{
+                  width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff',
+                  shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 2, elevation: 2,
+                  alignSelf: draft.isFeatured ? 'flex-end' : 'flex-start',
+                }} />
+              </TouchableOpacity>
+            </View>
 
             {/* Photos */}
             <Text style={[S.label, { marginBottom: 6 }]}>
