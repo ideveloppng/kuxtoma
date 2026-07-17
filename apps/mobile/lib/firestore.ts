@@ -8,8 +8,7 @@ import {
   runTransaction, increment, onSnapshot, writeBatch, setDoc,
   arrayUnion, arrayRemove,
 } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
-import * as FileSystem from 'expo-file-system';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
@@ -360,13 +359,10 @@ export async function uploadImage(
   uri: string,
   path: string
 ): Promise<string> {
-  // expo-file-system base64 is the only reliable upload path in Expo managed workflow.
-  // fetch(localUri).blob() produces a non-standard RN blob that uploadBytes rejects.
-  const base64 = await FileSystem.readAsStringAsync(uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
+  const response = await fetch(uri);
+  const blob = await response.blob();
   const storageRef = ref(storage, path);
-  await uploadString(storageRef, base64, 'base64');
+  await uploadBytes(storageRef, blob);
   return getDownloadURL(storageRef);
 }
 
