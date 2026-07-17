@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -26,6 +26,9 @@ export default function FashionStorefront() {
 
   const [styles, setStyles] = useState<FashionStyle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [current, setCurrent] = useState(0);
+  const [animating, setAnimating] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!store) return;
@@ -34,6 +37,25 @@ export default function FashionStorefront() {
       setLoading(false);
     });
   }, [store]);
+
+  // Slides = styles that have at least one image
+  const slides = styles.filter((s) => s.imageUrls[0]);
+
+  const goTo = useCallback((idx: number) => {
+    if (animating || slides.length <= 1) return;
+    setAnimating(true);
+    setCurrent(idx);
+    setTimeout(() => setAnimating(false), 700);
+  }, [animating, slides.length]);
+
+  const next = useCallback(() => goTo((current + 1) % slides.length), [current, goTo, slides.length]);
+  const prev = useCallback(() => goTo((current - 1 + slides.length) % slides.length), [current, goTo, slides.length]);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    timerRef.current = setTimeout(next, 5000);
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [current, next, slides.length]);
 
   const annColor = store?.announcementColor ?? 'black';
   const annBg =
@@ -53,29 +75,129 @@ export default function FashionStorefront() {
         </div>
       )}
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="bg-[#0A0A0A]">
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-4">
-            Bespoke Fashion
+      {/* ── Hero slider ───────────────────────────────────────────────── */}
+      <section className="relative w-full overflow-hidden bg-[#0A0A0A]" style={{ height: 'min(65vh, 560px)' }}>
+        {/* Slides */}
+        {slides.length > 0 ? (
+          slides.map((style, i) => (
+            <div
+              key={style.id}
+              className="absolute inset-0 transition-opacity duration-700"
+              style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
+            >
+              <Link href={`/${slug}/styles/${style.id}`} className="absolute inset-0 block">
+                <Image
+                  src={style.imageUrls[0]}
+                  alt={style.name}
+                  fill
+                  className="object-cover"
+                  priority={i === 0}
+                />
+              </Link>
+              {/* Dark gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30 pointer-events-none" />
+            </div>
+          ))
+        ) : (
+          /* Fallback when no styles have images yet */
+          <div className="absolute inset-0 bg-[#0A0A0A]" />
+        )}
+
+        {/* Store name — top left */}
+        <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-10">
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50">
+            {store?.name}
           </p>
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tighter text-white leading-none mb-6 max-w-3xl">
-            Custom outfits<br />made for you
-          </h1>
-          <p className="text-[#737373] text-base leading-relaxed max-w-xl mb-8">
-            {store?.description || "Browse our styles, pick your fabrics and measurements, and we'll craft a one-of-a-kind piece just for you."}
-          </p>
-          <a
-            href="#styles"
-            className="inline-flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors"
-          >
-            Browse Styles
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
-            </svg>
-          </a>
         </div>
+
+        {/* Slide counter — top right */}
+        {slides.length > 1 && (
+          <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
+            <p className="text-[10px] font-bold text-white/40 tabular-nums tracking-widest">
+              {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+            </p>
+          </div>
+        )}
+
+        {/* Bottom overlay — style info + CTA */}
+        <div className="absolute bottom-0 inset-x-0 z-10 px-6 sm:px-10 pb-10 sm:pb-12">
+          <div className="flex items-end justify-between gap-6 max-w-7xl mx-auto">
+            <div>
+              {slides.length > 0 ? (
+                <>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">Bespoke Fashion</p>
+                  <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight mb-2 max-w-lg tracking-tighter">
+                    {slides[current]?.name}
+                  </h2>
+                  <p className="text-base sm:text-xl font-bold text-white/80">
+                    From {formatCurrency(slides[current]?.basePrice ?? 0)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-4">Bespoke Fashion</p>
+                  <h1 className="text-4xl sm:text-6xl font-bold tracking-tighter text-white leading-none mb-4 max-w-2xl">
+                    Custom outfits<br />made for you
+                  </h1>
+                </>
+              )}
+              <a
+                href="#styles"
+                className="inline-flex items-center gap-2 mt-5 bg-white text-[#0A0A0A] px-6 py-3 text-[10px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors"
+              >
+                Browse Styles
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
+            </div>
+
+            {/* Dot navigation */}
+            {slides.length > 1 && (
+              <div className="flex flex-col items-center gap-1.5 pb-1 flex-shrink-0">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => goTo(i)}
+                    aria-label={`Go to slide ${i + 1}`}
+                    className="w-[3px] rounded-full transition-all duration-300"
+                    style={{
+                      height: i === current ? '24px' : '8px',
+                      background: i === current ? 'white' : 'rgba(255,255,255,0.3)',
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Arrow controls */}
+        {slides.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              aria-label="Previous style"
+              className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button
+              onClick={next}
+              aria-label="Next style"
+              className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </>
+        )}
+
+        {/* Loading skeleton */}
+        {loading && <div className="absolute inset-0 bg-[#111] animate-pulse" />}
       </section>
 
       {/* ── Styles grid ───────────────────────────────────────────────── */}
