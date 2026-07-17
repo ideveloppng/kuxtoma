@@ -11,13 +11,11 @@ import Toast from 'react-native-toast-message';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getStoreByVendorId, getFashionStyles,
-  createFashionStyle, updateFashionStyle, deleteFashionStyle, uploadBase64Image,
+  createFashionStyle, updateFashionStyle, deleteFashionStyle, uploadImage,
 } from '../../../lib/firestore';
 import type { FashionStyle } from '@kuxtoma/core';
 
 const EMPTY = { name: '', description: '', basePrice: '', estimatedDays: '' };
-
-type NewImage = { uri: string; base64: string };
 
 const S = {
   input: {
@@ -43,7 +41,7 @@ export default function FashionStylesScreen() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FashionStyle | null>(null);
   const [draft, setDraft] = useState(EMPTY);
-  const [newImages, setNewImages] = useState<NewImage[]>([]);
+  const [newImages, setNewImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   useFocusEffect(useCallback(() => {
@@ -76,6 +74,7 @@ export default function FashionStylesScreen() {
     setShowForm(true);
   }
 
+
   async function pickImages() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
@@ -87,18 +86,14 @@ export default function FashionStylesScreen() {
       allowsMultipleSelection: true,
       quality: 0.75,
       selectionLimit: 5,
-      base64: true,
     });
     if (!result.canceled) {
-      const picked: NewImage[] = result.assets
-        .filter((a) => a.base64)
-        .map((a) => ({ uri: a.uri, base64: a.base64! }));
-      setNewImages((prev) => [...prev, ...picked]);
+      setNewImages((prev) => [...prev, ...result.assets.map((a) => a.uri)]);
     }
   }
 
   function removeNewImage(uri: string) {
-    setNewImages((prev) => prev.filter((img) => img.uri !== uri));
+    setNewImages((prev) => prev.filter((u) => u !== uri));
   }
 
   async function handleSave() {
@@ -115,8 +110,8 @@ export default function FashionStylesScreen() {
       let imageUrls: string[] = editing?.imageUrls ?? [];
       if (newImages.length > 0) {
         const uploaded = await Promise.all(
-          newImages.map((img, i) =>
-            uploadBase64Image(img.base64, `stores/${storeId}/fashionStyles/${Date.now()}_${i}.jpg`)
+          newImages.map((uri, i) =>
+            uploadImage(uri, `stores/${storeId}/fashionStyles/${Date.now()}_${i}.jpg`)
           )
         );
         imageUrls = [...imageUrls, ...uploaded];
@@ -300,11 +295,11 @@ export default function FashionStylesScreen() {
               {/* Newly selected photos */}
               {newImages.length > 0 && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }} contentContainerStyle={{ gap: 8 }}>
-                  {newImages.map((img) => (
-                    <View key={img.uri} style={{ position: 'relative' }}>
-                      <Image source={{ uri: img.uri }} style={{ width: 80, height: 80, borderRadius: 10 }} resizeMode="cover" />
+                  {newImages.map((uri) => (
+                    <View key={uri} style={{ position: 'relative' }}>
+                      <Image source={{ uri }} style={{ width: 80, height: 80, borderRadius: 10 }} resizeMode="cover" />
                       <TouchableOpacity
-                        onPress={() => removeNewImage(img.uri)}
+                        onPress={() => removeNewImage(uri)}
                         style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <Ionicons name="close" size={12} color="#fff" />

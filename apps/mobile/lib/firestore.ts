@@ -8,8 +8,9 @@ import {
   runTransaction, increment, onSnapshot, writeBatch, setDoc,
   arrayUnion, arrayRemove,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { db, storage } from './firebase';
+import { ref, getDownloadURL, deleteObject } from 'firebase/storage';
+import * as FileSystem from 'expo-file-system';
+import { auth, db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
   DiscountCode, Referral, ReferralWithdrawal,
@@ -355,30 +356,47 @@ export async function getActivePromosForPlan(planId: string) {
 
 // ─── Storage Upload ───────────────────────────────────────────────────────────
 
-export async function uploadImage(
-  uri: string,
-  path: string
-): Promise<string> {
-  const response = await fetch(uri);
-  const blob = await response.blob();
-  const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, blob);
-  return getDownloadURL(storageRef);
+// All Firebase JS SDK storage upload paths (uploadBytes, uploadString) internally
+// create Blobs from ArrayBuffer which React Native's JS runtime does not support.
+// FileSystem.uploadAsync reads the file natively and POSTs binary directly to
+// the Firebase Storage REST API — no SDK blob conversion in the path at all.
+export async function uploadImage(uri: string, path: string): Promise<string> {
+  if (!auth.currentUser) throw new Error('Not authenticated');
+  const idToken = await auth.currentUser.getIdToken();
+  const bucket = storage.app.options.storageBucket ?? '';
+  const uploadUrl =
+    `https://firebasestorage.googleapis.com/v0/b/${bucket}/o` +
+    `?uploadType=media&name=${encodeURIComponent(path)}`;
+
+  const result = await FileSystem.uploadAsync(uploadUrl, uri, {
+    httpMethod: 'POST',
+    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    headers: {
+      'Content-Type': 'image/jpeg',
+      'Authorization': `Bearer ${idToken}`,
+    },
+  });
+
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error(`Storage upload failed ${result.status}: ${result.body}`);
+  }
+
+  const { downloadTokens } = JSON.parse(result.body) as { downloadTokens: string };
+  const encodedPath = encodeURIComponent(path);
+  return (
+    `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/` +
+    `${encodedPath}?alt=media&token=${downloadTokens}`
+  );
 }
 
-export async function uploadBase64Image(
-  base64: string,
-  path: string
-): Promise<string> {
-  // React Native cannot create Blobs from ArrayBuffer (Firebase uploadString
-  // hits "ArrayBuffer not supported"). Fetching a data URI produces a native
-  // in-memory blob that uploadBytes can handle without any ArrayBuffer path.
-  const dataUri = `data:image/jpeg;base64,${base64}`;
-  const response = await fetch(dataUri);
-  const blob = await response.blob();
-  const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, blob);
-  return getDownloadURL(storageRef);
+// Kept for any callers that still reference this name — delegates to uploadImage.
+export async function uploadBase64Image(base64: string, path: string): Promise<string> {
+  // Write base64 to a temp file so uploadImage can read it natively.
+  const tmpUri = FileSystem.cacheDirectory + path.split('/').pop() + '.jpg';
+  await FileSystem.writeAsStringAsync(tmpUri, base64, {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  return uploadImage(tmpUri, path);
 }
 
 export async function deleteStorageFile(url: string): Promise<void> {
