@@ -28,7 +28,7 @@ export default function FashionStylesPage() {
   useEffect(() => {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
-      if (!s) return;
+      if (!s) { setLoading(false); return; }
       setStoreId(s.id);
       setStyles(await getFashionStyles(s.id));
       setLoading(false);

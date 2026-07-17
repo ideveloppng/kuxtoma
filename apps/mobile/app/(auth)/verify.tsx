@@ -16,7 +16,7 @@ const SH = Dimensions.get('window').height;
 
 export default function VerifyScreen() {
   const { uid, email, name, phone } = useLocalSearchParams<{ uid: string; email: string; name: string; phone?: string }>();
-  const { refreshProfile } = useAuth();
+  const { refreshProfile, deleteCurrentUser } = useAuth();
   const router = useRouter();
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
@@ -96,13 +96,22 @@ export default function VerifyScreen() {
     }
   }
 
+  async function handleGoBack() {
+    try {
+      await deleteCurrentUser();
+    } catch {
+      // Deletion can fail if the session expired — safe to ignore
+    }
+    router.back();
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: '#0D0D0D' }}>
       {/* Dark top — back button + logo, fixed height */}
       <SafeAreaView edges={['top']} style={{ backgroundColor: '#0D0D0D' }}>
         <View style={{ height: SH * 0.24, justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={handleGoBack}
             style={{ position: 'absolute', top: 0, left: 20 }}
           >
             <Ionicons name="chevron-back" size={26} color="#fff" />
@@ -186,6 +195,13 @@ export default function VerifyScreen() {
                     Didn't receive it? <Text style={{ fontWeight: '700', color: P }}>Resend code</Text>
                   </Text>
                 )}
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={handleGoBack} style={{ alignItems: 'center', paddingVertical: 6 }}>
+                <Text style={{ fontSize: 12, color: '#8E8E93' }}>
+                  Wrong email address?{' '}
+                  <Text style={{ fontWeight: '700', color: '#0D0D0D' }}>Go back and correct it</Text>
+                </Text>
               </TouchableOpacity>
             </View>
           </SafeAreaView>

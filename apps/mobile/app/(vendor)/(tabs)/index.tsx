@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Share, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
@@ -79,7 +79,7 @@ export default function DashboardScreen() {
     setRefreshing(false);
   }
 
-  useEffect(() => { load(); }, [user]);
+  useFocusEffect(useCallback(() => { load(); }, [user]));
 
   const PAID = ['paid', 'processing', 'shipped', 'delivered'];
   const now = new Date();

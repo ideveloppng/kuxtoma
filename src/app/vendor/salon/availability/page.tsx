@@ -39,7 +39,7 @@ export default function SalonAvailabilityPage() {
   useEffect(() => {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
-      if (!s) return;
+      if (!s) { setLoading(false); return; }
       setStoreId(s.id);
       const a = await getSalonAvailability(s.id);
       if (a) {

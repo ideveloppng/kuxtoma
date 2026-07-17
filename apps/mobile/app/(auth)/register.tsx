@@ -44,12 +44,14 @@ export default function RegisterScreen() {
     setLoading(true);
     try {
       const user = await signUp(email.trim().toLowerCase(), password, name.trim());
-      // Fire-and-forget — don't block navigation on email delivery
+      // Navigate immediately; email sends in background — same as web register
       fetch(`${BASE_URL}/api/send-verification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid: user.uid, email: email.trim().toLowerCase(), displayName: name.trim(), role: 'vendor' }),
-      }).catch(() => {});
+      })
+        .then(r => { if (!r.ok) Toast.show({ type: 'error', text1: 'Could not send verification email — use Resend below' }); })
+        .catch(() => Toast.show({ type: 'error', text1: 'Could not send verification email — use Resend below' }));
       router.push({
         pathname: '/(auth)/verify',
         params: { uid: user.uid, email: email.trim().toLowerCase(), name: name.trim(), phone: phone.trim() },

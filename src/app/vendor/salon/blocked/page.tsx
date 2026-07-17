@@ -24,7 +24,7 @@ export default function BlockedDatesPage() {
   useEffect(() => {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
-      if (!s) return;
+      if (!s) { setLoading(false); return; }
       setStoreId(s.id);
       setSlots(await getBlockedSlots(s.id));
       setLoading(false);

@@ -54,7 +54,7 @@ export default function CustomOrdersPage() {
   useEffect(() => {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
-      if (!s) return;
+      if (!s) { setLoading(false); return; }
       setStoreId(s.id);
       setOrders(await getCustomOrders(s.id));
       setLoading(false);

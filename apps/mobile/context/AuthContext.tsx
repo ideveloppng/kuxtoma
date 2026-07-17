@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, signOut as firebaseSignOut,
-  sendPasswordResetEmail, updatePassword, updateProfile,
+  sendPasswordResetEmail, updatePassword, updateProfile, deleteUser,
   type User,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
@@ -16,6 +16,7 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, displayName: string) => Promise<User>;
   signOut: () => Promise<void>;
+  deleteCurrentUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   changePassword: (newPassword: string) => Promise<void>;
@@ -58,6 +59,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   }
 
+  async function deleteCurrentUser() {
+    if (!user) return;
+    await deleteUser(user);
+    setProfile(null);
+  }
+
   async function refreshProfile() {
     if (!user) return;
     const p = await getUser(user.uid);
@@ -76,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, profile, loading,
-      signIn, signUp, signOut, refreshProfile,
+      signIn, signUp, signOut, deleteCurrentUser, refreshProfile,
       sendPasswordReset, changePassword,
     }}>
       {children}

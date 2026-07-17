@@ -46,7 +46,7 @@ export default function SalonAppointmentsPage() {
   useEffect(() => {
     if (!user) return;
     getStoreByVendorId(user.uid).then(async (s) => {
-      if (!s) return;
+      if (!s) { setLoading(false); return; }
       setStoreId(s.id);
       setAppointments(await getAppointments(s.id));
       setLoading(false);

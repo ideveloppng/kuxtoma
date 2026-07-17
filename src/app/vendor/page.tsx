@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests, getActivePromosForPlan } from '../../lib/firestore';
 import type { Store, Order, Product, SubscriptionRequest, PlanPromo } from '../../lib/types';
@@ -68,6 +69,7 @@ function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; 
 
 export default function VendorDashboard() {
   const { user } = useAuth();
+  const router = useRouter();
   const [store, setStore]       = useState<Store | null>(null);
   const [orders, setOrders]     = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -98,6 +100,10 @@ export default function VendorDashboard() {
           setPromo(promos[0]);
           setNextPlan(next);
         }
+      }
+      if (!s) {
+        router.replace('/vendor/settings/profile');
+        return;
       }
       setLoading(false);
     }

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image, Alert, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
@@ -29,7 +29,7 @@ export default function ProductsScreen() {
     setRefreshing(false);
   }
 
-  useEffect(() => { load(); }, [user]);
+  useFocusEffect(useCallback(() => { load(); }, [user]));
 
   async function toggleActive(product: Product) {
     if (!store) return;
@@ -73,6 +73,82 @@ export default function ProductsScreen() {
   ];
 
   if (loading) return <Spinner />;
+
+  // Fashion / Salon: show a type-specific landing instead of the product list
+  if (store?.storeType === 'fashion') {
+    const fashionLinks = [
+      { label: 'Styles',                 sub: 'Your design portfolio',       icon: 'color-palette-outline', route: '/(vendor)/fashion/styles' },
+      { label: 'Fabrics & Measurements', sub: 'Templates & fabric catalog',  icon: 'cut-outline',           route: '/(vendor)/fashion/template' },
+      { label: 'Custom Orders',          sub: 'Manage bespoke requests',     icon: 'clipboard-outline',     route: '/(vendor)/fashion/orders' },
+    ] as const;
+    return (
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>Fashion Studio</Text>
+            <Text style={{ color: '#8E8E93', fontSize: 13, marginTop: 4 }}>{store.name}</Text>
+          </View>
+        </SafeAreaView>
+        <View style={{ flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 110 }}>
+          <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 10, marginLeft: 4 }}>Manage</Text>
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+            {fashionLinks.map((item, i) => (
+              <TouchableOpacity key={item.route} onPress={() => router.push(item.route as any)}
+                style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16, borderBottomWidth: i < fashionLinks.length - 1 ? 1 : 0, borderBottomColor: '#F2F2F7' }}
+              >
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+                  <Ionicons name={item.icon as any} size={20} color="#6B6CF4" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#0D0D0D' }}>{item.label}</Text>
+                  <Text style={{ fontSize: 12, color: '#8E8E93', marginTop: 1 }}>{item.sub}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={14} color="#C7C7CC" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (store?.storeType === 'salon') {
+    const salonLinks = [
+      { label: 'Services',      sub: 'What you offer & pricing',      icon: 'cut-outline',         route: '/(vendor)/salon/services' },
+      { label: 'Appointments',  sub: 'Upcoming & past bookings',      icon: 'calendar-outline',    route: '/(vendor)/salon/appointments' },
+      { label: 'Availability',  sub: 'Working hours & slot config',   icon: 'time-outline',        route: '/(vendor)/salon/availability' },
+      { label: 'Blocked Dates', sub: 'Days & times you are closed',   icon: 'ban-outline',         route: '/(vendor)/salon/blocked' },
+    ] as const;
+    return (
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#000' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
+            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>Salon Studio</Text>
+            <Text style={{ color: '#8E8E93', fontSize: 13, marginTop: 4 }}>{store.name}</Text>
+          </View>
+        </SafeAreaView>
+        <View style={{ flex: 1, backgroundColor: '#F2F2F7', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 110 }}>
+          <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 10, marginLeft: 4 }}>Manage</Text>
+          <View style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
+            {salonLinks.map((item, i) => (
+              <TouchableOpacity key={item.route} onPress={() => router.push(item.route as any)}
+                style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16, borderBottomWidth: i < salonLinks.length - 1 ? 1 : 0, borderBottomColor: '#F2F2F7' }}
+              >
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+                  <Ionicons name={item.icon as any} size={20} color="#6B6CF4" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#0D0D0D' }}>{item.label}</Text>
+                  <Text style={{ fontSize: 12, color: '#8E8E93', marginTop: 1 }}>{item.sub}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={14} color="#C7C7CC" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
@@ -36,9 +36,9 @@ export default function MoreScreen() {
   const { user, profile, signOut } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (user) getStoreByVendorId(user.uid).then(setStore);
-  }, [user]);
+  }, [user]));
 
   const displayName = profile?.displayName ?? 'Vendor';
   const plan        = store?.plan ?? 'starter';
@@ -79,35 +79,61 @@ export default function MoreScreen() {
     );
   }
 
+  const storeType = store?.storeType ?? 'storefront';
+
+  const storeSection: { title: string; items: MenuItem[] } =
+    storeType === 'fashion'
+      ? {
+          title: 'Fashion',
+          items: [
+            { label: 'Styles',                  icon: 'color-palette-outline', route: '/(vendor)/fashion/styles' },
+            { label: 'Fabrics & Measurements',  icon: 'cut-outline',           route: '/(vendor)/fashion/template' },
+            { label: 'Custom Orders',           icon: 'clipboard-outline',     route: '/(vendor)/fashion/orders' },
+            { label: 'Customers',               icon: 'people-outline',        route: '/(vendor)/customers' },
+          ],
+        }
+      : storeType === 'salon'
+      ? {
+          title: 'Salon',
+          items: [
+            { label: 'Services',      icon: 'cut-outline',          route: '/(vendor)/salon/services' },
+            { label: 'Appointments',  icon: 'calendar-outline',     route: '/(vendor)/salon/appointments' },
+            { label: 'Availability',  icon: 'time-outline',         route: '/(vendor)/salon/availability' },
+            { label: 'Blocked Dates', icon: 'ban-outline',          route: '/(vendor)/salon/blocked' },
+            { label: 'Customers',     icon: 'people-outline',       route: '/(vendor)/customers' },
+          ],
+        }
+      : {
+          title: 'Store',
+          items: [
+            { label: 'Categories', icon: 'grid-outline',             route: '/(vendor)/categories' },
+            { label: 'Discounts',  icon: 'pricetag-outline',         route: '/(vendor)/discounts' },
+            { label: 'Customers',  icon: 'people-outline',           route: '/(vendor)/customers' },
+            { label: 'Reviews',    icon: 'star-outline',             route: '/(vendor)/reviews' },
+            { label: 'Returns',    icon: 'return-down-back-outline', route: '/(vendor)/returns' },
+          ],
+        };
+
   const SECTIONS: { title: string; items: MenuItem[] }[] = [
-    {
-      title: 'Store',
-      items: [
-        { label: 'Categories',  icon: 'grid-outline',             route: '/(vendor)/categories' },
-        { label: 'Discounts',   icon: 'pricetag-outline',         route: '/(vendor)/discounts' },
-        { label: 'Customers',   icon: 'people-outline',           route: '/(vendor)/customers' },
-        { label: 'Reviews',     icon: 'star-outline',             route: '/(vendor)/reviews' },
-        { label: 'Returns',     icon: 'return-down-back-outline', route: '/(vendor)/returns' },
-      ],
-    },
+    storeSection,
     {
       title: 'Growth',
       items: [
-        { label: 'Referrals',     icon: 'share-social-outline', route: '/(vendor)/referrals' },
+        { label: 'Referrals',      icon: 'share-social-outline', route: '/(vendor)/referrals' },
         { label: 'Plan & Billing', icon: 'card-outline',         route: '/(vendor)/plan' },
       ],
     },
     {
       title: 'Settings',
       items: [
-        { label: 'My Account',        icon: 'person-outline',      route: '/(vendor)/settings/account' },
-        { label: 'Profile & Store',  icon: 'storefront-outline',  route: '/(vendor)/settings/profile' },
-        { label: 'Store URL',        icon: 'link-outline',        route: '/(vendor)/settings/url' },
-        { label: 'Payment Methods',  icon: 'wallet-outline',      route: '/(vendor)/settings/payment' },
-        { label: 'Delivery Zones',   icon: 'car-outline',         route: '/(vendor)/settings/delivery' },
-        { label: 'Promotions',       icon: 'megaphone-outline',   route: '/(vendor)/settings/promotions' },
-        { label: 'Store Sections',   icon: 'layers-outline',      route: '/(vendor)/settings/sections' },
-        { label: 'Social Links',     icon: 'logo-instagram',      route: '/(vendor)/settings/social' },
+        { label: 'My Account',       icon: 'person-outline',     route: '/(vendor)/settings/account' },
+        { label: 'Profile & Store',  icon: 'storefront-outline', route: '/(vendor)/settings/profile' },
+        { label: 'Store URL',        icon: 'link-outline',       route: '/(vendor)/settings/url' },
+        { label: 'Payment Methods',  icon: 'wallet-outline',     route: '/(vendor)/settings/payment' },
+        { label: 'Delivery Zones',   icon: 'car-outline',        route: '/(vendor)/settings/delivery' },
+        { label: 'Promotions',       icon: 'megaphone-outline',  route: '/(vendor)/settings/promotions' },
+        { label: 'Store Sections',   icon: 'layers-outline',     route: '/(vendor)/settings/sections' },
+        { label: 'Social Links',     icon: 'logo-instagram',     route: '/(vendor)/settings/social' },
         { label: 'Help Center',      icon: 'help-circle-outline', route: '/(vendor)/help' },
       ],
     },
@@ -115,7 +141,7 @@ export default function MoreScreen() {
       title: 'Legal',
       items: [
         { label: 'Privacy Policy',   icon: 'shield-checkmark-outline', route: '/(vendor)/legal/privacy' },
-        { label: 'Terms of Service', icon: 'document-text-outline',     route: '/(vendor)/legal/terms' },
+        { label: 'Terms of Service', icon: 'document-text-outline',    route: '/(vendor)/legal/terms' },
       ],
     },
   ];
