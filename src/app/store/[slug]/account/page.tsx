@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../../../context/AuthContext';
-import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder, createReturnRequest } from '../../../../lib/firestore';
+import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder, createReturnRequest, getFashionStyleById } from '../../../../lib/firestore';
 import { useStore, useCart, useWishlist } from '../layout';
-import type { Order, UserProfile, Product } from '../../../../lib/types';
+import type { Order, UserProfile, Product, FashionStyle } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import StarRating from '../../../../components/StarRating';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
@@ -456,20 +456,29 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
 
 // ─── Wishlist tab ─────────────────────────────────────────────────────────────
 
-function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
+function WishlistTab({ storeId, slug, isFashion }: { storeId: string; slug: string; isFashion?: boolean }) {
   const { wishlist, toggle } = useWishlist();
   const { addItem } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
+  const [fashionStyles, setFashionStyles] = useState<FashionStyle[]>([]);
   const [loading, setLoading]   = useState(true);
   const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => {
-    if (wishlist.length === 0) { setProducts([]); setLoading(false); return; }
+    if (wishlist.length === 0) {
+      setProducts([]); setFashionStyles([]); setLoading(false); return;
+    }
     setLoading(true);
-    Promise.all(wishlist.map((id) => getProduct(storeId, id)))
-      .then((results) => { setProducts(results.filter(Boolean) as Product[]); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, [wishlist, storeId]);
+    if (isFashion) {
+      Promise.all(wishlist.map((id) => getFashionStyleById(storeId, id)))
+        .then((results) => { setFashionStyles(results.filter(Boolean) as FashionStyle[]); setLoading(false); })
+        .catch(() => setLoading(false));
+    } else {
+      Promise.all(wishlist.map((id) => getProduct(storeId, id)))
+        .then((results) => { setProducts(results.filter(Boolean) as Product[]); setLoading(false); })
+        .catch(() => setLoading(false));
+    }
+  }, [wishlist, storeId, isFashion]);
 
   async function handleRemove(productId: string) {
     setRemoving(productId);
@@ -485,17 +494,78 @@ function WishlistTab({ storeId, slug }: { storeId: string; slug: string }) {
     );
   }
 
-  if (products.length === 0) {
+  const isEmpty = isFashion ? fashionStyles.length === 0 : products.length === 0;
+
+  if (isEmpty) {
     return (
       <div className="border border-[#E5E5E5] bg-white px-8 py-16 text-center">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1.5" className="mx-auto mb-4">
           <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
         </svg>
         <p className="text-sm text-[#737373] mb-5">Your wishlist is empty.</p>
-        <Link href={`/${slug}`}
+        <Link href={isFashion ? `/${slug}/styles` : `/${slug}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
-          Browse Products
+          {isFashion ? 'Browse Styles' : 'Browse Products'}
         </Link>
+      </div>
+    );
+  }
+
+  if (isFashion) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {fashionStyles.map((s) => (
+          <div key={s.id} className="border border-[#E5E5E5] bg-white flex flex-col">
+            <Link href={`/${slug}/styles/${s.id}`}>
+              <div className="relative bg-[#F5F5F5] overflow-hidden aspect-[3/4]">
+                {s.imageUrls?.[0] ? (
+                  <Image src={s.imageUrls[0]} alt={s.name} fill className="object-cover hover:scale-[1.03] transition-transform duration-500" />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-[#CCCCCC]">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                      <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </Link>
+            <div className="px-4 py-4 flex flex-col flex-1">
+              <Link href={`/${slug}/styles/${s.id}`}>
+                <p className="text-sm font-bold text-[#0A0A0A] leading-snug mb-1 hover:underline underline-offset-2">{s.name}</p>
+              </Link>
+              {s.salePrice ? (
+                <p className="text-base font-bold tracking-tight mb-4">
+                  <span className="text-red-600">{formatCurrency(s.salePrice)}</span>
+                  <span className="text-[#AAAAAA] line-through text-sm ml-2">{formatCurrency(s.basePrice)}</span>
+                </p>
+              ) : (
+                <p className="text-base font-bold tracking-tight text-[#0A0A0A] mb-4">From {formatCurrency(s.basePrice)}</p>
+              )}
+              <div className="flex gap-2 mt-auto">
+                <Link
+                  href={`/${slug}/styles/${s.id}/order`}
+                  className="flex-1 border border-[#0A0A0A] text-[#0A0A0A] py-2 text-[10px] font-bold uppercase tracking-widest text-center hover:bg-[#0A0A0A] hover:text-white transition-colors"
+                >
+                  Order Style
+                </Link>
+                <button
+                  onClick={() => handleRemove(s.id)}
+                  disabled={removing === s.id}
+                  className="w-10 border border-[#E5E5E5] flex items-center justify-center hover:border-red-400 hover:text-red-500 transition-colors disabled:opacity-40"
+                  aria-label="Remove from wishlist"
+                >
+                  {removing === s.id ? (
+                    <span className="w-3 h-3 border-2 border-current border-t-transparent animate-spin" />
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -1048,7 +1118,7 @@ export default function CustomerAccountPage() {
         />
       )}
       {activeTab === 'wishlist' && (
-        <WishlistTab storeId={store?.id ?? ''} slug={slug} />
+        <WishlistTab storeId={store?.id ?? ''} slug={slug} isFashion={store?.storeType === 'fashion'} />
       )}
       {activeTab === 'payments' && (
         <PaymentsTab orders={orders} store={store} />

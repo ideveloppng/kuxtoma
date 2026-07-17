@@ -6,7 +6,24 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getFashionStyles, getFashionCategories, formatCurrency } from '../../../../lib/firestore';
 import type { FashionStyle, FashionCategory } from '../../../../lib/types';
-import { useStore } from '../layout';
+import { useStore, useWishlist } from '../layout';
+
+function StyleHeartButton({ styleId }: { styleId: string }) {
+  const { isWishlisted, toggle } = useWishlist();
+  const saved = isWishlisted(styleId);
+  return (
+    <button
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(styleId); }}
+      aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24"
+        fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+      </svg>
+    </button>
+  );
+}
 
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
 
@@ -179,6 +196,7 @@ export default function AllStylesPage() {
                   {style.salePrice && (
                     <span className="absolute top-2 left-2 bg-red-600 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1">Sale</span>
                   )}
+                  <StyleHeartButton styleId={style.id} />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
                     <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">Order This Style</span>
                   </div>
