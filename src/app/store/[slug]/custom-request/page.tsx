@@ -7,7 +7,16 @@ import Link from 'next/link';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../config/firebase';
 import { getMeasurementTemplate, placeCustomOrder, formatCurrency } from '../../../../lib/firestore';
-import type { FabricOption, MeasurementTemplate } from '../../../../lib/types';
+import type { FabricOption, MeasurementField, MeasurementTemplate } from '../../../../lib/types';
+
+const DEFAULT_FIELDS: MeasurementField[] = [
+  { id: 'chest',    label: 'Chest / Bust',   unit: 'inches', required: false, hint: 'Measure around the fullest part of your chest' },
+  { id: 'waist',    label: 'Waist',          unit: 'inches', required: false, hint: 'Measure around your natural waistline' },
+  { id: 'hips',     label: 'Hips',           unit: 'inches', required: false, hint: 'Measure around the fullest part of your hips' },
+  { id: 'height',   label: 'Height',         unit: 'inches', required: false, hint: undefined },
+  { id: 'shoulder', label: 'Shoulder Width', unit: 'inches', required: false, hint: 'Measure from shoulder seam to shoulder seam' },
+  { id: 'sleeve',   label: 'Sleeve Length',  unit: 'inches', required: false, hint: undefined },
+];
 import { useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
 
@@ -242,7 +251,7 @@ export default function CustomRequestPage() {
   // Section numbering
   let step = 1;
   const hasFabrics = !loading && template && template.fabrics.length > 0;
-  const hasFields  = !loading && template && template.fields.length > 0;
+  const measurementFields = template?.fields.length ? template.fields : DEFAULT_FIELDS;
 
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
@@ -395,14 +404,14 @@ export default function CustomRequestPage() {
           </section>
 
           {/* ── 4. Measurements (optional) ──────────────────────────── */}
-          {hasFields && (
+          {!loading && (
             <section className="bg-white border border-[#E5E5E5] p-6">
               <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Measurements (optional)</p>
               <p className="text-[11px] text-[#AAAAAA] mb-5">
                 Providing measurements helps us quote accurately. You can share them later too.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {template!.fields.map((field) => (
+                {measurementFields.map((field) => (
                   <div key={field.id}>
                     <label className={labelCls}>{field.label} ({field.unit})</label>
                     {field.hint && <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>}
