@@ -10,9 +10,19 @@ import {
   placeCustomOrder,
   formatCurrency,
 } from '../../../../../../lib/firestore';
-import type { FashionStyle, FabricOption, MeasurementTemplate } from '../../../../../../lib/types';
+import type { FashionStyle, FabricOption, MeasurementField, MeasurementTemplate } from '../../../../../../lib/types';
 import { useStore } from '../../../layout';
 import { useAuth } from '../../../../../../context/AuthContext';
+
+// Shown when the vendor hasn't configured a measurement template yet
+const DEFAULT_FIELDS: MeasurementField[] = [
+  { id: 'chest',    label: 'Chest / Bust',    unit: 'inches', required: true,  hint: 'Measure around the fullest part of your chest' },
+  { id: 'waist',    label: 'Waist',           unit: 'inches', required: true,  hint: 'Measure around your natural waistline' },
+  { id: 'hips',     label: 'Hips',            unit: 'inches', required: true,  hint: 'Measure around the fullest part of your hips' },
+  { id: 'height',   label: 'Height',          unit: 'inches', required: true,  hint: undefined },
+  { id: 'shoulder', label: 'Shoulder Width',  unit: 'inches', required: false, hint: 'Measure from shoulder seam to shoulder seam' },
+  { id: 'sleeve',   label: 'Sleeve Length',   unit: 'inches', required: false, hint: undefined },
+];
 
 interface FormState {
   fabricId: string;
@@ -105,10 +115,13 @@ export default function CustomOrderPage() {
     setErrors((prev) => { const e = { ...prev }; delete e[key as string]; return e; });
   }
 
+  const measurementFields = template?.fields.length ? template.fields : DEFAULT_FIELDS;
+  const hasFabrics = (template?.fabrics.length ?? 0) > 0;
+
   const validate = useCallback(() => {
     const e: Record<string, string> = {};
-    if (!form.fabricId) e.fabric = 'Please select a fabric';
-    template?.fields.forEach((f) => {
+    if (hasFabrics && !form.fabricId) e.fabric = 'Please select a fabric';
+    measurementFields.forEach((f) => {
       if (f.required && !form.measurements[f.id]?.trim()) {
         e[`m_${f.id}`] = `${f.label} is required`;
       }
@@ -117,7 +130,7 @@ export default function CustomOrderPage() {
     if (!form.customerEmail.trim()) e.customerEmail = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.customerEmail)) e.customerEmail = 'Invalid email address';
     return e;
-  }, [form, template]);
+  }, [form, hasFabrics, measurementFields]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -330,49 +343,42 @@ export default function CustomOrderPage() {
               )}
 
               {/* ── 2. Measurements ─────────────────────────────────── */}
-              {template && template.fields.length > 0 && (
-                <section className="bg-white border border-[#E5E5E5] p-6">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
-                    {template && template.fabrics.length > 0 ? '2.' : '1.'} Your Measurements
-                  </p>
-                  <p className="text-[11px] text-[#AAAAAA] mb-5">
-                    Provide accurate measurements for the best fit. Contact your designer if unsure.
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {template.fields.map((field) => (
-                      <div key={field.id}>
-                        <label className={labelCls}>
-                          {field.label} ({field.unit}){field.required ? ' *' : ''}
-                        </label>
-                        {field.hint && (
-                          <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>
-                        )}
-                        <input
-                          type="text"
-                          placeholder={`e.g. 36 ${field.unit}`}
-                          value={form.measurements[field.id] ?? ''}
-                          onChange={(e) => setMeasurement(field.id, e.target.value)}
-                          className={`${inputCls} ${errors[`m_${field.id}`] ? 'border-red-500' : ''}`}
-                        />
-                        {errors[`m_${field.id}`] && (
-                          <p className={errorCls}>{errors[`m_${field.id}`]}</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <section className="bg-white border border-[#E5E5E5] p-6">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
+                  {hasFabrics ? '2.' : '1.'} Your Measurements
+                </p>
+                <p className="text-[11px] text-[#AAAAAA] mb-5">
+                  Provide accurate measurements for the best fit. Contact your designer if unsure.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {measurementFields.map((field) => (
+                    <div key={field.id}>
+                      <label className={labelCls}>
+                        {field.label} ({field.unit}){field.required ? ' *' : ''}
+                      </label>
+                      {field.hint && (
+                        <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>
+                      )}
+                      <input
+                        type="text"
+                        placeholder={`e.g. 36 ${field.unit}`}
+                        value={form.measurements[field.id] ?? ''}
+                        onChange={(e) => setMeasurement(field.id, e.target.value)}
+                        className={`${inputCls} ${errors[`m_${field.id}`] ? 'border-red-500' : ''}`}
+                      />
+                      {errors[`m_${field.id}`] && (
+                        <p className={errorCls}>{errors[`m_${field.id}`]}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* ── 3. Your Details ─────────────────────────────────── */}
               <section className="bg-white border border-[#E5E5E5] p-6">
-                {(() => {
-                  const n = (template?.fabrics.length ? 1 : 0) + (template?.fields.length ? 1 : 0) + 1;
-                  return (
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
-                      {n}. Your Details
-                    </p>
-                  );
-                })()}
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
+                  {hasFabrics ? '3.' : '2.'} Your Details
+                </p>
                 <p className="text-[11px] text-[#AAAAAA] mb-5">We&apos;ll use this to contact you about your order.</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

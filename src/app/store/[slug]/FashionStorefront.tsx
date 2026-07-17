@@ -329,6 +329,34 @@ export default function FashionStorefront() {
         })()}
       </section>
 
+      {/* ── Custom order CTA ──────────────────────────────────────────── */}
+      {!loading && (
+        <section className="bg-[#0A0A0A] py-14 sm:py-16">
+          <div className={CONTAINER}>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">Bespoke</p>
+                <h2 className="text-2xl font-bold tracking-tighter text-white mb-2">
+                  Don&apos;t see what you want?
+                </h2>
+                <p className="text-sm text-white/50 max-w-md">
+                  Have something specific in mind? Describe your vision and we&apos;ll bring it to life.
+                </p>
+              </div>
+              <Link
+                href={`/${slug}/custom-request`}
+                className="flex-shrink-0 inline-flex items-center gap-2 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+              >
+                Make a Custom Request
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── How it works ──────────────────────────────────────────────── */}
       <section className="bg-[#F5F5F5] py-16 sm:py-20">
         <div className={CONTAINER}>
