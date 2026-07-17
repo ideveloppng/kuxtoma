@@ -7,6 +7,33 @@ import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
 
+// ─── Product section types ────────────────────────────────────────────────────
+type ProductSectionType = 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers';
+const PRODUCT_TYPES: { value: ProductSectionType; label: string }[] = [
+  { value: 'new_arrivals', label: 'New Arrivals' },
+  { value: 'featured',     label: 'Featured Products' },
+  { value: 'on_sale',      label: 'On Sale' },
+  { value: 'best_sellers', label: 'Best Sellers' },
+  { value: 'category',     label: 'By Category' },
+];
+const PRODUCT_AUTO_TITLE: Record<string, string> = {
+  new_arrivals: 'New Arrivals',
+  featured: 'Featured Products',
+  on_sale: 'On Sale',
+  best_sellers: 'Best Sellers',
+};
+
+// ─── Fashion section types ────────────────────────────────────────────────────
+type FashionSectionType = 'featured_styles' | 'new_styles';
+const FASHION_TYPES: { value: FashionSectionType; label: string; desc: string }[] = [
+  { value: 'featured_styles', label: 'Featured Styles', desc: 'Highlight your best or most popular styles at the top.' },
+  { value: 'new_styles',      label: 'New Styles',      desc: 'Show the most recently added styles.' },
+];
+const FASHION_AUTO_TITLE: Record<string, string> = {
+  featured_styles: 'Featured Styles',
+  new_styles: 'New Styles',
+};
+
 export default function SettingsSectionsPage() {
   const { user } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
@@ -14,7 +41,17 @@ export default function SettingsSectionsPage() {
   const [savingSections, setSavingSections] = useState(false);
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [newSection, setNewSection] = useState<{ title: string; type: StoreSection['type']; category: string; limit: string }>({ title: '', type: 'new_arrivals', category: '', limit: '8' });
+
+  // Product new-section state
+  const [newProduct, setNewProduct] = useState<{ title: string; type: ProductSectionType; category: string; limit: string }>({
+    title: 'New Arrivals', type: 'new_arrivals', category: '', limit: '8',
+  });
+  // Fashion new-section state
+  const [newFashion, setNewFashion] = useState<{ title: string; type: FashionSectionType; limit: string }>({
+    title: 'Featured Styles', type: 'featured_styles', limit: '8',
+  });
+
+  const isFashion = store?.storeType === 'fashion';
 
   useEffect(() => {
     if (!user) return;
@@ -41,23 +78,36 @@ export default function SettingsSectionsPage() {
     }
   }
 
-  function addSection() {
-    const title = newSection.title.trim();
+  function addProductSection() {
+    const title = newProduct.title.trim();
     if (!title) { toast.error('Enter a section title'); return; }
-    if (newSection.type === 'category' && !newSection.category) { toast.error('Select a category'); return; }
-    if (sections.some((s) => s.type === newSection.type && s.type !== 'category')) {
-      toast.error('A section of this type already exists');
-      return;
+    if (newProduct.type === 'category' && !newProduct.category) { toast.error('Select a category'); return; }
+    if (sections.some((s) => s.type === newProduct.type && s.type !== 'category')) {
+      toast.error('A section of this type already exists'); return;
     }
-    const s: StoreSection = {
+    setSections((prev) => [...prev, {
       id: Date.now().toString(),
       title,
-      type: newSection.type,
-      ...(newSection.type === 'category' ? { category: newSection.category } : {}),
-      limit: parseInt(newSection.limit, 10) || 8,
-    };
-    setSections((prev) => [...prev, s]);
-    setNewSection({ title: '', type: 'new_arrivals', category: '', limit: '8' });
+      type: newProduct.type,
+      ...(newProduct.type === 'category' ? { category: newProduct.category } : {}),
+      limit: parseInt(newProduct.limit, 10) || 8,
+    }]);
+    setNewProduct({ title: 'New Arrivals', type: 'new_arrivals', category: '', limit: '8' });
+  }
+
+  function addFashionSection() {
+    const title = newFashion.title.trim();
+    if (!title) { toast.error('Enter a section title'); return; }
+    if (sections.some((s) => s.type === newFashion.type)) {
+      toast.error('A section of this type already exists'); return;
+    }
+    setSections((prev) => [...prev, {
+      id: Date.now().toString(),
+      title,
+      type: newFashion.type,
+      limit: parseInt(newFashion.limit, 10) || 8,
+    }]);
+    setNewFashion({ title: 'Featured Styles', type: 'featured_styles', limit: '8' });
   }
 
   function moveSection(index: number, dir: -1 | 1) {
@@ -74,24 +124,42 @@ export default function SettingsSectionsPage() {
     setSections((prev) => prev.filter((s) => s.id !== id));
   }
 
+  function sectionTypeLabel(s: StoreSection) {
+    if (s.type === 'featured_styles') return 'Featured Styles';
+    if (s.type === 'new_styles')      return 'New Styles';
+    if (s.type === 'new_arrivals')    return 'New Arrivals';
+    if (s.type === 'featured')        return 'Featured Products';
+    if (s.type === 'on_sale')         return 'On Sale';
+    if (s.type === 'best_sellers')    return 'Best Sellers';
+    return `Category: ${s.category}`;
+  }
+
   if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Storefront Sections</h2>
+        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+          {isFashion ? 'Style Sections' : 'Storefront Sections'}
+        </h2>
       </div>
       <SettingsNav />
 
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Storefront Sections</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+            {isFashion ? 'Style Sections' : 'Storefront Sections'}
+          </p>
           <p className="text-[11px] text-[#737373] mt-1">
-            Curated product carousels shown on your store homepage. Drag to reorder.
+            {isFashion
+              ? 'Curated style groups shown on your fashion storefront homepage.'
+              : 'Curated product carousels shown on your store homepage. Drag to reorder.'}
           </p>
         </div>
+
         <div className="px-6 py-5 space-y-5">
+          {/* ── Section list ────────────────────────────────────────── */}
           {sections.length > 0 ? (
             <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5]">
               {sections.map((s, i) => (
@@ -105,12 +173,7 @@ export default function SettingsSectionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-[#0A0A0A] truncate">{s.title}</p>
                     <p className="text-[10px] text-[#737373]">
-                      {s.type === 'new_arrivals' ? 'New Arrivals' :
-                       s.type === 'featured'     ? 'Featured Products' :
-                       s.type === 'on_sale'      ? 'On Sale' :
-                       s.type === 'best_sellers' ? 'Best Sellers' :
-                       `Category: ${s.category}`}
-                      {' · '}{s.limit} products
+                      {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : 'products'}
                     </p>
                   </div>
                   <button type="button" onClick={() => removeSection(s.id)}
@@ -127,73 +190,125 @@ export default function SettingsSectionsPage() {
             <p className="text-sm text-[#737373]">No sections yet. Add one below.</p>
           )}
 
+          {/* ── Add section form ─────────────────────────────────── */}
           <div className="border border-[#E5E5E5] bg-[#F9F9F9] px-4 py-4 space-y-3">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Add Section</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Type</label>
-                <select
-                  value={newSection.type}
-                  onChange={(e) => {
-                    const t = e.target.value as StoreSection['type'];
-                    const autoTitle: Record<string, string> = {
-                      new_arrivals: 'New Arrivals',
-                      featured: 'Featured Products',
-                      on_sale: 'On Sale',
-                      best_sellers: 'Best Sellers',
-                    };
-                    setNewSection((p) => ({ ...p, type: t, title: autoTitle[t] ?? p.title }));
-                  }}
-                  className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
-                >
-                  <option value="new_arrivals">New Arrivals</option>
-                  <option value="featured">Featured Products</option>
-                  <option value="on_sale">On Sale</option>
-                  <option value="best_sellers">Best Sellers</option>
-                  <option value="category">By Category</option>
-                </select>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Section Title</label>
-                <input
-                  type="text"
-                  placeholder="e.g. New Arrivals"
-                  value={newSection.title}
-                  onChange={(e) => setNewSection((p) => ({ ...p, title: e.target.value }))}
-                  className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {newSection.type === 'category' && (
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Category</label>
-                  <select
-                    value={newSection.category}
-                    onChange={(e) => setNewSection((p) => ({ ...p, category: e.target.value }))}
-                    className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
-                  >
-                    <option value="">Select category</option>
-                    {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
-                  </select>
+
+            {isFashion ? (
+              /* ── Fashion add form ─── */
+              <>
+                <div className="space-y-3">
+                  {FASHION_TYPES.map((t) => (
+                    <label key={t.value} className={`flex items-start gap-3 p-3 border cursor-pointer transition-colors ${
+                      newFashion.type === t.value ? 'border-[#0A0A0A] bg-white' : 'border-[#E5E5E5] bg-white hover:border-[#0A0A0A]'
+                    }`}>
+                      <input
+                        type="radio"
+                        name="fashion-type"
+                        value={t.value}
+                        checked={newFashion.type === t.value}
+                        onChange={() => setNewFashion((p) => ({
+                          ...p,
+                          type: t.value,
+                          title: FASHION_AUTO_TITLE[t.value],
+                        }))}
+                        className="mt-0.5 flex-shrink-0"
+                      />
+                      <div>
+                        <p className="text-[12px] font-bold text-[#0A0A0A]">{t.label}</p>
+                        <p className="text-[10px] text-[#737373]">{t.desc}</p>
+                      </div>
+                    </label>
+                  ))}
                 </div>
-              )}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Max products</label>
-                <input
-                  type="number" min="2" max="20"
-                  value={newSection.limit}
-                  onChange={(e) => setNewSection((p) => ({ ...p, limit: e.target.value }))}
-                  className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
-                />
-              </div>
-            </div>
-            <button type="button" onClick={addSection}
-              className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
-              + Add Section
-            </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Section Title</label>
+                    <input
+                      type="text"
+                      value={newFashion.title}
+                      onChange={(e) => setNewFashion((p) => ({ ...p, title: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Max styles shown</label>
+                    <input
+                      type="number" min="2" max="20"
+                      value={newFashion.limit}
+                      onChange={(e) => setNewFashion((p) => ({ ...p, limit: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+                <button type="button" onClick={addFashionSection}
+                  className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
+                  + Add Section
+                </button>
+              </>
+            ) : (
+              /* ── Product add form ─── */
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Type</label>
+                    <select
+                      value={newProduct.type}
+                      onChange={(e) => {
+                        const t = e.target.value as ProductSectionType;
+                        setNewProduct((p) => ({ ...p, type: t, title: PRODUCT_AUTO_TITLE[t] ?? p.title }));
+                      }}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    >
+                      {PRODUCT_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Section Title</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. New Arrivals"
+                      value={newProduct.title}
+                      onChange={(e) => setNewProduct((p) => ({ ...p, title: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {newProduct.type === 'category' && (
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Category</label>
+                      <select
+                        value={newProduct.category}
+                        onChange={(e) => setNewProduct((p) => ({ ...p, category: e.target.value }))}
+                        className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                      >
+                        <option value="">Select category</option>
+                        {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Max products</label>
+                    <input
+                      type="number" min="2" max="20"
+                      value={newProduct.limit}
+                      onChange={(e) => setNewProduct((p) => ({ ...p, limit: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+                <button type="button" onClick={addProductSection}
+                  className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
+                  + Add Section
+                </button>
+              </>
+            )}
           </div>
         </div>
+
         <div className="px-6 py-5 border-t border-[#E5E5E5]">
           <Button type="button" onClick={saveSectionsConfig} loading={savingSections}>Save Sections</Button>
         </div>

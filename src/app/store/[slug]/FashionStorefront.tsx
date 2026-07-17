@@ -5,10 +5,19 @@ import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getFashionStyles, formatCurrency } from '../../../lib/firestore';
-import type { FashionStyle } from '../../../lib/types';
+import type { FashionStyle, StoreSection } from '../../../lib/types';
 import { useStore } from './layout';
 
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
+
+function getSectionStyles(styles: FashionStyle[], section: StoreSection): FashionStyle[] {
+  const limit = section.limit ?? 8;
+  if (section.type === 'new_styles' || section.type === 'new_arrivals') {
+    return [...styles].sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)).slice(0, limit);
+  }
+  // featured_styles or anything else: first N active styles
+  return styles.slice(0, limit);
+}
 
 export default function FashionStorefront() {
   const params = useParams();
@@ -112,40 +121,81 @@ export default function FashionStorefront() {
           </div>
         )}
 
-        {!loading && styles.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {styles.map((style) => (
-              <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
-                <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
-                  {style.imageUrls[0] ? (
-                    <Image
-                      src={style.imageUrls[0]}
-                      alt={style.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1">
-                        <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
-                      </svg>
+        {!loading && styles.length > 0 && (() => {
+          const configured = (store?.sections ?? []).filter((s) =>
+            s.type === 'featured_styles' || s.type === 'new_styles' || s.type === 'new_arrivals' || s.type === 'featured'
+          );
+          const grid = (items: FashionStyle[]) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              {items.map((style) => (
+                <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
+                    {style.imageUrls[0] ? (
+                      <Image
+                        src={style.imageUrls[0]}
+                        alt={style.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1">
+                          <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
+                        </svg>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                      <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">
+                        Order This Style
+                      </span>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
-                    <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">
-                      Order This Style
-                    </span>
                   </div>
+                  <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
+                  <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                  <p className="text-[10px] text-[#AAAAAA] mt-0.5">
+                    {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
+                  </p>
+                </Link>
+              ))}
+            </div>
+          );
+
+          if (configured.length > 0) {
+            return (
+              <div className="space-y-14">
+                {configured.map((section) => {
+                  const items = getSectionStyles(styles, section);
+                  return (
+                    <div key={section.id}>
+                      <div className="flex items-baseline justify-between mb-6">
+                        <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]">{section.title}</h3>
+                        {styles.length > items.length && (
+                          <button
+                            onClick={() => document.getElementById('all-styles')?.scrollIntoView({ behavior: 'smooth' })}
+                            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                          >
+                            View All →
+                          </button>
+                        )}
+                      </div>
+                      {grid(items)}
+                    </div>
+                  );
+                })}
+                {/* Show remaining styles not covered by sections */}
+                <div id="all-styles">
+                  <div className="flex items-baseline justify-between mb-6">
+                    <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]">All Styles</h3>
+                    <p className="text-[11px] text-[#737373]">{styles.length} style{styles.length !== 1 ? 's' : ''}</p>
+                  </div>
+                  {grid(styles)}
                 </div>
-                <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
-                <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
-                <p className="text-[10px] text-[#AAAAAA] mt-0.5">
-                  {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
-                </p>
-              </Link>
-            ))}
-          </div>
-        )}
+              </div>
+            );
+          }
+
+          return grid(styles);
+        })()}
       </section>
 
       {/* ── How it works ──────────────────────────────────────────────── */}

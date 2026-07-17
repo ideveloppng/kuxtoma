@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../../../../config/firebase';
 import { getMeasurementTemplate, placeCustomOrder, formatCurrency } from '../../../../lib/firestore';
 import type { FabricOption, MeasurementTemplate } from '../../../../lib/types';
 import { useStore } from '../layout';
@@ -14,12 +16,12 @@ interface FormState {
   fabricId: string;
   fabricName: string;
   fabricExtra: number;
+  customFabricType: string;
   measurements: Record<string, string>;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   customerNote: string;
-  referenceImageUrl: string;
 }
 
 const EMPTY: FormState = {
@@ -27,12 +29,12 @@ const EMPTY: FormState = {
   fabricId: '',
   fabricName: '',
   fabricExtra: 0,
+  customFabricType: '',
   measurements: {},
   customerName: '',
   customerEmail: '',
   customerPhone: '',
   customerNote: '',
-  referenceImageUrl: '',
 };
 
 export default function CustomRequestPage() {
@@ -41,12 +43,16 @@ export default function CustomRequestPage() {
   const { store } = useStore();
   const { user }  = useAuth();
 
-  const [template,   setTemplate]   = useState<MeasurementTemplate | null>(null);
-  const [loading,    setLoading]    = useState(true);
-  const [form,       setForm]       = useState<FormState>(EMPTY);
-  const [errors,     setErrors]     = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [orderId,    setOrderId]    = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [template,    setTemplate]    = useState<MeasurementTemplate | null>(null);
+  const [loading,     setLoading]     = useState(true);
+  const [form,        setForm]        = useState<FormState>(EMPTY);
+  const [imageFiles,  setImageFiles]  = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [errors,      setErrors]      = useState<Record<string, string>>({});
+  const [submitting,  setSubmitting]  = useState(false);
+  const [orderId,     setOrderId]     = useState<string | null>(null);
 
   useEffect(() => {
     if (!store) return;
@@ -71,9 +77,33 @@ export default function CustomRequestPage() {
     }
   }, [user]);
 
+  // Revoke object URLs on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => { imagePreviews.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [imagePreviews]);
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []).slice(0, 3 - imageFiles.length);
+    if (!picked.length) return;
+    const combined = [...imageFiles, ...picked].slice(0, 3);
+    setImageFiles(combined);
+    setImagePreviews(combined.map((f) => URL.createObjectURL(f)));
+    e.target.value = '';
+  }
+
+  function removeImage(i: number) {
+    URL.revokeObjectURL(imagePreviews[i]);
+    setImageFiles((prev) => prev.filter((_, idx) => idx !== i));
+    setImagePreviews((prev) => prev.filter((_, idx) => idx !== i));
+  }
+
   function selectFabric(fabric: FabricOption) {
-    setForm((prev) => ({ ...prev, fabricId: fabric.id, fabricName: fabric.name, fabricExtra: fabric.priceExtra }));
-    setErrors((prev) => { const e = { ...prev }; delete e.fabric; return e; });
+    setForm((prev) => ({
+      ...prev,
+      fabricId: prev.fabricId === fabric.id ? '' : fabric.id,
+      fabricName: prev.fabricId === fabric.id ? '' : fabric.name,
+      fabricExtra: prev.fabricId === fabric.id ? 0 : fabric.priceExtra,
+    }));
   }
 
   function setField<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -83,7 +113,6 @@ export default function CustomRequestPage() {
 
   function setMeasurement(fieldId: string, value: string) {
     setForm((prev) => ({ ...prev, measurements: { ...prev.measurements, [fieldId]: value } }));
-    setErrors((prev) => { const e = { ...prev }; delete e[`m_${fieldId}`]; return e; });
   }
 
   const validate = useCallback(() => {
@@ -101,20 +130,39 @@ export default function CustomRequestPage() {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     if (!store) return;
 
-    const customerId = user
-      ? user.uid
-      : `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
     setSubmitting(true);
     try {
+      // Upload reference images
+      const uploadedUrls: string[] = [];
+      for (const file of imageFiles) {
+        const r = ref(storage, `stores/${store.id}/customRequests/${Date.now()}-${file.name}`);
+        await uploadBytes(r, file);
+        uploadedUrls.push(await getDownloadURL(r));
+      }
+
+      // Resolve fabric: template picker takes priority, otherwise custom text
+      const resolvedFabricId   = form.fabricId || 'custom';
+      const resolvedFabricName = form.fabricId
+        ? form.fabricName
+        : (form.customFabricType.trim() || 'Not specified');
+
+      const customerId = user
+        ? user.uid
+        : `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+      // Extra image URLs appended to customerNote
+      const extraImageNote = uploadedUrls.slice(1).length
+        ? `\n\nAdditional reference images:\n${uploadedUrls.slice(1).join('\n')}`
+        : '';
+
       const id = await placeCustomOrder(store.id, {
         styleId:           'custom',
         styleName:         form.description.slice(0, 80),
-        fabricId:          form.fabricId  || 'none',
-        fabricName:        form.fabricName || 'Not specified',
+        fabricId:          resolvedFabricId,
+        fabricName:        resolvedFabricName,
         measurements:      form.measurements,
-        customerNote:      form.customerNote.trim() || undefined,
-        referenceImageUrl: form.referenceImageUrl.trim() || undefined,
+        customerNote:      (form.customerNote.trim() + extraImageNote) || undefined,
+        referenceImageUrl: uploadedUrls[0] ?? undefined,
         customerId,
         customerName:      form.customerName.trim(),
         customerEmail:     form.customerEmail.trim().toLowerCase(),
@@ -148,19 +196,33 @@ export default function CustomRequestPage() {
           <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-3">Request Sent</p>
           <h2 className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-4">Request Received!</h2>
           <p className="text-sm text-[#737373] leading-relaxed mb-8">
-            We got your custom request and will contact you at{' '}
+            We got your request and will contact you at{' '}
             <span className="font-bold text-[#0A0A0A]">{form.customerEmail}</span> with a quote and next steps.
           </p>
           <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">Your Request</p>
             <p className="text-sm text-[#0A0A0A] leading-relaxed">{form.description}</p>
-            {form.fabricName && form.fabricId !== '' && (
+            {(form.fabricId || form.customFabricType.trim()) && (
               <div className="flex justify-between text-sm border-t border-[#E5E5E5] pt-3">
-                <span className="text-[#737373]">Fabric preference</span>
-                <span className="font-bold text-[#0A0A0A]">{form.fabricName}</span>
+                <span className="text-[#737373]">Fabric</span>
+                <span className="font-bold text-[#0A0A0A]">
+                  {form.fabricId ? form.fabricName : form.customFabricType}
+                </span>
               </div>
             )}
-            <p className="text-[10px] text-[#AAAAAA]">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
+            {imagePreviews.length > 0 && (
+              <div className="border-t border-[#E5E5E5] pt-3">
+                <p className="text-[10px] text-[#AAAAAA] mb-2">Reference images attached</p>
+                <div className="flex gap-2">
+                  {imagePreviews.map((url, i) => (
+                    <div key={i} className="relative w-12 h-12 overflow-hidden border border-[#E5E5E5]">
+                      <Image src={url} alt={`ref ${i + 1}`} fill className="object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="text-[10px] text-[#AAAAAA] pt-1">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
           </div>
           <Link
             href={`/${slug}`}
@@ -176,6 +238,11 @@ export default function CustomRequestPage() {
   const inputCls = 'w-full border border-[#E5E5E5] bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-[#0A0A0A] transition-colors';
   const errorCls = 'text-[11px] text-red-500 mt-1';
   const labelCls = 'block text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5';
+
+  // Section numbering
+  let step = 1;
+  const hasFabrics = !loading && template && template.fabrics.length > 0;
+  const hasFields  = !loading && template && template.fields.length > 0;
 
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
@@ -198,9 +265,9 @@ export default function CustomRequestPage() {
             </p>
           </div>
 
-          {/* ── 1. What would you like? ─────────────────────────────────── */}
+          {/* ── 1. Description ───────────────────────────────────────── */}
           <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">1. What would you like made?</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. What would you like made?</p>
             <p className="text-[11px] text-[#AAAAAA] mb-5">Describe the outfit, style or occasion — the more detail the better.</p>
             <textarea
               rows={5}
@@ -212,13 +279,67 @@ export default function CustomRequestPage() {
             {errors.description && <p className={errorCls}>{errors.description}</p>}
           </section>
 
-          {/* ── 2. Fabric preference ──────────────────────────────────────── */}
-          {!loading && template && template.fabrics.length > 0 && (
-            <section className="bg-white border border-[#E5E5E5] p-6">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">2. Fabric Preference (optional)</p>
-              <p className="text-[11px] text-[#AAAAAA] mb-5">Select a fabric if you have one in mind — we can discuss alternatives later.</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {template.fabrics.map((fabric) => (
+          {/* ── 2. Reference images ──────────────────────────────────── */}
+          <section className="bg-white border border-[#E5E5E5] p-6">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Reference Images (optional)</p>
+            <p className="text-[11px] text-[#AAAAAA] mb-5">Upload up to 3 inspiration photos to help us understand your vision.</p>
+
+            {imagePreviews.length > 0 && (
+              <div className="flex gap-3 mb-4 flex-wrap">
+                {imagePreviews.map((url, i) => (
+                  <div key={i} className="relative w-24 h-28 flex-shrink-0">
+                    <div className="relative w-full h-full overflow-hidden border border-[#E5E5E5]">
+                      <Image src={url} alt={`Reference ${i + 1}`} fill className="object-cover" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      className="absolute -top-2 -right-2 w-5 h-5 bg-[#0A0A0A] text-white flex items-center justify-center text-[10px] rounded-full"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {imageFiles.length < 3 && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleImageChange}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-2 border border-dashed border-[#CCCCCC] hover:border-[#0A0A0A] transition-colors px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  {imageFiles.length === 0 ? 'Upload Images' : `Add More (${3 - imageFiles.length} left)`}
+                </button>
+              </>
+            )}
+          </section>
+
+          {/* ── 3. Fabric ────────────────────────────────────────────── */}
+          <section className="bg-white border border-[#E5E5E5] p-6">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Fabric Type</p>
+            <p className="text-[11px] text-[#AAAAAA] mb-5">
+              {hasFabrics ? 'Select from available fabrics or describe your preference.' : 'Describe the fabric or material you have in mind.'}
+            </p>
+
+            {/* Template fabric picker */}
+            {hasFabrics && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                {template!.fabrics.map((fabric) => (
                   <button
                     key={fabric.id}
                     type="button"
@@ -252,24 +373,38 @@ export default function CustomRequestPage() {
                   </button>
                 ))}
               </div>
-            </section>
-          )}
+            )}
 
-          {/* ── 3. Measurements (optional) ───────────────────────────────── */}
-          {!loading && template && template.fields.length > 0 && (
+            {/* Free-text fabric field (shown always; label changes if picker present) */}
+            <div>
+              {hasFabrics && (
+                <label className={labelCls}>Or describe your own preference</label>
+              )}
+              <input
+                type="text"
+                placeholder="e.g. Ankara, Lace, Aso-oke, Chiffon…"
+                value={form.customFabricType}
+                onChange={(e) => setField('customFabricType', e.target.value)}
+                disabled={!!form.fabricId}
+                className={`${inputCls} ${form.fabricId ? 'opacity-40 cursor-not-allowed bg-[#F5F5F5]' : ''}`}
+              />
+              {form.fabricId && (
+                <p className="text-[10px] text-[#AAAAAA] mt-1">Clear the fabric selection above to type a custom preference.</p>
+              )}
+            </div>
+          </section>
+
+          {/* ── 4. Measurements (optional) ──────────────────────────── */}
+          {hasFields && (
             <section className="bg-white border border-[#E5E5E5] p-6">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
-                {template.fabrics.length > 0 ? '3.' : '2.'} Measurements (optional)
-              </p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Measurements (optional)</p>
               <p className="text-[11px] text-[#AAAAAA] mb-5">
-                Providing measurements now helps us quote accurately. You can also share them later.
+                Providing measurements helps us quote accurately. You can share them later too.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {template.fields.map((field) => (
+                {template!.fields.map((field) => (
                   <div key={field.id}>
-                    <label className={labelCls}>
-                      {field.label} ({field.unit})
-                    </label>
+                    <label className={labelCls}>{field.label} ({field.unit})</label>
                     {field.hint && <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>}
                     <input
                       type="text"
@@ -284,14 +419,10 @@ export default function CustomRequestPage() {
             </section>
           )}
 
-          {/* ── Your Details ─────────────────────────────────────────────── */}
+          {/* ── Your Details ─────────────────────────────────────────── */}
           <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
-              {!loading && template
-                ? `${(template.fabrics.length > 0 ? 1 : 0) + (template.fields.length > 0 ? 1 : 0) + 2}.`
-                : '2.'} Your Details
-            </p>
-            <p className="text-[11px] text-[#AAAAAA] mb-5">We&apos;ll use this to send you a quote and confirm next steps.</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Your Details</p>
+            <p className="text-[11px] text-[#AAAAAA] mb-5">We&apos;ll send your quote and confirm next steps here.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>Full Name *</label>
@@ -315,7 +446,7 @@ export default function CustomRequestPage() {
                 />
                 {errors.customerEmail && <p className={errorCls}>{errors.customerEmail}</p>}
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className={labelCls}>Phone Number</label>
                 <input
                   type="tel"
@@ -325,22 +456,12 @@ export default function CustomRequestPage() {
                   className={inputCls}
                 />
               </div>
-              <div>
-                <label className={labelCls}>Reference Image URL (optional)</label>
-                <input
-                  type="url"
-                  placeholder="Link to an inspiration photo"
-                  value={form.referenceImageUrl}
-                  onChange={(e) => setField('referenceImageUrl', e.target.value)}
-                  className={inputCls}
-                />
-              </div>
             </div>
             <div className="mt-4">
               <label className={labelCls}>Additional Notes (optional)</label>
               <textarea
                 rows={3}
-                placeholder="Any other details — delivery timeline, budget, occasion…"
+                placeholder="Delivery timeline, budget, occasion, or anything else…"
                 value={form.customerNote}
                 onChange={(e) => setField('customerNote', e.target.value)}
                 className={`${inputCls} resize-none`}
@@ -362,7 +483,7 @@ export default function CustomRequestPage() {
             {submitting ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Sending…
+                {imageFiles.length > 0 ? 'Uploading & Sending…' : 'Sending…'}
               </>
             ) : (
               <>
@@ -376,7 +497,7 @@ export default function CustomRequestPage() {
           </button>
 
           <p className="text-[10px] text-center text-[#AAAAAA] leading-relaxed">
-            We&apos;ll review your request and get back to you — no commitment until you approve the quote.
+            No commitment until you approve the quote. We&apos;ll contact you to discuss details.
           </p>
         </div>
       </form>
