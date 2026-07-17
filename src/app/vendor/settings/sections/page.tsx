@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
-import { getStoreByVendorId, updateStore, getCategories } from '../../../../lib/firestore';
-import type { Store, StoreSection, Category } from '../../../../lib/types';
+import { getStoreByVendorId, updateStore, getCategories, getFashionCategories } from '../../../../lib/firestore';
+import type { Store, StoreSection, Category, FashionCategory } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
@@ -24,14 +24,17 @@ const PRODUCT_AUTO_TITLE: Record<string, string> = {
 };
 
 // ─── Fashion section types ────────────────────────────────────────────────────
-type FashionSectionType = 'featured_styles' | 'new_styles';
+type FashionSectionType = 'featured_styles' | 'new_styles' | 'on_sale_styles' | 'category_styles';
 const FASHION_TYPES: { value: FashionSectionType; label: string; desc: string }[] = [
-  { value: 'featured_styles', label: 'Featured Styles', desc: 'Highlight your best or most popular styles at the top.' },
-  { value: 'new_styles',      label: 'New Styles',      desc: 'Show the most recently added styles.' },
+  { value: 'featured_styles',  label: 'Featured Styles', desc: 'Highlight your best or most popular styles.' },
+  { value: 'new_styles',       label: 'New Styles',      desc: 'Show the most recently added styles.' },
+  { value: 'on_sale_styles',   label: 'On Sale',         desc: 'Styles with a discounted sale price.' },
+  { value: 'category_styles',  label: 'By Category',     desc: 'Show styles from a specific category.' },
 ];
 const FASHION_AUTO_TITLE: Record<string, string> = {
   featured_styles: 'Featured Styles',
   new_styles: 'New Styles',
+  on_sale_styles: 'On Sale',
 };
 
 export default function SettingsSectionsPage() {
@@ -41,14 +44,15 @@ export default function SettingsSectionsPage() {
   const [savingSections, setSavingSections] = useState(false);
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [fashionCategories, setFashionCategories] = useState<FashionCategory[]>([]);
 
   // Product new-section state
   const [newProduct, setNewProduct] = useState<{ title: string; type: ProductSectionType; category: string; limit: string }>({
     title: 'New Arrivals', type: 'new_arrivals', category: '', limit: '8',
   });
   // Fashion new-section state
-  const [newFashion, setNewFashion] = useState<{ title: string; type: FashionSectionType; limit: string }>({
-    title: 'Featured Styles', type: 'featured_styles', limit: '8',
+  const [newFashion, setNewFashion] = useState<{ title: string; type: FashionSectionType; category: string; limit: string }>({
+    title: 'Featured Styles', type: 'featured_styles', category: '', limit: '8',
   });
 
   const isFashion = store?.storeType === 'fashion';
@@ -60,6 +64,7 @@ export default function SettingsSectionsPage() {
       if (s) {
         setSections(s.sections ?? []);
         getCategories(s.id).then(setCategories).catch(() => {});
+        getFashionCategories(s.id).then(setFashionCategories).catch(() => {});
       }
       setLoading(false);
     });
@@ -98,16 +103,18 @@ export default function SettingsSectionsPage() {
   function addFashionSection() {
     const title = newFashion.title.trim();
     if (!title) { toast.error('Enter a section title'); return; }
-    if (sections.some((s) => s.type === newFashion.type)) {
+    if (newFashion.type === 'category_styles' && !newFashion.category) { toast.error('Select a category'); return; }
+    if (newFashion.type !== 'category_styles' && sections.some((s) => s.type === newFashion.type)) {
       toast.error('A section of this type already exists'); return;
     }
     setSections((prev) => [...prev, {
       id: Date.now().toString(),
       title,
       type: newFashion.type,
+      ...(newFashion.type === 'category_styles' ? { category: newFashion.category } : {}),
       limit: parseInt(newFashion.limit, 10) || 8,
     }]);
-    setNewFashion({ title: 'Featured Styles', type: 'featured_styles', limit: '8' });
+    setNewFashion({ title: 'Featured Styles', type: 'featured_styles', category: '', limit: '8' });
   }
 
   function moveSection(index: number, dir: -1 | 1) {
@@ -127,6 +134,8 @@ export default function SettingsSectionsPage() {
   function sectionTypeLabel(s: StoreSection) {
     if (s.type === 'featured_styles') return 'Featured Styles';
     if (s.type === 'new_styles')      return 'New Styles';
+    if (s.type === 'on_sale_styles')  return 'On Sale';
+    if (s.type === 'category_styles') return `Category: ${s.category}`;
     if (s.type === 'new_arrivals')    return 'New Arrivals';
     if (s.type === 'featured')        return 'Featured Products';
     if (s.type === 'on_sale')         return 'On Sale';
@@ -210,7 +219,8 @@ export default function SettingsSectionsPage() {
                         onChange={() => setNewFashion((p) => ({
                           ...p,
                           type: t.value,
-                          title: FASHION_AUTO_TITLE[t.value],
+                          title: FASHION_AUTO_TITLE[t.value] ?? p.title,
+                          category: '',
                         }))}
                         className="mt-0.5 flex-shrink-0"
                       />
@@ -240,6 +250,22 @@ export default function SettingsSectionsPage() {
                       className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
                     />
                   </div>
+                  {newFashion.type === 'category_styles' && (
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Category</label>
+                      <select
+                        value={newFashion.category}
+                        onChange={(e) => setNewFashion((p) => ({ ...p, category: e.target.value, title: e.target.value || p.title }))}
+                        className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                      >
+                        <option value="">Select category</option>
+                        {fashionCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                      </select>
+                      {fashionCategories.length === 0 && (
+                        <p className="text-[10px] text-[#AAAAAA]">No categories yet — add them in Fashion → Categories.</p>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <button type="button" onClick={addFashionSection}
                   className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">

@@ -15,7 +15,15 @@ function getSectionStyles(styles: FashionStyle[], section: StoreSection): Fashio
   if (section.type === 'new_styles' || section.type === 'new_arrivals') {
     return [...styles].sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)).slice(0, limit);
   }
-  // featured_styles or anything else: first N active styles
+  if (section.type === 'featured_styles') {
+    return styles.filter((s) => s.isFeatured).slice(0, limit);
+  }
+  if (section.type === 'on_sale_styles') {
+    return styles.filter((s) => s.salePrice != null && s.salePrice > 0).slice(0, limit);
+  }
+  if (section.type === 'category_styles') {
+    return styles.filter((s) => s.category === section.category).slice(0, limit);
+  }
   return styles.slice(0, limit);
 }
 
@@ -253,7 +261,8 @@ export default function FashionStorefront() {
 
         {!loading && styles.length > 0 && (() => {
           const configured = (store?.sections ?? []).filter((s) =>
-            s.type === 'featured_styles' || s.type === 'new_styles' || s.type === 'new_arrivals' || s.type === 'featured'
+            s.type === 'featured_styles' || s.type === 'new_styles' || s.type === 'new_arrivals' ||
+            s.type === 'on_sale_styles' || s.type === 'category_styles' || s.type === 'featured'
           );
           const grid = (items: FashionStyle[]) => (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -282,7 +291,14 @@ export default function FashionStorefront() {
                     </div>
                   </div>
                   <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
-                  <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                  {style.salePrice ? (
+                    <p className="text-[11px]">
+                      <span className="font-bold text-red-600">{formatCurrency(style.salePrice)}</span>
+                      <span className="text-[#AAAAAA] line-through ml-1.5">{formatCurrency(style.basePrice)}</span>
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                  )}
                   <p className="text-[10px] text-[#AAAAAA] mt-0.5">
                     {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
                   </p>

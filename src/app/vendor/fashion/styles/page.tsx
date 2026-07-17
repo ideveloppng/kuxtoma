@@ -1,22 +1,48 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
-import { getStoreByVendorId, getFashionStyles, createFashionStyle, updateFashionStyle, deleteFashionStyle } from '../../../../lib/firestore';
-import type { FashionStyle } from '../../../../lib/types';
+import {
+  getStoreByVendorId, getFashionStyles, getFashionCategories,
+  createFashionStyle, updateFashionStyle, deleteFashionStyle,
+} from '../../../../lib/firestore';
+import type { FashionCategory, FashionStyle } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../config/firebase';
 
-type Draft = { name: string; description: string; basePrice: string; estimatedDays: string };
-const EMPTY: Draft = { name: '', description: '', basePrice: '', estimatedDays: '' };
+type Draft = {
+  name: string; description: string; basePrice: string;
+  salePrice: string; estimatedDays: string; category: string; isFeatured: boolean;
+};
+const EMPTY: Draft = { name: '', description: '', basePrice: '', salePrice: '', estimatedDays: '', category: '', isFeatured: false };
+
+function resizeImage(file: File, maxPx = 1200): Promise<Blob> {
+  return new Promise((resolve) => {
+    const img = document.createElement('img');
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', 0.82);
+    };
+    img.src = url;
+  });
+}
 
 export default function FashionStylesPage() {
   const { user } = useAuth();
   const [storeId, setStoreId] = useState('');
   const [styles, setStyles] = useState<FashionStyle[]>([]);
+  const [categories, setCategories] = useState<FashionCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FashionStyle | null>(null);
@@ -30,7 +56,9 @@ export default function FashionStylesPage() {
     getStoreByVendorId(user.uid).then(async (s) => {
       if (!s) { setLoading(false); return; }
       setStoreId(s.id);
-      setStyles(await getFashionStyles(s.id));
+      const [sts, cats] = await Promise.all([getFashionStyles(s.id), getFashionCategories(s.id)]);
+      setStyles(sts);
+      setCategories(cats);
       setLoading(false);
     });
   }, [user]);
@@ -48,34 +76,24 @@ export default function FashionStylesPage() {
       name: style.name,
       description: style.description ?? '',
       basePrice: String(style.basePrice),
+      salePrice: style.salePrice ? String(style.salePrice) : '',
       estimatedDays: String(style.estimatedDays),
+      category: style.category ?? '',
+      isFeatured: style.isFeatured ?? false,
     });
     setImageFiles([]);
     setShowForm(true);
-  }
-
-  function resizeImage(file: File, maxPx = 1200): Promise<Blob> {
-    return new Promise((resolve) => {
-      const img = document.createElement('img');
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-        URL.revokeObjectURL(url);
-        canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', 0.82);
-      };
-      img.src = url;
-    });
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!draft.name.trim() || !draft.basePrice || !draft.estimatedDays) {
       toast.error('Name, price, and estimated days are required.');
+      return;
+    }
+    const salePrice = draft.salePrice ? Number(draft.salePrice) : undefined;
+    if (salePrice !== undefined && salePrice >= Number(draft.basePrice)) {
+      toast.error('Sale price must be less than base price.');
       return;
     }
     setSaving(true);
@@ -97,7 +115,10 @@ export default function FashionStylesPage() {
         name: draft.name.trim(),
         description: draft.description.trim() || undefined,
         basePrice: Number(draft.basePrice),
+        ...(salePrice !== undefined ? { salePrice } : {}),
         estimatedDays: Number(draft.estimatedDays),
+        category: draft.category || undefined,
+        isFeatured: draft.isFeatured,
         imageUrls,
         isActive: editing?.isActive ?? true,
       };
@@ -108,8 +129,7 @@ export default function FashionStylesPage() {
         toast.success('Style updated');
       } else {
         const id = await createFashionStyle(storeId, payload);
-        const newStyle = { id, storeId, ...payload } as FashionStyle;
-        setStyles((prev) => [newStyle, ...prev]);
+        setStyles((prev) => [{ id, storeId, ...payload } as FashionStyle, ...prev]);
         toast.success('Style added');
       }
       setShowForm(false);
@@ -148,7 +168,15 @@ export default function FashionStylesPage() {
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Fashion</p>
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Styles</h2>
         </div>
-        <Button onClick={openNew}>+ Add Style</Button>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/vendor/fashion/categories"
+            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-3 py-2"
+          >
+            Categories
+          </Link>
+          <Button onClick={openNew}>+ Add Style</Button>
+        </div>
       </div>
 
       {showForm && (
@@ -167,10 +195,41 @@ export default function FashionStylesPage() {
             <div className="px-6 py-5 space-y-4">
               <Input label="Style Name" required value={draft.name} onChange={(e) => setDraft(p => ({ ...p, name: e.target.value }))} />
               <Textarea label="Description" value={draft.description} onChange={(e) => setDraft(p => ({ ...p, description: e.target.value }))} />
+
               <div className="grid grid-cols-2 gap-4">
                 <Input label="Base Price (₦)" type="number" required value={draft.basePrice} onChange={(e) => setDraft(p => ({ ...p, basePrice: e.target.value }))} />
-                <Input label="Estimated Days" type="number" required value={draft.estimatedDays} onChange={(e) => setDraft(p => ({ ...p, estimatedDays: e.target.value }))} />
+                <Input label="Sale Price (₦) — optional" type="number" value={draft.salePrice} onChange={(e) => setDraft(p => ({ ...p, salePrice: e.target.value }))} />
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <Input label="Estimated Days" type="number" required value={draft.estimatedDays} onChange={(e) => setDraft(p => ({ ...p, estimatedDays: e.target.value }))} />
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
+                  <select
+                    value={draft.category}
+                    onChange={(e) => setDraft(p => ({ ...p, category: e.target.value }))}
+                    className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white focus:outline-none focus:border-black"
+                  >
+                    <option value="">— No category —</option>
+                    {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {/* Featured toggle */}
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <div
+                  onClick={() => setDraft(p => ({ ...p, isFeatured: !p.isFeatured }))}
+                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+                >
+                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Featured Style</p>
+                  <p className="text-[10px] text-[#737373]">Shown in Featured Styles sections on your storefront</p>
+                </div>
+              </label>
+
               <div className="flex flex-col gap-1.5">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
                   Photos {editing && <span className="font-normal normal-case text-[#737373]">(adds to existing)</span>}
@@ -223,15 +282,26 @@ export default function FashionStylesPage() {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <div className="flex items-start gap-2 mb-1">
+                <div className="flex items-start gap-2 mb-1 flex-wrap">
                   <p className="text-sm font-bold text-[#0A0A0A]">{style.name}</p>
+                  {style.isFeatured && (
+                    <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-amber-100 text-amber-700">Featured</span>
+                  )}
                   <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${style.isActive ? 'bg-green-100 text-green-700' : 'bg-[#F5F5F5] text-[#737373]'}`}>
                     {style.isActive ? 'Active' : 'Hidden'}
                   </span>
                 </div>
+                {style.category && <p className="text-[10px] text-[#AAAAAA] mb-1">{style.category}</p>}
                 {style.description && <p className="text-xs text-[#737373] mb-1.5 line-clamp-2">{style.description}</p>}
                 <p className="text-xs text-[#0A0A0A]">
-                  <span className="font-bold">₦{style.basePrice.toLocaleString()}</span>
+                  {style.salePrice ? (
+                    <>
+                      <span className="font-bold text-red-600">₦{style.salePrice.toLocaleString()}</span>
+                      <span className="text-[#AAAAAA] line-through ml-1.5">₦{style.basePrice.toLocaleString()}</span>
+                    </>
+                  ) : (
+                    <span className="font-bold">₦{style.basePrice.toLocaleString()}</span>
+                  )}
                   <span className="text-[#737373] ml-2">· ~{style.estimatedDays} days</span>
                   <span className="text-[#737373] ml-2">· {style.imageUrls.length} photo{style.imageUrls.length !== 1 ? 's' : ''}</span>
                 </p>

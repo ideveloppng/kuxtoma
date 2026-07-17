@@ -22,7 +22,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionStyle, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionCategory, FashionStyle, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1221,6 +1221,21 @@ export async function deleteHelpArticle(id: string): Promise<void> {
 }
 
 // ─── Fashion Designer ─────────────────────────────────────────────────────────
+
+export async function getFashionCategories(storeId: string): Promise<FashionCategory[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'fashionCategories'), orderBy('name')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as FashionCategory));
+}
+export async function createFashionCategory(storeId: string, name: string): Promise<string> {
+  const r = await addDoc(collection(db, 'stores', storeId, 'fashionCategories'), { name, storeId, createdAt: serverTimestamp() });
+  return r.id;
+}
+export async function updateFashionCategory(storeId: string, categoryId: string, name: string): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'fashionCategories', categoryId), { name });
+}
+export async function deleteFashionCategory(storeId: string, categoryId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'fashionCategories', categoryId));
+}
 
 export async function getFashionStyles(storeId: string): Promise<FashionStyle[]> {
   const snap = await getDocs(query(collection(db, 'stores', storeId, 'fashionStyles'), orderBy('createdAt', 'desc')));
