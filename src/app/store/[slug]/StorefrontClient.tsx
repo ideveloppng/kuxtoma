@@ -283,7 +283,6 @@ export default function StorefrontPage() {
   const slug    = params.slug as string;
   const { store }  = useStore();
 
-  if (store?.storeType === 'fashion') return <FashionStorefront />;
   const { addItem } = useCart();
   const router = useRouter();
 
@@ -359,6 +358,8 @@ export default function StorefrontPage() {
 
   const rectBanners = store?.promoBanners?.filter((b) => b.shape === 'rectangular') ?? [];
   const sqBanners   = store?.promoBanners?.filter((b) => b.shape === 'square') ?? [];
+
+  if (store?.storeType === 'fashion') return <FashionStorefront />;
 
   return (
     <div className="bg-white min-h-screen">
