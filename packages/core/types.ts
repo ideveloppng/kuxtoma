@@ -84,7 +84,7 @@ export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 export interface StoreSection {
   id: string;
   title: string;
-  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers' | 'featured_styles' | 'new_styles';
+  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers' | 'featured_styles' | 'new_styles' | 'on_sale_styles' | 'category_styles';
   category?: string;
   limit: number;
 }
@@ -448,6 +448,13 @@ export interface HelpArticle {
 
 // ─── Fashion Designer ─────────────────────────────────────────────────────────
 
+export interface FashionCategory {
+  id: string;
+  storeId: string;
+  name: string;
+  createdAt: Timestamp;
+}
+
 export interface FashionStyle {
   id: string;
   storeId: string;
@@ -455,7 +462,11 @@ export interface FashionStyle {
   description?: string;
   imageUrls: string[];
   basePrice: number;
+  salePrice?: number;
   estimatedDays: number;
+  category?: string;
+  isFeatured?: boolean;
+  measurementTemplateId?: string;
   isActive: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -481,6 +492,17 @@ export interface MeasurementTemplate {
   fields: MeasurementField[];
   fabrics: FabricOption[];
   depositPercent: number;
+  updatedAt: Timestamp;
+}
+
+export interface FashionMeasurementTemplate {
+  id: string;
+  storeId: string;
+  name: string;
+  fields: MeasurementField[];
+  fabrics: FabricOption[];
+  depositPercent: number;
+  createdAt: Timestamp;
   updatedAt: Timestamp;
 }
 

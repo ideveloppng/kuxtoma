@@ -11,16 +11,18 @@ import Toast from 'react-native-toast-message';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getStoreByVendorId, getFashionStyles, getFashionCategories,
+  getFashionMeasurementTemplates,
   createFashionStyle, updateFashionStyle, deleteFashionStyle, uploadImage,
 } from '../../../lib/firestore';
-import type { FashionCategory, FashionStyle } from '@kuxtoma/core';
+import type { FashionCategory, FashionMeasurementTemplate, FashionStyle } from '@kuxtoma/core';
 
 type Draft = {
   name: string; description: string;
   basePrice: string; salePrice: string;
-  estimatedDays: string; category: string; isFeatured: boolean;
+  estimatedDays: string; category: string;
+  isFeatured: boolean; measurementTemplateId: string;
 };
-const EMPTY: Draft = { name: '', description: '', basePrice: '', salePrice: '', estimatedDays: '', category: '', isFeatured: false };
+const EMPTY: Draft = { name: '', description: '', basePrice: '', salePrice: '', estimatedDays: '', category: '', isFeatured: false, measurementTemplateId: '' };
 
 const S = {
   input: {
@@ -43,6 +45,7 @@ export default function FashionStylesScreen() {
   const [storeId, setStoreId] = useState('');
   const [styles, setStyles] = useState<FashionStyle[]>([]);
   const [categories, setCategories] = useState<FashionCategory[]>([]);
+  const [measurementTemplates, setMeasurementTemplates] = useState<FashionMeasurementTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FashionStyle | null>(null);
@@ -50,6 +53,7 @@ export default function FashionStylesScreen() {
   const [newImages, setNewImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showTemplatePicker, setShowTemplatePicker] = useState(false);
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -57,9 +61,10 @@ export default function FashionStylesScreen() {
     getStoreByVendorId(user.uid).then(async (s) => {
       if (!s) { setLoading(false); return; }
       setStoreId(s.id);
-      const [sts, cats] = await Promise.all([getFashionStyles(s.id), getFashionCategories(s.id)]);
+      const [sts, cats, tmps] = await Promise.all([getFashionStyles(s.id), getFashionCategories(s.id), getFashionMeasurementTemplates(s.id)]);
       setStyles(sts);
       setCategories(cats);
+      setMeasurementTemplates(tmps);
       setLoading(false);
     });
   }, [user]));
@@ -81,6 +86,7 @@ export default function FashionStylesScreen() {
       estimatedDays: String(style.estimatedDays),
       category: style.category ?? '',
       isFeatured: style.isFeatured ?? false,
+      measurementTemplateId: style.measurementTemplateId ?? '',
     });
     setNewImages([]);
     setShowForm(true);
@@ -141,6 +147,7 @@ export default function FashionStylesScreen() {
         estimatedDays: Number(draft.estimatedDays),
         category: draft.category || undefined,
         isFeatured: draft.isFeatured,
+        measurementTemplateId: draft.measurementTemplateId || undefined,
         imageUrls,
         isActive: editing?.isActive ?? true,
       };
@@ -339,6 +346,23 @@ export default function FashionStylesScreen() {
               </View>
             </View>
 
+            {/* Measurement Template */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={S.label}>Measurement Template</Text>
+              <TouchableOpacity
+                onPress={() => setShowTemplatePicker(true)}
+                style={[S.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}
+              >
+                <Text style={{ fontSize: 15, color: draft.measurementTemplateId ? '#0D0D0D' : '#C7C7CC' }}>
+                  {measurementTemplates.find((t) => t.id === draft.measurementTemplateId)?.name ?? 'None (use defaults)'}
+                </Text>
+                <Ionicons name="chevron-down" size={16} color="#8E8E93" />
+              </TouchableOpacity>
+              {measurementTemplates.length === 0 && (
+                <Text style={{ fontSize: 11, color: '#AAAAAA', marginTop: 4 }}>Create templates in Fabrics & Measurements first.</Text>
+              )}
+            </View>
+
             {/* Featured toggle */}
             <TouchableOpacity
               onPress={() => setDraft((p) => ({ ...p, isFeatured: !p.isFeatured }))}
@@ -436,6 +460,52 @@ export default function FashionStylesScreen() {
                 >
                   <Text style={{ fontSize: 15, color: '#0D0D0D' }}>{cat.name}</Text>
                   {draft.category === cat.name && <Ionicons name="checkmark" size={18} color="#6B6CF4" />}
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Template picker modal */}
+      <Modal visible={showTemplatePicker} animationType="slide" transparent onRequestClose={() => setShowTemplatePicker(false)}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
+          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 36 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D0D0D' }}>Select Template</Text>
+              <TouchableOpacity onPress={() => setShowTemplatePicker(false)}>
+                <Ionicons name="close" size={22} color="#8E8E93" />
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+              onPress={() => { setDraft((p) => ({ ...p, measurementTemplateId: '' })); setShowTemplatePicker(false); }}
+              style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}
+            >
+              <View>
+                <Text style={{ fontSize: 15, color: '#0D0D0D' }}>None</Text>
+                <Text style={{ fontSize: 12, color: '#8E8E93', marginTop: 1 }}>Use default measurement fields</Text>
+              </View>
+              {!draft.measurementTemplateId && <Ionicons name="checkmark" size={18} color="#6B6CF4" />}
+            </TouchableOpacity>
+            {measurementTemplates.length === 0 ? (
+              <View style={{ padding: 24, alignItems: 'center' }}>
+                <Text style={{ color: '#8E8E93', fontSize: 14 }}>No templates yet. Create them in Fabrics & Measurements.</Text>
+              </View>
+            ) : (
+              measurementTemplates.map((t) => (
+                <TouchableOpacity
+                  key={t.id}
+                  onPress={() => { setDraft((p) => ({ ...p, measurementTemplateId: t.id })); setShowTemplatePicker(false); }}
+                  style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}
+                >
+                  <View>
+                    <Text style={{ fontSize: 15, color: '#0D0D0D' }}>{t.name}</Text>
+                    <Text style={{ fontSize: 12, color: '#8E8E93', marginTop: 1 }}>
+                      {t.fields.length} field{t.fields.length !== 1 ? 's' : ''}
+                      {t.fabrics.length > 0 ? ` · ${t.fabrics.length} fabric${t.fabrics.length !== 1 ? 's' : ''}` : ''}
+                    </Text>
+                  </View>
+                  {draft.measurementTemplateId === t.id && <Ionicons name="checkmark" size={18} color="#6B6CF4" />}
                 </TouchableOpacity>
               ))
             )}

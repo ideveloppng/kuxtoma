@@ -6,11 +6,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   getFashionStyleById,
-  getMeasurementTemplate,
+  getFashionMeasurementTemplateById,
   placeCustomOrder,
   formatCurrency,
 } from '../../../../../../lib/firestore';
-import type { FashionStyle, FabricOption, MeasurementField, MeasurementTemplate } from '../../../../../../lib/types';
+import type { FashionStyle, FabricOption, MeasurementField, FashionMeasurementTemplate } from '../../../../../../lib/types';
 import { useStore } from '../../../layout';
 import { useAuth } from '../../../../../../context/AuthContext';
 
@@ -57,7 +57,7 @@ export default function CustomOrderPage() {
   const { user }   = useAuth();
 
   const [style,    setStyle]    = useState<FashionStyle | null>(null);
-  const [template, setTemplate] = useState<MeasurementTemplate | null>(null);
+  const [template, setTemplate] = useState<FashionMeasurementTemplate | null>(null);
   const [loading,  setLoading]  = useState(true);
   const [form,     setForm]     = useState<FormState>(EMPTY_FORM);
   const [errors,   setErrors]   = useState<Record<string, string>>({});
@@ -66,13 +66,12 @@ export default function CustomOrderPage() {
 
   useEffect(() => {
     if (!store) return;
-    Promise.all([
-      getFashionStyleById(store.id, styleId),
-      getMeasurementTemplate(store.id),
-    ]).then(([s, t]) => {
+    getFashionStyleById(store.id, styleId).then(async (s) => {
       setStyle(s);
+      const t = s?.measurementTemplateId
+        ? await getFashionMeasurementTemplateById(store.id, s.measurementTemplateId)
+        : null;
       setTemplate(t);
-      // Pre-select fabric if only one option
       if (t && t.fabrics.length === 1) {
         const f = t.fabrics[0];
         setForm((prev) => ({ ...prev, fabricId: f.id, fabricName: f.name, fabricExtra: f.priceExtra }));

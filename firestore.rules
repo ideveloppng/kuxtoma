@@ -284,15 +284,27 @@ service cloud.firestore {
         allow write: if true; // unauthenticated visitors increment counters
       }
 
+      // ── fashion: categories ──────────────────────────────────────────────────
+      match /fashionCategories/{categoryId} {
+        allow read: if true;
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
       // ── fashion: styles ──────────────────────────────────────────────────────
       match /fashionStyles/{styleId} {
         allow read: if true; // public — storefront shows styles for customers
         allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
       }
 
-      // ── fashion: measurement template + config ───────────────────────────────
+      // ── fashion: measurement templates ───────────────────────────────────────
+      match /fashionMeasurementTemplates/{templateId} {
+        allow read: if true; // customers read fields when placing an order
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
+      // ── fashion: legacy global template + config ─────────────────────────────
       match /fashionConfig/{docId} {
-        allow read: if true; // customers read fields when placing a custom order
+        allow read: if true;
         allow write: if isStoreVendor(storeId) || isAdmin();
       }
 

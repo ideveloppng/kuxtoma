@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import {
   getStoreByVendorId, getFashionStyles, getFashionCategories,
+  getFashionMeasurementTemplates,
   createFashionStyle, updateFashionStyle, deleteFashionStyle,
 } from '../../../../lib/firestore';
-import type { FashionCategory, FashionStyle } from '../../../../lib/types';
+import type { FashionCategory, FashionMeasurementTemplate, FashionStyle } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
@@ -16,9 +17,10 @@ import { storage } from '../../../../../config/firebase';
 
 type Draft = {
   name: string; description: string; basePrice: string;
-  salePrice: string; estimatedDays: string; category: string; isFeatured: boolean;
+  salePrice: string; estimatedDays: string; category: string;
+  isFeatured: boolean; measurementTemplateId: string;
 };
-const EMPTY: Draft = { name: '', description: '', basePrice: '', salePrice: '', estimatedDays: '', category: '', isFeatured: false };
+const EMPTY: Draft = { name: '', description: '', basePrice: '', salePrice: '', estimatedDays: '', category: '', isFeatured: false, measurementTemplateId: '' };
 
 function resizeImage(file: File, maxPx = 1200): Promise<Blob> {
   return new Promise((resolve) => {
@@ -43,6 +45,7 @@ export default function FashionStylesPage() {
   const [storeId, setStoreId] = useState('');
   const [styles, setStyles] = useState<FashionStyle[]>([]);
   const [categories, setCategories] = useState<FashionCategory[]>([]);
+  const [measurementTemplates, setMeasurementTemplates] = useState<FashionMeasurementTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FashionStyle | null>(null);
@@ -56,9 +59,10 @@ export default function FashionStylesPage() {
     getStoreByVendorId(user.uid).then(async (s) => {
       if (!s) { setLoading(false); return; }
       setStoreId(s.id);
-      const [sts, cats] = await Promise.all([getFashionStyles(s.id), getFashionCategories(s.id)]);
+      const [sts, cats, tmps] = await Promise.all([getFashionStyles(s.id), getFashionCategories(s.id), getFashionMeasurementTemplates(s.id)]);
       setStyles(sts);
       setCategories(cats);
+      setMeasurementTemplates(tmps);
       setLoading(false);
     });
   }, [user]);
@@ -80,6 +84,7 @@ export default function FashionStylesPage() {
       estimatedDays: String(style.estimatedDays),
       category: style.category ?? '',
       isFeatured: style.isFeatured ?? false,
+      measurementTemplateId: style.measurementTemplateId ?? '',
     });
     setImageFiles([]);
     setShowForm(true);
@@ -119,6 +124,7 @@ export default function FashionStylesPage() {
         estimatedDays: Number(draft.estimatedDays),
         category: draft.category || undefined,
         isFeatured: draft.isFeatured,
+        measurementTemplateId: draft.measurementTemplateId || undefined,
         imageUrls,
         isActive: editing?.isActive ?? true,
       };
@@ -214,6 +220,24 @@ export default function FashionStylesPage() {
                     {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
                   </select>
                 </div>
+              </div>
+
+              {/* Measurement Template */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Measurement Template</label>
+                <select
+                  value={draft.measurementTemplateId}
+                  onChange={(e) => setDraft(p => ({ ...p, measurementTemplateId: e.target.value }))}
+                  className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white focus:outline-none focus:border-black"
+                >
+                  <option value="">— None (use defaults) —</option>
+                  {measurementTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+                {measurementTemplates.length === 0 && (
+                  <p className="text-[10px] text-[#AAAAAA]">
+                    No templates yet — create them in <a href="/vendor/fashion/template" className="underline">Fabrics & Measurements</a>.
+                  </p>
+                )}
               </div>
 
               {/* Featured toggle */}

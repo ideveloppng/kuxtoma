@@ -476,10 +476,11 @@ export interface FashionStyle {
   description?: string;
   imageUrls: string[];
   basePrice: number;
-  salePrice?: number;           // discounted price (optional)
-  estimatedDays: number;        // production turnaround
-  category?: string;            // fashion category name
-  isFeatured?: boolean;         // pinned to featured sections
+  salePrice?: number;
+  estimatedDays: number;
+  category?: string;
+  isFeatured?: boolean;
+  measurementTemplateId?: string; // references fashionMeasurementTemplates subcollection
   isActive: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -504,7 +505,18 @@ export interface MeasurementTemplate {
   storeId: string;
   fields: MeasurementField[];
   fabrics: FabricOption[];
-  depositPercent: number;       // 0 = no deposit, 50 = 50% upfront
+  depositPercent: number;
+  updatedAt: Timestamp;
+}
+
+export interface FashionMeasurementTemplate {
+  id: string;
+  storeId: string;
+  name: string;             // e.g. "Pant Trousers", "Gown", "Shirt"
+  fields: MeasurementField[];
+  fabrics: FabricOption[];
+  depositPercent: number;
+  createdAt: Timestamp;
   updatedAt: Timestamp;
 }
 

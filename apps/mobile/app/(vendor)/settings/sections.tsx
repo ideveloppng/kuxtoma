@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, updateStore, getCategories } from '../../../lib/firestore';
-import type { Store, StoreSection, Category } from '@kuxtoma/core';
+import { getStoreByVendorId, updateStore, getCategories, getFashionCategories } from '../../../lib/firestore';
+import type { Store, StoreSection, Category, FashionCategory } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
@@ -20,8 +20,10 @@ const PRODUCT_TYPES: { key: StoreSection['type']; label: string; icon: IoniconNa
 ];
 
 const FASHION_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string; desc: string }[] = [
-  { key: 'featured_styles', label: 'Featured Styles', icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED', desc: 'Highlight your best or most popular styles.' },
-  { key: 'new_styles',      label: 'New Styles',      icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF', desc: 'Show the most recently added styles.' },
+  { key: 'featured_styles', label: 'Featured Styles', icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED', desc: 'Styles you have marked as Featured.' },
+  { key: 'new_styles',      label: 'New Styles',      icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF', desc: 'Most recently added styles.' },
+  { key: 'on_sale_styles',  label: 'On Sale',         icon: 'pricetag-outline',  color: '#EF4444', bg: '#FEF2F2', desc: 'Styles with a sale price set.' },
+  { key: 'category_styles', label: 'By Category',     icon: 'grid-outline',      color: '#10B981', bg: '#ECFDF5', desc: 'Styles from a specific category.' },
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
@@ -33,6 +35,7 @@ export default function SectionsScreen() {
   const router = useRouter();
   const [store, setStore] = useState<Store | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [fashionCategories, setFashionCategories] = useState<FashionCategory[]>([]);
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,17 +51,25 @@ export default function SectionsScreen() {
       if (!s) { setLoading(false); return; }
       setStore(s);
       setSections(s.sections ?? []);
-      const cats = await getCategories(s.id);
+      const [cats, fashCats] = await Promise.all([getCategories(s.id), getFashionCategories(s.id)]);
       setCategories(cats);
+      setFashionCategories(fashCats);
       setLoading(false);
     }
     init();
   }, [user]);
 
+  const FASHION_AUTO_TITLE: Partial<Record<StoreSection['type'], string>> = {
+    featured_styles: 'Featured Styles',
+    new_styles: 'New Styles',
+    on_sale_styles: 'On Sale',
+    category_styles: 'Category',
+  };
+
   function addSection() {
     setSections(prev => [...prev, {
       id: uuid(),
-      title: isFashion ? 'Featured Styles' : 'New Section',
+      title: isFashion ? (FASHION_AUTO_TITLE[defaultType] ?? 'New Section') : 'New Section',
       type: defaultType,
       limit: 8,
     }]);
@@ -231,8 +242,7 @@ export default function SectionsScreen() {
                             key={t.key as string}
                             onPress={() => {
                               updateSection(section.id, 'type', t.key);
-                              // Auto-set title when switching type
-                              updateSection(section.id, 'title', t.label);
+                              updateSection(section.id, 'title', FASHION_AUTO_TITLE[t.key] ?? t.label);
                             }}
                             style={{
                               flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -257,6 +267,31 @@ export default function SectionsScreen() {
                       </Text>
                     )}
                   </View>
+
+                  {/* Category picker — fashion category_styles */}
+                  {isFashion && section.type === 'category_styles' && (
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
+                      <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Fashion Category</Text>
+                      {fashionCategories.length === 0 ? (
+                        <Text style={{ color: '#C7C7CC', fontSize: 12 }}>No categories yet — add them in Fashion → Categories first.</Text>
+                      ) : (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                          {fashionCategories.map(cat => {
+                            const active = section.category === cat.name;
+                            return (
+                              <TouchableOpacity
+                                key={cat.id}
+                                onPress={() => { updateSection(section.id, 'category', cat.name); updateSection(section.id, 'title', cat.name); }}
+                                style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: active ? '#10B981' : '#F2F2F7' }}
+                              >
+                                <Text style={{ fontSize: 12, fontWeight: active ? '700' : '500', color: active ? '#fff' : '#737373' }}>{cat.name}</Text>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+                      )}
+                    </View>
+                  )}
 
                   {/* Category picker — product stores only */}
                   {!isFashion && section.type === 'category' && (

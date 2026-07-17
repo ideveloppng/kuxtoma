@@ -22,7 +22,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionCategory, FashionStyle, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionCategory, FashionStyle, FashionMeasurementTemplate, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1273,6 +1273,34 @@ export async function saveMeasurementTemplate(storeId: string, data: Omit<Measur
   await setDoc(doc(db, 'stores', storeId, 'fashionConfig', 'template'), {
     ...data, storeId, updatedAt: serverTimestamp(),
   });
+}
+
+export async function getFashionMeasurementTemplates(storeId: string): Promise<FashionMeasurementTemplate[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'fashionMeasurementTemplates'), orderBy('createdAt', 'asc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as FashionMeasurementTemplate));
+}
+
+export async function getFashionMeasurementTemplateById(storeId: string, templateId: string): Promise<FashionMeasurementTemplate | null> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'fashionMeasurementTemplates', templateId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() } as FashionMeasurementTemplate;
+}
+
+export async function createFashionMeasurementTemplate(storeId: string, data: Pick<FashionMeasurementTemplate, 'name' | 'fields' | 'fabrics' | 'depositPercent'>): Promise<string> {
+  const ref = await addDoc(collection(db, 'stores', storeId, 'fashionMeasurementTemplates'), {
+    ...data, storeId, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateFashionMeasurementTemplate(storeId: string, templateId: string, data: Partial<Pick<FashionMeasurementTemplate, 'name' | 'fields' | 'fabrics' | 'depositPercent'>>): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'fashionMeasurementTemplates', templateId), {
+    ...data, updatedAt: serverTimestamp(),
+  });
+}
+
+export async function deleteFashionMeasurementTemplate(storeId: string, templateId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'fashionMeasurementTemplates', templateId));
 }
 
 export async function getCustomOrders(storeId: string): Promise<CustomOrder[]> {
