@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getProductsForStore, getActiveDiscountCodes, formatCurrency } from '../../../lib/firestore';
 import type { DiscountCode, Product, StoreSection } from '../../../lib/types';
 import ProductCard from './ProductCard';
+import SalonStorefront from './SalonStorefront';
 
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -360,6 +361,7 @@ export default function StorefrontPage() {
   const sqBanners   = store?.promoBanners?.filter((b) => b.shape === 'square') ?? [];
 
   if (store?.storeType === 'fashion') return <FashionStorefront />;
+  if (store?.storeType === 'salon') return <SalonStorefront />;
 
   return (
     <div className="bg-white min-h-screen">

@@ -35,6 +35,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
         items: [
           { href: '/vendor',                       label: 'Dashboard' },
           { href: '/vendor/salon/services',        label: 'Services' },
+          { href: '/vendor/salon/categories',      label: 'Categories' },
           { href: '/vendor/salon/availability',    label: 'Availability' },
           { href: '/vendor/salon/blocked',         label: 'Blocked Dates' },
           { href: '/vendor/salon/appointments',    label: 'Appointments' },

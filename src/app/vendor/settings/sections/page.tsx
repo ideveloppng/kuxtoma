@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
-import { getStoreByVendorId, updateStore, getCategories, getFashionCategories } from '../../../../lib/firestore';
-import type { Store, StoreSection, Category, FashionCategory } from '../../../../lib/types';
+import { getStoreByVendorId, updateStore, getCategories, getFashionCategories, getSalonCategories } from '../../../../lib/firestore';
+import type { Store, StoreSection, Category, FashionCategory, SalonCategory } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
@@ -37,6 +37,20 @@ const FASHION_AUTO_TITLE: Record<string, string> = {
   on_sale_styles: 'On Sale',
 };
 
+// ─── Salon section types ──────────────────────────────────────────────────────
+type SalonSectionType = 'featured_services' | 'new_services' | 'on_sale_services' | 'category_services';
+const SALON_TYPES: { value: SalonSectionType; label: string; desc: string }[] = [
+  { value: 'featured_services',  label: 'Featured Services', desc: 'Highlight your most popular services.' },
+  { value: 'new_services',       label: 'New Services',      desc: 'Show the most recently added services.' },
+  { value: 'on_sale_services',   label: 'On Sale',           desc: 'Services with a discounted sale price.' },
+  { value: 'category_services',  label: 'By Category',       desc: 'Show services from a specific category.' },
+];
+const SALON_AUTO_TITLE: Record<string, string> = {
+  featured_services: 'Featured Services',
+  new_services: 'New Services',
+  on_sale_services: 'On Sale',
+};
+
 export default function SettingsSectionsPage() {
   const { user } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
@@ -45,6 +59,7 @@ export default function SettingsSectionsPage() {
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [fashionCategories, setFashionCategories] = useState<FashionCategory[]>([]);
+  const [salonCategories, setSalonCategories] = useState<SalonCategory[]>([]);
 
   // Product new-section state
   const [newProduct, setNewProduct] = useState<{ title: string; type: ProductSectionType; category: string; limit: string }>({
@@ -54,8 +69,13 @@ export default function SettingsSectionsPage() {
   const [newFashion, setNewFashion] = useState<{ title: string; type: FashionSectionType; category: string; limit: string }>({
     title: 'Featured Styles', type: 'featured_styles', category: '', limit: '8',
   });
+  // Salon new-section state
+  const [newSalon, setNewSalon] = useState<{ title: string; type: SalonSectionType; category: string; limit: string }>({
+    title: 'Featured Services', type: 'featured_services', category: '', limit: '8',
+  });
 
   const isFashion = store?.storeType === 'fashion';
+  const isSalon = store?.storeType === 'salon';
 
   useEffect(() => {
     if (!user) return;
@@ -65,6 +85,7 @@ export default function SettingsSectionsPage() {
         setSections(s.sections ?? []);
         getCategories(s.id).then(setCategories).catch(() => {});
         getFashionCategories(s.id).then(setFashionCategories).catch(() => {});
+        getSalonCategories(s.id).then(setSalonCategories).catch(() => {});
       }
       setLoading(false);
     });
@@ -117,6 +138,23 @@ export default function SettingsSectionsPage() {
     setNewFashion({ title: 'Featured Styles', type: 'featured_styles', category: '', limit: '8' });
   }
 
+  function addSalonSection() {
+    const title = newSalon.title.trim();
+    if (!title) { toast.error('Enter a section title'); return; }
+    if (newSalon.type === 'category_services' && !newSalon.category) { toast.error('Select a category'); return; }
+    if (newSalon.type !== 'category_services' && sections.some((s) => s.type === newSalon.type)) {
+      toast.error('A section of this type already exists'); return;
+    }
+    setSections((prev) => [...prev, {
+      id: Date.now().toString(),
+      title,
+      type: newSalon.type,
+      ...(newSalon.type === 'category_services' ? { category: newSalon.category } : {}),
+      limit: parseInt(newSalon.limit, 10) || 8,
+    }]);
+    setNewSalon({ title: 'Featured Services', type: 'featured_services', category: '', limit: '8' });
+  }
+
   function moveSection(index: number, dir: -1 | 1) {
     setSections((prev) => {
       const next = [...prev];
@@ -132,14 +170,18 @@ export default function SettingsSectionsPage() {
   }
 
   function sectionTypeLabel(s: StoreSection) {
-    if (s.type === 'featured_styles') return 'Featured Styles';
-    if (s.type === 'new_styles')      return 'New Styles';
-    if (s.type === 'on_sale_styles')  return 'On Sale';
-    if (s.type === 'category_styles') return `Category: ${s.category}`;
-    if (s.type === 'new_arrivals')    return 'New Arrivals';
-    if (s.type === 'featured')        return 'Featured Products';
-    if (s.type === 'on_sale')         return 'On Sale';
-    if (s.type === 'best_sellers')    return 'Best Sellers';
+    if (s.type === 'featured_styles')   return 'Featured Styles';
+    if (s.type === 'new_styles')        return 'New Styles';
+    if (s.type === 'on_sale_styles')    return 'On Sale';
+    if (s.type === 'category_styles')   return `Category: ${s.category}`;
+    if (s.type === 'featured_services') return 'Featured Services';
+    if (s.type === 'new_services')      return 'New Services';
+    if (s.type === 'on_sale_services')  return 'On Sale';
+    if (s.type === 'category_services') return `Category: ${s.category}`;
+    if (s.type === 'new_arrivals')      return 'New Arrivals';
+    if (s.type === 'featured')          return 'Featured Products';
+    if (s.type === 'on_sale')           return 'On Sale';
+    if (s.type === 'best_sellers')      return 'Best Sellers';
     return `Category: ${s.category}`;
   }
 
@@ -150,7 +192,7 @@ export default function SettingsSectionsPage() {
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Settings</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
-          {isFashion ? 'Style Sections' : 'Storefront Sections'}
+          {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Storefront Sections'}
         </h2>
       </div>
       <SettingsNav />
@@ -158,11 +200,13 @@ export default function SettingsSectionsPage() {
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-6 py-5 border-b border-[#E5E5E5]">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-            {isFashion ? 'Style Sections' : 'Storefront Sections'}
+            {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Storefront Sections'}
           </p>
           <p className="text-[11px] text-[#737373] mt-1">
             {isFashion
               ? 'Curated style groups shown on your fashion storefront homepage.'
+              : isSalon
+              ? 'Curated service groups shown on your salon storefront homepage.'
               : 'Curated product carousels shown on your store homepage. Drag to reorder.'}
           </p>
         </div>
@@ -182,7 +226,7 @@ export default function SettingsSectionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-[#0A0A0A] truncate">{s.title}</p>
                     <p className="text-[10px] text-[#737373]">
-                      {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : 'products'}
+                      {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : isSalon ? 'services' : 'products'}
                     </p>
                   </div>
                   <button type="button" onClick={() => removeSection(s.id)}
@@ -268,6 +312,75 @@ export default function SettingsSectionsPage() {
                   )}
                 </div>
                 <button type="button" onClick={addFashionSection}
+                  className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
+                  + Add Section
+                </button>
+              </>
+            ) : isSalon ? (
+              /* ── Salon add form ─── */
+              <>
+                <div className="space-y-3">
+                  {SALON_TYPES.map((t) => (
+                    <label key={t.value} className={`flex items-start gap-3 p-3 border cursor-pointer transition-colors ${
+                      newSalon.type === t.value ? 'border-[#0A0A0A] bg-white' : 'border-[#E5E5E5] bg-white hover:border-[#0A0A0A]'
+                    }`}>
+                      <input
+                        type="radio"
+                        name="salon-type"
+                        value={t.value}
+                        checked={newSalon.type === t.value}
+                        onChange={() => setNewSalon((p) => ({
+                          ...p,
+                          type: t.value,
+                          title: SALON_AUTO_TITLE[t.value] ?? p.title,
+                          category: '',
+                        }))}
+                        className="mt-0.5 flex-shrink-0"
+                      />
+                      <div>
+                        <p className="text-[12px] font-bold text-[#0A0A0A]">{t.label}</p>
+                        <p className="text-[10px] text-[#737373]">{t.desc}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Section Title</label>
+                    <input
+                      type="text"
+                      value={newSalon.title}
+                      onChange={(e) => setNewSalon((p) => ({ ...p, title: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Max services shown</label>
+                    <input
+                      type="number" min="2" max="20"
+                      value={newSalon.limit}
+                      onChange={(e) => setNewSalon((p) => ({ ...p, limit: e.target.value }))}
+                      className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                    />
+                  </div>
+                  {newSalon.type === 'category_services' && (
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Category</label>
+                      <select
+                        value={newSalon.category}
+                        onChange={(e) => setNewSalon((p) => ({ ...p, category: e.target.value, title: e.target.value || p.title }))}
+                        className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+                      >
+                        <option value="">Select category</option>
+                        {salonCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                      </select>
+                      {salonCategories.length === 0 && (
+                        <p className="text-[10px] text-[#AAAAAA]">No categories yet — add them in Salon → Categories.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <button type="button" onClick={addSalonSection}
                   className="border border-[#0A0A0A] text-[#0A0A0A] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
                   + Add Section
                 </button>

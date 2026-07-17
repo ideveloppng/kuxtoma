@@ -116,6 +116,7 @@ export default function ProductsScreen() {
   if (store?.storeType === 'salon') {
     const salonLinks = [
       { label: 'Services',      sub: 'What you offer & pricing',      icon: 'cut-outline',         route: '/(vendor)/salon/services' },
+      { label: 'Categories',    sub: 'Organise your services',        icon: 'grid-outline',        route: '/(vendor)/salon/categories' },
       { label: 'Appointments',  sub: 'Upcoming & past bookings',      icon: 'calendar-outline',    route: '/(vendor)/salon/appointments' },
       { label: 'Availability',  sub: 'Working hours & slot config',   icon: 'time-outline',        route: '/(vendor)/salon/availability' },
       { label: 'Blocked Dates', sub: 'Days & times you are closed',   icon: 'ban-outline',         route: '/(vendor)/salon/blocked' },

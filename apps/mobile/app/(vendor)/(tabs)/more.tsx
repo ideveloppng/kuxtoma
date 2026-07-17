@@ -98,6 +98,7 @@ export default function MoreScreen() {
           title: 'Salon',
           items: [
             { label: 'Services',      icon: 'cut-outline',          route: '/(vendor)/salon/services' },
+            { label: 'Categories',    icon: 'grid-outline',         route: '/(vendor)/salon/categories' },
             { label: 'Appointments',  icon: 'calendar-outline',     route: '/(vendor)/salon/appointments' },
             { label: 'Availability',  icon: 'time-outline',         route: '/(vendor)/salon/availability' },
             { label: 'Blocked Dates', icon: 'ban-outline',          route: '/(vendor)/salon/blocked' },

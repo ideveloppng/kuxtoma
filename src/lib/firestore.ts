@@ -22,7 +22,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionCategory, FashionStyle, FashionMeasurementTemplate, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
+import type { Store, Product, Order, UserProfile, OrderStatus, Category, DiscountCode, Referral, ReferralWithdrawal, Influencer, InfluencerCommission, InfluencerCommissionStatus, InfluencerSettings, ContactMessage, EmailTemplate, BroadcastLog, HelpArticle, FashionCategory, FashionStyle, FashionMeasurementTemplate, MeasurementTemplate, CustomOrder, CustomOrderStatus, SalonCategory, SalonService, SalonAvailability, BlockedSlot, Appointment, AppointmentStatus } from './types';
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 // Each role lives in its own collection: vendors / customers / admins.
@@ -1393,4 +1393,40 @@ export async function updateAppointmentStatus(storeId: string, appointmentId: st
   await updateDoc(doc(db, 'stores', storeId, 'appointments', appointmentId), {
     status, updatedAt: serverTimestamp(),
   });
+}
+
+export async function getSalonServiceById(storeId: string, serviceId: string): Promise<SalonService | null> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'salonServices', serviceId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() } as SalonService;
+}
+
+export async function getSalonCategories(storeId: string): Promise<SalonCategory[]> {
+  const snap = await getDocs(query(collection(db, 'stores', storeId, 'salonCategories'), orderBy('name')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as SalonCategory));
+}
+
+export async function createSalonCategory(storeId: string, name: string): Promise<string> {
+  const r = await addDoc(collection(db, 'stores', storeId, 'salonCategories'), { name, createdAt: serverTimestamp() });
+  return r.id;
+}
+
+export async function updateSalonCategory(storeId: string, categoryId: string, name: string): Promise<void> {
+  await updateDoc(doc(db, 'stores', storeId, 'salonCategories', categoryId), { name });
+}
+
+export async function deleteSalonCategory(storeId: string, categoryId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stores', storeId, 'salonCategories', categoryId));
+}
+
+export async function getAppointmentsByCustomer(storeId: string, customerEmail: string): Promise<Appointment[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'stores', storeId, 'appointments'),
+      where('customerEmail', '==', customerEmail),
+      orderBy('date', 'desc'),
+      orderBy('startTime', 'desc')
+    )
+  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Appointment));
 }

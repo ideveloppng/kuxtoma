@@ -84,7 +84,7 @@ export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 export interface StoreSection {
   id: string;
   title: string;
-  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers' | 'featured_styles' | 'new_styles' | 'on_sale_styles' | 'category_styles';
+  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers' | 'featured_styles' | 'new_styles' | 'on_sale_styles' | 'category_styles' | 'featured_services' | 'new_services' | 'on_sale_services' | 'category_services';
   category?: string;
   limit: number;
 }
@@ -550,6 +550,12 @@ export interface CustomOrder {
 
 // ─── Salon ────────────────────────────────────────────────────────────────────
 
+export interface SalonCategory {
+  id: string;
+  name: string;
+  createdAt?: any;
+}
+
 export interface SalonService {
   id: string;
   storeId: string;
@@ -557,8 +563,10 @@ export interface SalonService {
   description?: string;
   category: string;
   price: number;
+  salePrice?: number;
   durationMinutes: number;
   imageUrl?: string;
+  imageUrls?: string[];
   isActive: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;

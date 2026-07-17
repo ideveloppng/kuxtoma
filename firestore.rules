@@ -320,6 +320,12 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
 
+      // ── salon: categories ────────────────────────────────────────────────────
+      match /salonCategories/{categoryId} {
+        allow read: if true;
+        allow create, update, delete: if isStoreVendor(storeId) || isAdmin();
+      }
+
       // ── salon: services ──────────────────────────────────────────────────────
       match /salonServices/{serviceId} {
         allow read: if true; // public — storefront shows services for booking

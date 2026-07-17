@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../../../context/AuthContext';
-import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder, createReturnRequest, getFashionStyleById } from '../../../../lib/firestore';
+import { getOrdersForCustomerInStore, getUser, setUser, upsertStoreCustomer, getProduct, rateOrder, createReturnRequest, getFashionStyleById, getAppointmentsByCustomer } from '../../../../lib/firestore';
 import { useStore, useCart, useWishlist } from '../layout';
-import type { Order, UserProfile, Product, FashionStyle } from '../../../../lib/types';
+import type { Order, UserProfile, Product, FashionStyle, Appointment } from '../../../../lib/types';
 import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import StarRating from '../../../../components/StarRating';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
@@ -20,9 +20,9 @@ import PageLoader from '../../../../components/PageLoader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Tab = 'overview' | 'orders' | 'wishlist' | 'payments' | 'profile' | 'support';
+type Tab = 'overview' | 'orders' | 'appointments' | 'wishlist' | 'payments' | 'profile' | 'support';
 
-const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+const BASE_TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   {
     id: 'overview',
     label: 'Overview',
@@ -32,6 +32,11 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
     id: 'orders',
     label: 'Orders',
     icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>,
+  },
+  {
+    id: 'appointments',
+    label: 'Appointments',
+    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
   },
   {
     id: 'wishlist',
@@ -888,6 +893,61 @@ function PaymentsTab({
   );
 }
 
+// ─── Appointments tab ──────────────────────────────────────────────────────────
+
+function AppointmentsTab({ appointments, slug }: { appointments: Appointment[]; slug: string }) {
+  function statusColor(s: string) {
+    if (s === 'confirmed') return 'bg-green-50 text-green-700';
+    if (s === 'cancelled') return 'bg-red-50 text-red-600';
+    if (s === 'completed') return 'bg-[#F5F5F5] text-[#737373]';
+    return 'bg-amber-50 text-amber-700';
+  }
+
+  if (appointments.length === 0) {
+    return (
+      <div className="border border-[#E5E5E5] bg-white px-8 py-16 text-center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1.5" className="mx-auto mb-4">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <p className="text-sm text-[#737373] mb-5">No appointments booked yet.</p>
+        <Link href={`/${slug}/services`}
+          className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
+          Browse Services
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {appointments.map((appt) => (
+        <div key={appt.id} className="border border-[#E5E5E5] bg-white p-5">
+          <div className="flex items-start justify-between gap-4 mb-3">
+            <div>
+              <p className="text-sm font-bold text-[#0A0A0A]">{appt.serviceName}</p>
+              <p className="text-[11px] text-[#737373] mt-0.5">
+                {new Date(appt.date + 'T00:00:00').toLocaleDateString('en-NG', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
+                {' '}&middot;{' '}{appt.startTime} &ndash; {appt.endTime}
+              </p>
+            </div>
+            <span className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 ${statusColor(appt.status)}`}>
+              {appt.status}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-[#737373]">
+            <span>{appt.serviceDurationMinutes} min</span>
+            <span className="font-bold text-[#0A0A0A]">{formatCurrency(appt.servicePrice)}</span>
+          </div>
+          {appt.customerNote && (
+            <p className="mt-2 text-[11px] text-[#AAAAAA] italic">&ldquo;{appt.customerNote}&rdquo;</p>
+          )}
+          <p className="mt-2 text-[10px] text-[#CCCCCC]">Ref: {appt.id.slice(0, 8).toUpperCase()}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Support tab ───────────────────────────────────────────────────────────────
 
 const FAQS = [
@@ -1001,15 +1061,24 @@ export default function CustomerAccountPage() {
   const { user, profile, loading: authLoading, signOut } = useAuth();
   const { store } = useStore();
 
-  const [orders, setOrders]       = useState<Order[]>([]);
-  const [customer, setCustomer]   = useState<UserProfile | null>(null);
-  const [loading, setLoading]     = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const [orders, setOrders]             = useState<Order[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [customer, setCustomer]         = useState<UserProfile | null>(null);
+  const [loading, setLoading]           = useState(true);
+  const [activeTab, setActiveTab]       = useState<Tab>('overview');
+
+  const isSalon = store?.storeType === 'salon';
+  const TABS = BASE_TABS.filter((t) => {
+    if (t.id === 'appointments') return isSalon;
+    if (t.id === 'orders') return !isSalon;
+    if (t.id === 'payments') return !isSalon;
+    return true;
+  });
 
   // Honour ?tab=wishlist (or any valid tab) from header links
   useEffect(() => {
     const t = searchParams.get('tab') as Tab | null;
-    const valid: Tab[] = ['overview', 'orders', 'wishlist', 'payments', 'profile', 'support'];
+    const valid: Tab[] = ['overview', 'orders', 'appointments', 'wishlist', 'payments', 'profile', 'support'];
     if (t && valid.includes(t)) setActiveTab(t);
   }, [searchParams]);
 
@@ -1017,14 +1086,25 @@ export default function CustomerAccountPage() {
     if (authLoading) return;
     if (!user) { router.push(`/store/${slug}/auth`); return; }
     if (!store) return;
-    Promise.all([
-      getOrdersForCustomerInStore(store.id, user.uid),
-      getUser(user.uid),
-    ]).then(([storeOrders, customerProfile]) => {
-      setOrders(storeOrders);
-      setCustomer(customerProfile);
-      setLoading(false);
-    });
+    if (store.storeType === 'salon') {
+      Promise.all([
+        getAppointmentsByCustomer(store.id, user.email ?? ''),
+        getUser(user.uid),
+      ]).then(([appts, customerProfile]) => {
+        setAppointments(appts);
+        setCustomer(customerProfile);
+        setLoading(false);
+      });
+    } else {
+      Promise.all([
+        getOrdersForCustomerInStore(store.id, user.uid),
+        getUser(user.uid),
+      ]).then(([storeOrders, customerProfile]) => {
+        setOrders(storeOrders);
+        setCustomer(customerProfile);
+        setLoading(false);
+      });
+    }
   }, [user, authLoading, store, slug, router]);
 
   async function handleSignOut() {
@@ -1073,7 +1153,9 @@ export default function CustomerAccountPage() {
               {customer?.displayName ?? user?.email?.split('@')[0]}
             </h1>
             <p className="text-[11px] text-[#737373]">
-              {orders.length} order{orders.length !== 1 ? 's' : ''} at {store?.name}
+              {isSalon
+                ? `${appointments.length} appointment${appointments.length !== 1 ? 's' : ''} at ${store?.name}`
+                : `${orders.length} order${orders.length !== 1 ? 's' : ''} at ${store?.name}`}
             </p>
           </div>
         </div>
@@ -1108,6 +1190,9 @@ export default function CustomerAccountPage() {
       {/* ── Tab content ───────────────────────────────────────────────── */}
       {activeTab === 'overview' && (
         <OverviewTab orders={orders} storeId={slug} onTabChange={setActiveTab} />
+      )}
+      {activeTab === 'appointments' && (
+        <AppointmentsTab appointments={appointments} slug={slug} />
       )}
       {activeTab === 'orders' && (
         <OrdersTab

@@ -53,6 +53,7 @@ export default function VendorLayout() {
       <Stack.Screen name="fashion/template" />
       <Stack.Screen name="fashion/orders" />
       <Stack.Screen name="salon/services" />
+      <Stack.Screen name="salon/categories" />
       <Stack.Screen name="salon/appointments" />
       <Stack.Screen name="salon/availability" />
       <Stack.Screen name="salon/blocked" />
