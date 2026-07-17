@@ -78,6 +78,7 @@ export default function ProductsScreen() {
   if (store?.storeType === 'fashion') {
     const fashionLinks = [
       { label: 'Styles',                 sub: 'Your design portfolio',       icon: 'color-palette-outline', route: '/(vendor)/fashion/styles' },
+      { label: 'Categories',             sub: 'Organise your styles',        icon: 'grid-outline',          route: '/(vendor)/fashion/categories' },
       { label: 'Fabrics & Measurements', sub: 'Templates & fabric catalog',  icon: 'cut-outline',           route: '/(vendor)/fashion/template' },
       { label: 'Custom Orders',          sub: 'Manage bespoke requests',     icon: 'clipboard-outline',     route: '/(vendor)/fashion/orders' },
     ] as const;
