@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { ref, getDownloadURL, deleteObject } from 'firebase/storage';
 import { File as FSFile, UploadTask, UploadType, Paths } from 'expo-file-system';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { auth, db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
@@ -367,11 +368,15 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
     `https://firebasestorage.googleapis.com/v0/b/${bucket}/o` +
     `?uploadType=media&name=${encodeURIComponent(path)}`;
 
-  console.log('[uploadImage] uri:', uri);
-  console.log('[uploadImage] path:', path);
-  console.log('[uploadImage] uploadUrl:', uploadUrl);
+  // iOS image picker may return HEIC files. Convert to JPEG so the image
+  // renders in all browsers (Next.js sharp optimizer can't process HEIC).
+  const lowerUri = uri.toLowerCase();
+  const needsConversion = lowerUri.endsWith('.heic') || lowerUri.endsWith('.heif');
+  const uploadUri = needsConversion
+    ? (await manipulateAsync(uri, [], { compress: 0.82, format: SaveFormat.JPEG })).uri
+    : uri;
 
-  const task = new UploadTask(new FSFile(uri), uploadUrl, {
+  const task = new UploadTask(new FSFile(uploadUri), uploadUrl, {
     httpMethod: 'POST',
     uploadType: UploadType.BINARY_CONTENT,
     headers: {
@@ -381,16 +386,11 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
   });
   const result = await task.uploadAsync();
 
-  console.log('[uploadImage] status:', result.status);
-  console.log('[uploadImage] body:', result.body);
-
   if (result.status < 200 || result.status >= 300) {
     throw new Error(`Storage upload failed ${result.status}: ${result.body}`);
   }
 
-  const downloadUrl = await getDownloadURL(ref(storage, path));
-  console.log('[uploadImage] downloadUrl:', downloadUrl);
-  return downloadUrl;
+  return getDownloadURL(ref(storage, path));
 }
 
 // Shim for any remaining callers — writes base64 to a temp file then uploads.
