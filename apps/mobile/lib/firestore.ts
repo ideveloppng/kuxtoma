@@ -367,6 +367,10 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
     `https://firebasestorage.googleapis.com/v0/b/${bucket}/o` +
     `?uploadType=media&name=${encodeURIComponent(path)}`;
 
+  console.log('[uploadImage] uri:', uri);
+  console.log('[uploadImage] path:', path);
+  console.log('[uploadImage] uploadUrl:', uploadUrl);
+
   const task = new UploadTask(new FSFile(uri), uploadUrl, {
     httpMethod: 'POST',
     uploadType: UploadType.BINARY_CONTENT,
@@ -377,12 +381,16 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
   });
   const result = await task.uploadAsync();
 
+  console.log('[uploadImage] status:', result.status);
+  console.log('[uploadImage] body:', result.body);
+
   if (result.status < 200 || result.status >= 300) {
     throw new Error(`Storage upload failed ${result.status}: ${result.body}`);
   }
 
-  // getDownloadURL is the reliable way to get the public URL after upload.
-  return getDownloadURL(ref(storage, path));
+  const downloadUrl = await getDownloadURL(ref(storage, path));
+  console.log('[uploadImage] downloadUrl:', downloadUrl);
+  return downloadUrl;
 }
 
 // Shim for any remaining callers — writes base64 to a temp file then uploads.
