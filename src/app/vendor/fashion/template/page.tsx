@@ -138,7 +138,7 @@ export default function FashionTemplatePage() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Fashion</p>
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Measurement Templates</h2>
-          <p className="text-[11px] text-[#737373] mt-1">Create named templates (e.g. "Pant Trousers", "Gown") and attach them to styles.</p>
+          <p className="text-[11px] text-[#737373] mt-1">Create named templates (e.g. &ldquo;Pant Trousers&rdquo;, &ldquo;Gown&rdquo;) and attach them to styles.</p>
         </div>
         <Button onClick={openNew}>+ New Template</Button>
       </div>
@@ -147,7 +147,7 @@ export default function FashionTemplatePage() {
       {templates.length === 0 ? (
         <div className="border border-dashed border-[#E5E5E5] px-6 py-10 text-center">
           <p className="text-sm font-bold text-[#0A0A0A] mb-1">No templates yet</p>
-          <p className="text-xs text-[#737373] mb-4">Create a template for each garment type you make (e.g. "Dress", "Suit", "Shirt").</p>
+          <p className="text-xs text-[#737373] mb-4">Create a template for each garment type you make (e.g. &ldquo;Dress&rdquo;, &ldquo;Suit&rdquo;, &ldquo;Shirt&rdquo;).</p>
           <Button onClick={openNew}>Create First Template</Button>
         </div>
       ) : (
