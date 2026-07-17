@@ -347,9 +347,11 @@ service cloud.firestore {
       // ── salon: appointments ──────────────────────────────────────────────────
       match /appointments/{appointmentId} {
         allow read: if isStoreVendor(storeId) || isAdmin()
-          || (isSignedIn() && resource.data.customerId == request.auth.uid);
-        allow create: if isSignedIn()
-          && request.resource.data.customerId == request.auth.uid;
+          || (isSignedIn() && (
+               resource.data.customerId == request.auth.uid
+            || resource.data.customerEmail == request.auth.token.email
+          ));
+        allow create: if isSignedIn() || true; // allow guest bookings
         allow update: if isStoreVendor(storeId) || isAdmin();
         allow delete: if isAdmin();
       }
