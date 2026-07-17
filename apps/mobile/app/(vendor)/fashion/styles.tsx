@@ -141,13 +141,13 @@ export default function FashionStylesScreen() {
 
       const payload = {
         name: draft.name.trim(),
-        description: draft.description.trim() || undefined,
+        ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
         basePrice: Number(draft.basePrice),
         ...(salePrice !== undefined ? { salePrice } : {}),
         estimatedDays: Number(draft.estimatedDays),
-        category: draft.category || undefined,
+        ...(draft.category ? { category: draft.category } : {}),
         isFeatured: draft.isFeatured,
-        measurementTemplateId: draft.measurementTemplateId || undefined,
+        ...(draft.measurementTemplateId ? { measurementTemplateId: draft.measurementTemplateId } : {}),
         imageUrls,
         isActive: editing?.isActive ?? true,
       };
