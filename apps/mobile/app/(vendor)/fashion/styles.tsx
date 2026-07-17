@@ -103,11 +103,11 @@ export default function FashionStylesScreen() {
 
   async function handleSave() {
     if (!storeId) {
-      Toast.show({ type: 'error', text1: 'Store not loaded yet, please try again' });
+      Alert.alert('Error', 'Store not loaded yet, please try again');
       return;
     }
     if (!draft.name.trim() || !draft.basePrice || !draft.estimatedDays) {
-      Toast.show({ type: 'error', text1: 'Name, price, and estimated days are required' });
+      Alert.alert('Missing fields', 'Name, price, and estimated days are required');
       return;
     }
     setSaving(true);
@@ -142,7 +142,7 @@ export default function FashionStylesScreen() {
       setShowForm(false);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      Toast.show({ type: 'error', text1: 'Failed to save style', text2: msg, visibilityTime: 6000 });
+      Alert.alert('Failed to save style', msg);
     } finally {
       setSaving(false);
     }
