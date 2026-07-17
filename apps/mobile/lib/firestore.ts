@@ -9,7 +9,7 @@ import {
   arrayUnion, arrayRemove,
 } from 'firebase/firestore';
 import { ref, getDownloadURL, deleteObject } from 'firebase/storage';
-import * as FileSystem from 'expo-file-system';
+import { File as FSFile, UploadTask, UploadType, Paths } from 'expo-file-system';
 import { auth, db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
@@ -356,10 +356,9 @@ export async function getActivePromosForPlan(planId: string) {
 
 // ─── Storage Upload ───────────────────────────────────────────────────────────
 
-// All Firebase JS SDK storage upload paths (uploadBytes, uploadString) internally
-// create Blobs from ArrayBuffer which React Native's JS runtime does not support.
-// FileSystem.uploadAsync reads the file natively and POSTs binary directly to
-// the Firebase Storage REST API — no SDK blob conversion in the path at all.
+// Firebase JS SDK upload paths use ArrayBuffer→Blob internally, which React Native
+// blocks. UploadTask (Expo SDK 57 new API) reads the file natively and POSTs
+// binary directly to the Firebase Storage REST API — no SDK blob conversion.
 export async function uploadImage(uri: string, path: string): Promise<string> {
   if (!auth.currentUser) throw new Error('Not authenticated');
   const idToken = await auth.currentUser.getIdToken();
@@ -368,14 +367,15 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
     `https://firebasestorage.googleapis.com/v0/b/${bucket}/o` +
     `?uploadType=media&name=${encodeURIComponent(path)}`;
 
-  const result = await FileSystem.uploadAsync(uploadUrl, uri, {
+  const task = new UploadTask(new FSFile(uri), uploadUrl, {
     httpMethod: 'POST',
-    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    uploadType: UploadType.BINARY_CONTENT,
     headers: {
       'Content-Type': 'image/jpeg',
       'Authorization': `Bearer ${idToken}`,
     },
   });
+  const result = await task.uploadAsync();
 
   if (result.status < 200 || result.status >= 300) {
     throw new Error(`Storage upload failed ${result.status}: ${result.body}`);
@@ -389,14 +389,11 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
   );
 }
 
-// Kept for any callers that still reference this name — delegates to uploadImage.
+// Shim for any remaining callers — writes base64 to a temp file then uploads.
 export async function uploadBase64Image(base64: string, path: string): Promise<string> {
-  // Write base64 to a temp file so uploadImage can read it natively.
-  const tmpUri = FileSystem.cacheDirectory + path.split('/').pop() + '.jpg';
-  await FileSystem.writeAsStringAsync(tmpUri, base64, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-  return uploadImage(tmpUri, path);
+  const tmpFile = new FSFile(Paths.cache, path.split('/').pop() + '.jpg');
+  tmpFile.write(base64, { encoding: 'base64' });
+  return uploadImage(tmpFile.uri, path);
 }
 
 export async function deleteStorageFile(url: string): Promise<void> {
