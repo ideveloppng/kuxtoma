@@ -105,9 +105,15 @@ export default function DashboardScreen() {
   const recentOrders = orders.slice(0, 5);
   const firstName = profile?.displayName?.split(' ')[0] ?? 'there';
 
+  function storeUrl(s: Store): string {
+    if (s.customDomain) return `https://${s.customDomain}`;
+    if (s.subdomain) return `https://${s.subdomain}.kuxtoma.com`;
+    return `https://kuxtoma.com/${s.slug}`;
+  }
+
   async function handleShare() {
     if (!store) return;
-    await Share.share({ message: `Shop at ${store.name}: https://${store.slug}.kuxtoma.com` });
+    await Share.share({ message: `Shop at ${store.name}: ${storeUrl(store)}` });
   }
 
   if (loading) return <Spinner />;

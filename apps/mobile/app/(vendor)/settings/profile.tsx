@@ -148,7 +148,7 @@ export default function StoreProfileScreen() {
           address: address.trim() || undefined,
           logoUrl: logoUrl ?? undefined,
           bannerUrl: bannerUrl ?? undefined,
-          status: 'pending',
+          status: 'approved',
           plan: 'starter',
           isActive: true,
         } as any);
