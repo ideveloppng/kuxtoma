@@ -36,6 +36,7 @@ function getSectionProducts(products: Product[], section: StoreSection): Product
 }
 import { useStore, useCart } from './layout';
 import Image from 'next/image';
+import FashionStorefront from './FashionStorefront';
 
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
 
@@ -281,6 +282,8 @@ export default function StorefrontPage() {
   const params  = useParams();
   const slug    = params.slug as string;
   const { store }  = useStore();
+
+  if (store?.storeType === 'fashion') return <FashionStorefront />;
   const { addItem } = useCart();
   const router = useRouter();
 

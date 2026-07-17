@@ -1242,6 +1242,12 @@ export async function deleteFashionStyle(storeId: string, styleId: string): Prom
   await deleteDoc(doc(db, 'stores', storeId, 'fashionStyles', styleId));
 }
 
+export async function getFashionStyleById(storeId: string, styleId: string): Promise<FashionStyle | null> {
+  const snap = await getDoc(doc(db, 'stores', storeId, 'fashionStyles', styleId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() } as FashionStyle;
+}
+
 export async function getMeasurementTemplate(storeId: string): Promise<MeasurementTemplate | null> {
   const snap = await getDoc(doc(db, 'stores', storeId, 'fashionConfig', 'template'));
   if (!snap.exists()) return null;

@@ -1,0 +1,258 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { getFashionStyles, formatCurrency } from '../../../lib/firestore';
+import type { FashionStyle } from '../../../lib/types';
+import { useStore } from './layout';
+
+const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
+
+export default function FashionStorefront() {
+  const params = useParams();
+  const slug = params.slug as string;
+  const { store } = useStore();
+
+  const [styles, setStyles] = useState<FashionStyle[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!store) return;
+    getFashionStyles(store.id).then((s) => {
+      setStyles(s.filter((st) => st.isActive));
+      setLoading(false);
+    });
+  }, [store]);
+
+  const annColor = store?.announcementColor ?? 'black';
+  const annBg =
+    annColor === 'red'   ? 'bg-red-600 text-white' :
+    annColor === 'green' ? 'bg-green-600 text-white' :
+    annColor === 'amber' ? 'bg-amber-500 text-black' :
+    annColor === 'blue'  ? 'bg-blue-600 text-white' :
+    'bg-[#0A0A0A] text-white';
+
+  return (
+    <div className="bg-white min-h-screen">
+
+      {/* ── Announcement bar ──────────────────────────────────────────── */}
+      {store?.announcementText && (
+        <div className={`${annBg} py-2.5 px-4 text-center text-[12px] font-medium tracking-wide`}>
+          {store.announcementText}
+        </div>
+      )}
+
+      {/* ── Hero ──────────────────────────────────────────────────────── */}
+      <section className="bg-[#0A0A0A]">
+        <div className={`${CONTAINER} py-20 sm:py-28`}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-4">
+            Bespoke Fashion
+          </p>
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tighter text-white leading-none mb-6 max-w-3xl">
+            Custom outfits<br />made for you
+          </h1>
+          <p className="text-[#737373] text-base leading-relaxed max-w-xl mb-8">
+            {store?.description || "Browse our styles, pick your fabrics and measurements, and we'll craft a one-of-a-kind piece just for you."}
+          </p>
+          <a
+            href="#styles"
+            className="inline-flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors"
+          >
+            Browse Styles
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      {/* ── Styles grid ───────────────────────────────────────────────── */}
+      <section id="styles" className={`${CONTAINER} py-16 sm:py-20`}>
+        <div className="flex items-baseline justify-between mb-10">
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-1">Collection</p>
+            <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Available Styles</h2>
+          </div>
+          {!loading && styles.length > 0 && (
+            <p className="text-[11px] text-[#737373]">{styles.length} style{styles.length !== 1 ? 's' : ''}</p>
+          )}
+        </div>
+
+        {loading && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="bg-[#F0F0F0] aspect-[3/4] mb-3" />
+                <div className="h-4 bg-[#F0F0F0] rounded mb-2 w-3/4" />
+                <div className="h-3 bg-[#F0F0F0] rounded w-1/2" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && styles.length === 0 && (
+          <div className="py-24 text-center border border-[#E5E5E5]">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mx-auto mb-4">
+              <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
+            </svg>
+            <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA]">No styles available yet</p>
+            {store?.contactEmail && (
+              <p className="text-sm text-[#737373] mt-3">
+                Contact us at <a href={`mailto:${store.contactEmail}`} className="underline">{store.contactEmail}</a> for custom requests.
+              </p>
+            )}
+          </div>
+        )}
+
+        {!loading && styles.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {styles.map((style) => (
+              <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
+                <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
+                  {style.imageUrls[0] ? (
+                    <Image
+                      src={style.imageUrls[0]}
+                      alt={style.name}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1">
+                        <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
+                      </svg>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                    <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">
+                      Order This Style
+                    </span>
+                  </div>
+                </div>
+                <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
+                <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                <p className="text-[10px] text-[#AAAAAA] mt-0.5">
+                  {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* ── How it works ──────────────────────────────────────────────── */}
+      <section className="bg-[#F5F5F5] py-16 sm:py-20">
+        <div className={CONTAINER}>
+          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-2 text-center">Process</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A] text-center mb-12">How it works</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-3xl mx-auto">
+            {[
+              { n: '01', title: 'Choose a style', desc: 'Browse our gallery and pick a style that speaks to you.' },
+              { n: '02', title: 'Submit your details', desc: 'Share your measurements, fabric preference, and any special requests.' },
+              { n: '03', title: 'Receive your outfit', desc: "We craft your piece and deliver it — just for you." },
+            ].map(({ n, title, desc }) => (
+              <div key={n}>
+                <p className="text-[40px] font-bold text-[#E5E5E5] leading-none mb-3 tracking-tighter">{n}</p>
+                <p className="text-[13px] font-bold text-[#0A0A0A] mb-2">{title}</p>
+                <p className="text-[12px] text-[#737373] leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Footer ────────────────────────────────────────────────────── */}
+      {store && (
+        <footer className="border-t border-[#E5E5E5] bg-[#0A0A0A] mt-0 py-12">
+          <div className={CONTAINER}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  {store.logoUrl ? (
+                    <div className="relative w-10 h-10 overflow-hidden border border-white/20">
+                      <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
+                    </div>
+                  ) : (
+                    <p className="text-[13px] font-bold tracking-tighter text-white">{store.name.toUpperCase()}</p>
+                  )}
+                </div>
+                {store.description && (
+                  <p className="text-[11px] text-white/40 leading-relaxed mb-5">{store.description}</p>
+                )}
+                {store.socialLinks && (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    {store.socialLinks.instagram && (
+                      <a href={store.socialLinks.instagram} target="_blank" rel="noopener noreferrer"
+                        className="text-white/40 hover:text-white transition-colors" aria-label="Instagram">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                          <circle cx="12" cy="12" r="4"/>
+                          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                        </svg>
+                      </a>
+                    )}
+                    {store.socialLinks.tiktok && (
+                      <a href={store.socialLinks.tiktok} target="_blank" rel="noopener noreferrer"
+                        className="text-white/40 hover:text-white transition-colors" aria-label="TikTok">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.78a4.85 4.85 0 01-1.01-.09z"/>
+                        </svg>
+                      </a>
+                    )}
+                    {store.socialLinks.facebook && (
+                      <a href={store.socialLinks.facebook} target="_blank" rel="noopener noreferrer"
+                        className="text-white/40 hover:text-white transition-colors" aria-label="Facebook">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+                        </svg>
+                      </a>
+                    )}
+                    {store.socialLinks.twitter && (
+                      <a href={store.socialLinks.twitter} target="_blank" rel="noopener noreferrer"
+                        className="text-white/40 hover:text-white transition-colors" aria-label="Twitter / X">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                      </a>
+                    )}
+                    {store.socialLinks.youtube && (
+                      <a href={store.socialLinks.youtube} target="_blank" rel="noopener noreferrer"
+                        className="text-white/40 hover:text-white transition-colors" aria-label="YouTube">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/>
+                          <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/>
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+              {(store.contactEmail || store.contactPhone) && (
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Contact</p>
+                  {store.contactEmail && <p className="text-sm text-white/70 mb-1">{store.contactEmail}</p>}
+                  {store.contactPhone && <p className="text-sm text-white/70">{store.contactPhone}</p>}
+                </div>
+              )}
+              {store.address && (
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Location</p>
+                  <p className="text-sm text-white/70">{store.address}</p>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-white/10 mt-8 pt-6">
+              <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
+                className="text-[10px] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                Powered by Kuxtoma
+              </a>
+            </div>
+          </div>
+        </footer>
+      )}
+    </div>
+  );
+}

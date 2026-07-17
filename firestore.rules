@@ -299,9 +299,11 @@ service cloud.firestore {
       // ── fashion: custom orders ───────────────────────────────────────────────
       match /customOrders/{orderId} {
         allow read: if isStoreVendor(storeId) || isAdmin()
-          || (isSignedIn() && resource.data.customerId == request.auth.uid);
-        allow create: if isSignedIn()
-          && request.resource.data.customerId == request.auth.uid;
+          || (isSignedIn() && resource.data.customerId == request.auth.uid)
+          || (!isSignedIn() && resource.data.customerId.matches('guest_.*'));
+        allow create: if
+          (isSignedIn() && request.resource.data.customerId == request.auth.uid)
+          || (!isSignedIn() && request.resource.data.customerId.matches('guest_.*'));
         allow update: if isStoreVendor(storeId) || isAdmin();
         allow delete: if isAdmin();
       }
