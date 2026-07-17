@@ -22,9 +22,10 @@ function buildNavGroups(storeType?: string): NavGroup[] {
         label: 'Fashion',
         items: [
           { href: '/vendor',                   label: 'Dashboard' },
-          { href: '/vendor/fashion/styles',    label: 'Styles' },
-          { href: '/vendor/fashion/template',  label: 'Fabrics & Measurements' },
-          { href: '/vendor/fashion/orders',    label: 'Custom Orders' },
+          { href: '/vendor/fashion/styles',     label: 'Styles' },
+          { href: '/vendor/fashion/categories', label: 'Categories' },
+          { href: '/vendor/fashion/template',   label: 'Fabrics & Measurements' },
+          { href: '/vendor/fashion/orders',     label: 'Custom Orders' },
           { href: '/vendor/customers',         label: 'Customers' },
         ],
       }

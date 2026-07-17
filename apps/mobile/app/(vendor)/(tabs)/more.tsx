@@ -87,6 +87,7 @@ export default function MoreScreen() {
           title: 'Fashion',
           items: [
             { label: 'Styles',                  icon: 'color-palette-outline', route: '/(vendor)/fashion/styles' },
+            { label: 'Categories',              icon: 'grid-outline',          route: '/(vendor)/fashion/categories' },
             { label: 'Fabrics & Measurements',  icon: 'cut-outline',           route: '/(vendor)/fashion/template' },
             { label: 'Custom Orders',           icon: 'clipboard-outline',     route: '/(vendor)/fashion/orders' },
             { label: 'Customers',               icon: 'people-outline',        route: '/(vendor)/customers' },
