@@ -32,14 +32,17 @@ export default function FashionStorefront() {
 
   useEffect(() => {
     if (!store) return;
-    getFashionStyles(store.id).then((s) => {
-      setStyles(s.filter((st) => st.isActive));
-      setLoading(false);
-    });
+    getFashionStyles(store.id)
+      .then((s) => {
+        // isActive may be missing on older docs — treat undefined as active
+        setStyles(s.filter((st) => st.isActive !== false));
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, [store]);
 
-  // Slides = styles that have at least one image
-  const slides = styles.filter((s) => s.imageUrls[0]);
+  // Slides = styles that have at least one image (guard against missing imageUrls field)
+  const slides = styles.filter((s) => s.imageUrls?.length > 0 && s.imageUrls[0]);
 
   const goTo = useCallback((idx: number) => {
     if (animating || slides.length <= 1) return;
@@ -85,11 +88,16 @@ export default function FashionStorefront() {
               className="absolute inset-0 transition-opacity duration-700"
               style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
             >
-              <Link href={`/${slug}/styles/${style.id}`} className="absolute inset-0 block">
+              <Link
+                href={`/${slug}/styles/${style.id}`}
+                className="absolute inset-0 w-full h-full block"
+                aria-label={`View ${style.name}`}
+              >
                 <Image
                   src={style.imageUrls[0]}
                   alt={style.name}
                   fill
+                  sizes="100vw"
                   className="object-cover"
                   priority={i === 0}
                 />
@@ -252,11 +260,12 @@ export default function FashionStorefront() {
               {items.map((style) => (
                 <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
                   <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
-                    {style.imageUrls[0] ? (
+                    {style.imageUrls?.[0] ? (
                       <Image
                         src={style.imageUrls[0]}
                         alt={style.name}
                         fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (

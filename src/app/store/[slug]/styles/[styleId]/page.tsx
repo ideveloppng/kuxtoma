@@ -79,11 +79,12 @@ export default function StyleDetailPage() {
           {/* ── Image Gallery ─────────────────────────────────────────── */}
           <div className="space-y-3">
             <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
-              {style.imageUrls[activeImg] ? (
+              {style.imageUrls?.[activeImg] ? (
                 <Image
                   src={style.imageUrls[activeImg]}
                   alt={style.name}
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                   priority
                 />
@@ -96,7 +97,7 @@ export default function StyleDetailPage() {
               )}
             </div>
             {/* Thumbnail strip */}
-            {style.imageUrls.length > 1 && (
+            {(style.imageUrls?.length ?? 0) > 1 && (
               <div className="flex gap-2 overflow-x-auto">
                 {style.imageUrls.map((url, i) => (
                   <button
