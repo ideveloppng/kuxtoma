@@ -8,7 +8,7 @@ import {
   runTransaction, increment, onSnapshot, writeBatch, setDoc,
   arrayUnion, arrayRemove,
 } from 'firebase/firestore';
-import { ref, uploadBytes, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from './firebase';
 import type {
   Store, Product, Order, UserProfile, OrderStatus, Category,
@@ -370,8 +370,14 @@ export async function uploadBase64Image(
   base64: string,
   path: string
 ): Promise<string> {
+  // React Native cannot create Blobs from ArrayBuffer (Firebase uploadString
+  // hits "ArrayBuffer not supported"). Fetching a data URI produces a native
+  // in-memory blob that uploadBytes can handle without any ArrayBuffer path.
+  const dataUri = `data:image/jpeg;base64,${base64}`;
+  const response = await fetch(dataUri);
+  const blob = await response.blob();
   const storageRef = ref(storage, path);
-  await uploadString(storageRef, base64, 'base64');
+  await uploadBytes(storageRef, blob);
   return getDownloadURL(storageRef);
 }
 
