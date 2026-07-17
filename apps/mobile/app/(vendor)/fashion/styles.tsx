@@ -1,16 +1,17 @@
 import { useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  ActivityIndicator, Alert, Modal, FlatList,
+  ActivityIndicator, Alert, Modal, Image,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getStoreByVendorId, getFashionStyles,
-  createFashionStyle, updateFashionStyle, deleteFashionStyle,
+  createFashionStyle, updateFashionStyle, deleteFashionStyle, uploadImage,
 } from '../../../lib/firestore';
 import type { FashionStyle } from '@kuxtoma/core';
 
@@ -40,6 +41,7 @@ export default function FashionStylesScreen() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FashionStyle | null>(null);
   const [draft, setDraft] = useState(EMPTY);
+  const [newImageUris, setNewImageUris] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   useFocusEffect(useCallback(() => {
@@ -56,6 +58,7 @@ export default function FashionStylesScreen() {
   function openNew() {
     setEditing(null);
     setDraft(EMPTY);
+    setNewImageUris([]);
     setShowForm(true);
   }
 
@@ -67,7 +70,29 @@ export default function FashionStylesScreen() {
       basePrice: String(style.basePrice),
       estimatedDays: String(style.estimatedDays),
     });
+    setNewImageUris([]);
     setShowForm(true);
+  }
+
+  async function pickImages() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Toast.show({ type: 'error', text1: 'Photo library permission is required' });
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 0.8,
+      selectionLimit: 5,
+    });
+    if (!result.canceled) {
+      setNewImageUris((prev) => [...prev, ...result.assets.map((a) => a.uri)]);
+    }
+  }
+
+  function removeNewImage(uri: string) {
+    setNewImageUris((prev) => prev.filter((u) => u !== uri));
   }
 
   async function handleSave() {
@@ -77,12 +102,22 @@ export default function FashionStylesScreen() {
     }
     setSaving(true);
     try {
+      let imageUrls: string[] = editing?.imageUrls ?? [];
+      if (newImageUris.length > 0) {
+        const uploaded = await Promise.all(
+          newImageUris.map((uri, i) =>
+            uploadImage(uri, `stores/${storeId}/fashionStyles/${Date.now()}_${i}.jpg`)
+          )
+        );
+        imageUrls = [...imageUrls, ...uploaded];
+      }
+
       const payload = {
         name: draft.name.trim(),
         description: draft.description.trim() || undefined,
         basePrice: Number(draft.basePrice),
         estimatedDays: Number(draft.estimatedDays),
-        imageUrls: editing?.imageUrls ?? [],
+        imageUrls,
         isActive: editing?.isActive ?? true,
       };
       if (editing) {
@@ -161,13 +196,18 @@ export default function FashionStylesScreen() {
             ) : (
               styles.map((style) => (
                 <View key={style.id} style={S.card}>
+                  {/* Cover photo */}
+                  {style.imageUrls[0] ? (
+                    <Image source={{ uri: style.imageUrls[0] }} style={{ width: '100%', height: 160 }} resizeMode="cover" />
+                  ) : (
+                    <View style={{ width: '100%', height: 100, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' }}>
+                      <Ionicons name="image-outline" size={32} color="#C7C7CC" />
+                    </View>
+                  )}
                   <View style={{ padding: 16 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 }}>
                       <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D0D0D', flex: 1 }}>{style.name}</Text>
-                      <View style={{
-                        paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
-                        backgroundColor: style.isActive ? '#D1FAE5' : '#F2F2F7',
-                      }}>
+                      <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: style.isActive ? '#D1FAE5' : '#F2F2F7' }}>
                         <Text style={{ fontSize: 10, fontWeight: '700', color: style.isActive ? '#059669' : '#8E8E93' }}>
                           {style.isActive ? 'Active' : 'Hidden'}
                         </Text>
@@ -210,6 +250,7 @@ export default function FashionStylesScreen() {
               <Ionicons name="close" size={24} color="#8E8E93" />
             </TouchableOpacity>
           </View>
+
           <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
             <View>
               <Text style={S.label}>Style Name *</Text>
@@ -229,14 +270,60 @@ export default function FashionStylesScreen() {
                 <TextInput style={S.input} value={draft.estimatedDays} onChangeText={(v) => setDraft((p) => ({ ...p, estimatedDays: v }))} keyboardType="numeric" placeholder="7" placeholderTextColor="#C7C7CC" />
               </View>
             </View>
+
+            {/* Photos */}
+            <View>
+              <Text style={S.label}>
+                Photos {editing && editing.imageUrls.length > 0 ? '(new photos add to existing)' : ''}
+              </Text>
+
+              {/* Existing photos (edit mode) */}
+              {editing && editing.imageUrls.length > 0 && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }} contentContainerStyle={{ gap: 8 }}>
+                  {editing.imageUrls.map((url, i) => (
+                    <Image key={i} source={{ uri: url }} style={{ width: 80, height: 80, borderRadius: 10 }} resizeMode="cover" />
+                  ))}
+                </ScrollView>
+              )}
+
+              {/* Newly selected photos */}
+              {newImageUris.length > 0 && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }} contentContainerStyle={{ gap: 8 }}>
+                  {newImageUris.map((uri) => (
+                    <View key={uri} style={{ position: 'relative' }}>
+                      <Image source={{ uri }} style={{ width: 80, height: 80, borderRadius: 10 }} resizeMode="cover" />
+                      <TouchableOpacity
+                        onPress={() => removeNewImage(uri)}
+                        style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Ionicons name="close" size={12} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </ScrollView>
+              )}
+
+              <TouchableOpacity
+                onPress={pickImages}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderColor: '#6B6CF4', borderStyle: 'dashed', borderRadius: 12, paddingVertical: 14 }}
+              >
+                <Ionicons name="images-outline" size={20} color="#6B6CF4" />
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#6B6CF4' }}>
+                  {newImageUris.length > 0 ? `${newImageUris.length} photo${newImageUris.length !== 1 ? 's' : ''} selected — add more` : 'Select photos from library'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </ScrollView>
+
           <View style={{ padding: 16, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F2F2F7' }}>
             <TouchableOpacity
               onPress={handleSave}
               disabled={saving}
               style={{ backgroundColor: '#6B6CF4', paddingVertical: 16, borderRadius: 16, alignItems: 'center', opacity: saving ? 0.6 : 1 }}
             >
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Add Style'}</Text>}
+              {saving
+                ? <ActivityIndicator color="#fff" />
+                : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Add Style'}</Text>}
             </TouchableOpacity>
           </View>
         </View>

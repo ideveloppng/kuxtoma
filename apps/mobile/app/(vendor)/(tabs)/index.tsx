@@ -119,8 +119,14 @@ export default function DashboardScreen() {
     { label: 'Conversion', value: `${conversionRate}%`,     icon: 'trending-up-outline' as const },
   ];
 
+  const firstAction = store?.storeType === 'fashion'
+    ? { label: 'Add Style',   icon: 'add' as const, onPress: () => router.push('/(vendor)/fashion/styles') }
+    : store?.storeType === 'salon'
+    ? { label: 'Add Service', icon: 'add' as const, onPress: () => router.push('/(vendor)/salon/services') }
+    : { label: 'New Product', icon: 'add' as const, onPress: () => router.push('/(vendor)/product/new') };
+
   const quickActions = [
-    { label: 'New Product', icon: 'add' as const,            onPress: () => router.push('/(vendor)/product/new') },
+    firstAction,
     { label: 'View Orders', icon: 'reader-outline' as const, onPress: () => router.push('/(vendor)/(tabs)/orders') },
     { label: 'Share Store', icon: 'link-outline' as const,   onPress: handleShare },
     { label: 'Upgrade Plan', icon: 'star-outline' as const,  onPress: () => router.push('/(vendor)/plan') },
