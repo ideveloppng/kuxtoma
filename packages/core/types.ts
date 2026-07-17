@@ -84,7 +84,7 @@ export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 export interface StoreSection {
   id: string;
   title: string;
-  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers';
+  type: 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers' | 'featured_styles' | 'new_styles';
   category?: string;
   limit: number;
 }

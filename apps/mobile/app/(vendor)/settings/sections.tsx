@@ -11,12 +11,17 @@ import Toast from 'react-native-toast-message';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const SECTION_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
-  { key: 'new_arrivals', label: 'New Arrivals', icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
-  { key: 'featured',     label: 'Featured',     icon: 'star-outline',       color: '#F59E0B', bg: '#FFF7ED' },
-  { key: 'category',     label: 'By Category',  icon: 'grid-outline',       color: '#10B981', bg: '#ECFDF5' },
-  { key: 'on_sale',      label: 'On Sale',       icon: 'pricetag-outline',   color: '#EF4444', bg: '#FEF2F2' },
-  { key: 'best_sellers', label: 'Best Sellers', icon: 'flame-outline',      color: '#F97316', bg: '#FFF7ED' },
+const PRODUCT_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
+  { key: 'new_arrivals', label: 'New Arrivals',     icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
+  { key: 'featured',     label: 'Featured',         icon: 'star-outline',       color: '#F59E0B', bg: '#FFF7ED' },
+  { key: 'category',     label: 'By Category',      icon: 'grid-outline',       color: '#10B981', bg: '#ECFDF5' },
+  { key: 'on_sale',      label: 'On Sale',           icon: 'pricetag-outline',   color: '#EF4444', bg: '#FEF2F2' },
+  { key: 'best_sellers', label: 'Best Sellers',     icon: 'flame-outline',      color: '#F97316', bg: '#FFF7ED' },
+];
+
+const FASHION_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string; desc: string }[] = [
+  { key: 'featured_styles', label: 'Featured Styles', icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED', desc: 'Highlight your best or most popular styles.' },
+  { key: 'new_styles',      label: 'New Styles',      icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF', desc: 'Show the most recently added styles.' },
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
@@ -31,6 +36,10 @@ export default function SectionsScreen() {
   const [sections, setSections] = useState<StoreSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  const isFashion = store?.storeType === 'fashion';
+  const availableTypes = isFashion ? FASHION_TYPES : PRODUCT_TYPES;
+  const defaultType: StoreSection['type'] = isFashion ? 'featured_styles' : 'new_arrivals';
 
   useEffect(() => {
     async function init() {
@@ -47,14 +56,23 @@ export default function SectionsScreen() {
   }, [user]);
 
   function addSection() {
-    setSections(prev => [...prev, { id: uuid(), title: 'New Section', type: 'new_arrivals', limit: 8 }]);
+    setSections(prev => [...prev, {
+      id: uuid(),
+      title: isFashion ? 'Featured Styles' : 'New Section',
+      type: defaultType,
+      limit: 8,
+    }]);
   }
 
   function removeSection(id: string) {
-    Alert.alert('Remove Section', 'Remove this section from your storefront?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => setSections(prev => prev.filter(s => s.id !== id)) },
-    ]);
+    Alert.alert(
+      isFashion ? 'Remove Section' : 'Remove Section',
+      isFashion ? 'Remove this section from your fashion storefront?' : 'Remove this section from your storefront?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: () => setSections(prev => prev.filter(s => s.id !== id)) },
+      ],
+    );
   }
 
   function moveUp(i: number) {
@@ -75,7 +93,7 @@ export default function SectionsScreen() {
     });
   }
 
-  function updateSection(id: string, field: keyof StoreSection, value: any) {
+  function updateSection(id: string, field: keyof StoreSection, value: StoreSection[typeof field]) {
     setSections(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
   }
 
@@ -109,7 +127,12 @@ export default function SectionsScreen() {
                 <Ionicons name="arrow-back" size={18} color="#fff" />
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Store Sections</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                  {isFashion ? 'Fashion' : 'Settings'}
+                </Text>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>
+                  {isFashion ? 'Style Sections' : 'Store Sections'}
+                </Text>
                 <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>
                   {sections.length} section{sections.length !== 1 ? 's' : ''} on your storefront
                 </Text>
@@ -131,54 +154,57 @@ export default function SectionsScreen() {
           paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 12,
         }}>
 
+          {/* Fashion info banner */}
+          {isFashion && (
+            <View style={{ backgroundColor: '#EEF0FF', borderRadius: 14, padding: 14, flexDirection: 'row', gap: 10 }}>
+              <Ionicons name="information-circle-outline" size={18} color="#6B6CF4" style={{ marginTop: 1 }} />
+              <Text style={{ flex: 1, color: '#6B6CF4', fontSize: 12, lineHeight: 18 }}>
+                Style sections group and highlight your styles on the fashion storefront homepage.
+              </Text>
+            </View>
+          )}
+
           {sections.length === 0 ? (
             <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 36, alignItems: 'center' }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
-                <Ionicons name="grid-outline" size={24} color="#6B6CF4" />
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: isFashion ? '#FFF7ED' : '#EEF0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+                <Ionicons name={isFashion ? 'shirt-outline' : 'grid-outline'} size={24} color={isFashion ? '#F59E0B' : '#6B6CF4'} />
               </View>
               <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No sections yet</Text>
               <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
-                Tap "Add" to create sections that appear on your storefront homepage.
+                {isFashion
+                  ? 'Tap "Add" to create style sections for your fashion storefront.'
+                  : 'Tap "Add" to create sections that appear on your storefront homepage.'}
               </Text>
             </View>
           ) : (
             sections.map((section, i) => {
-              const typeCfg = SECTION_TYPES.find(t => t.key === section.type) ?? SECTION_TYPES[0];
+              const typeCfg = availableTypes.find(t => t.key === section.type) ?? availableTypes[0];
               return (
                 <View key={section.id} style={{ backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden' }}>
 
                   {/* Section header row */}
                   <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12 }}>
-                    {/* Position badge */}
                     <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
                       <Text style={{ color: '#8E8E93', fontSize: 12, fontWeight: '800' }}>{i + 1}</Text>
                     </View>
-
-                    {/* Type icon + label */}
                     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: typeCfg.bg, alignItems: 'center', justifyContent: 'center' }}>
                         <Ionicons name={typeCfg.icon} size={15} color={typeCfg.color} />
                       </View>
                       <View>
-                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{typeCfg.label}</Text>
-                        {section.type === 'category' && section.category && (
-                          <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{section.category}</Text>
-                        )}
+                        <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '700' }}>{section.title || typeCfg.label}</Text>
+                        <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{typeCfg.label}</Text>
                       </View>
                     </View>
-
-                    {/* Up / Down / Remove */}
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <TouchableOpacity
-                        onPress={() => moveUp(i)}
-                        disabled={i === 0}
+                        onPress={() => moveUp(i)} disabled={i === 0}
                         style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.35 : 1 }}
                       >
                         <Ionicons name="chevron-up" size={16} color="#0D0D0D" />
                       </TouchableOpacity>
                       <TouchableOpacity
-                        onPress={() => moveDown(i)}
-                        disabled={i === sections.length - 1}
+                        onPress={() => moveDown(i)} disabled={i === sections.length - 1}
                         style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', opacity: i === sections.length - 1 ? 0.35 : 1 }}
                       >
                         <Ionicons name="chevron-down" size={16} color="#0D0D0D" />
@@ -194,14 +220,20 @@ export default function SectionsScreen() {
 
                   {/* Type picker */}
                   <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
-                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Section Type</Text>
+                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>
+                      {isFashion ? 'Section Type' : 'Section Type'}
+                    </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                      {SECTION_TYPES.map(t => {
+                      {availableTypes.map(t => {
                         const active = section.type === t.key;
                         return (
                           <TouchableOpacity
                             key={t.key as string}
-                            onPress={() => updateSection(section.id, 'type', t.key)}
+                            onPress={() => {
+                              updateSection(section.id, 'type', t.key);
+                              // Auto-set title when switching type
+                              updateSection(section.id, 'title', t.label);
+                            }}
                             style={{
                               flexDirection: 'row', alignItems: 'center', gap: 6,
                               paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
@@ -218,10 +250,16 @@ export default function SectionsScreen() {
                         );
                       })}
                     </View>
+                    {/* Fashion type description */}
+                    {isFashion && (
+                      <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 8, lineHeight: 16 }}>
+                        {(FASHION_TYPES.find(t => t.key === section.type) ?? FASHION_TYPES[0]).desc}
+                      </Text>
+                    )}
                   </View>
 
-                  {/* Category picker (only shown for 'category' type) */}
-                  {section.type === 'category' && (
+                  {/* Category picker — product stores only */}
+                  {!isFashion && section.type === 'category' && (
                     <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
                       <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Category</Text>
                       {categories.length === 0 ? (
@@ -252,7 +290,9 @@ export default function SectionsScreen() {
 
                   {/* Display limit picker */}
                   <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
-                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>Display Limit</Text>
+                    <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>
+                      {isFashion ? 'Styles shown' : 'Display Limit'}
+                    </Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {LIMITS.map(l => {
                         const active = section.limit === l;
