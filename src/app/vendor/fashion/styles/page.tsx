@@ -54,6 +54,24 @@ export default function FashionStylesPage() {
     setShowForm(true);
   }
 
+  function resizeImage(file: File, maxPx = 1200): Promise<Blob> {
+    return new Promise((resolve) => {
+      const img = document.createElement('img');
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', 0.82);
+      };
+      img.src = url;
+    });
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!draft.name.trim() || !draft.basePrice || !draft.estimatedDays) {
@@ -66,8 +84,9 @@ export default function FashionStylesPage() {
       if (imageFiles.length > 0) {
         const uploads = await Promise.all(
           imageFiles.map(async (file, i) => {
-            const r = ref(storage, `stores/${storeId}/fashionStyles/${Date.now()}-${i}`);
-            await uploadBytes(r, file);
+            const blob = await resizeImage(file);
+            const r = ref(storage, `stores/${storeId}/fashionStyles/${Date.now()}-${i}.jpg`);
+            await uploadBytes(r, blob);
             return getDownloadURL(r);
           })
         );
@@ -173,7 +192,11 @@ export default function FashionStylesPage() {
               )}
             </div>
             <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-3">
-              <Button type="submit" loading={saving}>{editing ? 'Save Changes' : 'Add Style'}</Button>
+              <Button type="submit" loading={saving}>
+                {saving
+                  ? (imageFiles.length > 0 ? 'Uploading photos…' : 'Saving…')
+                  : (editing ? 'Save Changes' : 'Add Style')}
+              </Button>
               <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">Cancel</button>
             </div>
           </form>
