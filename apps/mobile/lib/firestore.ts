@@ -381,12 +381,8 @@ export async function uploadImage(uri: string, path: string): Promise<string> {
     throw new Error(`Storage upload failed ${result.status}: ${result.body}`);
   }
 
-  const { downloadTokens } = JSON.parse(result.body) as { downloadTokens: string };
-  const encodedPath = encodeURIComponent(path);
-  return (
-    `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/` +
-    `${encodedPath}?alt=media&token=${downloadTokens}`
-  );
+  // getDownloadURL is the reliable way to get the public URL after upload.
+  return getDownloadURL(ref(storage, path));
 }
 
 // Shim for any remaining callers — writes base64 to a temp file then uploads.
