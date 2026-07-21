@@ -101,6 +101,7 @@ export interface DeliveryZone {
   name: string;       // e.g. "Lagos", "South West", "Rest of Nigeria"
   states: string[];   // Nigerian states covered by this zone
   fee: number;        // delivery fee in Naira
+  areas?: string[];   // optional intra-state areas/LGAs (e.g. ["Wuse", "Maitama"])
 }
 
 export interface Store {

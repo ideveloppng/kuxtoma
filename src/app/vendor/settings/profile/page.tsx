@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { getStoreByVendorId, createStore, updateStore, checkSlugAvailable, setUser } from '../../../../lib/firestore';
-import type { Store, StoreType } from '../../../../lib/types';
+import type { Store, StoreType, StoreSection } from '../../../../lib/types';
 import { Input, Textarea } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -16,6 +16,31 @@ const CATEGORIES = [
   'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
   'Home & Garden', 'Sports & Outdoors', 'Books & Education', 'Arts & Crafts', 'Other',
 ];
+
+function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function buildDefaultSections(storeType: StoreType): StoreSection[] {
+  if (storeType === 'fashion') {
+    return [
+      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
+      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
+      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
+    ];
+  }
+  if (storeType === 'salon') {
+    return [
+      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
+      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
+      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
+    ];
+  }
+  return [
+    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
+    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
+    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
+    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
+  ];
+}
 
 export default function SettingsProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -107,6 +132,7 @@ export default function SettingsProfilePage() {
           enableBankTransfer: true,
           plan: 'starter',
           planStatus: 'active',
+          sections: buildDefaultSections(storeType),
         });
 
         await setUser(user.uid, { storeId }, 'vendor');

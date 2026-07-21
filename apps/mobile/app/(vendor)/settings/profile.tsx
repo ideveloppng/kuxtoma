@@ -9,11 +9,34 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, createStore, updateStore, uploadImage } from '../../../lib/firestore';
-import type { Store, StoreType } from '@kuxtoma/core';
+import type { Store, StoreType, StoreSection } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
 function uuid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function buildDefaultSections(storeType: StoreType): StoreSection[] {
+  if (storeType === 'fashion') {
+    return [
+      { id: uuid(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
+      { id: uuid(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
+      { id: uuid(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
+    ];
+  }
+  if (storeType === 'salon') {
+    return [
+      { id: uuid(), title: 'Featured Services', type: 'featured_services', limit: 8 },
+      { id: uuid(), title: 'New Services',       type: 'new_services',      limit: 8 },
+      { id: uuid(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
+    ];
+  }
+  return [
+    { id: uuid(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
+    { id: uuid(), title: 'Featured Products', type: 'featured',      limit: 8 },
+    { id: uuid(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
+    { id: uuid(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
+  ];
+}
 
 const CATEGORIES = [
   'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
@@ -151,6 +174,7 @@ export default function StoreProfileScreen() {
           status: 'approved',
           plan: 'starter',
           isActive: true,
+          sections: buildDefaultSections(storeType),
         } as any);
         Toast.show({ type: 'success', text1: 'Store created! Welcome to Kuxtoma.' });
         router.back();

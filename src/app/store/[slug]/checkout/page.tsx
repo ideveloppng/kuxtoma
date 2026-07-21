@@ -99,26 +99,47 @@ export default function CheckoutPage() {
   }, [user, addressLoaded]);
 
   // ── Delivery fee calculation ──────────────────────────────────────────────
-  function getDeliveryFee(state: string): number | null {
+  function getDeliveryFee(state: string, city?: string): number | null {
     if (!store) return null;
     const zones: DeliveryZone[] = store.deliveryZones ?? [];
     // Free delivery threshold
     if (store.freeDeliveryAbove && total >= store.freeDeliveryAbove) return 0;
-    // Match zone
     if (state) {
-      const match = zones.find((z) => z.states.map((s) => s.toLowerCase()).includes(state.toLowerCase()));
-      if (match) return match.fee;
+      const stateLower = state.toLowerCase();
+      const cityLower  = (city ?? '').trim().toLowerCase();
+      // 1. Area-level match (intra-state): zone has areas AND state matches AND city matches an area
+      if (cityLower) {
+        const areaMatch = zones.find(
+          (z) => (z.areas ?? []).length > 0
+            && z.states.map((s) => s.toLowerCase()).includes(stateLower)
+            && z.areas!.some((a) => a.toLowerCase() === cityLower || cityLower.includes(a.toLowerCase()) || a.toLowerCase().includes(cityLower))
+        );
+        if (areaMatch) return areaMatch.fee;
+      }
+      // 2. State-level match
+      const stateMatch = zones.find(
+        (z) => (!z.areas || z.areas.length === 0)
+          && z.states.map((s) => s.toLowerCase()).includes(stateLower)
+      );
+      if (stateMatch) return stateMatch.fee;
     }
     // Default fee
     if (store.defaultDeliveryFee !== undefined) return store.defaultDeliveryFee;
     return null; // no zones configured
   }
 
-  const deliveryFee = getDeliveryFee(selectedState);
+  const deliveryFee = getDeliveryFee(selectedState, shippingAddress.city);
   const shippingFee = deliveryFee ?? 0;
   const discountAmount = appliedDiscount?.amount ?? 0;
   const orderTotal  = Math.max(0, total + shippingFee - discountAmount);
   const hasDeliveryZones = (store?.deliveryZones ?? []).length > 0 || store?.defaultDeliveryFee !== undefined;
+  // Area zones exist for the selected state — prompt customer to enter city for accurate fee
+  const hasAreaZonesForState = selectedState
+    ? (store?.deliveryZones ?? []).some(
+        (z) => (z.areas ?? []).length > 0
+          && z.states.map((s) => s.toLowerCase()).includes(selectedState.toLowerCase())
+      )
+    : false;
 
   async function applyDiscountCode() {
     if (!store || !discountInput.trim()) return;
@@ -437,6 +458,13 @@ export default function CheckoutPage() {
                   placeholder="e.g. 15 Allen Avenue, Ikeja"
                   value={shippingAddress.address}
                   onChange={(e) => setAddr('address', e.target.value)}
+                />
+                <Input
+                  label="City / Area / LGA"
+                  placeholder="e.g. Wuse, Maitama, Victoria Island"
+                  hint={hasAreaZonesForState ? 'Enter your area for accurate delivery fee.' : undefined}
+                  value={shippingAddress.city}
+                  onChange={(e) => setAddr('city', e.target.value)}
                 />
 
                 {/* State selector — always shown; required when zones are configured */}

@@ -7,6 +7,31 @@ import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
 
+function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function buildDefaultSections(storeType: string): StoreSection[] {
+  if (storeType === 'fashion') {
+    return [
+      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
+      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
+      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
+    ];
+  }
+  if (storeType === 'salon') {
+    return [
+      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
+      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
+      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
+    ];
+  }
+  return [
+    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
+    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
+    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
+    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
+  ];
+}
+
 // ─── Product section types ────────────────────────────────────────────────────
 type ProductSectionType = 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers';
 const PRODUCT_TYPES: { value: ProductSectionType; label: string }[] = [
@@ -79,10 +104,16 @@ export default function SettingsSectionsPage() {
 
   useEffect(() => {
     if (!user) return;
-    getStoreByVendorId(user.uid).then((s) => {
+    getStoreByVendorId(user.uid).then(async (s) => {
       setStore(s);
       if (s) {
-        setSections(s.sections ?? []);
+        let existing = s.sections ?? [];
+        // Auto-seed sections for stores that have none
+        if (existing.length === 0) {
+          existing = buildDefaultSections(s.storeType ?? 'storefront');
+          await updateStore(s.id, { sections: existing }).catch(() => {});
+        }
+        setSections(existing);
         getCategories(s.id).then(setCategories).catch(() => {});
         getFashionCategories(s.id).then(setFashionCategories).catch(() => {});
         getSalonCategories(s.id).then(setSalonCategories).catch(() => {});

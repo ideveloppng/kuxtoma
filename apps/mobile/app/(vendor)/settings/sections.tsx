@@ -14,6 +14,31 @@ import Toast from 'react-native-toast-message';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
+function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function buildDefaultSections(storeType: string): StoreSection[] {
+  if (storeType === 'fashion') {
+    return [
+      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
+      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
+      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
+    ];
+  }
+  if (storeType === 'salon') {
+    return [
+      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
+      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
+      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
+    ];
+  }
+  return [
+    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
+    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
+    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
+    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
+  ];
+}
+
 const PRODUCT_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
   { key: 'new_arrivals', label: 'New Arrivals',    icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
   { key: 'featured',     label: 'Featured',        icon: 'star-outline',      color: '#F59E0B', bg: '#FFF7ED' },
@@ -73,7 +98,12 @@ export default function SectionsScreen() {
       const s = await getStoreByVendorId(user.uid);
       if (!s) { setLoading(false); return; }
       setStore(s);
-      setSections(s.sections ?? []);
+      let existing = s.sections ?? [];
+      if (existing.length === 0) {
+        existing = buildDefaultSections(s.storeType ?? 'storefront');
+        await updateStore(s.id, { sections: existing }).catch(() => {});
+      }
+      setSections(existing);
       const [cats, fashCats, salonCats] = await Promise.all([
         getCategories(s.id),
         getFashionCategories(s.id),
