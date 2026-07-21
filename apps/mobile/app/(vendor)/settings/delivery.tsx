@@ -90,6 +90,12 @@ export default function DeliveryScreen() {
 
   async function handleSave() {
     if (!store) return;
+    const invalid = zones.find(z => z.states.length === 0);
+    if (invalid) {
+      Toast.show({ type: 'error', text1: `Zone "${invalid.name}" has no state selected`, text2: 'Select at least one state for each zone.' });
+      setExpandedZone(invalid.id);
+      return;
+    }
     setSaving(true);
     try {
       await updateStore(store.id, {
@@ -268,9 +274,12 @@ export default function DeliveryScreen() {
                             <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 4 }}>
                               Specific Areas / LGAs <Text style={{ fontWeight: '400' }}>(optional)</Text>
                             </Text>
-                            <Text style={{ color: '#C7C7CC', fontSize: 11, marginBottom: 10, lineHeight: 16 }}>
-                              Leave empty to cover the entire state. Add areas to charge this fee only for specific locations.
-                            </Text>
+                            <View style={{ backgroundColor: '#FEF3C7', borderRadius: 10, padding: 10, marginBottom: 10 }}>
+                              <Text style={{ color: '#92400E', fontSize: 11, lineHeight: 17 }}>
+                                <Text style={{ fontWeight: '700' }}>Important:</Text> You must also select the state(s) above that contain these areas.
+                                {'\n'}Example: to cover Wuse in FCT → select <Text style={{ fontWeight: '700' }}>FCT</Text> above, then add "Wuse" here.
+                              </Text>
+                            </View>
 
                             {/* Existing area tags */}
                             {(zone.areas ?? []).length > 0 && (

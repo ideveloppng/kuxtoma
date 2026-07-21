@@ -49,6 +49,11 @@ export default function SettingsDeliveryPage() {
   async function saveDeliverySettings(e: React.FormEvent) {
     e.preventDefault();
     if (!store) return;
+    const invalid = deliveryZones.find((z) => z.states.length === 0);
+    if (invalid) {
+      toast.error(`Zone "${invalid.name}" has no state selected — pick at least one state.`);
+      return;
+    }
     setSavingDelivery(true);
     try {
       const updates: Partial<Store> = {
@@ -248,9 +253,10 @@ export default function SettingsDeliveryPage() {
               <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] block mb-1">
                 Specific Areas / LGAs <span className="font-normal normal-case tracking-normal text-[#737373]">— optional</span>
               </label>
-              <p className="text-[10px] text-[#737373] mb-2">
-                Leave empty to cover the entire state. Add areas to only charge this fee for those specific locations
-                (e.g. Wuse, Maitama, Gwarinpa within FCT). Area zones take priority at checkout.
+              <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-100 px-3 py-2 mb-2 leading-relaxed">
+                <strong>Important:</strong> You must also select the state(s) above that contain these areas.
+                Example: to cover Wuse in FCT → select <strong>FCT</strong> in States above, then add "Wuse" here.
+                Area zones take priority over state zones at checkout.
               </p>
               {newZoneAreas.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-2">
