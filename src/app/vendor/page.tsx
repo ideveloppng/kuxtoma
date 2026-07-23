@@ -77,6 +77,30 @@ export default function VendorDashboard() {
   const [pendingUpgrade, setPendingUpgrade] = useState<SubscriptionRequest | null>(null);
   const [promo, setPromo]       = useState<PlanPromo | null>(null);
   const [nextPlan, setNextPlan] = useState('');
+  const [copied, setCopied]     = useState(false);
+
+  function storeUrl(s: Store): string {
+    if (s.customDomain) return `https://${s.customDomain}`;
+    if (s.subdomain)    return `https://${s.subdomain}.kuxtoma.com`;
+    return `https://kuxtoma.com/${s.slug}`;
+  }
+
+  async function copyUrl() {
+    if (!store) return;
+    await navigator.clipboard.writeText(storeUrl(store));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function shareUrl() {
+    if (!store) return;
+    const url = storeUrl(store);
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      await navigator.share({ title: store.name, url });
+    } else {
+      await copyUrl();
+    }
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -143,6 +167,41 @@ export default function VendorDashboard() {
           </div>
         )}
       </div>
+
+      {/* Store URL bar */}
+      {store?.status === 'approved' && (
+        <div className="flex items-center gap-2 border border-[#E5E5E5] bg-[#F9F9F9] px-4 py-2.5">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" className="flex-shrink-0">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+          <p className="flex-1 text-[11px] text-[#737373] truncate font-mono">{storeUrl(store)}</p>
+          <button
+            onClick={copyUrl}
+            title="Copy store link"
+            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors px-2 py-1 border border-transparent hover:border-[#E5E5E5]"
+          >
+            {copied ? (
+              <>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Copied
+              </>
+            ) : (
+              <>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </>
+            )}
+          </button>
+          <button
+            onClick={shareUrl}
+            title="Share store link"
+            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors px-2 py-1 border border-transparent hover:border-[#E5E5E5]"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
+      )}
 
       {store?.status === 'suspended' && (
         <div className="border border-red-400 bg-red-50 px-5 py-4">
