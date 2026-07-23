@@ -315,13 +315,6 @@ function TrackForm({
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
 
-  // Auto-lookup when orderId is pre-filled from URL and store is ready
-  useEffect(() => {
-    if (initialOrderId && store && !loading) {
-      // Don't auto-submit — we still need the email for verification
-    }
-  }, [initialOrderId, store]);
-
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
     if (!store) return;

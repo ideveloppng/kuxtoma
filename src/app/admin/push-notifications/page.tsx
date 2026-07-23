@@ -59,7 +59,17 @@ export default function AdminPushNotificationsPage() {
     }
   }
 
-  useEffect(() => { if (user) loadLogs(); }, [user]);
+  useEffect(() => {
+    if (!user) return;
+    setLoadingLogs(true);
+    (user as any).getIdToken().then((token: string) =>
+      fetch('/api/admin/send-push', { headers: { Authorization: `Bearer ${token}` } })
+        .then((r) => r.json())
+        .then((data) => { if (data.logs) setLogs(data.logs); })
+        .catch(() => toast.error('Failed to load history'))
+        .finally(() => setLoadingLogs(false))
+    );
+  }, [user]);
 
   async function searchVendors(q: string) {
     if (!q.trim()) { setVendors([]); return; }
@@ -79,9 +89,22 @@ export default function AdminPushNotificationsPage() {
   }
 
   useEffect(() => {
-    const t = setTimeout(() => searchVendors(vendorSearch), 350);
+    const q = vendorSearch;
+    if (!q.trim()) { setVendors([]); return; }
+    setLoadingVendors(true);
+    const t = setTimeout(() => {
+      (user as any)?.getIdToken().then((token: string) =>
+        fetch(`/api/admin/vendors?q=${encodeURIComponent(q)}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((r) => r.json())
+          .then((data) => setVendors(data.vendors ?? []))
+          .catch(() => setVendors([]))
+          .finally(() => setLoadingVendors(false))
+      );
+    }, 350);
     return () => clearTimeout(t);
-  }, [vendorSearch]);
+  }, [vendorSearch, user]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();

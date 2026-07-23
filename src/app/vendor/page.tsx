@@ -108,7 +108,7 @@ export default function VendorDashboard() {
       setLoading(false);
     }
     load();
-  }, [user]);
+  }, [user, router]);
 
   const revenue = orders
     .filter((o) => ['paid', 'processing', 'shipped', 'delivered'].includes(o.status))
