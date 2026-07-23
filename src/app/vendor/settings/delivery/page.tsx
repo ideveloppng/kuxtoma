@@ -255,7 +255,7 @@ export default function SettingsDeliveryPage() {
               </label>
               <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-100 px-3 py-2 mb-2 leading-relaxed">
                 <strong>Important:</strong> You must also select the state(s) above that contain these areas.
-                Example: to cover Wuse in FCT → select <strong>FCT</strong> in States above, then add "Wuse" here.
+                Example: to cover Wuse in FCT → select <strong>FCT</strong> in States above, then add &ldquo;Wuse&rdquo; here.
                 Area zones take priority over state zones at checkout.
               </p>
               {newZoneAreas.length > 0 && (
