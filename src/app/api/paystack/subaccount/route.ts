@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyFirebaseToken } from '@/lib/api-auth';
 
 const PLATFORM_FEE = parseFloat(process.env.PAYSTACK_PLATFORM_FEE_PERCENT ?? '0');
 
@@ -37,6 +38,9 @@ export async function GET(req: NextRequest) {
 // Returns the subaccount code — the client saves it to Firestore using the
 // regular SDK (avoids Admin SDK dependency for this operation).
 export async function POST(req: NextRequest) {
+  const uid = await verifyFirebaseToken(req);
+  if (!uid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   if (!process.env.PAYSTACK_SECRET_KEY) {
     return NextResponse.json({ error: 'Not configured' }, { status: 503 });
   }

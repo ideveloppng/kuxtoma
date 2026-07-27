@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../config/firebase-admin';
+import { verifyFirebaseToken } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const PLAN_AMOUNTS: Record<string, number> = {
@@ -8,6 +9,10 @@ const PLAN_AMOUNTS: Record<string, number> = {
 };
 
 export async function POST(req: NextRequest) {
+  // Caller must be authenticated — prevents payment spoofing with arbitrary vendorIds
+  const callerUid = await verifyFirebaseToken(req);
+  if (!callerUid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   if (!process.env.PAYSTACK_SECRET_KEY) {
     return NextResponse.json({ error: 'Payment not configured' }, { status: 503 });
   }
@@ -21,6 +26,11 @@ export async function POST(req: NextRequest) {
 
   if (!reference || !storeId || !vendorId || !planId) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+
+  // The authenticated user must be the vendor they claim to be
+  if (callerUid !== vendorId) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const baseAmount = PLAN_AMOUNTS[planId];

@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../config/firebase-admin';
+import { verifyAdmin } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const ARTICLES = [
@@ -54,11 +55,13 @@ const ARTICLES = [
   },
 ];
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  const adminUid = await verifyAdmin(req);
+  if (!adminUid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   try {
     const db = getAdminDb();
 
-    // Check if articles already exist
     const existing = await db.collection('helpArticles').limit(1).get();
     if (!existing.empty) {
       return NextResponse.json({ message: 'Help articles already seeded', count: 0 });
@@ -76,7 +79,8 @@ export async function POST() {
     await batch.commit();
 
     return NextResponse.json({ message: 'Seeded successfully', count: ARTICLES.length });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err) {
+    console.error('[admin/seed-help]', err);
+    return NextResponse.json({ error: 'Seeding failed' }, { status: 500 });
   }
 }

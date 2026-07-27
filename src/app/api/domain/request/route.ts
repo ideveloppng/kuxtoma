@@ -52,7 +52,10 @@ export async function POST(req: NextRequest) {
   // Notify admin via email (fire-and-forget)
   fetch(`${BASE_URL}/api/email`, {
     method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Internal-Secret': process.env.INTERNAL_API_SECRET ?? '',
+    },
     body: JSON.stringify({
       type: 'admin_custom_domain_request',
       data: {

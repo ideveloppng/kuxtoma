@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../../config/firebase-admin';
+import { verifyAdmin } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const VERCEL_TOKEN      = process.env.VERCEL_API_TOKEN!;
@@ -7,6 +8,9 @@ const VERCEL_PROJECT_ID = process.env.VERCEL_PROJECT_ID!;
 const BASE_URL          = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
 export async function POST(req: NextRequest) {
+  const adminUid = await verifyAdmin(req);
+  if (!adminUid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   let storeId: string;
   try {
     ({ storeId } = await req.json());
@@ -40,11 +44,13 @@ export async function POST(req: NextRequest) {
   if (isActive) {
     await storeRef.update({ customDomainStatus: 'active', updatedAt: FieldValue.serverTimestamp() });
 
-    // Notify vendor their domain is now live
     const store = snap.data()!;
     fetch(`${BASE_URL}/api/email`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-Secret': process.env.INTERNAL_API_SECRET ?? '',
+      },
       body: JSON.stringify({
         type: 'vendor_domain_active',
         data: { vendorEmail: store.vendorEmail, storeName: store.name, domain },

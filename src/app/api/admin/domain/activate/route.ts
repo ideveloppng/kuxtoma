@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../../config/firebase-admin';
+import { verifyAdmin } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const VERCEL_TOKEN      = process.env.VERCEL_API_TOKEN!;
@@ -7,6 +8,9 @@ const VERCEL_PROJECT_ID = process.env.VERCEL_PROJECT_ID!;
 const BASE_URL          = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
 export async function POST(req: NextRequest) {
+  const adminUid = await verifyAdmin(req);
+  if (!adminUid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   let storeId: string;
   try {
     ({ storeId } = await req.json());
@@ -27,7 +31,6 @@ export async function POST(req: NextRequest) {
 
   if (!domain) return NextResponse.json({ error: 'No custom domain on this store' }, { status: 400 });
 
-  // Register domain with Vercel
   const vercelRes = await fetch(
     `https://api.vercel.com/v10/projects/${VERCEL_PROJECT_ID}/domains`,
     {
@@ -45,8 +48,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 502 });
   }
 
-  // Immediately check if domain is already verified on Vercel (happens fast when
-  // the domain was purchased and DNS-configured through Vercel itself)
   let finalStatus: 'configuring' | 'active' = 'configuring';
   try {
     const checkRes = await fetch(
@@ -57,15 +58,17 @@ export async function POST(req: NextRequest) {
       const checkData = await checkRes.json() as { verified?: boolean };
       if (checkData.verified === true) finalStatus = 'active';
     }
-  } catch { /* fall through — status stays configuring */ }
+  } catch { /* fall through */ }
 
   await storeRef.update({ customDomainStatus: finalStatus, updatedAt: FieldValue.serverTimestamp() });
 
-  // If already active, notify vendor their domain is live
   if (finalStatus === 'active') {
     fetch(`${BASE_URL}/api/email`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-Secret': process.env.INTERNAL_API_SECRET ?? '',
+      },
       body: JSON.stringify({
         type: 'vendor_domain_active',
         data: { vendorEmail: store.vendorEmail, storeName: store.name, domain },

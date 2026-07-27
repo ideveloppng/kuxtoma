@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getAdminDb } from '../../../../config/firebase-admin';
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/api-auth';
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'Kuxtoma <noreply@kuxtoma.com>';
+const ALLOWED_ROLES = new Set(['vendor', 'influencer', 'customer']);
 
 function verificationEmailHtml(displayName: string, code: string) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -39,22 +42,41 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Email not configured' }, { status: 503 });
   }
 
+  // Rate limit: 5 requests per IP per 10 minutes
+  const ip = getClientIp(req);
+  if (!rateLimit(`send-verification:ip:${ip}`, 5, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests. Please wait before trying again.' }, { status: 429 });
+  }
+
   try {
     const { uid, email, displayName, role } = await req.json();
-    if (!uid || !email) {
-      return NextResponse.json({ error: 'Missing uid or email' }, { status: 400 });
+
+    if (!uid || typeof uid !== 'string' || !email || typeof email !== 'string') {
+      return NextResponse.json({ error: 'Missing or invalid uid or email' }, { status: 400 });
+    }
+
+    // Validate email format
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 });
+    }
+
+    // Allowlist roles — prevent privilege escalation
+    const safeRole = ALLOWED_ROLES.has(role) ? role : 'customer';
+
+    // Rate limit per email: max 3 codes per email per hour
+    if (!rateLimit(`send-verification:email:${email.toLowerCase()}`, 3, 60 * 60 * 1000)) {
+      return NextResponse.json({ error: 'Too many verification attempts for this email. Please wait.' }, { status: 429 });
     }
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     const db = getAdminDb();
-    // Store with uid as doc ID — a resend overwrites the previous code cleanly
     await db.collection('emailVerifications').doc(uid).set({
       uid,
       email,
       code,
-      role: role ?? 'customer',
+      role: safeRole,
       expiresAt,
     });
 

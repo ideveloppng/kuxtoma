@@ -1,3 +1,5 @@
+import { withSentryConfig } from '@sentry/nextjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -43,4 +45,20 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  // Sentry org + project — set these in Vercel environment variables
+  org:     process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+
+  // Source map upload — only runs when SENTRY_AUTH_TOKEN is set (CI / Vercel)
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+
+  // Suppress CLI noise in local dev
+  silent: !process.env.CI,
+
+  // Tree-shake Sentry debug logging from production bundle
+  disableLogger: true,
+
+  // Automatically instrument Next.js data fetching
+  automaticVercelMonitors: true,
+});

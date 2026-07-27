@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { verifyInternalSecret, getClientIp } from '@/lib/api-auth';
+import { rateLimit } from '@/lib/rate-limit';
 
 let resend: Resend;
 
@@ -832,17 +834,52 @@ async function dispatch(type: string, data: Record<string, unknown>) {
   }
 }
 
+// ─── Security ─────────────────────────────────────────────────────────────────
+
+// Types that must only be triggered by trusted server-side code (admin actions,
+// platform events) — never directly by unauthenticated browser requests.
+const PRIVILEGED_TYPES = new Set([
+  'store_approved',
+  'store_rejected',
+  'store_suspended',
+  'admin_new_vendor',
+  'admin_plan_upgrade',
+  'admin_new_influencer',
+  'vendor_plan_approved',
+  'vendor_plan_rejected',
+  'vendor_domain_active',
+  'admin_custom_domain_request',
+  'influencer_welcome',
+  'vendor_bank_transfer_alert',
+]);
+
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ error: 'Email not configured' }, { status: 503 });
   }
+
+  // IP-based rate limit: 20 email sends per IP per minute
+  const ip = getClientIp(req);
+  if (!rateLimit(`email:ip:${ip}`, 20, 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
   if (!resend) resend = new Resend(process.env.RESEND_API_KEY);
   try {
     const { type, data } = await req.json();
-    if (!type || !data) return NextResponse.json({ error: 'Missing type or data' }, { status: 400 });
-    await dispatch(type, data);
+    if (!type || typeof type !== 'string' || !data || typeof data !== 'object') {
+      return NextResponse.json({ error: 'Missing or invalid type or data' }, { status: 400 });
+    }
+
+    // Privileged types require a server-side internal secret header
+    if (PRIVILEGED_TYPES.has(type) && !verifyInternalSecret(req)) {
+      console.error(`[email] Blocked privileged type "${type}" from IP ${ip} — missing or invalid internal secret`);
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    await dispatch(type, data as Record<string, unknown>);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[email]', err);
