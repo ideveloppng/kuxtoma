@@ -1,7 +1,8 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import CategoryNav from './CategoryNav';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getStoreBySlug, getWishlist, addToWishlist, removeFromWishlist, trackEvent } from '../../../lib/firestore';
@@ -56,6 +57,16 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue>({ store: null, loading: true });
 export function useStore() { return useContext(StoreContext); }
 
+// ─── Categories Context (populated by child pages after loading products) ─────
+
+interface CategoriesContextValue {
+  categories: string[];
+  setCategories: (cats: string[]) => void;
+}
+
+const CategoriesContext = createContext<CategoriesContextValue>({ categories: [], setCategories: () => {} });
+export function useCategories() { return useContext(CategoriesContext); }
+
 // ─── Layout ───────────────────────────────────────────────────────────────────
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
@@ -69,6 +80,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
 
   // Load wishlist whenever auth state or store changes
   useEffect(() => {
@@ -177,6 +189,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     <StoreContext.Provider value={{ store, loading: storeLoading }}>
       <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id) }}>
       <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
+      <CategoriesContext.Provider value={{ categories, setCategories }}>
         <div className="min-h-screen bg-[#F5F5F5]">
           {/* Store header */}
           <header className="bg-white border-b border-[#E5E5E5] sticky top-0 z-40">
@@ -250,6 +263,11 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
               </div>
             </div>
           </header>
+
+          {/* Category nav bar — populated once child pages load products */}
+          <Suspense fallback={null}>
+            <CategoryNav />
+          </Suspense>
 
           {/* Main content */}
           {children}
@@ -344,6 +362,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
             greeting={`👋 Hi! I have a question about ${store.name}.`}
           />
         )}
+      </CategoriesContext.Provider>
       </CartContext.Provider>
       </WishlistContext.Provider>
     </StoreContext.Provider>

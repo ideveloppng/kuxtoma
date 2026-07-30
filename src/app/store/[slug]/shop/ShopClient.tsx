@@ -4,12 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getProductsForStore, formatCurrency } from '../../../../lib/firestore';
 import type { Product } from '../../../../lib/types';
-import { useStore, useCart } from '../layout';
+import { useStore, useCart, useCategories } from '../layout';
 import ProductCard from '../ProductCard';
 import Link from 'next/link';
-import StarRating from '../../../../components/StarRating';
-
-// ─── Types & helpers ──────────────────────────────────────────────────────────
 
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 const SORT_LABELS: Record<SortKey, string> = {
@@ -30,8 +27,6 @@ function sortProducts(arr: Product[], s: SortKey) {
   });
 }
 
-// ─── Price range slider ───────────────────────────────────────────────────────
-
 function PriceRangeSlider({ min, max, value, onChange }: {
   min: number; max: number;
   value: [number, number];
@@ -45,12 +40,13 @@ function PriceRangeSlider({ min, max, value, onChange }: {
   const hiPct = ((hi - min) / range) * 100;
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <span className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(lo)}</span>
         <span className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(hi)}</span>
       </div>
-      <div className="relative h-[3px] bg-[#E5E5E5] mx-2 my-3">
-        <div className="absolute h-full bg-[#0A0A0A]" style={{ left: `${loPct}%`, right: `${100 - hiPct}%` }} />
+      <div className="relative h-[3px] bg-[#E5E5E5] mx-1 my-4">
+        <div className="absolute h-full bg-[#0A0A0A]"
+          style={{ left: `${loPct}%`, right: `${100 - hiPct}%` }} />
         <input type="range" min={min} max={max} step={step} value={lo}
           onChange={(e) => onChange([Math.min(+e.target.value, hi - step), hi])}
           className="range-thumb" style={{ zIndex: lo > max - step ? 5 : 3 }} />
@@ -62,7 +58,102 @@ function PriceRangeSlider({ min, max, value, onChange }: {
   );
 }
 
-// ─── Shop page ────────────────────────────────────────────────────────────────
+// ─── Sidebar filter panel content ─────────────────────────────────────────────
+function FilterPanel({
+  categories, category, setCategory,
+  priceMax, priceRange, setPriceRange,
+  inStock, setInStock,
+  onClear, hasFilters,
+}: {
+  categories: string[];
+  category: string;
+  setCategory: (c: string) => void;
+  priceMax: number;
+  priceRange: [number, number];
+  setPriceRange: (r: [number, number]) => void;
+  inStock: boolean;
+  setInStock: (v: boolean) => void;
+  onClear: () => void;
+  hasFilters: boolean;
+}) {
+  return (
+    <div className="space-y-6">
+      {/* Categories */}
+      {categories.length > 0 && (
+        <div>
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA] mb-3">Category</p>
+          <ul className="space-y-0.5">
+            <li>
+              <button
+                onClick={() => setCategory('')}
+                className={`w-full text-left px-2 py-1.5 text-[12px] transition-colors ${
+                  !category
+                    ? 'font-bold text-[#0A0A0A] bg-[#F5F5F5]'
+                    : 'text-[#737373] hover:text-[#0A0A0A]'
+                }`}
+              >
+                All Products
+              </button>
+            </li>
+            {categories.map((c) => (
+              <li key={c}>
+                <button
+                  onClick={() => setCategory(c)}
+                  className={`w-full text-left px-2 py-1.5 text-[12px] transition-colors ${
+                    category === c
+                      ? 'font-bold text-[#0A0A0A] bg-[#F5F5F5]'
+                      : 'text-[#737373] hover:text-[#0A0A0A]'
+                  }`}
+                >
+                  {c}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Price */}
+      {priceMax > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA]">Price</p>
+            {(priceRange[0] > 0 || priceRange[1] < priceMax) && (
+              <button onClick={() => setPriceRange([0, priceMax])}
+                className="text-[9px] font-bold uppercase tracking-wider text-[#AAAAAA] hover:text-black transition-colors">
+                Reset
+              </button>
+            )}
+          </div>
+          <PriceRangeSlider min={0} max={priceMax} value={priceRange} onChange={setPriceRange} />
+        </div>
+      )}
+
+      {/* In-stock toggle */}
+      <div className="flex items-center justify-between">
+        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA]">In Stock Only</p>
+        <button
+          role="switch"
+          aria-checked={inStock}
+          onClick={() => setInStock(!inStock)}
+          className={`relative w-9 h-5 transition-colors ${inStock ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+        >
+          <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform ${inStock ? 'translate-x-4' : ''}`} />
+        </button>
+      </div>
+
+      {/* Clear all */}
+      {hasFilters && (
+        <button onClick={onClear}
+          className="w-full border border-[#E5E5E5] py-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-black transition-colors">
+          Clear All Filters
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
 
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
 
@@ -72,6 +163,7 @@ export default function ShopClient() {
   const router = useRouter();
   const { store } = useStore();
   const { addItem } = useCart();
+  const { setCategories } = useCategories();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -80,8 +172,10 @@ export default function ShopClient() {
   const [sort, setSort]         = useState<SortKey>('newest');
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 0]);
   const [priceMax, setPriceMax]     = useState(0);
+  const [inStock, setInStock]       = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Read URL params on mount to initialise filters
+  // Read URL params on mount
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const q   = p.get('search')   ?? '';
@@ -102,33 +196,38 @@ export default function ShopClient() {
         setPriceMax(max);
         setPriceRange([0, max]);
       }
+      const cats = Array.from(new Set(active.map((pr) => pr.category).filter(Boolean))) as string[];
+      setCategories(cats);
       setLoading(false);
     });
-  }, [store]);
+  }, [store, setCategories]);
 
   const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[];
 
   const filtered = sortProducts(
     products.filter((p) => {
-      const q = search.toLowerCase();
+      const q  = search.toLowerCase();
       const ep = effectivePrice(p);
       return (
         (!search || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) &&
         (!category || p.category === category) &&
         ep >= priceRange[0] &&
-        ep <= priceRange[1]
+        ep <= priceRange[1] &&
+        (!inStock || p.stock > 0)
       );
     }),
-    sort
+    sort,
   );
 
-  const hasFilters = !!(search || category || priceRange[1] < priceMax || sort !== 'newest');
+  const hasFilters = !!(search || category || priceRange[1] < priceMax || sort !== 'newest' || inStock);
 
   function clearAll() {
     setSearch('');
     setCategory('');
     setSort('newest');
     setPriceRange([0, priceMax]);
+    setInStock(false);
+    setMobileFiltersOpen(false);
   }
 
   function handleAdd(p: Product) {
@@ -138,6 +237,13 @@ export default function ShopClient() {
     }
     addItem({ productId: p.id, name: p.name, price: p.salePrice ?? p.price, imageUrl: p.imageUrls[0], stock: p.stock });
   }
+
+  const filterProps = {
+    categories, category, setCategory,
+    priceMax, priceRange, setPriceRange,
+    inStock, setInStock,
+    onClear: clearAll, hasFilters,
+  };
 
   return (
     <div className="bg-white min-h-screen">
@@ -152,107 +258,136 @@ export default function ShopClient() {
           Back to Store
         </Link>
 
-        {/* Heading */}
-        <div className="flex items-baseline justify-between mb-8">
-          <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
-            {category || 'All Products'}
-          </h1>
-          {!loading && (
-            <p className="text-[11px] text-[#AAAAAA] font-bold uppercase tracking-widest hidden sm:block">
-              {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
-            </p>
-          )}
-        </div>
-
-        {/* Search + filters */}
-        <div className="mb-8 space-y-4">
-          {/* Search */}
-          <div className="relative">
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#AAAAAA] pointer-events-none"
-              width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input type="text" placeholder="Search products…" value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-[#E5E5E5] pl-11 pr-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors" />
+        {/* ── Top bar ───────────────────────────────────────────────────────────── */}
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+              {category || 'All Products'}
+            </h1>
+            {!loading && (
+              <p className="text-[11px] text-[#AAAAAA] font-bold uppercase tracking-widest mt-0.5">
+                {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
+              </p>
+            )}
           </div>
 
-          {/* Category + Sort + Clear */}
-          <div className="flex items-center gap-2">
-            {categories.length > 0 && (
-              <select value={category} onChange={(e) => setCategory(e.target.value)}
-                className="flex-1 min-w-0 border border-[#E5E5E5] px-2 sm:px-3 py-2.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white text-[#737373] focus:outline-none focus:border-black truncate">
-                <option value="">All Categories</option>
-                {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            )}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {/* Mobile filter button */}
+            <button
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-black transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+              </svg>
+              Filter
+              {hasFilters && <span className="w-1.5 h-1.5 bg-black rounded-full" />}
+            </button>
+
+            {/* Sort */}
             <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-              className="flex-1 min-w-0 border border-[#E5E5E5] px-2 sm:px-3 py-2.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white text-[#737373] focus:outline-none focus:border-black">
+              className="border border-[#E5E5E5] px-3 py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white text-[#737373] focus:outline-none focus:border-black">
               {(Object.entries(SORT_LABELS) as [SortKey, string][]).map(([k, l]) => (
                 <option key={k} value={k}>{l}</option>
               ))}
             </select>
-            {hasFilters && (
-              <button onClick={clearAll}
-                className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-black transition-colors underline underline-offset-2 whitespace-nowrap">
-                Clear
-              </button>
-            )}
           </div>
+        </div>
 
-          {/* Price range */}
-          {priceMax > 0 && (
-            <div className="bg-[#F9F9F9] border border-[#F0F0F0] px-5 py-4">
-              <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Price Range</p>
-                {(priceRange[0] > 0 || priceRange[1] < priceMax) && (
-                  <button onClick={() => setPriceRange([0, priceMax])}
-                    className="text-[9px] font-bold uppercase tracking-widest text-[#737373] hover:text-black transition-colors">
-                    Reset
-                  </button>
-                )}
-              </div>
-              <PriceRangeSlider min={0} max={priceMax} value={priceRange} onChange={setPriceRange} />
-            </div>
-          )}
-
-          {!loading && (
-            <p className="text-[11px] text-[#AAAAAA] font-bold uppercase tracking-widest sm:hidden">
-              {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
-            </p>
+        {/* ── Search bar (full width) ───────────────────────────────────────────── */}
+        <div className="relative mb-8">
+          <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#AAAAAA] pointer-events-none"
+            width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            placeholder="Search products…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+          />
+          {search && (
+            <button onClick={() => setSearch('')}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#AAAAAA] hover:text-black transition-colors"
+              aria-label="Clear search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           )}
         </div>
 
-        {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-[#F5F5F5] animate-pulse" style={{ aspectRatio: '3/4' }} />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-28 text-center border border-[#F0F0F0]">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mb-5">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <p className="text-base font-bold text-[#0A0A0A] mb-1">No products found</p>
-            <p className="text-sm text-[#737373] mb-6">Try adjusting your search or filters</p>
-            {hasFilters && (
-              <button onClick={clearAll}
-                className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
-                Clear Filters
-              </button>
+        {/* ── Main layout: sidebar + grid ───────────────────────────────────────── */}
+        <div className="flex gap-10">
+
+          {/* Desktop sidebar */}
+          <aside className="hidden lg:block w-52 flex-shrink-0">
+            <FilterPanel {...filterProps} />
+          </aside>
+
+          {/* Product grid */}
+          <div className="flex-1 min-w-0">
+            {loading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+                {[...Array(9)].map((_, i) => (
+                  <div key={i} className="bg-[#F5F5F5] animate-pulse" style={{ aspectRatio: '3/4' }} />
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-28 text-center border border-[#F0F0F0]">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mb-5">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <p className="text-base font-bold text-[#0A0A0A] mb-1">No products found</p>
+                <p className="text-sm text-[#737373] mb-6">Try adjusting your search or filters</p>
+                {hasFilters && (
+                  <button onClick={clearAll}
+                    className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+                {filtered.map((p) => (
+                  <ProductCard key={p.id} product={p} onAdd={() => handleAdd(p)}
+                    href={`/${slug}/product/${p.id}`} />
+                ))}
+              </div>
             )}
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} onAdd={() => handleAdd(p)}
-                href={`/${slug}/product/${p.id}`} />
-            ))}
-          </div>
-        )}
+        </div>
       </div>
+
+      {/* ── Mobile filter drawer ──────────────────────────────────────────────── */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="absolute inset-y-0 right-0 w-72 bg-white shadow-xl flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5]">
+              <h2 className="text-sm font-bold tracking-tighter text-[#0A0A0A]">Filters</h2>
+              <button onClick={() => setMobileFiltersOpen(false)}
+                className="text-[#AAAAAA] hover:text-black transition-colors" aria-label="Close filters">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <FilterPanel {...filterProps} />
+            </div>
+            <div className="px-5 py-4 border-t border-[#E5E5E5]">
+              <button
+                onClick={() => setMobileFiltersOpen(false)}
+                className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+              >
+                Show {filtered.length} Result{filtered.length !== 1 ? 's' : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
