@@ -7,12 +7,13 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-config.watchFolders = [path.resolve(workspaceRoot, 'packages/core')];
+// Watch the entire monorepo root so Metro sees packages/core changes
+config.watchFolders = [workspaceRoot];
 
-config.resolver.extraNodeModules = {
-  '@kuxtoma/core': path.resolve(workspaceRoot, 'packages/core'),
-};
+// Allow Metro to follow symlinks (created by npm for file: deps)
+config.resolver.unstable_enableSymlinks = true;
 
+// Resolve node_modules from both the app and the monorepo root
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),
