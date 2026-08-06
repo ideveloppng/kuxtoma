@@ -22,7 +22,10 @@
         "backgroundColor": "#0A0A0A"
       },
       "package": "com.kuxtoma.vendor",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -51,6 +54,13 @@
     "scheme": "kuxtoma",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "2783a36a-7c5f-422b-a09a-4bdbffc23f33"
+      }
+    },
+    "owner": "ideveloppng"
   }
 }
