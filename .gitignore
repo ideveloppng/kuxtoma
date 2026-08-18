@@ -31,6 +31,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Claude Code agent worktrees (local tooling state, never commit)
+.claude/worktrees/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
