@@ -36,17 +36,37 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
   `android-icon-foreground.png` is an unrelated placeholder graphic, not the
   Kuxtoma mark — needs a real adaptive-icon export.
 - **Rebuilt the Android APK via EAS** (`preview` profile) after the user
-  reported an earlier APK crashed on launch. Hit a second unrelated
-  environment bug along the way: `eas build` shells out to `git status`
-  internally, which fails on this machine due to a stale/corrupted git
-  worktree registration (root cause not identified despite significant
-  digging — see CLAUDE.md). Worked around with `EAS_NO_VCS=1`. Build
-  succeeded (includes the icon fix above):
+  reported an earlier APK crashed on launch. Hit a second environment bug
+  along the way: `eas build` shells out to `git status` internally, which
+  failed on this machine (worked around in the moment with `EAS_NO_VCS=1`).
+  Build succeeded (includes the icon fix above):
   https://expo.dev/accounts/ideveloppng/projects/kuxtoma/builds/ba2f65a2-915f-46d0-9c19-65f0e9848aa5
   — open that link on the Android device to install. Whatever caused the
   *previous* APK to crash on launch is unconfirmed (no logs from that run
   were available), so it's worth a fresh install-and-test rather than
   assuming this build is a guaranteed fix for that specific crash.
+- **Found and fixed the actual cause of the git bug above** (it turned out
+  to affect far more than just EAS): `.claude/worktrees/agent-aff5766048aa17acd`
+  — a leftover Claude Code agent worktree — had been accidentally committed
+  to the repo as a submodule-like gitlink. Its internal `.git` pointer
+  referenced an absolute path from before this machine's username changed
+  (`promiseowoh` → `user`), which broke *any* full-tree git operation
+  (`status`, plain `diff`, `merge`, `rebase`) the instant it was tracked —
+  not just EAS builds. This was very likely also breaking git for anyone
+  else who ever cloned this repo, since the path was hardcoded and
+  machine-specific from the start. Fixed by untracking it and adding
+  `.claude/worktrees/` to `.gitignore` — see
+  [CLAUDE.md](CLAUDE.md#known-quirks-appsmobile) for the exact recovery
+  steps if it recurs. Merged and pushed cleanly to `origin/main` after
+  this fix (there was one unrelated new commit on the remote,
+  `ONBOARDING.md`, which merged with no conflicts).
+- Along the way, noticed **unrelated pre-existing uncommitted files at the
+  repo root** — a stray `eas.json` (partially staged with a stale empty
+  blob) and an untracked `app.json`, both unrelated to this session's work
+  and looking like leftovers from an earlier, incomplete `eas init` run at
+  the repo root instead of `apps/mobile/`. Left them exactly as found
+  (stashed and restored around the merge) — not committed, not deleted.
+  Worth the user's own review/cleanup.
 
 ---
 

@@ -122,11 +122,16 @@ of `expo start --go` / Expo Go.
   different, unrelated placeholder graphic (a generic chevron), not the
   Kuxtoma mark — needs a proper adaptive-icon export (with safe-zone
   padding) before Android's launcher icon is correct.
-- **EAS builds fail with `git status -s -uall exited with non-zero code:
-  128`** on this machine — a pre-existing, unresolved stale git-worktree
-  registration (`.git` reports a worktree at a `/Users/promiseowoh/...`
-  path that doesn't exist and isn't found anywhere in `.git/`, even after
-  `git worktree prune`; root cause not found). Workaround: prefix the
-  build command with `EAS_NO_VCS=1` (official eas-cli escape hatch — still
-  respects `.gitignore`/`.easignore`, just skips shelling out to `git
-  status`). Plain `git` commands (commit, push, log) are unaffected.
+- **~~EAS builds fail with `git status -s -uall exited with non-zero code:
+  128`~~ — fixed 2026-08-18.** Root cause: `.claude/worktrees/<agent-id>/`
+  (a Claude Code agent's local worktree) had been accidentally committed
+  as a submodule-like gitlink; its internal `.git` pointer referenced an
+  absolute path from before this machine's username changed, which broke
+  *any* full-tree git operation (`status`, plain `diff`, `merge`) the
+  moment it existed as a tracked entry — not just for EAS. Fixed by
+  untracking it (`git update-index --force-remove`, since `git rm`
+  itself tried to inspect the broken gitlink and failed the same way)
+  and adding `.claude/worktrees/` to `.gitignore`. If something like this
+  recurs: `git ls-files | grep worktrees` to spot a tracked gitlink, and
+  `git update-index --force-remove <path>` to remove it without git
+  trying to peek inside it first.
