@@ -4,6 +4,40 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
 
 ---
 
+## 2026-08-19 (later)
+
+- **Fixed the Android APK crash on launch**: EAS cloud builds don't see the
+  local `.env` file — they only see env vars explicitly stored in EAS. None
+  had ever been set for the `preview` build profile, so every EAS-built APK
+  shipped with a missing Firebase API key and crashed instantly on
+  `FirebaseError: Firebase: Error (auth/invalid-api-key)`. Fixed by running
+  `eas env:push preview --path .env` (pushes local env vars to EAS). Same
+  gap almost certainly needs `eas env:push production --path .env` before
+  a production/Play Store build, and after any future rotation of the
+  `.env` values.
+- **Fixed the Android keyboard covering inputs/buttons app-wide.** Root
+  cause: the 4 auth screens had `KeyboardAvoidingView` explicitly disabled
+  on Android (`behavior={... : undefined}`); 20 other screens (vendor
+  forms, including product create/edit) had no keyboard-avoidance at all.
+  No shared Screen/Form wrapper exists in this codebase, so each of the 24
+  files needed its own fix. Also fixed a layout bug on the product
+  Price/Sale Price row (missing `flex: 1` on the field wrappers) found
+  while diagnosing why users "couldn't type" in those fields — the real
+  issue was the keyboard hiding them, not the fields themselves. Verified
+  the keyboard fix on the login screen using a local Android emulator.
+- Diagnosed both of the above by installing the built APK on a local
+  Android emulator (`emulator -avd Pixel_8_API_35`) and reading `adb
+  logcat` directly, rather than guessing — much faster than iterating
+  blind against the user's physical device.
+- Attempted a local `expo run:android` build (as a faster alternative to
+  EAS cloud builds for iteration) — failed after ~20 min on
+  `react-native-worklets`/`react-native-screens` CMake configuration
+  (NDK/CMake are installed, but something in the toolchain doesn't line
+  up). Not investigated further since EAS cloud builds work fine; worth
+  revisiting if faster local iteration is needed later.
+
+---
+
 ## 2026-08-19
 
 - **Follow-up on the app icon fix**: square-cropping alone (2026-08-18)
