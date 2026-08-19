@@ -6,6 +6,18 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
 
 ## 2026-08-19 (later)
 
+- **Fixed the Android app icon and splash screen** (the Android
+  counterpart to the iOS icon/splash work earlier today):
+  `android.adaptiveIcon.foregroundImage` had never been updated off the
+  original wrong placeholder graphic (a generic chevron) — replaced with
+  `iconwhite.png`. Separately, Android had **no custom splash at all**:
+  the legacy top-level `splash` app.json key only applies to iOS on this
+  SDK version; Android needs the `expo-splash-screen` config plugin
+  explicitly added to `plugins`, which it never was, so Android fell back
+  to its OS-default (launcher icon on white). Added the plugin, removed
+  the now-redundant top-level `splash` key. Verified both on a local
+  Android emulator after a fresh install.
+
 - **Fixed the Android APK crash on launch**: EAS cloud builds don't see the
   local `.env` file — they only see env vars explicitly stored in EAS. None
   had ever been set for the `preview` build profile, so every EAS-built APK
