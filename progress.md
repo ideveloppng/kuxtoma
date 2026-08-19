@@ -4,6 +4,35 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
 
 ---
 
+## 2026-08-19
+
+- **Follow-up on the app icon fix**: square-cropping alone (2026-08-18)
+  wasn't enough — the artwork touched the canvas edges with zero margin,
+  which still read as "overflowing" next to stock icons that all have
+  visible padding. Scaled the artwork to ~72% of the canvas, centered.
+  Confirmed on the simulator home screen.
+- Along the way, found the **native `ios/` project wasn't picking up
+  asset changes on incremental builds** — `expo run:ios` only generates
+  `AppIcon.appiconset`/the splash storyboard image once; it doesn't
+  re-copy them when the source files under `apps/mobile/assets/` change
+  on a later build. Worked around locally by writing directly into
+  `ios/.../AppIcon.appiconset/`. This only matters for *this* checkout —
+  `ios/` is gitignored, so a fresh `expo prebuild` anywhere else will
+  generate correctly straight from the (now-fixed) source assets.
+- Also discovered while in there: the **splash screen logo had never
+  actually been generated** — `SplashScreen.storyboard` referenced an
+  image asset that didn't exist in `Images.xcassets` at all (blank
+  splash), and separately the storyboard's background color was hardcoded
+  to `systemBackgroundColor` (white) rather than the `#0A0A0A` configured
+  in `app.json`. Created the missing `SplashScreen.imageset` (from
+  `iconwhite.png`) and fixed the background color. Verified the asset
+  compiles correctly into the app's `Assets.car`, but could not get a
+  clean screenshot of the actual splash moment — it renders too briefly
+  to reliably catch with screenshot polling. Worth a quick manual look
+  next time the app is launched fresh.
+
+---
+
 ## 2026-08-18
 
 - **Got `apps/mobile` running on a physical iPhone**, after a long chain of
