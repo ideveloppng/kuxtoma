@@ -60,7 +60,7 @@ export default function ForgotPasswordScreen() {
       </SafeAreaView>
 
       {/* White card */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={{ flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
           <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 8 }}>

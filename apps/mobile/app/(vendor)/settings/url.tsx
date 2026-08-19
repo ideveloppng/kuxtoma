@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -64,6 +64,7 @@ export default function StoreUrlScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
 
         {/* ── Dark header ── */}
@@ -248,6 +249,7 @@ export default function StoreUrlScreen() {
 
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

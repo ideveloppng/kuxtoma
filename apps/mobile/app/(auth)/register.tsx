@@ -90,7 +90,7 @@ export default function RegisterScreen() {
       </SafeAreaView>
 
       {/* White card */}
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={{ flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
           <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
             <ScrollView

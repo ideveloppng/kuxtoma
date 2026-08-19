@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, ScrollView } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getInfluencer, getInfluencerCommissionsByInfluencer,
@@ -77,6 +77,7 @@ export default function CommissionsScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-[#F5F5F5]">
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       {/* Balance header */}
       <View className="bg-white border-b border-[#E5E5E5] px-4 py-4">
         <View className="flex-row gap-4 mb-3">
@@ -185,6 +186,7 @@ export default function CommissionsScreen() {
           )}
         />
       )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

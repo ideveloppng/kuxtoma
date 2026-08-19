@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, Image, Alert,
-  TextInput, Switch, ActivityIndicator,
+  TextInput, Switch, ActivityIndicator, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -250,6 +250,7 @@ export default function EditProductScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
 
         {/* ── Dark header ── */}
@@ -384,32 +385,36 @@ export default function EditProductScreen() {
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
             <SectionLabel>Pricing</SectionLabel>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Field label="Price *">
-                <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
-                  <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
-                  <TextInput
-                    style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
-                    placeholder="0.00"
-                    placeholderTextColor="#C7C7CC"
-                    value={price}
-                    onChangeText={setPrice}
-                    keyboardType="decimal-pad"
-                  />
-                </View>
-              </Field>
-              <Field label="Sale Price">
-                <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
-                  <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
-                  <TextInput
-                    style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
-                    placeholder="Optional"
-                    placeholderTextColor="#C7C7CC"
-                    value={salePrice}
-                    onChangeText={setSalePrice}
-                    keyboardType="decimal-pad"
-                  />
-                </View>
-              </Field>
+              <View style={{ flex: 1 }}>
+                <Field label="Price *">
+                  <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
+                    <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
+                    <TextInput
+                      style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
+                      placeholder="0.00"
+                      placeholderTextColor="#C7C7CC"
+                      value={price}
+                      onChangeText={setPrice}
+                      keyboardType="decimal-pad"
+                    />
+                  </View>
+                </Field>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field label="Sale Price">
+                  <View style={[INP, { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 0, paddingHorizontal: 14, paddingVertical: 13 }]}>
+                    <Text style={{ color: '#8E8E93', fontSize: 14, fontWeight: '600' }}>₦</Text>
+                    <TextInput
+                      style={{ flex: 1, fontSize: 14, color: '#0D0D0D' }}
+                      placeholder="Optional"
+                      placeholderTextColor="#C7C7CC"
+                      value={salePrice}
+                      onChangeText={setSalePrice}
+                      keyboardType="decimal-pad"
+                    />
+                  </View>
+                </Field>
+              </View>
             </View>
             {salePrice.trim() && parseFloat(salePrice) >= parseFloat(price || '0') && (
               <View style={{
@@ -670,6 +675,7 @@ export default function EditProductScreen() {
 
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
