@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, Image, TextInput,
-  KeyboardAvoidingView, Platform, Modal, FlatList, Pressable,
+  KeyboardAvoidingView, Platform, Modal, FlatList, Pressable, Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, createStore, updateStore, uploadImage } from '../../../lib/firestore';
+import {
+  getStoreByVendorId, createStore, updateStore, uploadImage,
+  getProductsForStore, getFashionStyles, getSalonServices,
+} from '../../../lib/firestore';
 import type { Store, StoreType, StoreSection } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
@@ -48,6 +51,18 @@ const STORE_TYPES: { value: StoreType; label: string; desc: string }[] = [
   { value: 'fashion',    label: 'Fashion Designer',  desc: 'Custom orders, measurements & fabric catalog' },
   { value: 'salon',      label: 'Salon / Spa',       desc: 'Book appointments, services & availability' },
 ];
+
+const STORE_TYPE_META: Record<StoreType, { label: string; noun: string }> = {
+  storefront: { label: 'Online Store', noun: 'product' },
+  fashion: { label: 'Fashion Designer', noun: 'style' },
+  salon: { label: 'Salon / Spa', noun: 'service' },
+};
+
+async function countStoreTypeItems(storeId: string, storeType: StoreType): Promise<number> {
+  if (storeType === 'fashion') return (await getFashionStyles(storeId)).length;
+  if (storeType === 'salon') return (await getSalonServices(storeId)).length;
+  return (await getProductsForStore(storeId)).length;
+}
 
 function Field({ label, value, onChangeText, placeholder, multiline, keyboardType, autoCapitalize }: {
   label: string; value: string; onChangeText: (v: string) => void;
@@ -91,6 +106,7 @@ export default function StoreProfileScreen() {
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [changingType, setChangingType] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
 
   const [storeType, setStoreType] = useState<StoreType>('storefront');
@@ -199,6 +215,52 @@ export default function StoreProfileScreen() {
     }
   }
 
+  async function confirmChangeStoreType(newType: StoreType) {
+    if (!store || newType === store.storeType) { setStoreType(newType); return; }
+
+    const oldType = store.storeType ?? 'storefront';
+    const oldMeta = STORE_TYPE_META[oldType];
+    const newMeta = STORE_TYPE_META[newType];
+
+    setChangingType(true);
+    let count = 0;
+    try {
+      count = await countStoreTypeItems(store.id, oldType);
+    } catch {
+      // fall back to the generic message below
+    }
+    setChangingType(false);
+
+    const message = count > 0
+      ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back.`
+      : `This changes your dashboard sections and storefront layout.`;
+
+    Alert.alert(
+      `Switch to ${newMeta.label}?`,
+      message,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Continue', style: 'destructive', onPress: () => applyStoreTypeChange(newType) },
+      ],
+    );
+  }
+
+  async function applyStoreTypeChange(newType: StoreType) {
+    if (!store) return;
+    setChangingType(true);
+    try {
+      const sections = buildDefaultSections(newType);
+      await updateStore(store.id, { storeType: newType, sections });
+      setStore((prev) => prev ? { ...prev, storeType: newType, sections } : null);
+      setStoreType(newType);
+      Toast.show({ type: 'success', text1: `Store type changed to ${STORE_TYPE_META[newType].label}` });
+    } catch {
+      Toast.show({ type: 'error', text1: 'Failed to change store type' });
+    } finally {
+      setChangingType(false);
+    }
+  }
+
   if (loading) return <Spinner />;
 
   const isFirstSetup = !store;
@@ -297,38 +359,40 @@ export default function StoreProfileScreen() {
             paddingTop: 20, paddingHorizontal: 16, paddingBottom: 48, gap: 20,
           }}>
 
-            {/* Business Type (first setup only) */}
-            {isFirstSetup && (
-              <View>
-                <SectionHeader>Business Type</SectionHeader>
-                <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 10 }}>
-                  <Text style={{ color: '#8E8E93', fontSize: 12, marginBottom: 4 }}>
-                    Choose the type that best describes your business.
-                  </Text>
-                  {STORE_TYPES.map((t) => {
-                    const active = storeType === t.value;
-                    return (
-                      <TouchableOpacity
-                        key={t.value}
-                        onPress={() => setStoreType(t.value)}
-                        style={{
-                          padding: 16, borderRadius: 14, borderWidth: 2,
-                          borderColor: active ? '#0D0D0D' : '#E5E5EA',
-                          backgroundColor: active ? '#0D0D0D' : '#F8F8F8',
-                        }}
-                      >
-                        <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : '#0D0D0D', marginBottom: 3 }}>
-                          {t.label}
-                        </Text>
-                        <Text style={{ fontSize: 12, color: active ? 'rgba(255,255,255,0.6)' : '#8E8E93' }}>
-                          {t.desc}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+            {/* Business Type */}
+            <View>
+              <SectionHeader>Business Type</SectionHeader>
+              <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 10 }}>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginBottom: 4 }}>
+                  {isFirstSetup
+                    ? 'Choose the type that best describes your business.'
+                    : "Picked the wrong type by mistake? You can change it — existing data for your current type is kept, not deleted."}
+                </Text>
+                {STORE_TYPES.map((t) => {
+                  const active = storeType === t.value;
+                  return (
+                    <TouchableOpacity
+                      key={t.value}
+                      disabled={changingType}
+                      onPress={() => isFirstSetup ? setStoreType(t.value) : confirmChangeStoreType(t.value)}
+                      style={{
+                        padding: 16, borderRadius: 14, borderWidth: 2,
+                        borderColor: active ? '#0D0D0D' : '#E5E5EA',
+                        backgroundColor: active ? '#0D0D0D' : '#F8F8F8',
+                        opacity: changingType ? 0.5 : 1,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : '#0D0D0D', marginBottom: 3 }}>
+                        {t.label}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: active ? 'rgba(255,255,255,0.6)' : '#8E8E93' }}>
+                        {t.desc}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
-            )}
+            </View>
 
             {/* Store Info */}
             <View>

@@ -1,7 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
-import { getStoreByVendorId, createStore, updateStore, checkSlugAvailable, setUser } from '../../../../lib/firestore';
+import {
+  getStoreByVendorId, createStore, updateStore, checkSlugAvailable, setUser,
+  getProductsForStore, getFashionStyles, getSalonServices,
+} from '../../../../lib/firestore';
 import type { Store, StoreType, StoreSection } from '../../../../lib/types';
 import { Input, Textarea } from '../../../../components/Input';
 import Button from '../../../../components/Button';
@@ -42,11 +45,24 @@ function buildDefaultSections(storeType: StoreType): StoreSection[] {
   ];
 }
 
+const STORE_TYPE_META: Record<StoreType, { label: string; noun: string }> = {
+  storefront: { label: 'Online Store', noun: 'product' },
+  fashion: { label: 'Fashion Designer', noun: 'style' },
+  salon: { label: 'Salon / Spa', noun: 'service' },
+};
+
+async function countStoreTypeItems(storeId: string, storeType: StoreType): Promise<number> {
+  if (storeType === 'fashion') return (await getFashionStyles(storeId)).length;
+  if (storeType === 'salon') return (await getSalonServices(storeId)).length;
+  return (await getProductsForStore(storeId)).length;
+}
+
 export default function SettingsProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [changingType, setChangingType] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [storeType, setStoreType] = useState<StoreType>('storefront');
@@ -150,6 +166,33 @@ export default function SettingsProfilePage() {
     }
   }
 
+  async function handleChangeStoreType(newType: StoreType) {
+    if (!store || newType === store.storeType) { setStoreType(newType); return; }
+
+    const oldType = store.storeType ?? 'storefront';
+    setChangingType(true);
+    try {
+      const count = await countStoreTypeItems(store.id, oldType);
+      const oldMeta = STORE_TYPE_META[oldType];
+      const newMeta = STORE_TYPE_META[newType];
+      const message = count > 0
+        ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back. Continue?`
+        : `Switch your store to "${newMeta.label}"? This changes your dashboard sections and storefront layout.`;
+
+      if (!window.confirm(message)) return;
+
+      await updateStore(store.id, { storeType: newType, sections: buildDefaultSections(newType) });
+      setStore((prev) => prev ? { ...prev, storeType: newType, sections: buildDefaultSections(newType) } : null);
+      setStoreType(newType);
+      toast.success(`Store type changed to ${newMeta.label}`);
+    } catch (err) {
+      console.error('[settings/profile] change store type', err);
+      toast.error('Failed to change store type. Please try again.');
+    } finally {
+      setChangingType(false);
+    }
+  }
+
   if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
 
   const isFirstSetup = !store;
@@ -194,11 +237,14 @@ export default function SettingsProfilePage() {
         </div>
       )}
 
-      {isFirstSetup && (
-        <div className="border border-[#E5E5E5] bg-white">
+      <div className="border border-[#E5E5E5] bg-white">
           <div className="px-6 py-4 border-b border-[#E5E5E5]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Business Type</p>
-            <p className="text-xs text-[#737373] mt-0.5">Choose the type that best describes your business. This shapes your dashboard and storefront.</p>
+            <p className="text-xs text-[#737373] mt-0.5">
+              {isFirstSetup
+                ? 'Choose the type that best describes your business. This shapes your dashboard and storefront.'
+                : 'Picked the wrong type by mistake? You can change it — existing data for your current type is kept, not deleted.'}
+            </p>
           </div>
           <div className="px-6 py-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             {([
@@ -209,8 +255,9 @@ export default function SettingsProfilePage() {
               <button
                 key={t.value}
                 type="button"
-                onClick={() => setStoreType(t.value)}
-                className={`text-left p-4 border-2 transition-colors ${
+                disabled={changingType}
+                onClick={() => isFirstSetup ? setStoreType(t.value) : handleChangeStoreType(t.value)}
+                className={`text-left p-4 border-2 transition-colors disabled:opacity-50 ${
                   storeType === t.value
                     ? 'border-black bg-black text-white'
                     : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
@@ -221,8 +268,7 @@ export default function SettingsProfilePage() {
               </button>
             ))}
           </div>
-        </div>
-      )}
+      </div>
 
       <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
         <div className="px-6 py-5 border-b border-[#E5E5E5]">
