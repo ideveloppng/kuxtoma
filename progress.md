@@ -4,6 +4,76 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
 
 ---
 
+## 2026-08-22
+
+- **Restyled the vendor dashboard's mobile web view to match `apps/mobile`**,
+  after mocking up the direction as a standalone Artifact and getting
+  sign-off. Desktop is unchanged (still the black sidebar, square corners);
+  below the `lg` breakpoint the dashboard now looks like the native app:
+  - `tailwind.config.ts` gained the mobile app's color/radius tokens
+    (`ink`, `surface`, `panel-dark`, `muted`, `success`, `warning`,
+    `danger`, `hairline`). `globals.css`'s sitewide
+    `border-radius: 0 !important` reset is now scoped to exclude a new
+    `.vendor-shell` wrapper class, so rounded corners only apply inside the
+    vendor dashboard — storefront/admin/marketing are untouched.
+  - New `src/components/vendor/` library (`Card`, `StatCard`,
+    `MobileHeader`, `BackButton`, `TabBar`, `NotificationBell`, `icons.tsx`)
+    shared across the redesigned pages.
+  - `vendor/layout.tsx`: below `lg`, the hamburger-drawer sidebar is
+    replaced by a floating pill bottom tab bar (Home/Orders/
+    Products·Styles·Services-by-storeType/Analytics/More — an exact port
+    of the native `FloatingTabBar`), shown only on those 5 routes; every
+    other vendor route gets a `MobileHeader` (circular back button + title)
+    instead, mirroring how the native app only shows its tab bar on actual
+    tab screens and uses a stack header everywhere else.
+  - `vendor/page.tsx` (Home) rebuilt pixel-for-pixel against
+    `apps/mobile/app/(vendor)/(tabs)/index.tsx` for the mobile view: dark
+    header with avatar, revenue hero card, stat chips, bank-transfer
+    banner, quick actions, recent orders, upgrade banner.
+  - `vendor/settings/page.tsx` is now the "More" hub on mobile (was a bare
+    `redirect('/vendor/settings/profile')`, which meant the new bottom
+    nav's More tab could never be reached — it just bounced straight to
+    Profile every time). Ported section-by-section from native
+    `more.tsx`; redirects to Profile only above the `lg` breakpoint, where
+    desktop's existing tab-strip UI still owns that route.
+  - New `/vendor/notifications` page (web) and
+    `apps/mobile/app/(vendor)/notifications.tsx` (native, newly added to
+    the vendor stack) — a real notifications list (pending-payment /
+    bank-transfer-verification orders), not just a shortcut to Orders.
+    Wired to a new `NotificationBell` shown near the avatar on mobile web,
+    near the avatar on native, and in the desktop top bar.
+- **Bug-fix pass after live testing on a real vendor account**, all found
+  by the user clicking through the deployed mockup and this branch:
+  - WhatsApp bubble's fixed bottom offset overlapped the new bottom tab
+    bar — it now lifts above the tab bar only on tab routes
+    (`WhatsAppWidget`'s new `liftForMobileTabBar` prop).
+  - The center tab bar item's label was hardcoded to the accent color
+    regardless of focus state, in **both** `TabBar.tsx` (web) and
+    `apps/mobile/app/(vendor)/(tabs)/_layout.tsx` (native) — so it looked
+    "active" on every page, including e.g. the More hub. Fixed to use the
+    same focused/unfocused color as the other four tabs.
+  - "New Product" quick action now deep-links into the actual add-product
+    form (`/vendor/products?new=1`, read by a `useSearchParams` effect
+    that calls the existing `openNew()`) instead of just the product list.
+  - Systemic sweep: five pages (`products`, `customers`, `orders`,
+    `returns`, `plan/upgrade/[planId]`) each hand-rolled their own
+    "← Back to X" text link for in-page detail views — replaced all five
+    with the shared `BackButton` (circular icon on mobile, original text
+    link preserved on desktop).
+- **Completed the Google Sign-In setup from the previous session**:
+  enabled the Google provider in Firebase Console (Authentication →
+  Sign-in method), retrieved the auto-generated Web client ID from the
+  provider's "Web SDK configuration" panel, set it as
+  `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `apps/mobile/.env`, and pushed it
+  to EAS (`eas env:push preview --path .env`). A fresh EAS build is still
+  needed before it's live on-device — `expo-crypto` (used by the Google
+  sign-in flow) isn't in any build shipped so far.
+- Note: root-level `app.json` and `eas.json` (flagged as stray/unrelated
+  on 2026-08-18) are still sitting untracked — left alone again, still
+  needs the user's own review.
+
+---
+
 ## 2026-08-19 (later)
 
 - **Fixed the Android app icon and splash screen** (the Android

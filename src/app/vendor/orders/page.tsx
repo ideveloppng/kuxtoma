@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
+import BackButton from '../../../components/vendor/BackButton';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -126,12 +127,7 @@ function VendorOrdersContent() {
   if (selected) {
     return (
       <div className="max-w-3xl space-y-6">
-        <button
-          onClick={() => setSelected(null)}
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-        >
-          ← Back to Orders
-        </button>
+        <BackButton label="Back to Orders" onClick={() => setSelected(null)} />
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>

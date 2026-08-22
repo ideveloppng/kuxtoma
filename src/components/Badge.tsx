@@ -9,8 +9,8 @@ interface BadgeProps {
 const variantClasses: Record<BadgeVariant, string> = {
   active: 'bg-accent text-white',
   neutral: 'border border-[#E5E5E5] text-[#737373]',
-  warning: 'border border-amber-400 text-amber-600',
-  error: 'border border-red-400 text-red-600',
+  warning: 'border border-warning text-warning',
+  error: 'border border-danger text-danger',
   info: 'border border-[#0A0A0A] text-[#0A0A0A]',
 };
 

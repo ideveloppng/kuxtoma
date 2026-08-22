@@ -60,6 +60,7 @@ export default function VendorLayout() {
       <Stack.Screen name="legal/privacy" />
       <Stack.Screen name="legal/terms" />
       <Stack.Screen name="help" />
+      <Stack.Screen name="notifications" />
     </Stack>
   );
 }

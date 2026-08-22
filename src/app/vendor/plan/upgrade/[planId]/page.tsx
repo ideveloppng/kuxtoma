@@ -18,6 +18,7 @@ import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { sendEmail } from '../../../../../lib/sendEmail';
+import BackButton from '../../../../../components/vendor/BackButton';
 
 // Paystack inline popup global type
 declare global {
@@ -315,7 +316,7 @@ export default function VendorUpgradePage() {
     return (
       <div className="max-w-lg space-y-4">
         <p className="text-sm text-[#737373]">Invalid plan.</p>
-        <Link href="/vendor/plan" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">← Back to Plans</Link>
+        <BackButton label="Back to Plans" href="/vendor/plan" />
       </div>
     );
   }

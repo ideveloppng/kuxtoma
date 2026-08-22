@@ -8,6 +8,7 @@ import Badge from '../../../components/Badge';
 import { formatDate } from '../../../lib/firestore';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import BackButton from '../../../components/vendor/BackButton';
 
 type Filter = 'all' | 'open' | 'resolved';
 
@@ -41,12 +42,7 @@ function ReturnDetail({
 
   return (
     <div className="space-y-5 max-w-2xl">
-      <button
-        onClick={onBack}
-        className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
-      >
-        ← Back to Returns
-      </button>
+      <BackButton label="Back to Returns" onClick={onBack} />
 
       <div className="flex items-start justify-between gap-3">
         <div>

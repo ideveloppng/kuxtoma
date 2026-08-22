@@ -15,6 +15,13 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Square corners everywhere except the vendor dashboard, which uses its own
+   rounded design language (see src/components/vendor/*). */
+*:not(.vendor-shell, .vendor-shell *),
+*:not(.vendor-shell, .vendor-shell *)::before,
+*:not(.vendor-shell, .vendor-shell *)::after {
   border-radius: 0 !important;
 }
 

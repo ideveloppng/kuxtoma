@@ -15,6 +15,8 @@ interface WhatsAppWidgetProps {
   tagline?: string;
   greeting?: string;
   defaultMessage?: string;
+  /** Lift the bubble above a fixed mobile bottom tab bar (<lg breakpoint only). */
+  liftForMobileTabBar?: boolean;
 }
 
 export default function WhatsAppWidget({
@@ -23,6 +25,7 @@ export default function WhatsAppWidget({
   tagline        = 'Typically replies in minutes',
   greeting       = "👋 Hi there! Have a question about Kuxtoma or need help with your store? We're happy to help.",
   defaultMessage = '',
+  liftForMobileTabBar = false,
 }: WhatsAppWidgetProps) {
   const [phone,   setPhone]   = useState<string | null>(phoneProp ?? null);
   const [open,    setOpen]    = useState(false);
@@ -111,13 +114,15 @@ export default function WhatsAppWidget({
 
   const posStyle: React.CSSProperties = pos
     ? { position: 'fixed', left: pos.x, top: pos.y, bottom: 'auto', right: 'auto' }
-    : { position: 'fixed', bottom: '1.5rem', right: '1.25rem' };
+    : { position: 'fixed', right: '1.25rem' };
+
+  const bottomClass = pos ? '' : liftForMobileTabBar ? 'bottom-[104px] lg:bottom-6' : 'bottom-6';
 
   return (
     <div
       ref={containerRef}
       style={{ ...posStyle, zIndex: 50 }}
-      className="flex flex-col items-end gap-3 select-none"
+      className={`flex flex-col items-end gap-3 select-none ${bottomClass}`}
     >
       {/* Chat panel */}
       {open && (

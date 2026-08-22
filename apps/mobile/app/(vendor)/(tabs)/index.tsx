@@ -99,6 +99,7 @@ export default function DashboardScreen() {
   const growthUp = growthPct !== null && growthPct >= 0;
 
   const pendingTransfers = orders.filter(o => o.paymentMethod === 'bank_transfer' && o.status === 'pending_payment').length;
+  const hasNotifications = orders.some(o => o.status === 'pending_payment');
   const deliveredCount = orders.filter(o => o.status === 'delivered').length;
   const conversionRate = orders.length > 0 ? ((deliveredCount / orders.length) * 100).toFixed(1) : '0.0';
 
@@ -175,14 +176,33 @@ export default function DashboardScreen() {
                     : 'Start adding products to receive orders'}
                 </Text>
               </View>
-              <View style={{
-                width: 46, height: 46, borderRadius: 23,
-                backgroundColor: '#6B6CF4',
-                alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
-                  {getInitials(profile?.displayName ?? firstName)}
-                </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={() => router.push('/(vendor)/notifications')}
+                  style={{
+                    width: 36, height: 36, borderRadius: 18,
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="notifications-outline" size={18} color="#fff" />
+                  {hasNotifications && (
+                    <View style={{
+                      position: 'absolute', top: 5, right: 5,
+                      width: 9, height: 9, borderRadius: 4.5,
+                      backgroundColor: '#EF4444', borderWidth: 2, borderColor: '#14142A',
+                    }} />
+                  )}
+                </TouchableOpacity>
+                <View style={{
+                  width: 46, height: 46, borderRadius: 23,
+                  backgroundColor: '#6B6CF4',
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
+                    {getInitials(profile?.displayName ?? firstName)}
+                  </Text>
+                </View>
               </View>
             </View>
 

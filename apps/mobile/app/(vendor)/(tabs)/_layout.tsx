@@ -56,10 +56,10 @@ function FloatingTabBar({ state, descriptors, navigation, storeType }: BottomTab
         if (isCenter) {
           return (
             <TouchableOpacity key={route.key} onPress={onPress} activeOpacity={0.85}
-              style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }}
             >
               <View style={{
-                width: 52, height: 52, borderRadius: 26,
+                width: 46, height: 46, borderRadius: 23,
                 backgroundColor: focused ? '#5A5BE0' : '#6B6CF4',
                 alignItems: 'center', justifyContent: 'center',
                 shadowColor: '#6B6CF4', shadowOffset: { width: 0, height: 5 },
@@ -67,6 +67,7 @@ function FloatingTabBar({ state, descriptors, navigation, storeType }: BottomTab
               }}>
                 <Ionicons name={cfg.icon} size={22} color="#fff" />
               </View>
+              <Text style={{ fontSize: 10, fontWeight: '600', color }}>{cfg.label}</Text>
             </TouchableOpacity>
           );
         }

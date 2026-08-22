@@ -12,6 +12,7 @@ import {
 import type { Store, UserProfile, Order } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Badge, { orderStatusBadge } from '../../../components/Badge';
+import BackButton from '../../../components/vendor/BackButton';
 
 export default function VendorCustomersPage() {
   const { user } = useAuth();
@@ -146,12 +147,7 @@ function CustomerDetail({
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <button
-        onClick={onBack}
-        className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-      >
-        ← Back to Customers
-      </button>
+      <BackButton label="Back to Customers" onClick={onBack} />
 
       {/* Header */}
       <div className="flex items-center gap-4">

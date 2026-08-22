@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
 import {
   getStoreByVendorId,
@@ -13,6 +14,7 @@ import {
 import type { Store, Product, Category, ProductVariantOption, ProductVariant } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Button from '../../../components/Button';
+import BackButton from '../../../components/vendor/BackButton';
 import { Input, Textarea } from '../../../components/Input';
 import Badge from '../../../components/Badge';
 import { formatCurrency, formatDate } from '../../../lib/firestore';
@@ -47,8 +49,10 @@ function generateCombinations(options: ProductVariantOption[]): Record<string, s
   }, []);
 }
 
-export default function VendorProductsPage() {
+function VendorProductsPageContent() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [store, setStore]       = useState<Store | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -144,6 +148,15 @@ export default function VendorProductsPage() {
     setVariantPrice({});
     setMode('new');
   }
+
+  // Deep link from the dashboard's "New Product" quick action (/vendor/products?new=1)
+  useEffect(() => {
+    if (!loading && searchParams.get('new') === '1') {
+      openNew();
+      router.replace('/vendor/products');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, searchParams]);
 
   function openEdit(product: Product) {
     setForm({
@@ -397,12 +410,7 @@ export default function VendorProductsPage() {
     return (
       <div className="max-w-2xl space-y-6">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => setMode('list')}
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-          >
-            ← Back
-          </button>
+          <BackButton label="Back" onClick={() => setMode('list')} />
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
             {mode === 'edit' ? 'Edit Product' : 'New Product'}
           </h2>
@@ -733,5 +741,13 @@ export default function VendorProductsPage() {
 
       <Table columns={columns} data={products} loading={loading} emptyMessage="No products yet. Add your first product." size="relaxed" />
     </div>
+  );
+}
+
+export default function VendorProductsPage() {
+  return (
+    <Suspense>
+      <VendorProductsPageContent />
+    </Suspense>
   );
 }
