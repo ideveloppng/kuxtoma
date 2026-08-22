@@ -5,12 +5,24 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { setUser } from '../../../lib/firestore';
 import type { UserProfile } from '../../../lib/types';
+import type { AuthCredential } from 'firebase/auth';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { z } from 'zod';
 import Image from 'next/image';
+
+function GoogleIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48">
+      <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+      <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+      <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0124 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 01-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+    </svg>
+  );
+}
 
 const registerSchema = z.object({
   email:       z.string().email('Invalid email address'),
@@ -81,7 +93,10 @@ function PasswordInput({
 }
 
 function VendorRegisterPageInner() {
-  const { user, profile, loading: authLoading, createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile } = useAuth();
+  const {
+    user, profile, loading: authLoading, createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile,
+    signInWithGoogle, linkGoogleWithPassword,
+  } = useAuth();
   const router = useRouter();
 
   const [tab, setTab]         = useState<Tab>('register');
@@ -102,6 +117,11 @@ function VendorRegisterPageInner() {
   const [resetEmail,   setResetEmail]   = useState('');
   const [resetSent,    setResetSent]    = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [linkPrompt, setLinkPrompt] = useState<{ email: string; pendingCredential: AuthCredential } | null>(null);
+  const [linkPassword, setLinkPassword] = useState('');
+  const [linkLoading, setLinkLoading] = useState(false);
 
   const [form, setFormState] = useState({ email: '', password: '', displayName: '', phone: '' });
 
@@ -205,6 +225,43 @@ function VendorRegisterPageInner() {
       toast.error('Invalid email or password');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setGoogleLoading(true);
+    try {
+      const result = await signInWithGoogle('vendor');
+      if (result.status === 'link-required') {
+        setLinkPrompt({ email: result.email, pendingCredential: result.pendingCredential });
+      } else {
+        router.push('/vendor');
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        toast.error('Google sign-in failed. Please try again.');
+        console.error('[register] google sign-in', err);
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
+
+  async function handleLinkSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!linkPrompt) return;
+    setLinkLoading(true);
+    try {
+      await linkGoogleWithPassword(linkPrompt.email, linkPassword, linkPrompt.pendingCredential);
+      toast.success('Google sign-in linked to your account.');
+      setLinkPrompt(null);
+      setLinkPassword('');
+      router.push('/vendor');
+    } catch {
+      toast.error('Incorrect password. Please try again.');
+    } finally {
+      setLinkLoading(false);
     }
   }
 
@@ -471,6 +528,24 @@ function VendorRegisterPageInner() {
               ))}
             </div>
 
+            {/* Google sign-in */}
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading}
+              className="w-full flex items-center justify-center gap-2.5 border border-[#E5E5E5] bg-white py-3 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:border-black transition-colors disabled:opacity-50 mb-4"
+            >
+              {googleLoading
+                ? <span className="w-3.5 h-3.5 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin" />
+                : <GoogleIcon />}
+              Continue with Google
+            </button>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="flex-1 h-px bg-[#E5E5E5]" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">or</span>
+              <div className="flex-1 h-px bg-[#E5E5E5]" />
+            </div>
+
             {/* ── Register form ── */}
             {tab === 'register' ? (
               <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white">
@@ -616,6 +691,41 @@ function VendorRegisterPageInner() {
           </div>
         </div>
       </div>
+
+      {/* Google account-linking prompt */}
+      {linkPrompt && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-5">
+          <div className="w-full max-w-sm bg-white border border-[#E5E5E5]">
+            <form onSubmit={handleLinkSubmit}>
+              <div className="px-6 py-4 border-b border-[#E5E5E5]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Account Already Exists</p>
+              </div>
+              <div className="px-6 py-5 space-y-4">
+                <p className="text-sm text-[#737373] leading-relaxed">
+                  An account already exists for <strong className="text-[#0A0A0A]">{linkPrompt.email}</strong> with a password.
+                  Enter your password to sign in and link your Google account for next time.
+                </p>
+                <PasswordInput
+                  label="Password" placeholder="Your password"
+                  value={linkPassword} onChange={(e) => setLinkPassword(e.target.value)}
+                />
+              </div>
+              <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setLinkPrompt(null); setLinkPassword(''); }}
+                  className="flex-1 border border-[#E5E5E5] py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors"
+                >
+                  Cancel
+                </button>
+                <Button type="submit" loading={linkLoading} className="flex-1 justify-center">
+                  Sign In & Link
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

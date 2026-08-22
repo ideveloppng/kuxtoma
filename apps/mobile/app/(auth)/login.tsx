@@ -7,6 +7,7 @@ import { Link, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 import Toast from 'react-native-toast-message';
 
 const P = '#6B6CF4';
@@ -76,6 +77,13 @@ export default function LoginScreen() {
               <Text style={{ fontSize: 14, color: '#8E8E93', marginBottom: 24 }}>
                 Sign in to your account
               </Text>
+
+              <GoogleSignInButton role="vendor" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 20 }}>
+                <View style={{ flex: 1, height: 1, backgroundColor: '#E5E5E5' }} />
+                <Text style={{ fontSize: 11, fontWeight: '700', color: '#AAAAAA', textTransform: 'uppercase', letterSpacing: 0.5 }}>or</Text>
+                <View style={{ flex: 1, height: 1, backgroundColor: '#E5E5E5' }} />
+              </View>
 
               {/* Email */}
               <Text style={LBL}>Email</Text>

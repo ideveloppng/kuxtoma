@@ -3,17 +3,25 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import {
   User,
+  AuthCredential,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  linkWithCredential,
   signOut as firebaseSignOut,
   updateProfile,
   sendPasswordResetEmail,
   deleteUser,
 } from 'firebase/auth';
-import { auth } from '../../config/firebase';
+import { auth, googleProvider } from '../../config/firebase';
 import { getUser, setUser } from '../lib/firestore';
 import type { UserProfile, UserRole } from '../lib/types';
+
+export type GoogleSignInResult =
+  | { status: 'signed-in' }
+  | { status: 'link-required'; email: string; pendingCredential: AuthCredential };
 
 interface AuthContextValue {
   user: User | null;
@@ -31,6 +39,15 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
+  /** Signs in (or registers, for a first-time Google user) with a Google
+   *  popup. If the email already has a password-based account, returns
+   *  `link-required` instead of throwing — the caller should collect the
+   *  user's password and call `linkGoogleWithPassword` to finish linking. */
+  signInWithGoogle: (role: UserRole, storeId?: string) => Promise<GoogleSignInResult>;
+  /** Completes a `link-required` Google sign-in: signs in with the
+   *  existing password account, then attaches the pending Google
+   *  credential so Google sign-in works for this account going forward. */
+  linkGoogleWithPassword: (email: string, password: string, pendingCredential: AuthCredential) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -89,6 +106,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return cred.user.uid;
   }
 
+  async function signInWithGoogle(role: UserRole, storeId?: string): Promise<GoogleSignInResult> {
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const existing = await getUser(cred.user.uid);
+      if (!existing) {
+        const profileData: Omit<UserProfile, 'createdAt'> = {
+          uid: cred.user.uid,
+          email: cred.user.email ?? '',
+          displayName: cred.user.displayName ?? 'Vendor',
+          role,
+          emailVerified: true,
+          ...(storeId ? { storeId } : {}),
+        };
+        await setUser(cred.user.uid, profileData as UserProfile);
+        setProfile(profileData as UserProfile);
+      } else {
+        setProfile(existing);
+      }
+      return { status: 'signed-in' };
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      if (code === 'auth/account-exists-with-different-credential') {
+        const pendingCredential = GoogleAuthProvider.credentialFromError(err as import('firebase/auth').AuthError);
+        const email = (err as { customData?: { email?: string } }).customData?.email;
+        if (pendingCredential && email) {
+          return { status: 'link-required', email, pendingCredential };
+        }
+      }
+      throw err;
+    }
+  }
+
+  async function linkGoogleWithPassword(email: string, password: string, pendingCredential: AuthCredential) {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    await linkWithCredential(cred.user, pendingCredential);
+    const p = await getUser(cred.user.uid);
+    setProfile(p);
+  }
+
   async function createAuthUser(email: string, password: string, displayName: string): Promise<string> {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName });
@@ -124,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user, profile, role: profile?.role ?? null, loading,
       signIn, signUp, createAuthUser, deleteCurrentUser,
       signOut, refreshProfile, sendPasswordReset,
+      signInWithGoogle, linkGoogleWithPassword,
     }}>
       {children}
     </AuthContext.Provider>
