@@ -1066,6 +1066,7 @@ export default function CustomerAccountPage() {
   const [customer, setCustomer]         = useState<UserProfile | null>(null);
   const [loading, setLoading]           = useState(true);
   const [activeTab, setActiveTab]       = useState<Tab>('overview');
+  const [signingOut, setSigningOut]     = useState(false);
 
   const isSalon = store?.storeType === 'salon';
   const TABS = BASE_TABS.filter((t) => {
@@ -1108,6 +1109,8 @@ export default function CustomerAccountPage() {
   }, [user, authLoading, store, slug, router]);
 
   async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     await signOut();
     router.push(`/${slug}`);
   }
@@ -1162,12 +1165,13 @@ export default function CustomerAccountPage() {
 
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors border border-[#E5E5E5] px-3 sm:px-4 py-2 hover:border-black">
+          disabled={signingOut}
+          className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors border border-[#E5E5E5] px-3 sm:px-4 py-2 hover:border-black disabled:opacity-50 disabled:cursor-not-allowed">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:hidden">
             <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
           </svg>
-          <span className="hidden sm:inline">Sign Out</span>
-          <span className="sm:hidden text-[9px]">Out</span>
+          <span className="hidden sm:inline">{signingOut ? 'Signing Out…' : 'Sign Out'}</span>
+          <span className="sm:hidden text-[9px]">{signingOut ? '…' : 'Out'}</span>
         </button>
       </div>
 

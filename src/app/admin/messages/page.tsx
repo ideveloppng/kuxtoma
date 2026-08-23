@@ -17,6 +17,7 @@ export default function AdminMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<ContactMessage | null>(null);
+  const [markingReadIds, setMarkingReadIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetch('/api/admin/messages')
@@ -31,13 +32,18 @@ export default function AdminMessagesPage() {
 
   async function handleSelect(msg: ContactMessage) {
     setSelected(msg);
-    if (msg.status === 'unread') {
-      await fetch('/api/admin/messages', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: msg.id }),
-      });
-      setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, status: 'read' } : m));
+    if (msg.status === 'unread' && !markingReadIds.has(msg.id)) {
+      setMarkingReadIds((prev) => new Set(prev).add(msg.id));
+      try {
+        await fetch('/api/admin/messages', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: msg.id }),
+        });
+        setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, status: 'read' } : m));
+      } finally {
+        setMarkingReadIds((prev) => { const next = new Set(prev); next.delete(msg.id); return next; });
+      }
     }
   }
 

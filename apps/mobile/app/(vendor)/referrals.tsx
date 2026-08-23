@@ -38,6 +38,7 @@ export default function ReferralsScreen() {
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [sharing, setSharing] = useState(false);
 
   async function load() {
     if (!user) return;
@@ -61,9 +62,13 @@ export default function ReferralsScreen() {
   const referralLink = `https://kuxtoma.com/register?ref=${referralCode}`;
 
   async function handleShare() {
+    if (sharing) return;
+    setSharing(true);
     try {
       await Share.share({ message: `Join Kuxtoma and build your own online store! ${referralLink}` });
-    } catch { /* ignored */ }
+    } catch { /* ignored */ } finally {
+      setSharing(false);
+    }
   }
 
   function handleCopy() {
@@ -179,9 +184,10 @@ export default function ReferralsScreen() {
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleShare}
+                  disabled={sharing}
                   style={{
                     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    backgroundColor: '#6B6CF4', borderRadius: 12, paddingVertical: 13,
+                    backgroundColor: '#6B6CF4', borderRadius: 12, paddingVertical: 13, opacity: sharing ? 0.5 : 1,
                   }}
                 >
                   <Ionicons name="share-outline" size={16} color="#fff" />

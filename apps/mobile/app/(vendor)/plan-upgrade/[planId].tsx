@@ -37,6 +37,7 @@ export default function PlanUpgradeScreen() {
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank_transfer'>('card');
   const [receipt, setReceipt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [payingWithCard, setPayingWithCard] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -91,6 +92,7 @@ export default function PlanUpgradeScreen() {
   }
 
   async function handleCardPayment() {
+    if (payingWithCard) return;
     // Open Paystack via web using in-app linking
     // For a proper Paystack WebView integration, use react-native-paystack-webview
     Alert.alert(
@@ -100,6 +102,7 @@ export default function PlanUpgradeScreen() {
         {
           text: 'Continue',
           onPress: async () => {
+            setPayingWithCard(true);
             try {
               const { Linking } = require('react-native');
               const params = new URLSearchParams({
@@ -111,6 +114,8 @@ export default function PlanUpgradeScreen() {
               await Linking.openURL(`${WEB_BASE_URL}/vendor/plan?${params.toString()}`);
             } catch {
               Toast.show({ type: 'error', text1: 'Could not open payment page' });
+            } finally {
+              setPayingWithCard(false);
             }
           },
         },
@@ -272,7 +277,7 @@ export default function PlanUpgradeScreen() {
 
         {/* CTA */}
         {paymentMethod === 'card' ? (
-          <Button onPress={handleCardPayment}>
+          <Button onPress={handleCardPayment} loading={payingWithCard}>
             Pay {formatCurrency(price)} with Card
           </Button>
         ) : (

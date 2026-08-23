@@ -7,13 +7,15 @@ import { useWishlist } from './layout';
 import StarRating from '../../../components/StarRating';
 
 export function HeartButton({ productId }: { productId: string }) {
-  const { isWishlisted, toggle } = useWishlist();
+  const { isWishlisted, toggle, isPending } = useWishlist();
   const saved = isWishlisted(productId);
+  const pending = isPending(productId);
   return (
     <button
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(productId); }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!pending) toggle(productId); }}
+      disabled={pending}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-      className="w-7 h-7 flex items-center justify-center flex-shrink-0"
+      className="w-7 h-7 flex items-center justify-center flex-shrink-0 disabled:opacity-50"
     >
       <svg width="15" height="15" viewBox="0 0 24 24"
         fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">

@@ -14,6 +14,7 @@ import Button from '../../../components/Button';
 import Badge from '../../../components/Badge';
 import { formatCurrency, formatDate } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 import { Timestamp } from 'firebase/firestore';
 
 const emptyForm = {
@@ -23,6 +24,7 @@ const emptyForm = {
 
 export default function VendorDiscountsPage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [store, setStore]     = useState<Store | null>(null);
   const [codes, setCodes]     = useState<DiscountCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,7 +93,8 @@ export default function VendorDiscountsPage() {
 
   async function handleDelete(c: DiscountCode) {
     if (!store) return;
-    if (!window.confirm(`Delete code "${c.code}"?`)) return;
+    const ok = await confirmDialog({ title: 'Delete Discount Code', message: `Delete code "${c.code}"?`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(c.id);
     try {
       await deleteDiscountCode(store.id, c.id);

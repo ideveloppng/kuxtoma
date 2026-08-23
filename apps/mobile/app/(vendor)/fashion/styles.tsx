@@ -54,6 +54,8 @@ export default function FashionStylesScreen() {
   const [saving, setSaving] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const [togglingId, setTogglingId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -170,8 +172,14 @@ export default function FashionStylesScreen() {
   }
 
   async function toggleActive(style: FashionStyle) {
-    await updateFashionStyle(storeId, style.id, { isActive: !style.isActive });
-    setStyles((prev) => prev.map((s) => s.id === style.id ? { ...s, isActive: !s.isActive } : s));
+    if (togglingId) return;
+    setTogglingId(style.id);
+    try {
+      await updateFashionStyle(storeId, style.id, { isActive: !style.isActive });
+      setStyles((prev) => prev.map((s) => s.id === style.id ? { ...s, isActive: !s.isActive } : s));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   function confirmDelete(style: FashionStyle) {
@@ -180,9 +188,14 @@ export default function FashionStylesScreen() {
       {
         text: 'Delete', style: 'destructive',
         onPress: async () => {
-          await deleteFashionStyle(storeId, style.id);
-          setStyles((prev) => prev.filter((s) => s.id !== style.id));
-          Toast.show({ type: 'success', text1: 'Style deleted' });
+          setDeletingId(style.id);
+          try {
+            await deleteFashionStyle(storeId, style.id);
+            setStyles((prev) => prev.filter((s) => s.id !== style.id));
+            Toast.show({ type: 'success', text1: 'Style deleted' });
+          } finally {
+            setDeletingId('');
+          }
         },
       },
     ]);
@@ -275,7 +288,7 @@ export default function FashionStylesScreen() {
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#F2F2F7' }}>
-                    <TouchableOpacity onPress={() => toggleActive(style)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => toggleActive(style)} disabled={togglingId === style.id} style={{ flex: 1, paddingVertical: 12, alignItems: 'center', opacity: togglingId === style.id ? 0.5 : 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#6B6CF4' }}>{style.isActive ? 'Hide' : 'Show'}</Text>
                     </TouchableOpacity>
                     <View style={{ width: 1, backgroundColor: '#F2F2F7' }} />
@@ -283,7 +296,7 @@ export default function FashionStylesScreen() {
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#0D0D0D' }}>Edit</Text>
                     </TouchableOpacity>
                     <View style={{ width: 1, backgroundColor: '#F2F2F7' }} />
-                    <TouchableOpacity onPress={() => confirmDelete(style)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => confirmDelete(style)} disabled={deletingId === style.id} style={{ flex: 1, paddingVertical: 12, alignItems: 'center', opacity: deletingId === style.id ? 0.5 : 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#EF4444' }}>Delete</Text>
                     </TouchableOpacity>
                   </View>

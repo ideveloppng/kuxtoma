@@ -119,9 +119,12 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const flatRef = useRef<FlatList>(null);
   const [index, setIndex] = useState(0);
+  const [finishing, setFinishing] = useState(false);
   const scrollX = useRef(new Animated.Value(0)).current;
 
   async function finish(to: '/(auth)/login' | '/(auth)/register') {
+    if (finishing) return;
+    setFinishing(true);
     await AsyncStorage.setItem('onboarding_done', '1');
     router.replace(to);
   }
@@ -207,13 +210,13 @@ export default function OnboardingScreen() {
         </View>
 
         {/* CTA */}
-        <TouchableOpacity onPress={next} style={s.cta} activeOpacity={0.88}>
+        <TouchableOpacity onPress={next} disabled={finishing} style={[s.cta, finishing && { opacity: 0.6 }]} activeOpacity={0.88}>
           <Text style={s.ctaText}>{isLast ? 'Get Started' : 'Continue'}</Text>
           <Ionicons name="arrow-forward" size={17} color="#fff" />
         </TouchableOpacity>
 
         {/* Login link */}
-        <TouchableOpacity onPress={() => finish('/(auth)/login')} style={s.loginBtn}>
+        <TouchableOpacity onPress={() => finish('/(auth)/login')} disabled={finishing} style={s.loginBtn}>
           <Text style={s.loginText}>
             Already have an account? <Text style={{ color: P, fontWeight: '700' }}>Log in</Text>
           </Text>

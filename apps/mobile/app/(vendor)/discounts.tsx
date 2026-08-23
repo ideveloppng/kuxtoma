@@ -26,6 +26,8 @@ export default function DiscountsScreen() {
   const [creating, setCreating] = useState(false);
   const [saving, setSaving]   = useState(false);
   const [form, setForm]       = useState(INITIAL);
+  const [togglingId, setTogglingId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
 
   useEffect(() => {
     async function init() {
@@ -70,9 +72,15 @@ export default function DiscountsScreen() {
   }
 
   async function toggleActive(code: DiscountCode) {
-    const next = !code.isActive;
-    await updateDiscountCode(storeId, code.id, { isActive: next });
-    setCodes(p => p.map(c => c.id === code.id ? { ...c, isActive: next } : c));
+    if (togglingId) return;
+    setTogglingId(code.id);
+    try {
+      const next = !code.isActive;
+      await updateDiscountCode(storeId, code.id, { isActive: next });
+      setCodes(p => p.map(c => c.id === code.id ? { ...c, isActive: next } : c));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   async function handleDelete(code: DiscountCode) {
@@ -80,9 +88,14 @@ export default function DiscountsScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
-          await deleteDiscountCode(storeId, code.id);
-          setCodes(p => p.filter(c => c.id !== code.id));
-          Toast.show({ type: 'success', text1: 'Code deleted' });
+          setDeletingId(code.id);
+          try {
+            await deleteDiscountCode(storeId, code.id);
+            setCodes(p => p.filter(c => c.id !== code.id));
+            Toast.show({ type: 'success', text1: 'Code deleted' });
+          } finally {
+            setDeletingId('');
+          }
         },
       },
     ]);
@@ -255,7 +268,7 @@ export default function DiscountsScreen() {
                         {code.maxUses ? `${code.usedCount}/${code.maxUses} used` : `${code.usedCount} used`}
                       </Text>
                     </View>
-                    <TouchableOpacity onPress={() => handleDelete(code)} style={{ padding: 4 }}>
+                    <TouchableOpacity onPress={() => handleDelete(code)} disabled={deletingId === code.id} style={{ padding: 4, opacity: deletingId === code.id ? 0.4 : 1 }}>
                       <Ionicons name="trash-outline" size={17} color="#EF4444" />
                     </TouchableOpacity>
                   </View>
@@ -267,6 +280,7 @@ export default function DiscountsScreen() {
                     <Switch
                       value={code.isActive}
                       onValueChange={() => toggleActive(code)}
+                      disabled={togglingId === code.id}
                       trackColor={{ false: '#E5E5EA', true: '#6B6CF4' }}
                       thumbColor="#fff"
                     />

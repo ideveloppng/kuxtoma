@@ -11,6 +11,7 @@ import Button from '../../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../config/firebase';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 import Image from 'next/image';
 import Link from 'next/link';
 import SettingsNav from '../_components/SettingsNav';
@@ -59,6 +60,7 @@ async function countStoreTypeItems(storeId: string, storeType: StoreType): Promi
 
 export default function SettingsProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
+  const confirmDialog = useConfirm();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -179,7 +181,8 @@ export default function SettingsProfilePage() {
         ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back. Continue?`
         : `Switch your store to "${newMeta.label}"? This changes your dashboard sections and storefront layout.`;
 
-      if (!window.confirm(message)) return;
+      const ok = await confirmDialog({ title: 'Change Store Type', message, confirmLabel: 'Continue' });
+      if (!ok) return;
 
       await updateStore(store.id, { storeType: newType, sections: buildDefaultSections(newType) });
       setStore((prev) => prev ? { ...prev, storeType: newType, sections: buildDefaultSections(newType) } : null);

@@ -129,6 +129,13 @@ function AdminLogin() {
 function AccessDenied({ email }: { email: string }) {
   const { signOut } = useAuth();
   const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    await signOut();
+    router.push('/admin');
+  }
   return (
     <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
@@ -138,10 +145,11 @@ function AccessDenied({ email }: { email: string }) {
           <strong>{email}</strong> does not have admin privileges.
         </p>
         <button
-          onClick={async () => { await signOut(); router.push('/admin'); }}
-          className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Sign Out & Try Again
+          {signingOut ? 'Signing Out…' : 'Sign Out & Try Again'}
         </button>
       </div>
     </div>
@@ -155,6 +163,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router   = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   // Close sidebar on route change
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
@@ -171,6 +180,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (profile?.role !== 'admin')    return <AccessDenied email={user.email ?? ''} />;
 
   async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     await signOut();
     toast.success('Signed out');
     router.push('/admin');
@@ -243,9 +254,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            disabled={signingOut}
+            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Sign Out
+            {signingOut ? 'Signing Out…' : 'Sign Out'}
           </button>
         </div>
       </aside>

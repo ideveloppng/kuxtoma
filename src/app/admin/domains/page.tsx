@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getStoresWithCustomDomains } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 type DomainStatus = Store['customDomainStatus'];
 
@@ -17,6 +18,7 @@ export default function AdminDomainsPage() {
   const [stores, setStores]     = useState<Store[]>([]);
   const [loading, setLoading]   = useState(true);
   const [working, setWorking]   = useState<Record<string, boolean>>({});
+  const confirmDialog = useConfirm();
 
   useEffect(() => {
     getStoresWithCustomDomains().then((s) => { setStores(s); setLoading(false); });
@@ -61,7 +63,13 @@ export default function AdminDomainsPage() {
   }
 
   async function remove(store: Store) {
-    if (!confirm(`Remove ${store.customDomain} from ${store.name}? This will also delete it from Vercel.`)) return;
+    const ok = await confirmDialog({
+      title: 'Remove Domain',
+      message: `Remove ${store.customDomain} from ${store.name}? This will also delete it from Vercel.`,
+      confirmLabel: 'Remove',
+      destructive: true,
+    });
+    if (!ok) return;
     setWorking1(store.id, true);
     try {
       const res = await fetch('/api/domain/remove', {

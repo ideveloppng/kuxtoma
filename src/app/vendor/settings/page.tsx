@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 import {
   IconUser, IconStorefront, IconLink, IconWallet, IconTruck, IconMegaphone, IconLayers,
   IconInstagram, IconHelpCircle, IconShield, IconFileText, IconLogOut, IconUserX,
@@ -45,7 +46,9 @@ function Row({ item, last }: { item: MenuItem; last: boolean }) {
 export default function VendorSettingsIndex() {
   const router = useRouter();
   const { user, profile, signOut } = useAuth();
+  const confirmDialog = useConfirm();
   const [store, setStore] = useState<Store | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     // Desktop has no hub UI for this route — the sidebar links straight to
@@ -133,15 +136,30 @@ export default function VendorSettingsIndex() {
   ];
 
   async function handleSignOut() {
-    if (!window.confirm('Are you sure you want to sign out?')) return;
+    if (signingOut) return;
+    const ok = await confirmDialog({ title: 'Sign Out', message: 'Are you sure you want to sign out?', confirmLabel: 'Sign Out', destructive: true });
+    if (!ok) return;
+    setSigningOut(true);
     await signOut();
     toast.success('Signed out');
     router.push('/');
   }
 
-  function handleDeleteAccount() {
-    if (!window.confirm('This will permanently delete your account, store, all products, and all order history. This cannot be undone. Continue?')) return;
-    if (!window.confirm('Are you absolutely sure? All your data will be permanently erased.')) return;
+  async function handleDeleteAccount() {
+    const step1 = await confirmDialog({
+      title: 'Delete Account',
+      message: 'This will permanently delete your account, store, all products, and all order history. This cannot be undone.',
+      confirmLabel: 'Continue',
+      destructive: true,
+    });
+    if (!step1) return;
+    const step2 = await confirmDialog({
+      title: 'Final Confirmation',
+      message: 'Are you absolutely sure? All your data will be permanently erased.',
+      confirmLabel: 'Yes, Delete Everything',
+      destructive: true,
+    });
+    if (!step2) return;
     toast.error('Account deletion isn’t available yet — contact support to delete your account.');
   }
 
@@ -180,11 +198,11 @@ export default function VendorSettingsIndex() {
         <div>
           <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">Account</p>
           <div className="bg-white rounded-xl overflow-hidden">
-            <button onClick={handleSignOut} className="w-full flex items-center px-4 py-3.5 border-b border-surface">
+            <button onClick={handleSignOut} disabled={signingOut} className="w-full flex items-center px-4 py-3.5 border-b border-surface disabled:opacity-50">
               <span className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center text-danger mr-3.5 flex-shrink-0">
                 <IconLogOut size={18} />
               </span>
-              <span className="flex-1 text-[14px] font-semibold text-danger text-left">Sign Out</span>
+              <span className="flex-1 text-[14px] font-semibold text-danger text-left">{signingOut ? 'Signing Out…' : 'Sign Out'}</span>
               <IconChevronRight size={14} className="text-[#C7C7CC]" />
             </button>
             <button onClick={handleDeleteAccount} className="w-full flex items-center px-4 py-3.5">

@@ -17,6 +17,8 @@ export default function ProductsScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [togglingId, setTogglingId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
 
   async function load() {
     if (!user) return;
@@ -32,10 +34,15 @@ export default function ProductsScreen() {
   useFocusEffect(useCallback(() => { load(); }, [user]));
 
   async function toggleActive(product: Product) {
-    if (!store) return;
-    const next = !product.isActive;
-    await updateProduct(store.id, product.id, { isActive: next });
-    setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: next } : p));
+    if (!store || togglingId) return;
+    setTogglingId(product.id);
+    try {
+      const next = !product.isActive;
+      await updateProduct(store.id, product.id, { isActive: next });
+      setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: next } : p));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   async function handleDelete(product: Product) {
@@ -44,9 +51,14 @@ export default function ProductsScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
-          await deleteProduct(store.id, product.id);
-          setProducts(prev => prev.filter(p => p.id !== product.id));
-          Toast.show({ type: 'success', text1: 'Product deleted' });
+          setDeletingId(product.id);
+          try {
+            await deleteProduct(store.id, product.id);
+            setProducts(prev => prev.filter(p => p.id !== product.id));
+            Toast.show({ type: 'success', text1: 'Product deleted' });
+          } finally {
+            setDeletingId('');
+          }
         },
       },
     ]);
@@ -335,7 +347,7 @@ export default function ProductsScreen() {
                           {product.name}
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <TouchableOpacity onPress={() => toggleActive(product)}>
+                          <TouchableOpacity onPress={() => toggleActive(product)} disabled={togglingId === product.id} style={{ opacity: togglingId === product.id ? 0.5 : 1 }}>
                             <View style={{
                               paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20,
                               backgroundColor: product.isActive ? 'rgba(16,185,129,0.1)' : '#F2F2F7',
@@ -413,7 +425,7 @@ export default function ProductsScreen() {
                           <TouchableOpacity onPress={() => router.push(`/(vendor)/product/${product.id}?storeId=${store?.id}`)}>
                             <Ionicons name="create-outline" size={18} color="#737373" />
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => handleDelete(product)}>
+                          <TouchableOpacity onPress={() => handleDelete(product)} disabled={deletingId === product.id} style={{ opacity: deletingId === product.id ? 0.4 : 1 }}>
                             <Ionicons name="trash-outline" size={18} color="#EF4444" />
                           </TouchableOpacity>
                         </View>

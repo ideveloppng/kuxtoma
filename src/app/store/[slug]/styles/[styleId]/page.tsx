@@ -13,8 +13,9 @@ export default function StyleDetailPage() {
   const slug = params.slug as string;
   const styleId = params.styleId as string;
   const { store } = useStore();
-  const { isWishlisted, toggle } = useWishlist();
+  const { isWishlisted, toggle, isPending } = useWishlist();
   const saved = isWishlisted(styleId);
+  const pending = isPending(styleId);
 
   const [style, setStyle] = useState<FashionStyle | null>(null);
   const [template, setTemplate] = useState<MeasurementTemplate | null>(null);
@@ -203,9 +204,10 @@ export default function StyleDetailPage() {
                 </svg>
               </Link>
               <button
-                onClick={() => toggle(styleId)}
+                onClick={() => !pending && toggle(styleId)}
+                disabled={pending}
                 aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0"
+                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0 disabled:opacity-50"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24"
                   fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="1.8">

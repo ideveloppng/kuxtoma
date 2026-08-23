@@ -59,6 +59,7 @@ export default function DashboardScreen() {
   const [nextPlan, setNextPlan] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   async function load() {
     if (!user) return;
@@ -113,8 +114,13 @@ export default function DashboardScreen() {
   }
 
   async function handleShare() {
-    if (!store) return;
-    await Share.share({ message: `Shop at ${store.name}: ${storeUrl(store)}` });
+    if (!store || sharing) return;
+    setSharing(true);
+    try {
+      await Share.share({ message: `Shop at ${store.name}: ${storeUrl(store)}` });
+    } finally {
+      setSharing(false);
+    }
   }
 
   if (loading) return <Spinner />;

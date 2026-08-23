@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getHelpArticles, createHelpArticle, updateHelpArticle, deleteHelpArticle } from '../../../lib/firestore';
 import type { HelpArticle } from '../../../lib/types';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 const BLANK: Omit<HelpArticle, 'id' | 'createdAt' | 'updatedAt'> = {
   title: '',
@@ -19,6 +20,8 @@ export default function AdminHelpPage() {
   const [editing, setEditing]   = useState<HelpArticle | null>(null);
   const [form, setForm]         = useState({ ...BLANK });
   const [saving, setSaving]     = useState(false);
+  const confirmDialog = useConfirm();
+  const [togglingId, setTogglingId] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -80,7 +83,8 @@ export default function AdminHelpPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this help article? This cannot be undone.')) return;
+    const ok = await confirmDialog({ title: 'Delete Article', message: 'Delete this help article? This cannot be undone.', confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(id);
     try {
       await deleteHelpArticle(id);
@@ -94,12 +98,16 @@ export default function AdminHelpPage() {
   }
 
   async function togglePublish(article: HelpArticle) {
+    if (togglingId) return;
+    setTogglingId(article.id);
     try {
       await updateHelpArticle(article.id, { isPublished: !article.isPublished });
       toast.success(article.isPublished ? 'Article unpublished' : 'Article published');
       await load();
     } catch {
       toast.error('Failed to update article');
+    } finally {
+      setTogglingId('');
     }
   }
 
@@ -277,13 +285,14 @@ export default function AdminHelpPage() {
                   <td className="px-5 py-3">
                     <button
                       onClick={() => togglePublish(article)}
-                      className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest ${
+                      disabled={!!togglingId}
+                      className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest disabled:opacity-40 ${
                         article.isPublished
                           ? 'bg-black text-white hover:bg-[#222]'
                           : 'bg-[#F5F5F5] text-[#737373] hover:bg-[#E5E5E5]'
                       } transition-colors`}
                     >
-                      {article.isPublished ? 'Published' : 'Draft'}
+                      {togglingId === article.id ? '…' : article.isPublished ? 'Published' : 'Draft'}
                     </button>
                   </td>
                   <td className="px-5 py-3 text-right">

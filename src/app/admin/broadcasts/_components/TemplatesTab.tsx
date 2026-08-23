@@ -8,6 +8,7 @@ import { SEGMENT_LABELS, SEGMENT_KEYS } from '../../../../lib/emailSegments';
 import type { EmailTemplate } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 
 interface Props {
   templates: EmailTemplate[];
@@ -26,6 +27,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
   const [savingId, setSavingId]   = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const confirmDialog = useConfirm();
   const [newForm, setNewForm]   = useState(EMPTY_NEW);
   const [creating, setCreating]   = useState(false);
 
@@ -76,7 +78,8 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
   // ── Delete ───────────────────────────────────────────────────────────────────
 
   async function handleDelete(t: EmailTemplate) {
-    if (!confirm(`Delete "${t.name}"? This cannot be undone.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Template', message: `Delete "${t.name}"? This cannot be undone.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(t.id);
     try {
       await deleteEmailTemplate(t.id);

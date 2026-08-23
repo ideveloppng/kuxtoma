@@ -25,6 +25,7 @@ export default function SalonCategoriesScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [saving, setSaving] = useState('');
+  const [deleting, setDeleting] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -79,9 +80,14 @@ export default function SalonCategoriesScreen() {
       {
         text: 'Delete', style: 'destructive',
         onPress: async () => {
-          await deleteSalonCategory(storeId, cat.id);
-          setCategories((prev) => prev.filter((c) => c.id !== cat.id));
-          Toast.show({ type: 'success', text1: 'Category deleted' });
+          setDeleting(cat.id);
+          try {
+            await deleteSalonCategory(storeId, cat.id);
+            setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+            Toast.show({ type: 'success', text1: 'Category deleted' });
+          } finally {
+            setDeleting('');
+          }
         },
       },
     ]);
@@ -177,7 +183,7 @@ export default function SalonCategoriesScreen() {
                         <TouchableOpacity onPress={() => { setEditingId(cat.id); setEditName(cat.name); }} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#F2F2F7', marginRight: 8 }}>
                           <Text style={{ fontSize: 13, fontWeight: '600', color: '#0D0D0D' }}>Edit</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => confirmDelete(cat)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#FEF2F2' }}>
+                        <TouchableOpacity onPress={() => confirmDelete(cat)} disabled={deleting === cat.id} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#FEF2F2', opacity: deleting === cat.id ? 0.5 : 1 }}>
                           <Text style={{ fontSize: 13, fontWeight: '600', color: '#EF4444' }}>Delete</Text>
                         </TouchableOpacity>
                       </View>

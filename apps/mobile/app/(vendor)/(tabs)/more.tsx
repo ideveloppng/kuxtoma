@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +35,7 @@ export default function MoreScreen() {
   const router = useRouter();
   const { user, profile, signOut } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   useFocusEffect(useCallback(() => {
     if (user) getStoreByVendorId(user.uid).then(setStore);
@@ -46,9 +47,13 @@ export default function MoreScreen() {
   const planColor   = PLAN_COLOR[plan] ?? '#8E8E93';
 
   function handleSignOut() {
+    if (signingOut) return;
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: signOut },
+      {
+        text: 'Sign Out', style: 'destructive',
+        onPress: async () => { setSigningOut(true); await signOut(); },
+      },
     ]);
   }
 
@@ -272,12 +277,15 @@ export default function MoreScreen() {
               {/* Sign Out */}
               <TouchableOpacity
                 onPress={handleSignOut}
-                style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F2F2F7' }}
+                disabled={signingOut}
+                style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F2F2F7', opacity: signingOut ? 0.5 : 1 }}
               >
                 <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.08)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
-                  <Ionicons name="log-out-outline" size={18} color="#EF4444" />
+                  {signingOut
+                    ? <ActivityIndicator size="small" color="#EF4444" />
+                    : <Ionicons name="log-out-outline" size={18} color="#EF4444" />}
                 </View>
-                <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: '#EF4444' }}>Sign Out</Text>
+                <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: '#EF4444' }}>{signingOut ? 'Signing Out…' : 'Sign Out'}</Text>
                 <Ionicons name="chevron-forward" size={14} color="#C7C7CC" />
               </TouchableOpacity>
 

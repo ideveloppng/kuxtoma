@@ -22,6 +22,7 @@ export default function VerifyScreen() {
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [goingBack, setGoingBack] = useState(false);
   const inputRefs = useRef<(TextInput | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -97,6 +98,8 @@ export default function VerifyScreen() {
   }
 
   async function handleGoBack() {
+    if (goingBack) return;
+    setGoingBack(true);
     try {
       await deleteCurrentUser();
     } catch {
@@ -112,9 +115,12 @@ export default function VerifyScreen() {
         <View style={{ height: SH * 0.24, justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
             onPress={handleGoBack}
-            style={{ position: 'absolute', top: 0, left: 20 }}
+            disabled={goingBack}
+            style={{ position: 'absolute', top: 0, left: 20, opacity: goingBack ? 0.5 : 1 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#fff" />
+            {goingBack
+              ? <ActivityIndicator size="small" color="#fff" />
+              : <Ionicons name="chevron-back" size={26} color="#fff" />}
           </TouchableOpacity>
           <View style={{ width: 72, height: 72, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 12, padding: 10 }}>
             <Image
@@ -197,10 +203,10 @@ export default function VerifyScreen() {
                 )}
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={handleGoBack} style={{ alignItems: 'center', paddingVertical: 6 }}>
+              <TouchableOpacity onPress={handleGoBack} disabled={goingBack} style={{ alignItems: 'center', paddingVertical: 6, opacity: goingBack ? 0.5 : 1 }}>
                 <Text style={{ fontSize: 12, color: '#8E8E93' }}>
                   Wrong email address?{' '}
-                  <Text style={{ fontWeight: '700', color: '#0D0D0D' }}>Go back and correct it</Text>
+                  <Text style={{ fontWeight: '700', color: '#0D0D0D' }}>{goingBack ? 'Going back…' : 'Go back and correct it'}</Text>
                 </Text>
               </TouchableOpacity>
             </View>

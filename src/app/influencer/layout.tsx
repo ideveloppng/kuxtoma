@@ -22,6 +22,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const router   = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [supportWhatsapp, setSupportWhatsapp] = useState('');
 
   useEffect(() => {
@@ -65,6 +66,8 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   }
 
   async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     await signOut();
     toast.success('Signed out');
     router.push('/');
@@ -141,9 +144,10 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            disabled={signingOut}
+            className="w-full text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Sign Out
+            {signingOut ? 'Signing Out…' : 'Sign Out'}
           </button>
         </div>
       </aside>

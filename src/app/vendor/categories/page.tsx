@@ -12,9 +12,11 @@ import {
 import type { Store, Category } from '../../../lib/types';
 import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 export default function VendorCategoriesPage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [store, setStore]         = useState<Store | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading]     = useState(true);
@@ -23,6 +25,7 @@ export default function VendorCategoriesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName]   = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [savingEditId, setSavingEditId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -62,6 +65,7 @@ export default function VendorCategoriesPage() {
   }
 
   async function saveEdit(cat: Category) {
+    if (savingEditId) return;
     const name = editName.trim();
     if (!name || !store) return;
     if (name === cat.name) { setEditingId(null); return; }
@@ -69,6 +73,7 @@ export default function VendorCategoriesPage() {
       toast.error('A category with this name already exists');
       return;
     }
+    setSavingEditId(cat.id);
     try {
       await updateCategory(store.id, cat.id, name);
       setCategories((prev) => prev.map((c) => c.id === cat.id ? { ...c, name } : c));
@@ -76,12 +81,15 @@ export default function VendorCategoriesPage() {
       toast.success('Category updated');
     } catch {
       toast.error('Failed to update');
+    } finally {
+      setSavingEditId(null);
     }
   }
 
   async function handleDelete(cat: Category) {
     if (!store) return;
-    if (!window.confirm(`Delete "${cat.name}"? Products using this category will keep their existing value.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? Products using this category will keep their existing value.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(cat.id);
     try {
       await deleteCategory(store.id, cat.id);
@@ -159,8 +167,8 @@ export default function VendorCategoriesPage() {
                       className="flex-1 min-w-0 border border-black px-3 py-2 text-sm bg-white text-[#0A0A0A] focus:outline-none"
                     />
                     <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
-                      <Button size="sm" onClick={() => saveEdit(cat)}>Save</Button>
-                      <Button size="sm" variant="secondary" onClick={() => setEditingId(null)}>Cancel</Button>
+                      <Button size="sm" onClick={() => saveEdit(cat)} loading={savingEditId === cat.id}>Save</Button>
+                      <Button size="sm" variant="secondary" onClick={() => setEditingId(null)} disabled={savingEditId === cat.id}>Cancel</Button>
                     </div>
                   </>
                 ) : (

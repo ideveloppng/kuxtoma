@@ -94,6 +94,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const [verifyCode, setVerifyCode] = useState('');
   const [verifyingCode, setVerifyingCode] = useState(false);
   const [hasNotifications, setHasNotifications] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     if (user && profile?.role === 'vendor') {
@@ -146,6 +147,8 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   }
 
   async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     await signOut();
     toast.success('Signed out');
     router.push('/');
@@ -291,9 +294,10 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
           <button
             onClick={handleSignOut}
-            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            disabled={signingOut}
+            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Sign Out
+            {signingOut ? 'Signing Out…' : 'Sign Out'}
           </button>
         </div>
       </aside>

@@ -94,6 +94,7 @@ export default function AdminInfluencersPage() {
   const [addSaving, setAddSaving]       = useState(false);
   const [editId, setEditId]             = useState<string | null>(null);
   const [editSaving, setEditSaving]     = useState(false);
+  const [togglingId, setTogglingId]     = useState<string | null>(null);
 
   // ── Commissions tab ──────────────────────────────────────────────────────────
   const [commissions, setCommissions]   = useState<InfluencerCommission[]>([]);
@@ -170,6 +171,8 @@ export default function AdminInfluencersPage() {
   }
 
   async function handleToggleStatus(inf: Influencer) {
+    if (togglingId) return;
+    setTogglingId(inf.id);
     const newStatus = inf.status === 'active' ? 'inactive' : 'active';
     try {
       await updateInfluencer(inf.id, { status: newStatus });
@@ -177,6 +180,8 @@ export default function AdminInfluencersPage() {
       toast.success(`Influencer ${newStatus === 'active' ? 'activated' : 'deactivated'}`);
     } catch {
       toast.error('Failed to update status');
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -395,13 +400,14 @@ export default function AdminInfluencersPage() {
                         </button>
                         <button
                           onClick={() => handleToggleStatus(inf)}
-                          className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-colors ${
+                          disabled={!!togglingId}
+                          className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-colors disabled:opacity-40 ${
                             inf.status === 'active'
                               ? 'border-red-300 text-red-600 hover:border-red-500'
                               : 'border-green-300 text-green-700 hover:border-green-500'
                           }`}
                         >
-                          {inf.status === 'active' ? 'Deactivate' : 'Activate'}
+                          {togglingId === inf.id ? '…' : inf.status === 'active' ? 'Deactivate' : 'Activate'}
                         </button>
                       </div>
                     </div>

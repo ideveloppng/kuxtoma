@@ -94,7 +94,7 @@ export default function ProductPage() {
   const router    = useRouter();
   const { store } = useStore();
   const { addItem, count } = useCart();
-  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
+  const { isWishlisted, toggle: toggleWishlist, isPending: isWishlistPending } = useWishlist();
   const { user, profile } = useAuth();
 
   const [product, setProduct]       = useState<Product | null>(null);
@@ -531,9 +531,10 @@ export default function ProductPage() {
                     {added ? '✓ Added to Cart' : 'Add to Cart'}
                   </button>
                   <button
-                    onClick={() => product && toggleWishlist(product.id)}
+                    onClick={() => product && !isWishlistPending(product.id) && toggleWishlist(product.id)}
+                    disabled={!!product && isWishlistPending(product.id)}
                     aria-label={product && isWishlisted(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
-                    className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors"
+                    className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24"
                       fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}
@@ -552,8 +553,9 @@ export default function ProductPage() {
                   Out of Stock
                 </button>
                 <button
-                  onClick={() => product && toggleWishlist(product.id)}
-                  className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors"
+                  onClick={() => product && !isWishlistPending(product.id) && toggleWishlist(product.id)}
+                  disabled={!!product && isWishlistPending(product.id)}
+                  className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24"
                     fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}

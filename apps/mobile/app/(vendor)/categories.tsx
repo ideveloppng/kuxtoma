@@ -26,6 +26,8 @@ export default function CategoriesScreen() {
   const [adding, setAdding]         = useState(false);
   const [editingId, setEditingId]   = useState<string | null>(null);
   const [editingName, setEditName]  = useState('');
+  const [savingEditId, setSavingEditId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState('');
 
   useEffect(() => {
     async function init() {
@@ -53,7 +55,8 @@ export default function CategoriesScreen() {
   }
 
   async function handleUpdate(cat: Category) {
-    if (!editingName.trim() || !storeId) return;
+    if (!editingName.trim() || !storeId || savingEditId) return;
+    setSavingEditId(cat.id);
     try {
       await updateCategory(storeId, cat.id, editingName.trim());
       setCategories(p => p.map(c => c.id === cat.id ? { ...c, name: editingName.trim() } : c));
@@ -61,6 +64,8 @@ export default function CategoriesScreen() {
       Toast.show({ type: 'success', text1: 'Category updated' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to update category' });
+    } finally {
+      setSavingEditId(null);
     }
   }
 
@@ -69,12 +74,15 @@ export default function CategoriesScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
+          setDeletingId(cat.id);
           try {
             await deleteCategory(storeId, cat.id);
             setCategories(p => p.filter(c => c.id !== cat.id));
             Toast.show({ type: 'success', text1: 'Category deleted' });
           } catch {
             Toast.show({ type: 'error', text1: 'Failed to delete category' });
+          } finally {
+            setDeletingId('');
           }
         },
       },
@@ -174,13 +182,17 @@ export default function CategoriesScreen() {
                       />
                       <TouchableOpacity
                         onPress={() => handleUpdate(cat)}
-                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#6B6CF4', alignItems: 'center', justifyContent: 'center' }}
+                        disabled={savingEditId === cat.id}
+                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#6B6CF4', alignItems: 'center', justifyContent: 'center', opacity: savingEditId === cat.id ? 0.5 : 1 }}
                       >
-                        <Ionicons name="checkmark" size={18} color="#fff" />
+                        {savingEditId === cat.id
+                          ? <ActivityIndicator size="small" color="#fff" />
+                          : <Ionicons name="checkmark" size={18} color="#fff" />}
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => setEditingId(null)}
-                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' }}
+                        disabled={savingEditId === cat.id}
+                        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', opacity: savingEditId === cat.id ? 0.5 : 1 }}
                       >
                         <Ionicons name="close" size={18} color="#8E8E93" />
                       </TouchableOpacity>
@@ -197,7 +209,7 @@ export default function CategoriesScreen() {
                       >
                         <Ionicons name="create-outline" size={18} color="#8E8E93" />
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => handleDelete(cat)} style={{ padding: 8 }}>
+                      <TouchableOpacity onPress={() => handleDelete(cat)} disabled={deletingId === cat.id} style={{ padding: 8, opacity: deletingId === cat.id ? 0.4 : 1 }}>
                         <Ionicons name="trash-outline" size={18} color="#EF4444" />
                       </TouchableOpacity>
                     </View>

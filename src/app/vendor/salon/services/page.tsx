@@ -9,6 +9,7 @@ import type { SalonService } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 
 type Draft = { name: string; category: string; description: string; price: string; salePrice: string; durationMinutes: string; isFeatured: boolean };
 const EMPTY: Draft = { name: '', category: '', description: '', price: '', salePrice: '', durationMinutes: '60', isFeatured: false };
@@ -32,6 +33,7 @@ async function resizeImage(file: File, maxDim = 1200): Promise<Blob> {
 
 export default function SalonServicesPage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [storeId, setStoreId] = useState('');
   const [services, setServices] = useState<SalonService[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +43,8 @@ export default function SalonServicesPage() {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState('');
+  const [togglingId, setTogglingId] = useState('');
+  const [removingImageUrl, setRemovingImageUrl] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -127,19 +131,32 @@ export default function SalonServicesPage() {
   }
 
   async function removeImage(url: string, svc: SalonService) {
-    const updated = (svc.imageUrls ?? []).filter((u) => u !== url);
-    await updateSalonService(storeId, svc.id, { imageUrls: updated });
-    setServices((p) => p.map((s) => s.id === svc.id ? { ...s, imageUrls: updated } : s));
-    if (editing?.id === svc.id) setEditing((e) => e ? { ...e, imageUrls: updated } : e);
+    if (removingImageUrl) return;
+    setRemovingImageUrl(url);
+    try {
+      const updated = (svc.imageUrls ?? []).filter((u) => u !== url);
+      await updateSalonService(storeId, svc.id, { imageUrls: updated });
+      setServices((p) => p.map((s) => s.id === svc.id ? { ...s, imageUrls: updated } : s));
+      if (editing?.id === svc.id) setEditing((e) => e ? { ...e, imageUrls: updated } : e);
+    } finally {
+      setRemovingImageUrl('');
+    }
   }
 
   async function toggleActive(svc: SalonService) {
-    await updateSalonService(storeId, svc.id, { isActive: !svc.isActive });
-    setServices((p) => p.map((s) => s.id === svc.id ? { ...s, isActive: !s.isActive } : s));
+    if (togglingId) return;
+    setTogglingId(svc.id);
+    try {
+      await updateSalonService(storeId, svc.id, { isActive: !svc.isActive });
+      setServices((p) => p.map((s) => s.id === svc.id ? { ...s, isActive: !s.isActive } : s));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   async function handleDelete(svc: SalonService) {
-    if (!confirm(`Delete "${svc.name}"?`)) return;
+    const ok = await confirmDialog({ title: 'Delete Service', message: `Delete "${svc.name}"?`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeleting(svc.id);
     try {
       await deleteSalonService(storeId, svc.id);
@@ -235,8 +252,9 @@ export default function SalonServicesPage() {
                         <button
                           type="button"
                           onClick={() => removeImage(url, editing)}
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-600 text-white flex items-center justify-center text-xs"
-                        >×</button>
+                          disabled={!!removingImageUrl}
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-600 text-white flex items-center justify-center text-xs disabled:opacity-40"
+                        >{removingImageUrl === url ? '…' : '×'}</button>
                       </div>
                     ))}
                   </div>
@@ -321,8 +339,8 @@ export default function SalonServicesPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      <button onClick={() => toggleActive(svc)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5">
-                        {svc.isActive ? 'Hide' : 'Show'}
+                      <button onClick={() => toggleActive(svc)} disabled={togglingId === svc.id} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 disabled:opacity-40">
+                        {togglingId === svc.id ? '…' : svc.isActive ? 'Hide' : 'Show'}
                       </button>
                       <button onClick={() => openEdit(svc)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5">
                         Edit

@@ -10,6 +10,7 @@ import Button from '../../../components/Button';
 import Badge from '../../../components/Badge';
 import { formatDate } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 const PLANS = ['growth', 'premium', 'enterprise'];
 
@@ -176,6 +177,7 @@ export default function AdminPlanPromosPage() {
   const [showForm, setShowForm] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const confirmDialog = useConfirm();
 
   async function load() {
     setLoading(true);
@@ -202,7 +204,8 @@ export default function AdminPlanPromosPage() {
   }
 
   async function handleDelete(promo: PlanPromo) {
-    if (!confirm(`Delete promo code "${promo.code}"? This cannot be undone.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Promo Code', message: `Delete promo code "${promo.code}"? This cannot be undone.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(promo.id);
     try {
       await deletePlanPromo(promo.id);

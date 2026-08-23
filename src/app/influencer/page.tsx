@@ -210,6 +210,7 @@ export default function InfluencerDashboardPage() {
   const [payoutOpen, setPayoutOpen]   = useState(false);
   const [payoutLoading, setPayoutLoading] = useState(false);
   const [payoutDone, setPayoutDone]   = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -318,16 +319,24 @@ export default function InfluencerDashboardPage() {
             <p className="text-[11px] text-amber-700 mt-0.5">
               Verify your email to secure your account.{' '}
               <button
-                onClick={() => {
-                  fetch('/api/send-verification', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ uid: user?.uid, email: influencer.email, displayName: profile?.displayName, role: 'influencer' }),
-                  }).then(() => toast.success('Verification code sent. Check your inbox.'));
+                onClick={async () => {
+                  if (resendingVerification) return;
+                  setResendingVerification(true);
+                  try {
+                    await fetch('/api/send-verification', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ uid: user?.uid, email: influencer.email, displayName: profile?.displayName, role: 'influencer' }),
+                    });
+                    toast.success('Verification code sent. Check your inbox.');
+                  } finally {
+                    setResendingVerification(false);
+                  }
                 }}
-                className="font-bold underline underline-offset-2 hover:text-amber-900 transition-colors"
+                disabled={resendingVerification}
+                className="font-bold underline underline-offset-2 hover:text-amber-900 transition-colors disabled:opacity-50"
               >
-                Resend verification code
+                {resendingVerification ? 'Sending…' : 'Resend verification code'}
               </button>
             </p>
           </div>

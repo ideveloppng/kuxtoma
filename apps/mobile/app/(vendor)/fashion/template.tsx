@@ -54,6 +54,7 @@ export default function FashionTemplateScreen() {
   const [showForm, setShowForm] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -84,9 +85,14 @@ export default function FashionTemplateScreen() {
       {
         text: 'Delete', style: 'destructive',
         onPress: async () => {
-          await deleteFashionMeasurementTemplate(storeId, t.id);
-          setTemplates((prev) => prev.filter((x) => x.id !== t.id));
-          Toast.show({ type: 'success', text1: 'Template deleted' });
+          setDeleting(t.id);
+          try {
+            await deleteFashionMeasurementTemplate(storeId, t.id);
+            setTemplates((prev) => prev.filter((x) => x.id !== t.id));
+            Toast.show({ type: 'success', text1: 'Template deleted' });
+          } finally {
+            setDeleting('');
+          }
         },
       },
     ]);
@@ -202,7 +208,7 @@ export default function FashionTemplateScreen() {
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#0D0D0D' }}>Edit</Text>
                     </TouchableOpacity>
                     <View style={{ width: 1, backgroundColor: '#F2F2F7' }} />
-                    <TouchableOpacity onPress={() => confirmDelete(t)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => confirmDelete(t)} disabled={deleting === t.id} style={{ flex: 1, paddingVertical: 12, alignItems: 'center', opacity: deleting === t.id ? 0.5 : 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#EF4444' }}>Delete</Text>
                     </TouchableOpacity>
                   </View>

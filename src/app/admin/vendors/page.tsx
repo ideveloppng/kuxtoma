@@ -10,6 +10,7 @@ import Button from '../../../components/Button';
 import { formatDate } from '../../../lib/firestore';
 import { sendEmail } from '../../../lib/sendEmail';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 type Filter = 'all' | 'pending' | 'approved' | 'suspended' | 'rejected';
 const FILTERS: Filter[] = ['all', 'pending', 'approved', 'suspended', 'rejected'];
@@ -28,6 +29,7 @@ function VendorDetail({
   actionLoading: boolean;
 }) {
   const [vendor, setVendor] = useState<UserProfile | null>(null);
+  const confirmDialog = useConfirm();
 
   useEffect(() => {
     getUser(store.vendorId).then(setVendor).catch(() => {});
@@ -35,7 +37,13 @@ function VendorDetail({
 
   async function confirm(action: 'approved' | 'suspended' | 'reinstated' | 'deleted') {
     if (action === 'deleted') {
-      if (!window.confirm(`Permanently delete "${store.name}" and all its data? This cannot be undone.`)) return;
+      const ok = await confirmDialog({
+        title: 'Delete Vendor',
+        message: `Permanently delete "${store.name}" and all its data? This cannot be undone.`,
+        confirmLabel: 'Delete',
+        destructive: true,
+      });
+      if (!ok) return;
     }
     await onAction(store.id, action);
   }

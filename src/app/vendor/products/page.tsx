@@ -21,6 +21,7 @@ import { formatCurrency, formatDate } from '../../../lib/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../config/firebase';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 import Image from 'next/image';
 
 type Mode = 'list' | 'new' | 'edit';
@@ -51,6 +52,7 @@ function generateCombinations(options: ProductVariantOption[]): Record<string, s
 
 function VendorProductsPageContent() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [store, setStore]       = useState<Store | null>(null);
@@ -68,6 +70,7 @@ function VendorProductsPageContent() {
   const [previews, setPreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Variant state
@@ -280,7 +283,8 @@ function VendorProductsPageContent() {
   }
 
   async function handleDelete(product: Product) {
-    if (!confirm(`Delete "${product.name}"?`)) return;
+    const ok = await confirmDialog({ title: 'Delete Product', message: `Delete "${product.name}"?`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeletingId(product.id);
     try {
       await deleteProduct(store!.id, product.id);
@@ -294,8 +298,14 @@ function VendorProductsPageContent() {
   }
 
   async function toggleActive(product: Product) {
-    await updateProduct(store!.id, product.id, { isActive: !product.isActive });
-    setProducts((prev) => prev.map((p) => p.id === product.id ? { ...p, isActive: !p.isActive } : p));
+    if (togglingId) return;
+    setTogglingId(product.id);
+    try {
+      await updateProduct(store!.id, product.id, { isActive: !product.isActive });
+      setProducts((prev) => prev.map((p) => p.id === product.id ? { ...p, isActive: !p.isActive } : p));
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   const columns = [
@@ -348,8 +358,8 @@ function VendorProductsPageContent() {
       key: 'status',
       header: 'Status',
       render: (p: Product) => (
-        <button onClick={() => toggleActive(p)}>
-          <Badge variant={p.isActive ? 'active' : 'neutral'}>{p.isActive ? 'Active' : 'Off'}</Badge>
+        <button onClick={() => toggleActive(p)} disabled={togglingId === p.id} className="disabled:opacity-40">
+          <Badge variant={p.isActive ? 'active' : 'neutral'}>{togglingId === p.id ? '…' : p.isActive ? 'Active' : 'Off'}</Badge>
         </button>
       ),
     },

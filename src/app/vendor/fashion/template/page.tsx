@@ -12,6 +12,7 @@ import type { FashionMeasurementTemplate, MeasurementField, FabricOption } from 
 import Button from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 
 function genId() { return Math.random().toString(36).slice(2, 9); }
 
@@ -36,6 +37,7 @@ const EMPTY_DRAFT: Draft = {
 
 export default function FashionTemplatePage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [storeId, setStoreId] = useState('');
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<FashionMeasurementTemplate[]>([]);
@@ -117,7 +119,8 @@ export default function FashionTemplatePage() {
   }
 
   async function handleDelete(t: FashionMeasurementTemplate) {
-    if (!confirm(`Delete "${t.name}"? Styles using this template won't be affected.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Template', message: `Delete "${t.name}"? Styles using this template won't be affected.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeleting(t.id);
     try {
       await deleteFashionMeasurementTemplate(storeId, t.id);

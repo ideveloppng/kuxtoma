@@ -10,6 +10,7 @@ import type { FashionCategory, FashionMeasurementTemplate, FashionStyle } from '
 import Button from '../../../../components/Button';
 import { Input, Textarea } from '../../../../components/Input';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -42,6 +43,7 @@ function resizeImage(file: File, maxPx = 1200): Promise<Blob> {
 
 export default function FashionStylesPage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [storeId, setStoreId] = useState('');
   const [styles, setStyles] = useState<FashionStyle[]>([]);
   const [categories, setCategories] = useState<FashionCategory[]>([]);
@@ -53,6 +55,7 @@ export default function FashionStylesPage() {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState('');
+  const [togglingId, setTogglingId] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -147,12 +150,19 @@ export default function FashionStylesPage() {
   }
 
   async function toggleActive(style: FashionStyle) {
-    await updateFashionStyle(storeId, style.id, { isActive: !style.isActive });
-    setStyles((prev) => prev.map((s) => s.id === style.id ? { ...s, isActive: !s.isActive } : s));
+    if (togglingId) return;
+    setTogglingId(style.id);
+    try {
+      await updateFashionStyle(storeId, style.id, { isActive: !style.isActive });
+      setStyles((prev) => prev.map((s) => s.id === style.id ? { ...s, isActive: !s.isActive } : s));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   async function handleDelete(style: FashionStyle) {
-    if (!confirm(`Delete "${style.name}"? This cannot be undone.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Style', message: `Delete "${style.name}"? This cannot be undone.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeleting(style.id);
     try {
       await deleteFashionStyle(storeId, style.id);
@@ -331,8 +341,8 @@ export default function FashionStylesPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <button onClick={() => toggleActive(style)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 transition-colors">
-                  {style.isActive ? 'Hide' : 'Show'}
+                <button onClick={() => toggleActive(style)} disabled={togglingId === style.id} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 transition-colors disabled:opacity-40">
+                  {togglingId === style.id ? '…' : style.isActive ? 'Hide' : 'Show'}
                 </button>
                 <button onClick={() => openEdit(style)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 transition-colors">
                   Edit

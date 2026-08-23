@@ -68,6 +68,7 @@ export default function SettingsPromotionsPage() {
   const [newBannerFiles, setNewBannerFiles] = useState<{ file: File; shape: 'rectangular' | 'square'; preview: string; productId: string; customUrl: string }[]>([]);
   const [storeProducts, setStoreProducts] = useState<Product[]>([]);
   const [bannerLinks, setBannerLinks] = useState<Record<string, { productId: string; customUrl: string }>>({});
+  const [deletingBannerId, setDeletingBannerId] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -116,7 +117,8 @@ export default function SettingsPromotionsPage() {
   }
 
   async function deleteBanner(banner: PromoBanner) {
-    if (!store) return;
+    if (!store || deletingBannerId) return;
+    setDeletingBannerId(banner.id);
     try {
       const updated = promoBanners.filter((b) => b.id !== banner.id);
       await updateStore(store.id, { promoBanners: updated });
@@ -125,6 +127,8 @@ export default function SettingsPromotionsPage() {
       toast.success('Banner removed');
     } catch {
       toast.error('Failed to remove banner');
+    } finally {
+      setDeletingBannerId('');
     }
   }
 
@@ -284,8 +288,8 @@ export default function SettingsPromotionsPage() {
                         <span className="absolute top-1 left-1 bg-black/50 text-white text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
                           {b.shape === 'square' ? '1:1' : 'Wide'}
                         </span>
-                        <button type="button" onClick={() => deleteBanner(b)}
-                          className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-red-600 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">×</button>
+                        <button type="button" onClick={() => deleteBanner(b)} disabled={!!deletingBannerId}
+                          className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-red-600 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-40">{deletingBannerId === b.id ? '…' : '×'}</button>
                       </div>
                       <BannerLinkEditor
                         productId={edit.productId}

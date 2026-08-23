@@ -9,13 +9,15 @@ import type { FashionStyle, FashionCategory } from '../../../../lib/types';
 import { useStore, useWishlist } from '../layout';
 
 function StyleHeartButton({ styleId }: { styleId: string }) {
-  const { isWishlisted, toggle } = useWishlist();
+  const { isWishlisted, toggle, isPending } = useWishlist();
   const saved = isWishlisted(styleId);
+  const pending = isPending(styleId);
   return (
     <button
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(styleId); }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!pending) toggle(styleId); }}
+      disabled={pending}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors disabled:opacity-50"
     >
       <svg width="14" height="14" viewBox="0 0 24 24"
         fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">

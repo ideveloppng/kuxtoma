@@ -48,6 +48,9 @@ export default function SalonServicesScreen() {
   const [pickedUris, setPickedUris] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [togglingId, setTogglingId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
+  const [removingImageUrl, setRemovingImageUrl] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user) return;
@@ -98,11 +101,16 @@ export default function SalonServicesScreen() {
   }
 
   async function removeExistingImage(url: string) {
-    if (!editing) return;
-    const updated = (editing.imageUrls ?? []).filter((u) => u !== url);
-    await updateSalonService(storeId, editing.id, { imageUrls: updated });
-    setServices((prev) => prev.map((s) => s.id === editing.id ? { ...s, imageUrls: updated } : s));
-    setEditing((e) => e ? { ...e, imageUrls: updated } : e);
+    if (!editing || removingImageUrl) return;
+    setRemovingImageUrl(url);
+    try {
+      const updated = (editing.imageUrls ?? []).filter((u) => u !== url);
+      await updateSalonService(storeId, editing.id, { imageUrls: updated });
+      setServices((prev) => prev.map((s) => s.id === editing.id ? { ...s, imageUrls: updated } : s));
+      setEditing((e) => e ? { ...e, imageUrls: updated } : e);
+    } finally {
+      setRemovingImageUrl('');
+    }
   }
 
   async function handleSave() {
@@ -154,8 +162,14 @@ export default function SalonServicesScreen() {
   }
 
   async function toggleActive(svc: SalonService) {
-    await updateSalonService(storeId, svc.id, { isActive: !svc.isActive });
-    setServices((prev) => prev.map((s) => s.id === svc.id ? { ...s, isActive: !s.isActive } : s));
+    if (togglingId) return;
+    setTogglingId(svc.id);
+    try {
+      await updateSalonService(storeId, svc.id, { isActive: !svc.isActive });
+      setServices((prev) => prev.map((s) => s.id === svc.id ? { ...s, isActive: !s.isActive } : s));
+    } finally {
+      setTogglingId('');
+    }
   }
 
   function confirmDelete(svc: SalonService) {
@@ -164,9 +178,14 @@ export default function SalonServicesScreen() {
       {
         text: 'Delete', style: 'destructive',
         onPress: async () => {
-          await deleteSalonService(storeId, svc.id);
-          setServices((prev) => prev.filter((s) => s.id !== svc.id));
-          Toast.show({ type: 'success', text1: 'Service deleted' });
+          setDeletingId(svc.id);
+          try {
+            await deleteSalonService(storeId, svc.id);
+            setServices((prev) => prev.filter((s) => s.id !== svc.id));
+            Toast.show({ type: 'success', text1: 'Service deleted' });
+          } finally {
+            setDeletingId('');
+          }
         },
       },
     ]);
@@ -250,7 +269,7 @@ export default function SalonServicesScreen() {
                     </View>
                   </View>
                   <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#F2F2F7' }}>
-                    <TouchableOpacity onPress={() => toggleActive(svc)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => toggleActive(svc)} disabled={togglingId === svc.id} style={{ flex: 1, paddingVertical: 12, alignItems: 'center', opacity: togglingId === svc.id ? 0.5 : 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#6B6CF4' }}>{svc.isActive ? 'Hide' : 'Show'}</Text>
                     </TouchableOpacity>
                     <View style={{ width: 1, backgroundColor: '#F2F2F7' }} />
@@ -258,7 +277,7 @@ export default function SalonServicesScreen() {
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#0D0D0D' }}>Edit</Text>
                     </TouchableOpacity>
                     <View style={{ width: 1, backgroundColor: '#F2F2F7' }} />
-                    <TouchableOpacity onPress={() => confirmDelete(svc)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => confirmDelete(svc)} disabled={deletingId === svc.id} style={{ flex: 1, paddingVertical: 12, alignItems: 'center', opacity: deletingId === svc.id ? 0.5 : 1 }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: '#EF4444' }}>Delete</Text>
                     </TouchableOpacity>
                   </View>
@@ -412,9 +431,12 @@ export default function SalonServicesScreen() {
                       <Image source={{ uri: url }} style={{ width: 80, height: 80, borderRadius: 8 }} resizeMode="cover" />
                       <TouchableOpacity
                         onPress={() => removeExistingImage(url)}
-                        style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}
+                        disabled={!!removingImageUrl}
+                        style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center', opacity: removingImageUrl && removingImageUrl !== url ? 0.4 : 1 }}
                       >
-                        <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>
+                        {removingImageUrl === url
+                          ? <ActivityIndicator size="small" color="#fff" />
+                          : <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>×</Text>}
                       </TouchableOpacity>
                     </View>
                   ))}

@@ -10,6 +10,7 @@ import type { ReferralWithdrawal } from '../../../lib/types';
 import { formatDate, formatCurrency } from '../../../lib/firestore';
 import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../components/ConfirmProvider';
 
 type Filter = 'all' | 'pending' | 'paid' | 'rejected';
 
@@ -25,6 +26,7 @@ export default function AdminReferralsPage() {
   const [filter, setFilter]           = useState<Filter>('pending');
   const [actionId, setActionId]       = useState<string | null>(null);
   const [noteMap, setNoteMap]         = useState<Record<string, string>>({});
+  const confirmDialog = useConfirm();
 
   useEffect(() => {
     getReferralWithdrawals().then((w) => { setWithdrawals(w); setLoading(false); });
@@ -48,7 +50,8 @@ export default function AdminReferralsPage() {
   }
 
   async function reject(w: ReferralWithdrawal) {
-    if (!window.confirm(`Reject this ₦${w.amount.toLocaleString('en-NG')} withdrawal request from ${w.storeName}?`)) return;
+    const ok = await confirmDialog({ title: 'Reject Withdrawal', message: `Reject this ₦${w.amount.toLocaleString('en-NG')} withdrawal request from ${w.storeName}?`, confirmLabel: 'Reject', destructive: true });
+    if (!ok) return;
     setActionId(w.id);
     try {
       await updateReferralWithdrawal(w.id, { status: 'rejected', notes: noteMap[w.id] || undefined });

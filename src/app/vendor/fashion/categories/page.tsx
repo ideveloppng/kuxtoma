@@ -9,9 +9,11 @@ import type { FashionCategory } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 
 export default function FashionCategoriesPage() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [storeId, setStoreId] = useState('');
   const [categories, setCategories] = useState<FashionCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +72,8 @@ export default function FashionCategoriesPage() {
   }
 
   async function handleDelete(cat: FashionCategory) {
-    if (!confirm(`Delete "${cat.name}"? Styles using this category won't be affected.`)) return;
+    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? Styles using this category won't be affected.`, confirmLabel: 'Delete', destructive: true });
+    if (!ok) return;
     setDeleting(cat.id);
     try {
       await deleteFashionCategory(storeId, cat.id);

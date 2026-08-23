@@ -38,12 +38,14 @@ interface WishlistContextValue {
   wishlist: string[];
   toggle: (productId: string) => Promise<void>;
   isWishlisted: (productId: string) => boolean;
+  isPending: (productId: string) => boolean;
 }
 
 const WishlistContext = createContext<WishlistContextValue>({
   wishlist: [],
   toggle: async () => {},
   isWishlisted: () => false,
+  isPending: () => false,
 });
 export function useWishlist() { return useContext(WishlistContext); }
 
@@ -80,6 +82,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [pendingWishlistIds, setPendingWishlistIds] = useState<Set<string>>(new Set());
   const [categories, setCategories] = useState<string[]>([]);
 
   // Load wishlist whenever auth state or store changes
@@ -93,14 +96,20 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
 
   async function toggleWishlist(productId: string) {
     if (!user || !store) { router.push(`/${slug}/auth`); return; }
-    if (wishlist.includes(productId)) {
-      setWishlist((prev) => prev.filter((id) => id !== productId));
-      await removeFromWishlist(store.id, user.uid, productId);
-      toast('Removed from wishlist');
-    } else {
-      setWishlist((prev) => [...prev, productId]);
-      await addToWishlist(store.id, user.uid, productId);
-      toast.success('Saved to wishlist');
+    if (pendingWishlistIds.has(productId)) return;
+    setPendingWishlistIds((prev) => new Set(prev).add(productId));
+    try {
+      if (wishlist.includes(productId)) {
+        setWishlist((prev) => prev.filter((id) => id !== productId));
+        await removeFromWishlist(store.id, user.uid, productId);
+        toast('Removed from wishlist');
+      } else {
+        setWishlist((prev) => [...prev, productId]);
+        await addToWishlist(store.id, user.uid, productId);
+        toast.success('Saved to wishlist');
+      }
+    } finally {
+      setPendingWishlistIds((prev) => { const next = new Set(prev); next.delete(productId); return next; });
     }
   }
 
@@ -187,7 +196,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
 
   return (
     <StoreContext.Provider value={{ store, loading: storeLoading }}>
-      <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id) }}>
+      <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id), isPending: (id) => pendingWishlistIds.has(id) }}>
       <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
       <CategoriesContext.Provider value={{ categories, setCategories }}>
         <div className="min-h-screen bg-[#F5F5F5]">

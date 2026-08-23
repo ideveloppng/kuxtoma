@@ -23,6 +23,7 @@ export default function ReturnsScreen() {
   const [returns, setReturns]   = useState<ReturnRequest[]>([]);
   const [filter, setFilter]     = useState<Filter>('open');
   const [loading, setLoading]   = useState(true);
+  const [resolvingId, setResolvingId] = useState('');
 
   useEffect(() => {
     async function init() {
@@ -37,12 +38,16 @@ export default function ReturnsScreen() {
   }, [user]);
 
   async function handleResolve(ret: ReturnRequest) {
+    if (resolvingId) return;
+    setResolvingId(ret.id);
     try {
       await updateReturnRequest(ret.id, { status: 'resolved' });
       setReturns(p => p.map(r => r.id === ret.id ? { ...r, status: 'resolved' } : r));
       Toast.show({ type: 'success', text1: 'Return marked as resolved' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to update return' });
+    } finally {
+      setResolvingId('');
     }
   }
 
@@ -178,12 +183,14 @@ export default function ReturnsScreen() {
                         {isOpen && (
                           <TouchableOpacity
                             onPress={() => handleResolve(ret)}
+                            disabled={resolvingId === ret.id}
                             style={{
                               flex: 1, paddingVertical: 11, borderRadius: 12,
                               backgroundColor: '#0D0D0D', alignItems: 'center',
+                              opacity: resolvingId === ret.id ? 0.5 : 1,
                             }}
                           >
-                            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Mark Resolved</Text>
+                            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{resolvingId === ret.id ? 'Resolving…' : 'Mark Resolved'}</Text>
                           </TouchableOpacity>
                         )}
                       </View>
