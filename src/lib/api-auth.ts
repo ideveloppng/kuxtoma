@@ -25,9 +25,9 @@ export async function verifyAdmin(req: NextRequest): Promise<string | null> {
   }
 }
 
-/** Check the `X-Internal-Secret` header against INTERNAL_API_SECRET env var. Used for server-to-server calls. */
-export function verifyInternalSecret(req: NextRequest): boolean {
-  const secret = process.env.INTERNAL_API_SECRET;
+/** Check the `X-Internal-Secret` header against the given env var (defaults to INTERNAL_API_SECRET). Used for server-to-server calls. */
+export function verifyInternalSecret(req: NextRequest, envVar: string = 'INTERNAL_API_SECRET'): boolean {
+  const secret = process.env[envVar];
   if (!secret) return false;
   return req.headers.get('X-Internal-Secret') === secret;
 }
