@@ -26,8 +26,8 @@ interface HeroSceneProps {
 }
 
 const FIT_CLASS = {
-  auto: 'aspect-[400/460] md:aspect-auto md:h-full',
-  width: 'aspect-[400/460]',
+  auto: 'aspect-[400/320] md:aspect-auto md:h-full',
+  width: 'aspect-[400/320]',
   panel: 'h-full',
 } as const;
 

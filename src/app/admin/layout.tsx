@@ -265,7 +265,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <ThemedLogo kind="icon" className="lg:hidden h-7 w-7 object-contain" />
+            <ThemedLogo kind="icon" wrapperClassName="inline-flex lg:hidden" className="h-7 w-7 object-contain" />
           </div>
         </header>
 

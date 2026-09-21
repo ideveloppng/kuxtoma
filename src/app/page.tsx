@@ -173,7 +173,7 @@ export default function LandingPage() {
               <p className="mb-6 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-[#A0A0A8]">
                 Free for Nigerian business owners
               </p>
-              <h1 className="text-[clamp(2.6rem,7.2vw,6rem)] font-medium leading-none tracking-[-0.045em]">
+              <h1 className="text-[clamp(2.6rem,7.2vw,4rem)] font-medium leading-none tracking-[-0.045em] lg:text-[clamp(3rem,4.8vw,4.75rem)]">
                 <span className="block">Your business is bigger</span>
                 <span className="block text-[#A0A0A8]">than your DMs.</span>
               </h1>

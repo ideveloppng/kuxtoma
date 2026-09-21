@@ -5,13 +5,21 @@ const SOURCES = {
   icon: { light: '/icon.png', dark: '/icon-white.png', width: 28, height: 28 },
 } as const;
 
-/** Brand mark that swaps to the white asset in dark mode (pure CSS, so there is no flash). */
-export default function ThemedLogo({ kind = 'logo', className = '' }: { kind?: 'logo' | 'icon'; className?: string }) {
+/**
+ * Brand mark that swaps to the white asset in dark mode (pure CSS, so there is no flash).
+ * `className` sizes the image; `wrapperClassName` controls where the mark shows (e.g. "hidden sm:inline-flex").
+ * They are kept apart so a visibility class can never un-hide the wrong variant.
+ */
+export default function ThemedLogo({
+  kind = 'logo',
+  className = '',
+  wrapperClassName = 'inline-flex',
+}: { kind?: 'logo' | 'icon'; className?: string; wrapperClassName?: string }) {
   const s = SOURCES[kind];
   return (
-    <>
+    <span className={wrapperClassName}>
       <Image src={s.light} alt="Kuxtoma" width={s.width} height={s.height} className={`dark:hidden ${className}`} />
       <Image src={s.dark} alt="" aria-hidden="true" width={s.width} height={s.height} className={`hidden dark:block ${className}`} />
-    </>
+    </span>
   );
 }

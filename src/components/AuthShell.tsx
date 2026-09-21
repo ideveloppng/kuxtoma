@@ -55,7 +55,7 @@ export default function AuthShell({ children, headline, sub, trust, bannerHeadli
       </div>
 
       {/* Form: a sheet over the banner on phones, a plain column beside the scene on tablets and up */}
-      <main className="modal-panel relative -mt-6 rounded-t-[16px] bg-page px-5 pb-12 pt-8 md:mt-0 md:flex md:min-h-dvh md:items-center md:justify-center md:rounded-none md:px-10 md:py-14 md:shadow-none">
+      <main className="modal-panel relative -mt-6 min-h-[calc(100dvh-18.5rem)] rounded-t-[16px] bg-page px-5 pb-12 pt-8 md:mt-0 md:flex md:min-h-dvh md:items-center md:justify-center md:rounded-none md:px-10 md:py-14 md:shadow-none">
         <div className="mx-auto w-full max-w-md">{children}</div>
       </main>
     </div>
