@@ -36,7 +36,7 @@ export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; 
           <ThemedLogo className="hidden h-7 w-auto object-contain sm:block" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
           {NAV.map(({ label, href }) => (
             <a key={label} href={href} className="link-draw py-1 text-[0.9375rem] text-muted transition-colors hover:text-ink">
               {label}
@@ -44,7 +44,7 @@ export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; 
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
           {isPartner ? (
             <>
@@ -59,7 +59,7 @@ export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; 
           )}
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <ThemeToggle />
           <Link href={isPartner ? '/influencer' : '/vendor'} className="btn ui-round btn-primary btn-sm">Login</Link>
           <button
@@ -81,7 +81,7 @@ export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; 
         id="mobile-nav"
         ref={menuRef}
         hidden={!open}
-        className="border-t border-hairline bg-page md:hidden"
+        className="border-t border-hairline bg-page lg:hidden"
       >
         <nav aria-label="Mobile" className="mx-auto max-w-[1280px] px-[var(--gutter)] pb-6 pt-2">
           {NAV.map(({ label, href }) => (

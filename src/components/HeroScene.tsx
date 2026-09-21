@@ -51,6 +51,9 @@ export default function HeroScene({ videoSrc, fit = 'auto', className = '' }: He
     return () => obs.disconnect();
   }, []);
 
+  // Only add `relative` when the caller has not positioned the scene itself (e.g. `absolute inset-0` in AuthShell).
+  const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className);
+
   const stripes = Array.from({ length: 6 }, (_, i) => {
     const w = 28.67;
     const x = 32 + i * w;
@@ -62,7 +65,7 @@ export default function HeroScene({ videoSrc, fit = 'auto', className = '' }: He
       ref={rootRef}
       aria-hidden="true"
       data-paused={visible ? 'false' : 'true'}
-      className={`hero-scene relative w-full overflow-hidden ${FIT_CLASS[fit]} ${className}`}
+      className={`hero-scene ${positioned ? '' : 'relative'} w-full overflow-hidden ${FIT_CLASS[fit]} ${className}`}
       style={{ background: BG }}
     >
       {videoSrc ? (
@@ -128,14 +131,14 @@ export default function HeroScene({ videoSrc, fit = 'auto', className = '' }: He
 
             {/* Payment ring and check */}
             <g className="scene-ring">
-              <circle cx="300" cy="118" r={RING_R} fill="none" stroke={LINE} strokeWidth="4" />
+              <circle cx="300" cy="110" r={RING_R} fill="none" stroke={LINE} strokeWidth="4" />
               <circle
-                className="scene-ring-arc" cx="300" cy="118" r={RING_R} fill="none" stroke={GOOD} strokeWidth="4"
-                strokeLinecap="round" strokeDasharray={RING_LEN} strokeDashoffset="0" transform="rotate(-90 300 118)"
+                className="scene-ring-arc" cx="300" cy="110" r={RING_R} fill="none" stroke={GOOD} strokeWidth="4"
+                strokeLinecap="round" strokeDasharray={RING_LEN} strokeDashoffset="0" transform="rotate(-90 300 110)"
               />
-              <text className="scene-naira" x="300" y="128" textAnchor="middle" fontSize="28" fontWeight="500" fill={INK} opacity="0">₦</text>
-              <path className="scene-check" d="M286 119l9 9 19-20" fill="none" stroke={GOOD} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="34" strokeDashoffset="0" />
-              <circle className="scene-pulse" cx="300" cy="118" r={RING_R} fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
+              <text className="scene-naira" x="300" y="120" textAnchor="middle" fontSize="28" fontWeight="500" fill={INK} opacity="0">₦</text>
+              <path className="scene-check" d="M286 111l9 9 19-20" fill="none" stroke={GOOD} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="34" strokeDashoffset="0" />
+              <circle className="scene-pulse" cx="300" cy="110" r={RING_R} fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
             </g>
           </g>
         </svg>

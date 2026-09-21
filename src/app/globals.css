@@ -276,6 +276,7 @@ body {
    The base styles in HeroScene.tsx are the finished picture. The loop below only
    runs when the visitor has not asked for reduced motion, and pauses off screen. */
 .hero-scene svg * { transform-box: fill-box; }
+.hero-scene .scene-flytile { transform: translate(139px, -6px); } /* finished picture: the product is in the bag */
 @media (prefers-reduced-motion: no-preference) {
   .hero-scene .scene-art        { animation: scene-cycle 10s linear infinite; }
   .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning 10s var(--ease) infinite; }
