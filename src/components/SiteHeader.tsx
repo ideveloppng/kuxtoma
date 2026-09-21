@@ -32,8 +32,8 @@ export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; 
     <header className="sticky top-0 z-50 border-b border-hairline bg-page">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-[var(--gutter)]">
         <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0" aria-label="Kuxtoma home">
-          <ThemedLogo kind="icon" wrapperClassName="inline-flex sm:hidden" className="h-8 w-8 object-contain" />
-          <ThemedLogo wrapperClassName="hidden sm:inline-flex" className="h-7 w-auto object-contain" />
+          <ThemedLogo kind="icon" priority wrapperClassName="inline-flex sm:hidden" className="h-8 w-8 object-contain" />
+          <ThemedLogo priority wrapperClassName="hidden sm:inline-flex" className="h-7 w-auto object-contain" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">

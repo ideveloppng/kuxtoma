@@ -18,7 +18,7 @@ interface HeroSceneProps {
   /** Replace the drawn scene with a real video (muted, looping). */
   videoSrc?: string;
   /**
-   * auto  = fills by width on phones, fits the tall panel by width from the top on md and up.
+   * auto  = fills by width below lg, fits the tall panel by width from the top on lg and up (the landing hero's two-column layout).
    * width = always fills by width.  panel = always fills its parent panel.
    */
   fit?: 'auto' | 'width' | 'panel';
@@ -26,7 +26,7 @@ interface HeroSceneProps {
 }
 
 const FIT_CLASS = {
-  auto: 'aspect-[400/320] md:aspect-auto md:h-full',
+  auto: 'aspect-[400/320] lg:aspect-auto lg:h-full',
   width: 'aspect-[400/320]',
   panel: 'h-full',
 } as const;

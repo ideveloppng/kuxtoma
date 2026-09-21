@@ -14,12 +14,13 @@ export default function ThemedLogo({
   kind = 'logo',
   className = '',
   wrapperClassName = 'inline-flex',
-}: { kind?: 'logo' | 'icon'; className?: string; wrapperClassName?: string }) {
+  priority = false,
+}: { kind?: 'logo' | 'icon'; className?: string; wrapperClassName?: string; priority?: boolean }) {
   const s = SOURCES[kind];
   return (
     <span className={wrapperClassName}>
-      <Image src={s.light} alt="Kuxtoma" width={s.width} height={s.height} className={`dark:hidden ${className}`} />
-      <Image src={s.dark} alt="" aria-hidden="true" width={s.width} height={s.height} className={`hidden dark:block ${className}`} />
+      <Image src={s.light} alt="Kuxtoma" width={s.width} height={s.height} priority={priority} className={`dark:hidden ${className}`} />
+      <Image src={s.dark} alt="" aria-hidden="true" width={s.width} height={s.height} priority={priority} className={`hidden dark:block ${className}`} />
     </span>
   );
 }
