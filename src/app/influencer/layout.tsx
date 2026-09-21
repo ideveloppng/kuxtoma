@@ -1,5 +1,6 @@
 'use client';
 
+import ThemedLogo from '../../components/ThemedLogo';
 import ThemeToggle from '../../components/ThemeToggle';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -172,7 +173,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/" className="lg:hidden"><Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="h-7 w-7 object-contain" /></Link>
+            <Link href="/" className="lg:hidden"><ThemedLogo kind="icon" className="h-7 w-7 object-contain" /></Link>
           </div>
         </header>
 

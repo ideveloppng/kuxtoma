@@ -1,5 +1,6 @@
 'use client';
 
+import ThemedLogo from '../../components/ThemedLogo';
 import ThemeToggle from '../../components/ThemeToggle';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -76,7 +77,7 @@ function AdminLogin() {
     <div className="min-h-screen bg-soft flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8">
-          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
+          <Link href="/"><ThemedLogo className="h-6 w-auto object-contain" /></Link>
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted mt-6 mb-2">Admin Portal</p>
           <h1 className="text-2xl font-bold tracking-tighter text-ink">Sign in to continue</h1>
         </div>
@@ -282,7 +283,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="lg:hidden h-7 w-7 object-contain" />
+            <ThemedLogo kind="icon" className="lg:hidden h-7 w-7 object-contain" />
           </div>
         </header>
 

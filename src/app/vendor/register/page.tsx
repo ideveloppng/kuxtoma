@@ -1,5 +1,6 @@
 'use client';
 
+import ThemedLogo from '../../../components/ThemedLogo';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
@@ -493,7 +494,7 @@ function VendorRegisterPageInner() {
 
         {/* Mobile header */}
         <header className="lg:hidden h-14 bg-page border-b border-hairline flex items-center justify-between px-5 flex-shrink-0">
-          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
+          <Link href="/"><ThemedLogo className="h-6 w-auto object-contain" /></Link>
           <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
             ← Home
           </Link>
