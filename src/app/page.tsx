@@ -168,8 +168,8 @@ export default function LandingPage() {
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <section className="bg-deep text-[#F3F3EF]">
-          <div className="mx-auto grid max-w-[1440px] lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr]">
-            <div className="order-2 flex flex-col justify-center px-[var(--gutter)] py-14 sm:py-20 lg:order-1 lg:py-24">
+          <div className="grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr]">
+            <div className="order-2 flex flex-col justify-center px-[var(--gutter)] py-14 sm:py-20 lg:order-1 lg:py-24 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
               <p className="mb-6 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-[#A0A0A8]">
                 Free for Nigerian business owners
               </p>
