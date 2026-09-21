@@ -74,7 +74,7 @@ export default function ConfirmProvider({ children }: { children: React.ReactNod
           <div className="modal-scrim absolute inset-0 bg-deep/50" onClick={() => close(false)} />
           <div
             ref={panelRef}
-            className="modal-panel ui-round relative w-full max-w-sm rounded-lg border border-hairline bg-page"
+            className="modal-panel ui-round relative w-full max-w-sm rounded-ui border border-hairline bg-page"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-title"

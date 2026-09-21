@@ -33,6 +33,7 @@ const config: Config = {
         'accent-dark': 'rgb(var(--accent-strong) / <alpha-value>)',
       },
       borderRadius: {
+        ui: '8px', // design-system radius for fields, cards and media
         md: '10px',
         lg: '14px',
         xl: '18px',

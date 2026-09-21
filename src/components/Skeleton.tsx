@@ -1,6 +1,6 @@
 /** Shimmering placeholder. Give it the same dimensions as the content it stands in for so nothing jumps. */
 export default function Skeleton({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
-  return <div aria-hidden="true" className={`skeleton ui-round rounded-lg ${className}`} style={style} />;
+  return <div aria-hidden="true" className={`skeleton ui-round rounded-ui ${className}`} style={style} />;
 }
 
 /** Skeleton rows for a table or list. Announces itself once to screen readers. */

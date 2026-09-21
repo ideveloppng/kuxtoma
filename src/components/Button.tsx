@@ -3,6 +3,15 @@ import { ButtonHTMLAttributes, ReactNode } from 'react';
 type Variant = 'primary' | 'secondary' | 'destructive' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
+// Full class names on purpose: Tailwind only keeps component classes it can find as literal strings.
+const VARIANT: Record<Variant, string> = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  destructive: 'btn-destructive',
+  ghost: 'btn-ghost',
+};
+const SIZE: Record<Size, string> = { sm: 'btn-sm', md: 'btn-md', lg: 'btn-lg' };
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
@@ -27,7 +36,7 @@ export default function Button({
       // Taps are ignored while loading by disabling the control. aria-busy announces the state.
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`btn ui-round btn-${variant} btn-${size} ${className}`}
+      className={`btn ui-round ${VARIANT[variant]} ${SIZE[size]} ${className}`}
       {...props}
     >
       <span className="btn-label">
