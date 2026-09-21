@@ -7,7 +7,7 @@ type Theme = 'light' | 'dark';
 const STORAGE_KEY = 'kuxtoma-theme';
 
 /** Areas already redesigned for dark mode. Everything else stays light until its step lands. Keep in sync with the script in app/layout.tsx. */
-export const DARK_READY = /^\/(vendor|admin|influencer)(\/|$)/;
+export const DARK_READY = /^\/($|(vendor|admin|influencer|partners|contact|legal)(\/|$))/;
 
 function savedOrSystem(): Theme {
   let stored: string | null = null;

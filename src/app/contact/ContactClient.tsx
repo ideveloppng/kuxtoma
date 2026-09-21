@@ -56,7 +56,7 @@ export default function ContactClient() {
       });
       if (!res.ok) throw new Error('Failed');
       setSent(true);
-      toast.success("Message sent — we'll be in touch within 24 hours.");
+      toast.success("Message sent. We'll be in touch within 24 hours.");
     } catch {
       toast.error('Failed to send message. Please try again.');
     } finally {
@@ -65,11 +65,11 @@ export default function ContactClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
+    <div className="min-h-screen bg-soft flex flex-col">
       {/* Nav */}
       <SiteHeader lightBg />
 
-      <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 pt-28 pb-16">
+      <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 pt-12 sm:pt-16 pb-16">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -77,16 +77,16 @@ export default function ContactClient() {
           transition={{ duration: 0.6, ease: EASE }}
           className="mb-14"
         >
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Contact</p>
-          <h1 className="text-4xl lg:text-5xl font-bold tracking-tighter text-[#0A0A0A]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Contact</p>
+          <h1 className="text-4xl lg:text-5xl font-bold tracking-tighter text-ink">
             Get in touch.
           </h1>
-          <p className="text-sm text-[#737373] mt-4 max-w-md leading-relaxed">
+          <p className="text-sm text-muted mt-4 max-w-md leading-relaxed">
             Have a question about the platform, vendor onboarding, or a technical issue? We typically respond within 24 hours.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-[#E5E5E5]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-hairline">
           {/* Left: Contact info */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -107,7 +107,7 @@ export default function ContactClient() {
                 </div>
               ) : (
                 <p className="text-sm text-white/50 leading-relaxed">
-                  We&apos;re available Monday – Friday. Send us a message and we&apos;ll get back to you within 24 hours.
+                  We&apos;re available Monday to Friday. Send us a message and we&apos;ll get back to you within 24 hours.
                 </p>
               )}
             </div>
@@ -132,7 +132,7 @@ export default function ContactClient() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
-            className="bg-white lg:col-span-2"
+            className="bg-page lg:col-span-2"
           >
             {sent ? (
               <div className="h-full flex flex-col items-center justify-center px-10 py-16 text-center">
@@ -144,21 +144,21 @@ export default function ContactClient() {
                 >
                   <span className="text-white text-xl">✓</span>
                 </motion.div>
-                <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A] mb-3">Message received.</h2>
-                <p className="text-sm text-[#737373] max-w-sm leading-relaxed mb-8">
+                <h2 className="text-2xl font-bold tracking-tighter text-ink mb-3">Message received.</h2>
+                <p className="text-sm text-muted max-w-sm leading-relaxed mb-8">
                   Thanks for reaching out. A member of our team will respond to <strong>{form.email}</strong> within 24 hours.
                 </p>
                 <button
                   onClick={() => { setSent(false); setForm({ name: '', email: '', subject: '', message: '' }); }}
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
                 >
                   Send another message
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
-                <div className="px-8 py-6 border-b border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Send a Message</p>
+                <div className="px-8 py-6 border-b border-hairline">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Send a Message</p>
                 </div>
                 <div className="px-8 py-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -178,11 +178,11 @@ export default function ContactClient() {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Subject</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Subject</label>
                     <select
                       value={form.subject}
                       onChange={(e) => set('subject', e.target.value)}
-                      className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                      className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
                     >
                       <option value="">Select a subject</option>
                       {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -197,8 +197,8 @@ export default function ContactClient() {
                     rows={6}
                   />
                 </div>
-                <div className="px-8 py-6 border-t border-[#E5E5E5] flex items-center justify-between">
-                  <p className="text-[11px] text-[#737373]">We respond within 24 hours, Monday – Friday.</p>
+                <div className="px-8 py-6 border-t border-hairline flex items-center justify-between">
+                  <p className="text-[11px] text-muted">We respond within 24 hours, Monday to Friday.</p>
                   <Button type="submit" loading={sending}>
                     Send Message
                   </Button>

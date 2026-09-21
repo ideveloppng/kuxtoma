@@ -13,7 +13,7 @@ const STEPS = [
   {
     n: '01',
     title: 'Sign up free',
-    desc: 'Create your partner account in under a minute. No approval required and no monthly fee — you get a unique referral code immediately.',
+    desc: 'Create your partner account in under a minute. No approval required and no monthly fee. You get a unique referral code immediately.',
   },
   {
     n: '02',
@@ -37,27 +37,27 @@ const TIERS = [
     label: 'Bronze',
     threshold: 'Starting tier',
     range: 'Lifetime paid earnings below ₦10,000',
-    fg: 'text-orange-700',
-    bg: 'bg-orange-50',
-    border: 'border-orange-200',
+    fg: 'text-warning-strong',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
     perks: ['Access to partner dashboard', 'Unique referral code & link', 'Real-time commission tracking', 'Email payout notifications'],
   },
   {
     label: 'Silver',
     threshold: '₦10,000 earned',
-    range: '₦10,000 – ₦49,999 lifetime paid',
-    fg: 'text-blue-700',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
+    range: '₦10,000 to ₦49,999 lifetime paid',
+    fg: 'text-accent-strong',
+    bg: 'bg-accent/10',
+    border: 'border-accent/30',
     perks: ['Everything in Bronze', 'Priority payout processing', 'Monthly earnings summary email', 'Partner badge on dashboard'],
   },
   {
     label: 'Gold',
     threshold: '₦50,000 earned',
-    range: '₦50,000 – ₦199,999 lifetime paid',
-    fg: 'text-amber-600',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
+    range: '₦50,000 to ₦199,999 lifetime paid',
+    fg: 'text-warning-strong',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
     perks: ['Everything in Silver', 'Dedicated support channel', 'Early access to new platform features', 'Co-marketing opportunities'],
   },
   {
@@ -74,7 +74,7 @@ const TIERS = [
 const BENEFITS = [
   {
     title: 'No earnings cap',
-    desc: 'Refer as many vendors as you like. Your commission is uncapped — the more you refer, the more you earn.',
+    desc: 'Refer as many vendors as you like. Your commission is uncapped. The more you refer, the more you earn.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -94,7 +94,7 @@ const BENEFITS = [
   },
   {
     title: 'Real-time tracking',
-    desc: 'Every referral, commission, and payout is visible in your partner dashboard, updated in real time — no guessing.',
+    desc: 'Every referral, commission, and payout is visible in your partner dashboard, updated in real time. No guessing.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
@@ -103,7 +103,7 @@ const BENEFITS = [
   },
   {
     title: 'Bank transfer payouts',
-    desc: 'Commissions are paid directly to your Nigerian bank account. No wallets, no third-party apps — straight to your account.',
+    desc: 'Commissions are paid directly to your Nigerian bank account. No wallets, no third-party apps. Straight to your account.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
@@ -112,7 +112,7 @@ const BENEFITS = [
   },
   {
     title: 'Tier rewards',
-    desc: 'As your earnings grow, you unlock higher tiers — Bronze, Silver, Gold, and Platinum — each with additional perks.',
+    desc: 'As your earnings grow, you unlock higher tiers (Bronze, Silver, Gold, and Platinum) each with additional perks.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -134,7 +134,7 @@ const BENEFITS = [
 const FAQS = [
   {
     q: 'How much commission do I earn per referral?',
-    a: 'You earn a commission on the plan revenue paid by each vendor you refer. The current commission rate is 30% of the plan value. Commission rates may be updated periodically — always check your dashboard for the current rate.',
+    a: 'You earn a commission on the plan revenue paid by each vendor you refer. The current commission rate is 30% of the plan value. Commission rates may be updated periodically. Always check your dashboard for the current rate.',
   },
   {
     q: 'When are commissions paid out?',
@@ -170,39 +170,39 @@ export default function PartnersClient() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="bg-[#F5F5F5] flex flex-col" style={{ overflowX: 'clip' }}>
+    <div className="bg-soft flex flex-col" style={{ overflowX: 'clip' }}>
       <SiteHeader variant="partner" lightBg />
 
       {/* ── Page intro ────────────────────────────────────────────────── */}
-      <section className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 pt-28 pb-10">
+      <section className="bg-page border-b border-hairline px-5 sm:px-8 lg:px-16 pt-12 sm:pt-16 pb-10">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0">
           {/* Left: label + title */}
-          <div className="lg:pr-16 lg:border-r border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#737373] mb-3">Kuxtoma Partner Programme</p>
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tighter text-[#0A0A0A] leading-[1.0]">
+          <div className="lg:pr-16 lg:border-r border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted mb-3">Kuxtoma Partner Programme</p>
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tighter text-ink leading-[1.0]">
               Refer vendors.<br />
-              <span className="text-[#AAAAAA]">Earn commissions.<br />No cap.</span>
+              <span className="text-muted">Earn commissions.<br />No cap.</span>
             </h1>
           </div>
 
           {/* Right: description + CTAs + stats */}
           <div className="lg:pl-16 flex flex-col justify-between">
-            <p className="text-base sm:text-lg text-[#737373] mb-7 leading-relaxed">
+            <p className="text-base sm:text-lg text-muted mb-7 leading-relaxed">
               Join hundreds of creators, consultants, and networkers who earn recurring commissions by introducing vendors to Kuxtoma. Free forever.
             </p>
             <div className="flex flex-wrap items-center gap-3 mb-8">
-              <Link href="/influencer/register" className="text-center bg-black text-white px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
-                Become a Partner — Free
+              <Link href="/influencer/register" className="btn ui-round btn-primary btn-lg">
+                Become a Partner for Free
               </Link>
-              <Link href="/influencer" className="text-center border border-[#E5E5E5] text-[#0A0A0A] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors">
+              <Link href="/influencer" className="btn ui-round btn-secondary btn-lg">
                 Partner Login →
               </Link>
             </div>
-            <div className="flex flex-wrap gap-10 pt-6 border-t border-[#E5E5E5]">
+            <div className="flex flex-wrap gap-10 pt-6 border-t border-hairline">
               {[['30%', 'Commission rate'], ['₦0', 'To join'], ['14 days', 'Hold period'], ['4 tiers', 'Reward levels']].map(([val, label]) => (
                 <div key={label}>
-                  <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{val}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mt-1">{label}</p>
+                  <p className="text-2xl font-bold tracking-tighter text-ink">{val}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted mt-1">{label}</p>
                 </div>
               ))}
             </div>
@@ -211,27 +211,27 @@ export default function PartnersClient() {
       </section>
 
       {/* ── How It Works ──────────────────────────────────────────────── */}
-      <section className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
+      <section className="bg-page border-b border-hairline px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
         <div className="max-w-6xl mx-auto">
           <FadeUp className="mb-10 sm:mb-14">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">How It Works</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">How It Works</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-ink">
               Start earning in four steps.
             </h2>
           </FadeUp>
-          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5E5E5]">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline">
             {STEPS.map((step, i) => (
               <StaggerItem key={step.n} index={i}>
-                <div className="bg-white px-5 sm:px-6 py-7 sm:py-8 h-full relative overflow-hidden">
-                  <p className="text-[52px] font-bold tracking-tighter text-[#F0F0F0] leading-none absolute top-3 right-4 pointer-events-none select-none">
+                <div className="bg-page px-5 sm:px-6 py-7 sm:py-8 h-full relative overflow-hidden">
+                  <p className="text-[52px] font-bold tracking-tighter text-muted leading-none absolute top-3 right-4 pointer-events-none select-none">
                     {step.n}
                   </p>
                   <div className="relative z-10">
                     <div className="w-9 h-9 bg-accent flex items-center justify-center mb-5">
                       <span className="text-white text-[11px] font-bold">{step.n}</span>
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-3">{step.title}</p>
-                    <p className="text-sm text-[#737373] leading-relaxed">{step.desc}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-3">{step.title}</p>
+                    <p className="text-sm text-muted leading-relaxed">{step.desc}</p>
                   </div>
                 </div>
               </StaggerItem>
@@ -241,23 +241,23 @@ export default function PartnersClient() {
       </section>
 
       {/* ── Benefits ──────────────────────────────────────────────────── */}
-      <section className="bg-[#F5F5F5] border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
+      <section className="bg-soft border-b border-hairline px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
         <div className="max-w-6xl mx-auto">
           <FadeUp className="mb-10 sm:mb-14">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Why Join</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Why Join</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-ink">
               Built for serious partners.
             </h2>
           </FadeUp>
-          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#E5E5E5]">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-hairline">
             {BENEFITS.map((b, i) => (
               <StaggerItem key={b.title} index={i}>
-                <div className="bg-white px-5 sm:px-6 py-7 sm:py-8 h-full group hover:bg-[#FAFAFA] transition-colors">
-                  <div className="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center mb-5 text-[#0A0A0A] group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all duration-200">
+                <div className="bg-page px-5 sm:px-6 py-7 sm:py-8 h-full group hover:bg-soft transition-colors">
+                  <div className="w-9 h-9 border border-hairline flex items-center justify-center mb-5 text-ink group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all duration-200">
                     {b.icon}
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2.5">{b.title}</p>
-                  <p className="text-sm text-[#737373] leading-relaxed">{b.desc}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-2.5">{b.title}</p>
+                  <p className="text-sm text-muted leading-relaxed">{b.desc}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -266,31 +266,31 @@ export default function PartnersClient() {
       </section>
 
       {/* ── Commission Tiers ──────────────────────────────────────────── */}
-      <section className="bg-white border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
+      <section className="bg-page border-b border-hairline px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
         <div className="max-w-6xl mx-auto">
           <FadeUp className="mb-10 sm:mb-14">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Partner Tiers</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Partner Tiers</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-ink">
               The more you earn, the more you unlock.
             </h2>
-            <p className="text-sm text-[#737373] mt-3 max-w-xl leading-relaxed">
-              Tiers are calculated automatically based on your lifetime confirmed (paid) commissions. You progress through tiers as you earn — no applications required.
+            <p className="text-sm text-muted mt-3 max-w-xl leading-relaxed">
+              Tiers are calculated automatically based on your lifetime confirmed (paid) commissions. You progress through tiers as you earn. No applications required.
             </p>
           </FadeUp>
-          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5E5E5]">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline">
             {TIERS.map((tier, i) => (
               <StaggerItem key={tier.label} index={i}>
-                <div className="bg-white px-5 sm:px-6 py-7 sm:py-8 h-full flex flex-col">
+                <div className="bg-page px-5 sm:px-6 py-7 sm:py-8 h-full flex flex-col">
                   <span className={`inline-block px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest border w-fit mb-5 ${tier.bg} ${tier.fg} ${tier.border}`}>
                     {tier.label}
                   </span>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{tier.threshold}</p>
-                  <p className="text-[11px] text-[#737373] mb-6 leading-relaxed">{tier.range}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-1">{tier.threshold}</p>
+                  <p className="text-[11px] text-muted mb-6 leading-relaxed">{tier.range}</p>
                   <ul className="space-y-2.5 flex-1">
                     {tier.perks.map((perk) => (
                       <li key={perk} className="flex items-start gap-2">
-                        <span className="text-[#737373] text-xs mt-0.5">—</span>
-                        <span className="text-sm text-[#737373]">{perk}</span>
+                        <span aria-hidden="true" className="text-muted text-xs mt-0.5">·</span>
+                        <span className="text-sm text-muted">{perk}</span>
                       </li>
                     ))}
                   </ul>
@@ -302,7 +302,7 @@ export default function PartnersClient() {
       </section>
 
       {/* ── Testimonial strip ─────────────────────────────────────────── */}
-      <section className="bg-[#080808] border-b border-white/10 px-5 sm:px-8 lg:px-16 py-14 sm:py-16">
+      <section className="bg-deep border-b border-white/10 px-5 sm:px-8 lg:px-16 py-14 sm:py-16">
         <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/10">
           {[
             {
@@ -310,21 +310,21 @@ export default function PartnersClient() {
               author: 'Tunde A.',
               role: 'Content Creator, Lagos',
               initials: 'TA',
-              color: 'from-emerald-400 to-teal-300',
+              color: 'from-success/60 to-teal-300',
             },
             {
               quote: 'As a business consultant, I was already advising clients on e-commerce. Kuxtoma\'s partner programme lets me earn from those introductions.',
               author: 'Ngozi E.',
               role: 'Business Consultant, Abuja',
               initials: 'NE',
-              color: 'from-violet-400 to-indigo-300',
+              color: 'from-violet-400 to-accent/35',
             },
             {
               quote: 'The referral link is easy to share on WhatsApp. Within a week I had two vendors signed up and my first commissions showing in the dashboard.',
               author: 'Seun O.',
               role: 'Digital Marketer, Port Harcourt',
               initials: 'SO',
-              color: 'from-amber-400 to-orange-300',
+              color: 'from-warning/60 to-warning/35',
             },
           ].map(({ quote, author, role, initials, color }) => (
             <div key={author} className="bg-accent px-7 py-8">
@@ -344,33 +344,33 @@ export default function PartnersClient() {
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────────── */}
-      <section className="bg-[#F5F5F5] border-b border-[#E5E5E5] px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
+      <section className="bg-soft border-b border-hairline px-5 sm:px-8 lg:px-16 py-16 sm:py-20">
         <div className="max-w-3xl mx-auto">
           <FadeUp className="mb-10 sm:mb-14">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">FAQ</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-[#0A0A0A]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">FAQ</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tighter text-ink">
               Common questions.
             </h2>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <div className="border border-[#E5E5E5] bg-white">
+            <div className="border border-hairline bg-page">
               {FAQS.map((faq, i) => (
-                <div key={i} className={i !== FAQS.length - 1 ? 'border-b border-[#E5E5E5]' : ''}>
+                <div key={i} className={i !== FAQS.length - 1 ? 'border-b border-hairline' : ''}>
                   <button
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full text-left px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 hover:bg-[#FAFAFA] transition-colors"
+                    className="w-full text-left px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 hover:bg-soft transition-colors"
                   >
-                    <p className="text-sm font-bold text-[#0A0A0A]">{faq.q}</p>
+                    <p className="text-sm font-bold text-ink">{faq.q}</p>
                     <motion.span
                       animate={{ rotate: openFaq === i ? 45 : 0 }}
                       transition={{ duration: 0.2 }}
-                      className="text-xl text-[#737373] font-light flex-shrink-0 leading-none"
+                      className="text-xl text-muted font-light flex-shrink-0 leading-none"
                     >
                       +
                     </motion.span>
                   </button>
                   <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openFaq === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                    <p className="px-5 sm:px-6 pb-5 text-sm text-[#737373] leading-relaxed">{faq.a}</p>
+                    <p className="px-5 sm:px-6 pb-5 text-sm text-muted leading-relaxed">{faq.a}</p>
                   </div>
                 </div>
               ))}
@@ -380,7 +380,7 @@ export default function PartnersClient() {
       </section>
 
       {/* ── Final CTA ─────────────────────────────────────────────────── */}
-      <section className="bg-[#080808] relative overflow-hidden px-5 sm:px-8 lg:px-16 py-20 sm:py-28">
+      <section className="bg-deep relative overflow-hidden px-5 sm:px-8 lg:px-16 py-20 sm:py-28">
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -400,9 +400,9 @@ export default function PartnersClient() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/influencer/register"
-                className="w-full sm:w-auto text-center bg-white text-black px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+                className="w-full sm:w-auto text-center bg-white text-deep px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
               >
-                Join the Programme — Free
+                Join the Programme for Free
               </Link>
               <Link
                 href="/partners/agreement"
@@ -416,7 +416,7 @@ export default function PartnersClient() {
       </section>
 
       {/* ── Footer ────────────────────────────────────────────────────── */}
-      <footer className="bg-black border-t border-white/10 px-5 sm:px-8 lg:px-16 py-10">
+      <footer className="bg-deep border-t border-white/10 px-5 sm:px-8 lg:px-16 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <Link href="/"><Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
           <div className="flex flex-wrap items-center justify-center gap-6">

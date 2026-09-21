@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import ThemedLogo from './ThemedLogo';
+import ThemeToggle from './ThemeToggle';
 
 const NAV = [
   { label: 'Features',     href: '/#features' },
@@ -13,148 +14,96 @@ const NAV = [
   { label: 'Contact',      href: '/contact' },
 ];
 
-export default function SiteHeader({ lightBg = false, variant = 'vendor' }: { lightBg?: boolean; variant?: 'vendor' | 'partner' }) {
+// `lightBg` is kept so existing callers still compile. The bar is now the same on every page.
+export default function SiteHeader({ variant = 'vendor' }: { lightBg?: boolean; variant?: 'vendor' | 'partner' }) {
   const [open, setOpen] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
-  const [heroH, setHeroH] = useState(Infinity);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const isPartner = variant === 'partner';
 
+  // Escape closes the mobile menu.
   useEffect(() => {
-    setHeroH(window.innerHeight * 0.85);
-    const update = () => setScrollY(window.scrollY);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
-  const atTop    = scrollY < 30;
-  const pastHero = lightBg || scrollY > heroH;
-  // atTop (dark hero) → transparent | scrolled on hero → glass | past hero / lightBg page → white
-  const bar    = atTop && !lightBg ? 'bg-transparent' : pastHero ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-xl shadow-xl shadow-black/30';
-  const link   = pastHero ? 'text-[#737373] hover:text-[#0A0A0A]' : 'text-white/70 hover:text-white';
-  const bar2   = pastHero ? 'bg-[#0A0A0A]' : 'bg-white';
-  const ddBg   = pastHero ? 'bg-white border border-[#E5E5E5]' : 'bg-black/60 backdrop-blur-xl';
-  const ddLink = pastHero ? 'text-[#737373] hover:text-[#0A0A0A] border-[#E5E5E5]' : 'text-white/60 hover:text-white border-white/10';
   return (
-    <div className="fixed top-4 left-4 right-4 z-50">
-      {/* Main bar */}
-      <div className={`${bar} rounded-2xl h-14 flex items-center justify-between px-5 md:px-7 transition-all duration-300`}>
-        {/* Logo */}
-        <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0">
-          {/* Mobile: icon mark only (/icon-mark.png avoids Next.js metadata route conflict with src/app/icon.png) */}
-          <Image
-            src={pastHero ? '/icon-mark.png' : '/icon-white.png'}
-            alt="Kuxtoma"
-            width={36}
-            height={36}
-            className="sm:hidden h-9 w-9 object-contain"
-            priority
-          />
-          {/* Desktop: full wordmark */}
-          <Image
-            src={pastHero ? '/logo.png' : '/logo-white.png'}
-            alt="Kuxtoma"
-            width={110}
-            height={30}
-            className="hidden sm:block h-7 w-auto object-contain"
-            priority
-          />
+    <header className="sticky top-0 z-50 border-b border-hairline bg-page">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-[var(--gutter)]">
+        <Link href="/" onClick={() => setOpen(false)} className="flex-shrink-0" aria-label="Kuxtoma home">
+          <ThemedLogo kind="icon" className="h-8 w-8 object-contain sm:hidden" />
+          <ThemedLogo className="hidden h-7 w-auto object-contain sm:block" />
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
           {NAV.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              className={`text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 ${link}`}
-            >
+            <a key={label} href={href} className="link-draw py-1 text-[0.9375rem] text-muted transition-colors hover:text-ink">
               {label}
             </a>
           ))}
         </nav>
 
-        {/* Desktop CTAs */}
-        <div className="hidden md:flex items-center gap-4">
-          {variant === 'partner' ? (
+        <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
+          {isPartner ? (
             <>
-              <Link
-                href="/influencer/register"
-                className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
-              >
-                Become a Partner
-              </Link>
-              <Link
-                href="/influencer"
-                className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
-              >
-                Partner Login
-              </Link>
+              <Link href="/influencer/register" className="link-draw whitespace-nowrap px-2 py-1 text-[0.9375rem] text-muted transition-colors hover:text-ink">Become a Partner</Link>
+              <Link href="/influencer" className="btn ui-round btn-primary btn-sm whitespace-nowrap">Partner Login</Link>
             </>
           ) : (
             <>
-              <Link
-                href="/vendor/register"
-                className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 whitespace-nowrap ${link}`}
-              >
-                Sell on Kuxtoma
-              </Link>
-              <Link
-                href="/vendor"
-                className="bg-accent text-white px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors whitespace-nowrap rounded-xl"
-              >
-                Vendor Login
-              </Link>
+              <Link href="/vendor/register" className="link-draw whitespace-nowrap px-2 py-1 text-[0.9375rem] text-muted transition-colors hover:text-ink">Sell on Kuxtoma</Link>
+              <Link href="/vendor" className="btn ui-round btn-primary btn-sm whitespace-nowrap">Vendor Login</Link>
             </>
           )}
         </div>
 
-        {/* Mobile: login + hamburger */}
-        <div className="flex items-center gap-3 md:hidden">
-          <Link
-            href={variant === 'partner' ? '/influencer' : '/vendor'}
-            className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors rounded-lg"
-          >
-            Login
-          </Link>
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <Link href={isPartner ? '/influencer' : '/vendor'} className="btn ui-round btn-primary btn-sm">Login</Link>
           <button
+            type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full"
           >
-            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar2} ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
-            <span className={`block w-[22px] h-[1.5px] transition-all duration-200 ${bar2} ${open ? 'opacity-0' : ''}`} />
-            <span className={`block w-[22px] h-[1.5px] origin-center transition-all duration-200 ${bar2} ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+            <span className={`block h-[1.5px] w-[22px] origin-center bg-ink transition-all duration-200 ${open ? 'translate-y-[6.5px] rotate-45' : ''}`} />
+            <span className={`block h-[1.5px] w-[22px] bg-ink transition-all duration-200 ${open ? 'opacity-0' : ''}`} />
+            <span className={`block h-[1.5px] w-[22px] origin-center bg-ink transition-all duration-200 ${open ? '-translate-y-[6.5px] -rotate-45' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Mobile dropdown */}
       <div
-        className={`mt-2 ${ddBg} rounded-2xl md:hidden overflow-hidden transition-all duration-200 origin-top ${
-          open ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-95 pointer-events-none'
-        }`}
+        id="mobile-nav"
+        ref={menuRef}
+        hidden={!open}
+        className="border-t border-hairline bg-page md:hidden"
       >
-        <nav className="px-5 pt-3 pb-5">
+        <nav aria-label="Mobile" className="mx-auto max-w-[1280px] px-[var(--gutter)] pb-6 pt-2">
           {NAV.map(({ label, href }) => (
             <a
               key={label}
               href={href}
               onClick={() => setOpen(false)}
-              className={`flex items-center justify-between py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] border-b last:border-b-0 transition-colors ${ddLink}`}
+              className="flex min-h-[3rem] items-center justify-between border-b border-hairline text-base text-ink last:border-b-0"
             >
               {label}
-              <span className="text-sm opacity-30">→</span>
+              <span aria-hidden="true" className="text-muted">→</span>
             </a>
           ))}
           <Link
-            href={variant === 'partner' ? '/influencer/register' : '/vendor/register'}
+            href={isPartner ? '/influencer/register' : '/vendor/register'}
             onClick={() => setOpen(false)}
-            className="mt-4 flex items-center justify-center w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors rounded-lg"
+            className="btn ui-round btn-primary btn-lg mt-5 w-full"
           >
-            {variant === 'partner' ? 'Become a Partner' : 'Open a Store — Free'}
+            {isPartner ? 'Become a Partner' : 'Open a Store for Free'}
           </Link>
         </nav>
       </div>
-    </div>
+    </header>
   );
 }

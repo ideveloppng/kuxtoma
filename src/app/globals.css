@@ -159,6 +159,14 @@ body {
   .btn-ghost::before { display: none; }
   .btn-ghost:hover:not(:disabled) { color: rgb(var(--ink)); }
 
+  /* Buttons for fixed dark sections (hero, final call to action). Same motion, fixed light colours. */
+  .btn-light { background: #F3F3EF; color: #0B0C0E; border-color: #F3F3EF; }
+  .btn-light::before { background: #0B0C0E; }
+  .btn-light:hover:not(:disabled):not([aria-busy="true"]) { color: #F3F3EF; }
+  .btn-outline-light { background: transparent; color: #F3F3EF; border-color: #5B5E66; }
+  .btn-outline-light::before { background: #F3F3EF; }
+  .btn-outline-light:hover:not(:disabled):not([aria-busy="true"]) { color: #0B0C0E; border-color: #F3F3EF; }
+
   .btn-label { display: inline-flex; align-items: center; gap: .5rem; transition: opacity 150ms; }
   .btn[aria-busy="true"] .btn-label { opacity: 0; }
   .btn-spinner {
@@ -263,6 +271,43 @@ body {
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
+
+/* ── Hero scene ─────────────────────────────────────────────────────────────
+   The base styles in HeroScene.tsx are the finished picture. The loop below only
+   runs when the visitor has not asked for reduced motion, and pauses off screen. */
+.hero-scene svg * { transform-box: fill-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scene .scene-art        { animation: scene-cycle 10s linear infinite; }
+  .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning 10s var(--ease) infinite; }
+  .hero-scene .scene-shop       { animation: scene-fade-in 10s var(--ease) infinite; }
+  .hero-scene .scene-tile-1     { transform-origin: 50% 100%; animation: scene-pop-a 10s var(--ease) infinite; }
+  .hero-scene .scene-tile-2     { transform-origin: 50% 100%; animation: scene-pop-b 10s var(--ease) infinite; }
+  .hero-scene .scene-flytile    { transform-origin: 50% 50%; animation: scene-fly 10s var(--ease) infinite; }
+  .hero-scene .scene-bag        { transform-origin: 50% 100%; animation: scene-bag 10s var(--ease) infinite; }
+  .hero-scene .scene-ring       { animation: scene-ring-in 10s var(--ease) infinite; }
+  .hero-scene .scene-ring-arc   { animation: scene-arc 10s var(--ease) infinite; }
+  .hero-scene .scene-naira      { animation: scene-naira 10s var(--ease) infinite; }
+  .hero-scene .scene-check      { animation: scene-check 10s var(--ease) infinite; }
+  .hero-scene .scene-pulse      { transform-origin: 50% 50%; animation: scene-pulse 10s var(--ease) infinite; }
+  .hero-scene[data-paused="true"] svg * { animation-play-state: paused; }
+}
+@keyframes scene-cycle   { 0% { opacity: 0; } 3% { opacity: 1; } 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes scene-fade-in { 0% { opacity: 0; } 5%, 100% { opacity: 1; } }
+@keyframes scene-awning  { 0%, 3% { transform: scaleY(0); } 12%, 100% { transform: scaleY(1); } }
+@keyframes scene-pop-a   { 0%, 10% { opacity: 0; transform: scale(.6); } 17%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes scene-pop-b   { 0%, 13% { opacity: 0; transform: scale(.6); } 20%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes scene-fly {
+  0%, 16%  { opacity: 0; transform: translate(0, 0) scale(.6); }
+  23%, 30% { opacity: 1; transform: translate(0, 0) scale(1); }
+  37%      { transform: translate(70px, -34px) scale(1); }
+  44%, 100%{ opacity: 1; transform: translate(139px, -6px) scale(1); }
+}
+@keyframes scene-bag     { 0%, 28% { opacity: 0; transform: scale(.85); } 36% { opacity: 1; transform: scale(1); } 44% { transform: scaleY(.95); } 48%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes scene-ring-in { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes scene-arc     { 0%, 50% { stroke-dashoffset: 188.5; stroke: #6B6CF4; } 70% { stroke-dashoffset: 0; stroke: #6B6CF4; } 72%, 100% { stroke-dashoffset: 0; stroke: #34D399; } }
+@keyframes scene-naira   { 0%, 50% { opacity: 0; } 54%, 70% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes scene-check   { 0%, 70% { stroke-dashoffset: 34; } 80%, 100% { stroke-dashoffset: 0; } }
+@keyframes scene-pulse   { 0%, 72% { opacity: 0; transform: scale(1); } 74% { opacity: .55; } 86%, 100% { opacity: 0; transform: scale(1.5); } }
 
 /* ── Dual price range slider ──────────────────────────────────────────────── */
 .range-thumb {

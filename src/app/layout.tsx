@@ -13,7 +13,7 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   metadataBase: new URL('https://kuxtoma.com'),
   title: 'Free Online Store for Nigerian Vendors | Sell Anything Online | Kuxtoma',
-  description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business with Kuxtoma — the multi-vendor commerce platform built for Nigerian sellers.',
+  description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business with Kuxtoma, the multi-vendor commerce platform built for Nigerian sellers.',
   keywords: [
     'online store Nigeria', 'sell online Nigeria', 'free online store Nigeria',
     'e-commerce platform Nigeria', 'multi-vendor platform Nigeria',
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Kuxtoma',
     title: 'Free Online Store for Nigerian Vendors | Kuxtoma',
-    description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business — all in one place.',
+    description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business. All in one place.',
     url: 'https://kuxtoma.com',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Kuxtoma — Free Online Store for Nigerian Vendors' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Kuxtoma: Free Online Store for Nigerian Vendors' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Free Online Store for Nigerian Vendors | Kuxtoma',
-    description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business — all in one place.',
+    description: 'Create a free online store in Nigeria in 2 minutes. Accept payments, manage orders, and grow your business. All in one place.',
     images: ['/og-image.png'],
   },
   icons: {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 // Runs before first paint: apply the saved theme, or the system setting, so there is no flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('kuxtoma-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(!/^\\/(vendor|admin|influencer)(\\/|$)/.test(location.pathname)){t='light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('kuxtoma-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(!/^\\/($|(vendor|admin|influencer|partners|contact|legal)(\\/|$))/.test(location.pathname)){t='light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

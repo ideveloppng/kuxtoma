@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import SiteHeader from '../../../components/SiteHeader';
 
-export const metadata = { title: 'Partner Agreement — Kuxtoma' };
+export const metadata = { title: 'Partner Agreement | Kuxtoma' };
 
 const SECTIONS = [
   {
@@ -29,7 +29,7 @@ const SECTIONS = [
     body: [
       'Enrolment in the Partner Programme is free. No application fee, subscription fee, or minimum performance requirement is imposed at sign-up.',
       'You must be at least 18 years of age to participate.',
-      'You must provide accurate personal information — including your full name, email address, and (where provided) phone number — during registration. False or misleading information is grounds for immediate termination.',
+      'You must provide accurate personal information, including your full name, email address, and (where provided) phone number, during registration. False or misleading information is grounds for immediate termination.',
       'Kuxtoma reserves the right to refuse or revoke partner status at its sole discretion, including but not limited to cases of suspected fraud, abuse, or violation of this Agreement.',
       'You may not create multiple partner accounts. Duplicate accounts will be merged or terminated.',
     ],
@@ -41,7 +41,7 @@ const SECTIONS = [
       'A Referral is recorded when a new Vendor registers on Kuxtoma and either (a) uses your referral link, or (b) manually enters your referral code during sign-up.',
       'Attribution is first-touch: the first referral code or link used by a Vendor determines the attributed Partner. Subsequent shares of a different referral code by the same Vendor do not override the first attribution.',
       'Referrals are only attributed to new Vendor accounts. You cannot claim credit for Vendors who registered before you shared your link or code.',
-      'Self-referrals — registering as a Vendor yourself using your own referral code — are prohibited and will not generate a Commission.',
+      'Self-referrals, registering as a Vendor yourself using your own referral code, are prohibited and will not generate a Commission.',
     ],
   },
   {
@@ -69,7 +69,7 @@ const SECTIONS = [
     body: [
       'Payouts are processed manually by the Kuxtoma admin team. To receive a payout, you must submit a payout request from your Dashboard and have valid bank details saved (bank name, account number, account name).',
       'Payouts are sent via Nigerian bank transfer (NGN). Kuxtoma does not support international wire transfers at this time.',
-      'Minimum payout amounts and processing timelines may be communicated via your Dashboard. Standard processing is within 3–5 business days of a confirmed payout request.',
+      'Minimum payout amounts and processing timelines may be communicated via your Dashboard. Standard processing is within 3 to 5 business days of a confirmed payout request.',
       'Kuxtoma is not responsible for delays caused by receiving banks or third-party payment processors.',
       'You are solely responsible for any taxes, levies, or duties applicable to your Commission income in your jurisdiction. Kuxtoma does not withhold tax on partner payouts.',
     ],
@@ -77,8 +77,8 @@ const SECTIONS = [
   {
     title: '8. Partner Tiers',
     body: [
-      'Partners progress through four tiers — Bronze, Silver, Gold, and Platinum — based on cumulative lifetime Confirmed (paid) Commission earnings.',
-      'Tier thresholds: Bronze (below ₦10,000); Silver (₦10,000–₦49,999); Gold (₦50,000–₦199,999); Platinum (₦200,000 and above).',
+      'Partners progress through four tiers (Bronze, Silver, Gold, and Platinum) based on cumulative lifetime Confirmed (paid) Commission earnings.',
+      'Tier thresholds: Bronze (below ₦10,000); Silver (₦10,000 to ₦49,999); Gold (₦50,000 to ₦199,999); Platinum (₦200,000 and above).',
       'Tier upgrades are applied automatically when your cumulative Confirmed earnings cross the relevant threshold.',
       'Tiers do not reset. Once achieved, a tier cannot be downgraded due to refunds or commission voidings, except in cases of fraud or termination.',
       'Higher tiers may carry additional benefits as described on the Partners page and in Dashboard notifications. Kuxtoma may adjust tier benefits at its discretion.',
@@ -151,37 +151,37 @@ const SECTIONS = [
 
 export default function PartnerAgreementPage() {
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
+    <div className="min-h-screen bg-soft flex flex-col">
       <SiteHeader lightBg />
 
-      <div className="max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-0 pt-28 pb-16">
+      <div className="max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-0 pt-12 sm:pt-16 pb-16">
 
         {/* Header */}
         <div className="mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Legal</p>
-          <h1 className="text-4xl font-bold tracking-tighter text-[#0A0A0A] mb-4">Partner Agreement</h1>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Legal</p>
+          <h1 className="text-4xl font-bold tracking-tighter text-ink mb-4">Partner Agreement</h1>
           <div className="flex items-center gap-4 flex-wrap">
-            <p className="text-sm text-[#737373]">Effective date: 16 June 2026</p>
-            <span className="text-[#E5E5E5]">·</span>
-            <p className="text-sm text-[#737373]">Last updated: 1 July 2026</p>
+            <p className="text-sm text-muted">Effective date: 16 June 2026</p>
+            <span className="text-muted">·</span>
+            <p className="text-sm text-muted">Last updated: 1 July 2026</p>
           </div>
         </div>
 
         {/* Intro box */}
-        <div className="border border-[#E5E5E5] bg-white px-8 py-8 mb-6">
-          <p className="text-sm text-[#737373] leading-relaxed">
+        <div className="border border-hairline bg-page px-8 py-8 mb-6">
+          <p className="text-sm text-muted leading-relaxed">
             This Partner Agreement (&ldquo;Agreement&rdquo;) sets out the terms and conditions under which you participate in the Kuxtoma Partner Programme. By registering as a Partner you confirm that you have read and agreed to this Agreement in its entirety. Please read it carefully before signing up.
           </p>
         </div>
 
         {/* Sections */}
-        <div className="space-y-0 border border-[#E5E5E5]">
+        <div className="space-y-0 border border-hairline">
           {SECTIONS.map((section, i) => (
-            <div key={i} className={`px-8 py-8 bg-white ${i !== SECTIONS.length - 1 ? 'border-b border-[#E5E5E5]' : ''}`}>
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">{section.title}</h2>
+            <div key={i} className={`px-8 py-8 bg-page ${i !== SECTIONS.length - 1 ? 'border-b border-hairline' : ''}`}>
+              <h2 className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">{section.title}</h2>
               <div className="space-y-3">
                 {section.body.map((para, j) => (
-                  <p key={j} className="text-sm text-[#737373] leading-relaxed">{para}</p>
+                  <p key={j} className="text-sm text-muted leading-relaxed">{para}</p>
                 ))}
               </div>
             </div>
@@ -189,19 +189,19 @@ export default function PartnerAgreementPage() {
         </div>
 
         {/* Footer links */}
-        <div className="mt-8 border border-[#E5E5E5] bg-white px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-[#737373]">
+        <div className="mt-8 border border-hairline bg-page px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-sm text-muted">
             Questions? Contact us at{' '}
-            <strong className="text-[#0A0A0A]">legal@kuxtoma.com</strong>
+            <strong className="text-ink">legal@kuxtoma.com</strong>
           </p>
           <div className="flex items-center gap-4 flex-wrap">
-            <Link href="/partners" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+            <Link href="/partners" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
               Partner Programme →
             </Link>
-            <Link href="/influencer/register" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+            <Link href="/influencer/register" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
               Sign Up →
             </Link>
-            <Link href="/legal/terms" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+            <Link href="/legal/terms" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
               Terms of Service →
             </Link>
           </div>
