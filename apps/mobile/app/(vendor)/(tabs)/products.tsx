@@ -67,20 +67,23 @@ export default function ProductsScreen() {
   function handleAdd() {
     const starterCap = (store?.plan === 'starter' || !store?.plan) && products.length >= 20;
     if (starterCap) {
-      Toast.show({ type: 'error', text1: 'Upgrade your plan to add more products' });
+      Toast.show({ type: 'error', text1: 'Upgrade your plan to add more ' + (store?.storeType === 'restaurant' ? 'menu items' : 'products') });
       return;
     }
     router.push('/(vendor)/product/new');
   }
 
   const liveCount     = products.filter(p => p.isActive).length;
-  const lowStockCount = products.filter(p => (p.stock ?? 0) > 0 && (p.stock ?? 0) < 5).length;
+  const isRestaurant  = store?.storeType === 'restaurant';
+  const lowStockCount = isRestaurant
+    ? products.filter(p => p.isSoldOut).length
+    : products.filter(p => (p.stock ?? 0) > 0 && (p.stock ?? 0) < 5).length;
   const featuredCount = products.filter(p => p.isFeatured).length;
 
   const chips = [
-    { label: 'Total Products', value: String(products.length), icon: 'cube-outline'          as const, iconBg: '#EEF0FF', iconColor: '#6B6CF4' },
+    { label: isRestaurant ? 'Menu Items' : 'Total Products', value: String(products.length), icon: 'cube-outline'          as const, iconBg: '#EEF0FF', iconColor: '#6B6CF4' },
     { label: 'Live',           value: String(liveCount),       icon: 'pricetag-outline'       as const, iconBg: '#ECFDF5', iconColor: '#10B981' },
-    { label: 'Low Stock',      value: String(lowStockCount),   icon: 'archive-outline'        as const, iconBg: '#FFF7ED', iconColor: '#F59E0B' },
+    { label: isRestaurant ? 'Sold Out' : 'Low Stock', value: String(lowStockCount),   icon: 'archive-outline'        as const, iconBg: '#FFF7ED', iconColor: '#F59E0B' },
     { label: 'Featured',       value: String(featuredCount),   icon: 'eye-outline'            as const, iconBg: '#EFF6FF', iconColor: '#3B82F6' },
   ];
 
@@ -184,7 +187,7 @@ export default function ProductsScreen() {
             {/* Title row */}
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
               <View>
-                <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>Products</Text>
+                <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>{isRestaurant ? 'Menu' : 'Products'}</Text>
                 <Text style={{ color: '#8E8E93', fontSize: 13, marginTop: 3 }}>
                   Manage and grow your store catalog
                 </Text>
@@ -219,9 +222,9 @@ export default function ProductsScreen() {
                 <Ionicons name="bag-add-outline" size={22} color="#fff" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Add New Product</Text>
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{isRestaurant ? 'Add Menu Item' : 'Add New Product'}</Text>
                 <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, marginTop: 2 }}>
-                  Create and list a new product in your store
+                  {isRestaurant ? 'Add a dish or drink to your menu' : 'Create and list a new product in your store'}
                 </Text>
               </View>
               <View style={{
@@ -281,7 +284,7 @@ export default function ProductsScreen() {
           {/* Products list */}
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-              <Text style={{ color: '#0D0D0D', fontSize: 17, fontWeight: '700' }}>All Products</Text>
+              <Text style={{ color: '#0D0D0D', fontSize: 17, fontWeight: '700' }}>{isRestaurant ? 'All Items' : 'All Products'}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                   <Text style={{ color: '#8E8E93', fontSize: 12 }}>Newest first</Text>
@@ -307,9 +310,9 @@ export default function ProductsScreen() {
                 }}>
                   <Ionicons name="cube-outline" size={24} color="#8E8E93" />
                 </View>
-                <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No products yet</Text>
+                <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>{isRestaurant ? 'Your menu is empty' : 'No products yet'}</Text>
                 <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
-                  Tap "Add New Product" to list your first item.
+                  {isRestaurant ? 'Tap "Add Menu Item" to add your first dish.' : 'Tap "Add New Product" to list your first item.'}
                 </Text>
               </View>
             ) : (
@@ -387,7 +390,17 @@ export default function ProductsScreen() {
                       {/* Badges + actions row */}
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <View style={{ flexDirection: 'row', gap: 6 }}>
-                          {/* Stock badge */}
+                          {/* Stock badge (menu items show availability instead) */}
+                          {isRestaurant ? (
+                            <View style={{
+                              paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
+                              backgroundColor: product.isSoldOut ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)',
+                            }}>
+                              <Text style={{ fontSize: 10, fontWeight: '700', color: product.isSoldOut ? '#EF4444' : '#10B981' }}>
+                                {product.isSoldOut ? 'SOLD OUT' : 'AVAILABLE'}
+                              </Text>
+                            </View>
+                          ) : (
                           <View style={{
                             paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
                             backgroundColor: (product.stock ?? 0) === 0
@@ -407,6 +420,7 @@ export default function ProductsScreen() {
                               {product.stock ?? 0} LEFT
                             </Text>
                           </View>
+                          )}
                           {/* Featured badge */}
                           {product.isFeatured && (
                             <View style={{

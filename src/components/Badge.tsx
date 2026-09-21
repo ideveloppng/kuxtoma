@@ -29,6 +29,7 @@ export function orderStatusBadge(status: string) {
     pending_payment: 'warning',
     paid: 'info',
     processing: 'info',
+    ready: 'active',
     shipped: 'neutral',
     delivered: 'active',
     cancelled: 'error',

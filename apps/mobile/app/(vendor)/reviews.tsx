@@ -36,12 +36,14 @@ export default function ReviewsScreen() {
   const [productReviews, setProduct]    = useState<any[]>([]);
   const [orderRatings, setOrders]       = useState<any[]>([]);
   const [loading, setLoading]           = useState(true);
+  const [isRestaurant, setIsRestaurant] = useState(false);
 
   useEffect(() => {
     async function init() {
       if (!user) return;
       const s = await getStoreByVendorId(user.uid);
       if (!s) { setLoading(false); return; }
+      setIsRestaurant(s.storeType === 'restaurant');
       const [pr, or] = await Promise.all([getStoreProductReviews(s.id), getOrdersWithRatings(s.id)]);
       setProduct(pr); setOrders(or); setLoading(false);
     }
@@ -108,7 +110,7 @@ export default function ReviewsScreen() {
                   }}
                 >
                   <Text style={{ fontSize: 13, fontWeight: '700', color: tab === t ? '#0D0D0D' : '#555' }}>
-                    {t === 'products' ? 'Product Reviews' : 'Order Ratings'}
+                    {t === 'products' ? (isRestaurant ? 'Dish Reviews' : 'Product Reviews') : 'Order Ratings'}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -129,7 +131,7 @@ export default function ReviewsScreen() {
               </View>
               <Text style={{ color: '#0D0D0D', fontSize: 15, fontWeight: '700', marginBottom: 6 }}>No reviews yet</Text>
               <Text style={{ color: '#8E8E93', fontSize: 13, textAlign: 'center' }}>
-                {tab === 'products' ? 'Product reviews will appear here.' : 'Order ratings will appear here.'}
+                {tab === 'products' ? (isRestaurant ? 'Dish reviews will appear here.' : 'Product reviews will appear here.') : 'Order ratings will appear here.'}
               </Text>
             </View>
           ) : (

@@ -9,35 +9,11 @@ import {
   getCategories, getFashionCategories, getSalonCategories,
 } from '../../../lib/firestore';
 import type { Store, StoreSection, Category, FashionCategory, SalonCategory } from '@kuxtoma/core';
+import { buildDefaultSections } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
-
-function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-
-function buildDefaultSections(storeType: string): StoreSection[] {
-  if (storeType === 'fashion') {
-    return [
-      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
-      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
-      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
-    ];
-  }
-  if (storeType === 'salon') {
-    return [
-      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
-      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
-      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
-    ];
-  }
-  return [
-    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
-    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
-    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
-    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
-  ];
-}
 
 const PRODUCT_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName; color: string; bg: string }[] = [
   { key: 'new_arrivals', label: 'New Arrivals',    icon: 'sparkles-outline',  color: '#6B6CF4', bg: '#EEF0FF' },
@@ -62,6 +38,16 @@ const SALON_TYPES: { key: StoreSection['type']; label: string; icon: IoniconName
 ];
 
 const LIMITS = [4, 6, 8, 12, 20];
+
+// Restaurants reuse the product section types with menu wording.
+const RESTAURANT_LABEL: Partial<Record<StoreSection['type'], string>> = {
+  new_arrivals: 'New on the Menu',
+  featured:     'Popular Items',
+  on_sale:      'Deals',
+  best_sellers: 'Best Sellers',
+  category:     'By Category',
+};
+const RESTAURANT_TYPES = PRODUCT_TYPES.map(t => ({ ...t, label: RESTAURANT_LABEL[t.key] ?? t.label }));
 
 const AUTO_TITLE: Partial<Record<StoreSection['type'], string>> = {
   featured_styles:    'Featured Styles',
@@ -89,7 +75,8 @@ export default function SectionsScreen() {
 
   const isFashion = store?.storeType === 'fashion';
   const isSalon   = store?.storeType === 'salon';
-  const availableTypes = isFashion ? FASHION_TYPES : isSalon ? SALON_TYPES : PRODUCT_TYPES;
+  const isRestaurant = store?.storeType === 'restaurant';
+  const availableTypes = isFashion ? FASHION_TYPES : isSalon ? SALON_TYPES : isRestaurant ? RESTAURANT_TYPES : PRODUCT_TYPES;
   const defaultType: StoreSection['type'] = isFashion ? 'featured_styles' : isSalon ? 'featured_services' : 'new_arrivals';
 
   useEffect(() => {
@@ -120,7 +107,7 @@ export default function SectionsScreen() {
   function addSection() {
     setSections(prev => [...prev, {
       id: uuid(),
-      title: AUTO_TITLE[defaultType] ?? 'New Section',
+      title: (isRestaurant ? RESTAURANT_LABEL[defaultType] : AUTO_TITLE[defaultType]) ?? 'New Section',
       type: defaultType,
       limit: 8,
     }]);
@@ -168,8 +155,8 @@ export default function SectionsScreen() {
     }
   }
 
-  const storeLabel = isFashion ? 'Fashion' : isSalon ? 'Salon' : 'Settings';
-  const screenTitle = isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Store Sections';
+  const storeLabel = isFashion ? 'Fashion' : isSalon ? 'Salon' : isRestaurant ? 'Restaurant' : 'Settings';
+  const screenTitle = isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Store Sections';
 
   if (loading) return <Spinner />;
 
@@ -297,7 +284,7 @@ export default function SectionsScreen() {
                             key={t.key as string}
                             onPress={() => {
                               updateSection(section.id, 'type', t.key);
-                              updateSection(section.id, 'title', AUTO_TITLE[t.key] ?? t.label);
+                              updateSection(section.id, 'title', (isRestaurant ? RESTAURANT_LABEL[t.key] : AUTO_TITLE[t.key]) ?? t.label);
                               updateSection(section.id, 'category', '');
                             }}
                             style={{
@@ -365,7 +352,7 @@ export default function SectionsScreen() {
                   {/* Display limit picker */}
                   <View style={{ borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
                     <Text style={{ color: '#8E8E93', fontSize: 11, fontWeight: '600', marginBottom: 10 }}>
-                      {isFashion ? 'Styles shown' : isSalon ? 'Services shown' : 'Display Limit'}
+                      {isFashion ? 'Styles shown' : isSalon ? 'Services shown' : isRestaurant ? 'Items shown' : 'Display Limit'}
                     </Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {LIMITS.map(l => {

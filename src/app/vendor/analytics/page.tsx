@@ -32,7 +32,7 @@ interface ProductStat {
 
 // Orders are counted as "completed" when they reach paid/processing/shipped/delivered.
 // pending_payment and cancelled are excluded.
-const COMPLETED_STATUSES = new Set(['paid', 'processing', 'shipped', 'delivered']);
+const COMPLETED_STATUSES = new Set(['paid', 'processing', 'ready', 'shipped', 'delivered']);
 
 function aggregateProducts(days: DailyAnalytics[], orders: Order[]): ProductStat[] {
   const views:  Record<string, { name: string; count: number }> = {};
@@ -231,7 +231,7 @@ export default function VendorAnalyticsPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Store Visits"     value={totalVisits}   sub={`Last ${days} days`} />
-        <StatCard label="Product Views"    value={totalViews}    sub={`Last ${days} days`} />
+        <StatCard label={store?.storeType === 'restaurant' ? 'Menu Views' : 'Product Views'}    value={totalViews}    sub={`Last ${days} days`} />
         <StatCard label="Add to Cart"      value={totalCartAdds} sub={`Last ${days} days`} />
         <StatCard label="Conversion Rate"  value={`${conversionRate}%`} sub="Store visits → Completed orders" />
       </div>
@@ -245,19 +245,19 @@ export default function VendorAnalyticsPage() {
       {/* Top products table */}
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Product Performance</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{store?.storeType === 'restaurant' ? 'Menu Performance' : 'Product Performance'}</p>
         </div>
 
         {products.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm text-[#737373]">No product data yet. Data will appear as customers browse your store.</p>
+            <p className="text-sm text-[#737373]">No {store?.storeType === 'restaurant' ? 'menu' : 'product'} data yet. Data will appear as customers browse your store.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#E5E5E5]">
-                  {['Product', 'Views', 'Cart Adds', 'Units Sold', 'Conversion'].map((h) => (
+                  {[store?.storeType === 'restaurant' ? 'Item' : 'Product', 'Views', 'Cart Adds', store?.storeType === 'restaurant' ? 'Portions Sold' : 'Units Sold', 'Conversion'].map((h) => (
                     <th key={h} className="px-5 py-3 text-left text-[9px] font-bold uppercase tracking-widest text-[#737373]">
                       {h}
                     </th>

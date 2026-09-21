@@ -77,7 +77,7 @@ export interface InfluencerSettings {
   holdPeriodDays: number;  // e.g. 14
 }
 
-export type StoreType = 'storefront' | 'fashion' | 'salon';
+export type StoreType = 'storefront' | 'restaurant' | 'fashion' | 'salon';
 
 export type StoreStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
 
@@ -137,6 +137,8 @@ export interface Store {
   deliveryZones?: DeliveryZone[];
   defaultDeliveryFee?: number;
   freeDeliveryAbove?: number;
+  // Restaurant (storeType === 'restaurant')
+  restaurant?: RestaurantSettings;
   // Storefront sections & social
   sections?: StoreSection[];
   socialLinks?: {
@@ -261,6 +263,58 @@ export interface ProductVariant {
   sku?: string;
 }
 
+// ─── Restaurant ───────────────────────────────────────────────────────────────
+
+export type DietaryTag = 'vegetarian' | 'vegan' | 'halal' | 'spicy' | 'gluten_free';
+
+export interface ModifierOption {
+  id: string;
+  name: string;
+  price: number;          // extra cost in Naira (0 if included)
+  isSoldOut?: boolean;
+}
+
+export interface ModifierGroup {
+  id: string;
+  name: string;           // e.g. "Choose a protein", "Extras"
+  required: boolean;
+  minSelect: number;      // 0 when optional
+  maxSelect: number;      // 1 = single choice (radio), >1 = multi choice
+  options: ModifierOption[];
+}
+
+export type FulfillmentType = 'delivery' | 'pickup';
+export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export interface DayHours {
+  isOpen: boolean;
+  open: string;           // 'HH:mm' 24h, store-local time
+  close: string;          // 'HH:mm'; earlier than `open` means it closes after midnight
+}
+
+export interface RestaurantSettings {
+  hours: Record<DayKey, DayHours>;
+  timezone: string;                       // IANA, default 'Africa/Lagos'
+  acceptingOrders: boolean;               // manual kill-switch (false = paused/closed)
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+  minOrderAmount?: number;
+  prepTimeMins: number;                   // default kitchen time for ASAP orders
+  deliveryTimeMins: number;               // added on top of prep time for delivery
+  scheduling: {
+    enabled: boolean;                     // allow scheduled / pre-orders
+    minLeadMins: number;                  // earliest slot from now
+    maxDaysAhead: number;
+    slotIntervalMins: number;
+  };
+}
+
+export interface OrderItemModifier {
+  groupName: string;
+  optionName: string;
+  price: number;
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -279,6 +333,12 @@ export interface Product {
   isFeatured?: boolean;
   variantOptions?: ProductVariantOption[];
   variants?: ProductVariant[];
+  // Restaurant menu items. trackStock === false skips the stock check/decrement.
+  trackStock?: boolean;
+  isSoldOut?: boolean;
+  prepTimeMins?: number;
+  dietaryTags?: DietaryTag[];
+  modifierGroups?: ModifierGroup[];
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -314,6 +374,7 @@ export type OrderStatus =
   | 'pending_payment'
   | 'paid'
   | 'processing'
+  | 'ready'
   | 'shipped'
   | 'delivered'
   | 'cancelled';
@@ -328,6 +389,9 @@ export interface OrderItem {
   imageUrl?: string;
   variantId?: string;
   variantLabel?: string;
+  // Restaurant: `price` is the unit price INCLUDING modifier extras.
+  modifiers?: OrderItemModifier[];
+  note?: string;
 }
 
 export interface ShippingAddress {
@@ -362,6 +426,10 @@ export interface Order {
   paymentGateway?: string;
   discountCode?: string;
   discountAmount?: number;
+  // Restaurant
+  fulfillmentType?: FulfillmentType;
+  scheduledFor?: Timestamp;   // absent = ASAP
+  orderNote?: string;
   // Customer rating (set after delivery)
   customerRating?: {
     score: number;
@@ -424,6 +492,10 @@ export interface CartItem {
   stock: number;
   variantId?: string;
   variantLabel?: string;
+  // Restaurant: `price` already includes modifier extras; lineKey distinguishes same item + different add-ons.
+  lineKey?: string;
+  modifiers?: OrderItemModifier[];
+  note?: string;
 }
 
 export interface ContactMessage {

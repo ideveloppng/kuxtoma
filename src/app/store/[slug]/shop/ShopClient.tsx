@@ -162,6 +162,9 @@ export default function ShopClient() {
   const slug   = params.slug as string;
   const router = useRouter();
   const { store } = useStore();
+  useEffect(() => {
+    if (store?.storeType === 'restaurant') router.replace(`/${slug}`);
+  }, [store?.storeType, slug, router]);
   const { addItem } = useCart();
   const { setCategories } = useCategories();
 

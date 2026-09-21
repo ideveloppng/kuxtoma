@@ -64,8 +64,8 @@ export default function VendorReviewsPage() {
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Product Reviews',  value: productReviews.length },
-          { label: 'Avg Product Rating', value: avgProductRating > 0 ? avgProductRating.toFixed(1) + ' ★' : '—' },
+          { label: store?.storeType === 'restaurant' ? 'Dish Reviews' : 'Product Reviews',  value: productReviews.length },
+          { label: store?.storeType === 'restaurant' ? 'Avg Dish Rating' : 'Avg Product Rating', value: avgProductRating > 0 ? avgProductRating.toFixed(1) + ' ★' : '—' },
           { label: 'Order Ratings',    value: ratedOrders.length },
           { label: 'Avg Order Rating', value: avgOrderRating > 0 ? avgOrderRating.toFixed(1) + ' ★' : '—' },
         ].map((s) => (
@@ -90,7 +90,7 @@ export default function VendorReviewsPage() {
               tab === t ? 'border-black text-[#0A0A0A]' : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
-            {t === 'products' ? `Product Reviews (${productReviews.length})` : `Order Ratings (${ratedOrders.length})`}
+            {t === 'products' ? `${store?.storeType === 'restaurant' ? 'Dish' : 'Product'} Reviews (${productReviews.length})` : `Order Ratings (${ratedOrders.length})`}
           </button>
         ))}
       </div>
@@ -104,7 +104,7 @@ export default function VendorReviewsPage() {
               onChange={(e) => setFilterProduct(e.target.value)}
               className="border border-[#E5E5E5] px-3 py-2.5 text-[11px] font-bold uppercase tracking-widest bg-white text-[#737373] focus:outline-none focus:border-black"
             >
-              <option value="">All Products</option>
+              <option value="">{store?.storeType === 'restaurant' ? 'All Items' : 'All Products'}</option>
               {productNames.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           )}

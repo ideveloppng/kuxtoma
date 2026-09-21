@@ -14,7 +14,7 @@ import { IconOrders, IconBox, IconClock, IconCreditCard, IconPlus, IconList, Ico
 import NotificationBell from '../../components/vendor/NotificationBell';
 
 const PLAN_ORDER = ['starter', 'growth', 'premium', 'enterprise'];
-const REVENUE_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];
+const REVENUE_STATUSES = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
 
 function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; storeId: string }) {
   const [copied, setCopied] = useState(false);
@@ -459,6 +459,8 @@ export default function VendorDashboard() {
                 ? { href: '/vendor/fashion/styles', icon: <IconPlus size={18} />, label: 'Add Style' }
                 : store?.storeType === 'salon'
                 ? { href: '/vendor/salon/services', icon: <IconPlus size={18} />, label: 'Add Service' }
+                : store?.storeType === 'restaurant'
+                ? { href: '/vendor/products?new=1', icon: <IconPlus size={18} />, label: 'Add Menu Item' }
                 : { href: '/vendor/products?new=1', icon: <IconPlus size={18} />, label: 'New Product' },
               { href: '/vendor/orders', icon: <IconList size={18} />, label: 'View Orders' },
               { href: '/vendor/plan', icon: <IconTrendingUp size={18} />, label: 'Upgrade Plan' },

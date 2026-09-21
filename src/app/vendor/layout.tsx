@@ -45,6 +45,16 @@ function buildNavGroups(storeType?: string): NavGroup[] {
           { href: '/vendor/customers',             label: 'Customers' },
         ],
       }
+    : storeType === 'restaurant'
+    ? {
+        label: 'Restaurant',
+        items: [
+          { href: '/vendor',              label: 'Dashboard' },
+          { href: '/vendor/products',     label: 'Menu' },
+          { href: '/vendor/categories',   label: 'Categories' },
+          { href: '/vendor/restaurant',   label: 'Hours & Ordering' },
+        ],
+      }
     : {
         label: 'Store',
         items: [
@@ -58,7 +68,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
     ? { label: 'Commerce', items: [{ href: '/vendor/reviews', label: 'Reviews' }, { href: '/vendor/discounts', label: 'Discounts' }] }
     : { label: 'Commerce', items: [
         { href: '/vendor/orders',    label: 'Orders' },
-        { href: '/vendor/returns',   label: 'Returns' },
+        ...(storeType === 'restaurant' ? [] : [{ href: '/vendor/returns', label: 'Returns' }]),
         { href: '/vendor/customers', label: 'Customers' },
         { href: '/vendor/reviews',   label: 'Reviews' },
         { href: '/vendor/discounts', label: 'Discounts' },

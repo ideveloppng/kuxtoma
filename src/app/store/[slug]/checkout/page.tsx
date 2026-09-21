@@ -4,9 +4,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
 import { useAuth } from '../../../../context/AuthContext';
-import { createOrderAtomic, getUser, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
+import { createOrderAtomic, getUser, getStore, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
+import { Timestamp } from 'firebase/firestore';
 import { sendEmail } from '../../../../lib/sendEmail';
-import type { ShippingAddress, PaymentMethod, DeliveryZone } from '../../../../lib/types';
+import type { ShippingAddress, PaymentMethod, DeliveryZone, FulfillmentType, Order } from '../../../../lib/types';
+import {
+  resolveRestaurantSettings, getOpenStatus, getScheduleSlots, isScheduleTimeValid, formatScheduledTime,
+} from '../../../../lib/restaurant';
 import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import CopyButton from '../../../../components/CopyButton';
@@ -68,6 +72,28 @@ export default function CheckoutPage() {
     codeId: string; code: string; type: 'percentage' | 'fixed'; value: number; amount: number;
   } | null>(null);
   const [applyingCode, setApplyingCode] = useState(false);
+
+  // Restaurant-only
+  const isRestaurant = store?.storeType === 'restaurant';
+  const rSettings = resolveRestaurantSettings(store?.restaurant);
+  const [fulfillment, setFulfillment] = useState<FulfillmentType>('delivery');
+  const [whenMode, setWhenMode] = useState<'asap' | 'scheduled'>('asap');
+  const [scheduledIso, setScheduledIso] = useState('');
+  const [orderNote, setOrderNote] = useState('');
+  const [confirmedWhen, setConfirmedWhen] = useState<string | null>(null);
+  const isPickup = isRestaurant && fulfillment === 'pickup';
+  const openStatus = getOpenStatus(rSettings);
+  const slots = isRestaurant ? getScheduleSlots(rSettings) : [];
+
+  // Snap to a valid fulfillment / timing choice whenever the restaurant's settings load or change.
+  useEffect(() => {
+    if (!isRestaurant) return;
+    if (fulfillment === 'delivery' && !rSettings.deliveryEnabled && rSettings.pickupEnabled) setFulfillment('pickup');
+    if (fulfillment === 'pickup' && !rSettings.pickupEnabled && rSettings.deliveryEnabled) setFulfillment('delivery');
+    if (!openStatus.canOrderNow && whenMode === 'asap') setWhenMode('scheduled');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRestaurant, store?.restaurant, openStatus.canOrderNow]);
+
   const paystackScriptLoaded = useRef(false);
   const orderInProgress = useRef(false); // sync guard — prevents double-submit even before React re-renders
 
@@ -128,11 +154,11 @@ export default function CheckoutPage() {
     return null; // no zones configured
   }
 
-  const deliveryFee = getDeliveryFee(selectedState, shippingAddress.city);
+  const deliveryFee = isPickup ? 0 : getDeliveryFee(selectedState, shippingAddress.city);
   const shippingFee = deliveryFee ?? 0;
   const discountAmount = appliedDiscount?.amount ?? 0;
   const orderTotal  = Math.max(0, total + shippingFee - discountAmount);
-  const hasDeliveryZones = (store?.deliveryZones ?? []).length > 0 || store?.defaultDeliveryFee !== undefined;
+  const hasDeliveryZones = !isPickup && ((store?.deliveryZones ?? []).length > 0 || store?.defaultDeliveryFee !== undefined);
   // Area zones exist for the selected state — prompt customer to enter city for accurate fee
   const hasAreaZonesForState = selectedState
     ? (store?.deliveryZones ?? []).some(
@@ -161,10 +187,50 @@ export default function CheckoutPage() {
 
   function validateShipping() {
     if (!user && !guestEmail.trim()) return false;
-    const required: Array<keyof ShippingAddress> = ['fullName', 'address', 'phone'];
+    if (isRestaurant && whenMode === 'scheduled' && !scheduledIso) return false;
+    const required: Array<keyof ShippingAddress> = isPickup ? ['fullName', 'phone'] : ['fullName', 'address', 'phone'];
     if (!required.every((f) => shippingAddress[f].trim() !== '')) return false;
     if (hasDeliveryZones && !selectedState) return false;
     return true;
+  }
+
+  const orderItems = () => items.map((i) => ({
+    productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity,
+    ...(i.imageUrl     !== undefined && { imageUrl:     i.imageUrl }),
+    ...(i.variantId    !== undefined && { variantId:    i.variantId }),
+    ...(i.variantLabel !== undefined && { variantLabel: i.variantLabel }),
+    ...(i.modifiers?.length && { modifiers: i.modifiers }),
+    ...(i.note && { note: i.note }),
+  }));
+
+  // Fields stored on the order (address is a placeholder for pickup).
+  const orderFulfillmentFields = (): Partial<Omit<Order, 'id' | 'createdAt' | 'updatedAt'>> => ({
+    shippingAddress: isPickup
+      ? { ...shippingAddress, address: 'Pickup', city: '', state: '', postalCode: '' }
+      : { ...shippingAddress, state: selectedState },
+    ...(isRestaurant && {
+      fulfillmentType: fulfillment,
+      ...(orderNote.trim() && { orderNote: orderNote.trim() }),
+      ...(whenMode === 'scheduled' && scheduledIso && { scheduledFor: Timestamp.fromDate(new Date(scheduledIso)) }),
+    }),
+  });
+
+  /** Re-check hours/min-order against the latest store data, since this tab may have been open a while. */
+  async function restaurantGuard(): Promise<string | null> {
+    if (!store) return 'Store unavailable';
+    const fresh = (await getStore(store.id).catch(() => null)) ?? store;
+    const s = resolveRestaurantSettings(fresh.restaurant);
+    const nowD = new Date();
+    if (!s.acceptingOrders) return 'This restaurant has paused orders. Please try again later.';
+    if (fulfillment === 'delivery' && !s.deliveryEnabled) return 'Delivery is currently unavailable.';
+    if (fulfillment === 'pickup' && !s.pickupEnabled) return 'Pickup is currently unavailable.';
+    if (s.minOrderAmount && total < s.minOrderAmount) return `Minimum order is ${formatCurrency(s.minOrderAmount)}.`;
+    if (whenMode === 'asap') {
+      if (!getOpenStatus(s, nowD).canOrderNow) return 'The restaurant has just closed. Please schedule for later.';
+    } else if (!scheduledIso || !isScheduleTimeValid(s, new Date(scheduledIso), nowD)) {
+      return 'That time is no longer available. Please pick another.';
+    }
+    return null;
   }
 
   async function handlePlaceOrder() {
@@ -174,6 +240,18 @@ export default function CheckoutPage() {
     if (!store) return;
     orderInProgress.current = true;
     setSubmitting(true);
+
+    if (isRestaurant) {
+      const problem = await restaurantGuard();
+      if (problem) {
+        toast.error(problem);
+        orderInProgress.current = false;
+        setSubmitting(false);
+        return;
+      }
+    }
+    const whenText = isRestaurant && whenMode === 'scheduled' && scheduledIso
+      ? formatScheduledTime(new Date(scheduledIso), rSettings.timezone) : null;
 
     const customerEmail = user ? user.email! : guestEmail.trim();
     const customerName  = user
@@ -193,21 +271,18 @@ export default function CheckoutPage() {
         }
         const id = await createOrderAtomic({
           storeId: store.id, customerId, customerEmail, customerName,
-          items: items.map((i) => ({
-            productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity,
-            ...(i.imageUrl    !== undefined && { imageUrl:     i.imageUrl }),
-            ...(i.variantId   !== undefined && { variantId:   i.variantId }),
-            ...(i.variantLabel !== undefined && { variantLabel: i.variantLabel }),
-          })),
+          items: orderItems(),
           subtotal: total, shippingFee, total: orderTotal,
           ...(appliedDiscount && { discountCode: appliedDiscount.code, discountAmount: appliedDiscount.amount }),
           status: 'pending_payment', paymentMethod,
-          shippingAddress: { ...shippingAddress, state: selectedState },
+          ...orderFulfillmentFields(),
+          shippingAddress: orderFulfillmentFields().shippingAddress!,
           ...(receiptUrl !== undefined && { receiptUrl }),
         });
         if (appliedDiscount) incrementDiscountCodeUsage(store.id, appliedDiscount.codeId).catch(() => {});
         setOrderId(id);
         setConfirmedTotal(orderTotal);
+        setConfirmedWhen(whenText);
         setPaymentConfirmed(false);
         clearCart();
         setStep('confirm');
@@ -250,16 +325,12 @@ export default function CheckoutPage() {
     try {
       orderId_ = await createOrderAtomic({
         storeId: store.id, customerId, customerEmail, customerName,
-        items: items.map((i) => ({
-          productId: i.productId, productName: i.name, price: i.price, quantity: i.quantity,
-          ...(i.imageUrl     !== undefined && { imageUrl:     i.imageUrl }),
-          ...(i.variantId    !== undefined && { variantId:   i.variantId }),
-          ...(i.variantLabel !== undefined && { variantLabel: i.variantLabel }),
-        })),
+        items: orderItems(),
         ...(appliedDiscount && { discountCode: appliedDiscount.code, discountAmount: appliedDiscount.amount }),
         subtotal: total, shippingFee, total: orderTotal,
         status: 'pending_payment', paymentMethod: 'online',
-        shippingAddress: { ...shippingAddress, state: selectedState },
+        ...orderFulfillmentFields(),
+        shippingAddress: orderFulfillmentFields().shippingAddress!,
       });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create order. Please try again.');
@@ -301,6 +372,7 @@ export default function CheckoutPage() {
               if (appliedDiscount) incrementDiscountCodeUsage(capturedStore.id, appliedDiscount.codeId).catch(() => {});
               setOrderId(orderId_);
               setConfirmedTotal(capturedOrderTotal);
+              setConfirmedWhen(whenText);
               setPaymentConfirmed(true);
               clearCart();
               setStep('confirm');
@@ -340,7 +412,7 @@ export default function CheckoutPage() {
           href={`/${slug}`}
           className="bg-black text-white px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
         >
-          Browse Products
+          {isRestaurant ? 'Back to Menu' : 'Browse Products'}
         </Link>
       </div>
     );
@@ -366,6 +438,18 @@ export default function CheckoutPage() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Total</p>
               <p className="text-sm font-bold">{formatCurrency(confirmedTotal)}</p>
             </div>
+            {isRestaurant && (
+              <>
+                <div className="flex justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Type</p>
+                  <p className="text-sm">{fulfillment === 'pickup' ? 'Pickup' : 'Delivery'}</p>
+                </div>
+                <div className="flex justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">{confirmedWhen ? 'Scheduled for' : 'Ready in'}</p>
+                  <p className="text-sm">{confirmedWhen ?? `~${fulfillment === 'pickup' ? rSettings.prepTimeMins : rSettings.prepTimeMins + rSettings.deliveryTimeMins} min`}</p>
+                </div>
+              </>
+            )}
             <div className="flex justify-between">
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Payment</p>
               <p className="text-sm">{paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</p>
@@ -403,7 +487,7 @@ export default function CheckoutPage() {
               href={`/${slug}`}
               className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors text-center"
             >
-              Continue Shopping
+              {isRestaurant ? 'Back to Menu' : 'Continue Shopping'}
             </Link>
           </div>
         </div>
@@ -417,7 +501,7 @@ export default function CheckoutPage() {
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
       {/* Step indicator */}
       <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white w-fit mb-8">
-        {['Shipping', 'Payment'].map((label, i) => (
+        {[isRestaurant ? 'Details' : 'Shipping', 'Payment'].map((label, i) => (
           <div
             key={label}
             className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 ${
@@ -435,9 +519,102 @@ export default function CheckoutPage() {
           {step === 'shipping' && (
             <div className="border border-[#E5E5E5] bg-white">
               <div className="px-6 py-5 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Shipping Address</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  {isRestaurant ? 'Your Order' : 'Shipping Address'}
+                </p>
               </div>
               <div className="px-6 py-5 space-y-4">
+                {isRestaurant && (
+                  <div className="space-y-5 pb-5 border-b border-[#F0F0F0]">
+                    {/* Delivery or pickup */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">How would you like your order?</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {([
+                          { v: 'delivery' as const, label: 'Delivery', on: rSettings.deliveryEnabled },
+                          { v: 'pickup' as const, label: 'Pickup', on: rSettings.pickupEnabled },
+                        ]).map((o) => (
+                          <button
+                            key={o.v} type="button" disabled={!o.on}
+                            onClick={() => setFulfillment(o.v)}
+                            className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                              fulfillment === o.v ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
+                            }`}
+                          >
+                            {o.label}{!o.on ? ' (unavailable)' : ''}
+                          </button>
+                        ))}
+                      </div>
+                      {isPickup && (
+                        <p className="text-[11px] text-[#737373]">
+                          Collect from {store?.address ? <strong>{store.address}</strong> : 'the restaurant'}. No delivery fee.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* ASAP or scheduled */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">When?</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button" disabled={!openStatus.canOrderNow}
+                          onClick={() => setWhenMode('asap')}
+                          className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                            whenMode === 'asap' ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
+                          }`}
+                        >
+                          As soon as possible
+                        </button>
+                        <button
+                          type="button" disabled={slots.length === 0}
+                          onClick={() => setWhenMode('scheduled')}
+                          className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                            whenMode === 'scheduled' ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
+                          }`}
+                        >
+                          Schedule for later
+                        </button>
+                      </div>
+                      {!openStatus.canOrderNow && (
+                        <p className="text-[11px] text-amber-700">
+                          {slots.length > 0 ? `${openStatus.label}. Choose a time below.` : `${openStatus.label}. Scheduling isn't available right now.`}
+                        </p>
+                      )}
+                      {whenMode === 'scheduled' && slots.length > 0 && (
+                        <select
+                          value={scheduledIso}
+                          onChange={(e) => setScheduledIso(e.target.value)}
+                          className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                        >
+                          <option value="">Select a date &amp; time</option>
+                          {Array.from(new Set(slots.map((sl) => sl.dayKey))).map((dk) => {
+                            const daySlots = slots.filter((sl) => sl.dayKey === dk);
+                            return (
+                              <optgroup key={dk} label={daySlots[0].dayLabel}>
+                                {daySlots.map((sl) => (
+                                  <option key={sl.value.toISOString()} value={sl.value.toISOString()}>{sl.timeLabel}</option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
+                        </select>
+                      )}
+                      {whenMode === 'asap' && openStatus.canOrderNow && (
+                        <p className="text-[11px] text-[#737373]">
+                          Ready in about {isPickup ? rSettings.prepTimeMins : rSettings.prepTimeMins + rSettings.deliveryTimeMins} minutes.
+                        </p>
+                      )}
+                    </div>
+
+                    {rSettings.minOrderAmount ? (
+                      <p className={`text-[11px] ${total < rSettings.minOrderAmount ? 'text-red-600' : 'text-[#737373]'}`}>
+                        Minimum order {formatCurrency(rSettings.minOrderAmount)}
+                        {total < rSettings.minOrderAmount ? ` — add ${formatCurrency(rSettings.minOrderAmount - total)} more` : ''}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
+
                 {!user && (
                   <Input
                     label="Email Address" required type="email"
@@ -453,6 +630,8 @@ export default function CheckoutPage() {
                   value={shippingAddress.fullName}
                   onChange={(e) => setAddr('fullName', e.target.value)}
                 />
+                {!isPickup && (
+                  <>
                 <Input
                   label="Delivery Address" required
                   placeholder="e.g. 15 Allen Avenue, Ikeja"
@@ -498,6 +677,8 @@ export default function CheckoutPage() {
                     </div>
                   )}
                 </div>
+                  </>
+                )}
 
                 <Input
                   label="Phone Number" required type="tel"
@@ -510,6 +691,9 @@ export default function CheckoutPage() {
                 <Button
                   onClick={() => {
                     if (!validateShipping()) { toast.error('Please fill in all required fields'); return; }
+                    if (isRestaurant && rSettings.minOrderAmount && total < rSettings.minOrderAmount) {
+                      toast.error(`Minimum order is ${formatCurrency(rSettings.minOrderAmount)}`); return;
+                    }
                     setStep('payment');
                   }}
                   className="w-full justify-center"
@@ -664,6 +848,19 @@ export default function CheckoutPage() {
                 )}
               </div>
 
+              {isRestaurant && (
+                <div className="px-4 sm:px-6 py-4 border-t border-[#E5E5E5]">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2">
+                    Note for the restaurant <span className="text-[#737373] normal-case font-normal tracking-normal">(optional)</span>
+                  </label>
+                  <textarea
+                    value={orderNote} onChange={(e) => setOrderNote(e.target.value)} maxLength={300} rows={2}
+                    placeholder="Gate code, call on arrival, allergies…"
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black resize-none"
+                  />
+                </div>
+              )}
+
               {/* Action row */}
               <div className="px-4 sm:px-6 py-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
@@ -687,10 +884,14 @@ export default function CheckoutPage() {
           </div>
           <div className="divide-y divide-[#E5E5E5]">
             {items.map((item) => (
-              <div key={item.productId} className="px-5 py-3 flex items-center justify-between">
+              <div key={`${item.productId}:${item.variantId ?? ''}:${item.lineKey ?? ''}`} className="px-5 py-3 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#0A0A0A]">{item.name}</p>
                   <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                  {item.modifiers?.map((m, i) => (
+                    <p key={i} className="text-[11px] text-[#737373]">+ {m.optionName}</p>
+                  ))}
+                  {item.note && <p className="text-[11px] text-[#737373] italic">&ldquo;{item.note}&rdquo;</p>}
                 </div>
                 <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
               </div>
@@ -709,8 +910,8 @@ export default function CheckoutPage() {
             )}
             <div className="flex justify-between">
               <div>
-                <p className="text-[11px] text-[#737373]">Delivery</p>
-                {selectedState && <p className="text-[10px] text-[#AAAAAA]">to {selectedState}</p>}
+                <p className="text-[11px] text-[#737373]">{isPickup ? 'Pickup' : 'Delivery'}</p>
+                {!isPickup && selectedState && <p className="text-[10px] text-[#AAAAAA]">to {selectedState}</p>}
               </div>
               {deliveryFee === null ? (
                 <p className="text-[11px] text-[#737373]">TBD</p>

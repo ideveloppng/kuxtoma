@@ -88,7 +88,7 @@ export default function VendorCategoriesPage() {
 
   async function handleDelete(cat: Category) {
     if (!store) return;
-    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? Products using this category will keep their existing value.`, confirmLabel: 'Delete', destructive: true });
+    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? ${store?.storeType === 'restaurant' ? 'Items' : 'Products'} using this category will keep their existing value.`, confirmLabel: 'Delete', destructive: true });
     if (!ok) return;
     setDeletingId(cat.id);
     try {
@@ -110,9 +110,9 @@ export default function VendorCategoriesPage() {
     <div className="space-y-6 w-full max-w-2xl">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Product Categories</h2>
+        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h2>
         <p className="text-sm text-[#737373] mt-1">
-          Categories you create here appear in the product form dropdown.
+          Categories you create here appear in the {store?.storeType === 'restaurant' ? 'menu item' : 'product'} form dropdown.
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export default function VendorCategoriesPage() {
           <input
             ref={inputRef}
             type="text"
-            placeholder="e.g. Dresses, Electronics, Skincare..."
+            placeholder={store?.storeType === 'restaurant' ? 'e.g. Starters, Rice Dishes, Grills, Drinks...' : 'e.g. Dresses, Electronics, Skincare...'}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="flex-1 border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black"

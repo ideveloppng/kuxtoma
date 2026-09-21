@@ -11,7 +11,9 @@ import {
   deleteProduct,
   getCategories,
 } from '../../../lib/firestore';
-import type { Store, Product, Category, ProductVariantOption, ProductVariant } from '../../../lib/types';
+import type { Store, Product, Category, ProductVariantOption, ProductVariant, ModifierGroup, DietaryTag } from '../../../lib/types';
+import { DIETARY_TAGS, normalizeModifierGroups } from '../../../lib/restaurant';
+import ModifierGroupsEditor from '../../../components/vendor/ModifierGroupsEditor';
 import Table from '../../../components/Table';
 import Button from '../../../components/Button';
 import BackButton from '../../../components/vendor/BackButton';
@@ -28,7 +30,11 @@ type Mode = 'list' | 'new' | 'edit';
 
 const emptyForm = {
   name: '', description: '', price: '', salePrice: '', stock: '', category: '', sku: '', videoUrl: '', isFeatured: false,
+  prepTime: '',
 };
+
+// Menu items don't track stock; a large placeholder keeps legacy screens that read `stock` from showing "out of stock".
+const MENU_STOCK = 9999;
 
 interface OptionDraft { name: string; values: string; }
 
@@ -78,6 +84,10 @@ function VendorProductsPageContent() {
   const [optionDrafts, setOptionDrafts] = useState<OptionDraft[]>([{ name: '', values: '' }]);
   const [variantStock, setVariantStock] = useState<Record<string, number>>({});
   const [variantPrice, setVariantPrice] = useState<Record<string, string>>({});
+
+  // Restaurant menu-item state
+  const [modifierGroups, setModifierGroups] = useState<ModifierGroup[]>([]);
+  const [dietaryTags, setDietaryTags] = useState<DietaryTag[]>([]);
 
   // Revoke object URLs on unmount / when previews change
   useEffect(() => {
@@ -134,10 +144,12 @@ function VendorProductsPageContent() {
   const STARTER_LIMIT = 20;
   const isStarter     = !store?.plan || store.plan === 'starter';
   const atLimit       = isStarter && products.length >= STARTER_LIMIT;
+  const isRestaurant  = store?.storeType === 'restaurant';
+  const noun          = isRestaurant ? 'Menu Item' : 'Product';
 
   function openNew() {
     if (atLimit) {
-      toast.error(`Starter plan is limited to ${STARTER_LIMIT} products. Upgrade to add more.`);
+      toast.error(`Starter plan is limited to ${STARTER_LIMIT} ${isRestaurant ? 'menu items' : 'products'}. Upgrade to add more.`);
       return;
     }
     setForm(emptyForm);
@@ -149,6 +161,8 @@ function VendorProductsPageContent() {
     setOptionDrafts([{ name: '', values: '' }]);
     setVariantStock({});
     setVariantPrice({});
+    setModifierGroups([]);
+    setDietaryTags([]);
     setMode('new');
   }
 
@@ -172,7 +186,10 @@ function VendorProductsPageContent() {
       sku: product.sku ?? '',
       videoUrl: product.videoUrl ?? '',
       isFeatured: product.isFeatured ?? false,
+      prepTime: product.prepTimeMins !== undefined ? String(product.prepTimeMins) : '',
     });
+    setModifierGroups(product.modifierGroups ?? []);
+    setDietaryTags(product.dietaryTags ?? []);
     setExistingUrls(product.imageUrls);
     setNewFiles([]);
     setPreviews((old) => { old.forEach((u) => URL.revokeObjectURL(u)); return []; });
@@ -225,7 +242,7 @@ function VendorProductsPageContent() {
       let variantsSaved: ProductVariant[] | undefined;
       let stockValue: number;
 
-      if (hasVariants) {
+      if (hasVariants && !isRestaurant) {
         variantOptionsSaved = buildVariantOptions(optionDrafts);
         const combinations = generateCombinations(variantOptionsSaved);
         variantsSaved = combinations.map((combo) => {
@@ -240,7 +257,7 @@ function VendorProductsPageContent() {
         });
         stockValue = variantsSaved.reduce((s, v) => s + v.stock, 0);
       } else {
-        stockValue = form.stock.trim() ? parseInt(form.stock, 10) : 0;
+        stockValue = isRestaurant ? MENU_STOCK : form.stock.trim() ? parseInt(form.stock, 10) : 0;
       }
 
       const parsedSalePrice = form.salePrice.trim() ? parseFloat(form.salePrice) : undefined;
@@ -259,39 +276,46 @@ function VendorProductsPageContent() {
         category: form.category,
         sku: form.sku,
         videoUrl: form.videoUrl.trim() || undefined,
-        isActive: true,
+        isActive: editTarget?.isActive ?? true,
         isFeatured: form.isFeatured,
         variantOptions: variantOptionsSaved,
         variants: variantsSaved,
+        ...(isRestaurant ? {
+          trackStock: false,
+          isSoldOut: editTarget?.isSoldOut ?? false,
+          prepTimeMins: form.prepTime.trim() ? Math.max(0, parseInt(form.prepTime, 10) || 0) : undefined,
+          dietaryTags,
+          modifierGroups: normalizeModifierGroups(modifierGroups),
+        } : {}),
       };
 
       if (mode === 'edit' && editTarget) {
         await updateProduct(store.id, editTarget.id, data);
         setProducts((prev) => prev.map((p) => p.id === editTarget.id ? { ...p, ...data } : p));
-        toast.success('Product updated');
+        toast.success(`${noun} updated`);
       } else {
         const id = await createProduct(data);
         setProducts((prev) => [{ id, ...data } as Product, ...prev]);
-        toast.success('Product created');
+        toast.success(`${noun} created`);
       }
       setMode('list');
     } catch {
-      toast.error('Failed to save product');
+      toast.error(`Failed to save ${noun.toLowerCase()}`);
     } finally {
       setSubmitting(false);
     }
   }
 
   async function handleDelete(product: Product) {
-    const ok = await confirmDialog({ title: 'Delete Product', message: `Delete "${product.name}"?`, confirmLabel: 'Delete', destructive: true });
+    const ok = await confirmDialog({ title: `Delete ${noun}`, message: `Delete "${product.name}"?`, confirmLabel: 'Delete', destructive: true });
     if (!ok) return;
     setDeletingId(product.id);
     try {
       await deleteProduct(store!.id, product.id);
       setProducts((prev) => prev.filter((p) => p.id !== product.id));
-      toast.success('Product deleted');
+      toast.success(`${noun} deleted`);
     } catch {
-      toast.error('Failed to delete product');
+      toast.error(`Failed to delete ${noun.toLowerCase()}`);
     } finally {
       setDeletingId(null);
     }
@@ -308,10 +332,23 @@ function VendorProductsPageContent() {
     }
   }
 
+  async function toggleSoldOut(product: Product) {
+    if (togglingId) return;
+    setTogglingId(product.id);
+    try {
+      await updateProduct(store!.id, product.id, { isSoldOut: !product.isSoldOut });
+      setProducts((prev) => prev.map((p) => p.id === product.id ? { ...p, isSoldOut: !p.isSoldOut } : p));
+    } catch {
+      toast.error('Could not update availability');
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
   const columns = [
     {
       key: 'product',
-      header: 'Product',
+      header: isRestaurant ? 'Item' : 'Product',
       render: (p: Product) => (
         <div className="flex items-center gap-2">
           {p.imageUrls[0] ? (
@@ -323,6 +360,11 @@ function VendorProductsPageContent() {
           )}
           <div className="min-w-0">
             <p className="font-bold text-[#0A0A0A] text-xs sm:text-sm truncate max-w-[90px] sm:max-w-none">{p.name}</p>
+            {isRestaurant && (p.modifierGroups?.length ?? 0) > 0 && (
+              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+                {p.modifierGroups!.length} option group{p.modifierGroups!.length !== 1 ? 's' : ''}
+              </p>
+            )}
             {p.sku && <p className="hidden sm:block text-[11px] text-[#737373]">SKU: {p.sku}</p>}
             {(p.variants?.length ?? 0) > 0 && (
               <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">
@@ -345,18 +387,28 @@ function VendorProductsPageContent() {
         <span className="font-bold whitespace-nowrap">{formatCurrency(p.price)}</span>
       ),
     },
-    {
-      key: 'stock',
-      header: 'Stock',
-      render: (p: Product) => (
-        <Badge variant={p.stock === 0 ? 'error' : p.stock < 5 ? 'warning' : 'neutral'}>
-          {p.stock} left
-        </Badge>
-      ),
-    },
+    isRestaurant
+      ? {
+          key: 'available',
+          header: 'Today',
+          render: (p: Product) => (
+            <button onClick={() => toggleSoldOut(p)} disabled={togglingId === p.id} className="disabled:opacity-40">
+              <Badge variant={p.isSoldOut ? 'error' : 'active'}>{p.isSoldOut ? 'Sold out' : 'Available'}</Badge>
+            </button>
+          ),
+        }
+      : {
+          key: 'stock',
+          header: 'Stock',
+          render: (p: Product) => (
+            <Badge variant={p.stock === 0 ? 'error' : p.stock < 5 ? 'warning' : 'neutral'}>
+              {p.stock} left
+            </Badge>
+          ),
+        },
     {
       key: 'status',
-      header: 'Status',
+      header: isRestaurant ? 'On menu' : 'Status',
       render: (p: Product) => (
         <button onClick={() => toggleActive(p)} disabled={togglingId === p.id} className="disabled:opacity-40">
           <Badge variant={p.isActive ? 'active' : 'neutral'}>{togglingId === p.id ? '…' : p.isActive ? 'Active' : 'Off'}</Badge>
@@ -422,20 +474,22 @@ function VendorProductsPageContent() {
         <div className="flex items-center gap-4">
           <BackButton label="Back" onClick={() => setMode('list')} />
           <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
-            {mode === 'edit' ? 'Edit Product' : 'New Product'}
+            {mode === 'edit' ? `Edit ${noun}` : `New ${noun}`}
           </h2>
         </div>
 
         <form onSubmit={handleSubmit} className="border border-[#E5E5E5] bg-white">
           <div className="px-6 py-5 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Product Details</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">{noun} Details</p>
           </div>
           <div className="px-6 py-5 space-y-4">
-            <Input label="Product Name" required placeholder="e.g. Premium Cotton T-Shirt" value={form.name} onChange={(e) => set('name', e.target.value)} />
-            <Textarea label="Description" placeholder="Describe your product..." value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <Input label={isRestaurant ? 'Item Name' : 'Product Name'} required placeholder={isRestaurant ? 'e.g. Jollof Rice & Chicken' : 'e.g. Premium Cotton T-Shirt'} value={form.name} onChange={(e) => set('name', e.target.value)} />
+            <Textarea label="Description" placeholder={isRestaurant ? 'Describe the dish: ingredients, portion size...' : 'Describe your product...'} value={form.description} onChange={(e) => set('description', e.target.value)} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
-              {!hasVariants && (
+              {isRestaurant ? (
+                <Input label="Prep Time (minutes) — optional" type="number" min="0" placeholder="e.g. 25" hint="Overrides your restaurant's default prep time for this item." value={form.prepTime} onChange={(e) => set('prepTime', e.target.value)} />
+              ) : !hasVariants && (
                 <Input label="Stock Quantity — optional" type="number" min="0" placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
               )}
             </div>
@@ -481,7 +535,7 @@ function VendorProductsPageContent() {
                   </div>
                 )}
               </div>
-              <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />
+              {!isRestaurant && <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />}
             </div>
             <label className="flex items-center gap-3 cursor-pointer w-fit">
               <input
@@ -491,7 +545,7 @@ function VendorProductsPageContent() {
                 className="w-4 h-4 accent-black"
               />
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-                Feature this product on the storefront
+                {isRestaurant ? 'Show in Popular Items on the storefront' : 'Feature this product on the storefront'}
               </span>
             </label>
 
@@ -504,7 +558,44 @@ function VendorProductsPageContent() {
               onChange={(e) => set('videoUrl', e.target.value)}
             />
 
+            {/* ── Restaurant: dietary tags + add-ons ─────────────────── */}
+            {isRestaurant && (
+              <>
+                <div className="border-t border-[#F0F0F0] pt-5 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Dietary Tags</p>
+                  <div className="flex flex-wrap gap-2">
+                    {DIETARY_TAGS.map((t) => {
+                      const on = dietaryTags.includes(t.value);
+                      return (
+                        <button
+                          key={t.value}
+                          type="button"
+                          onClick={() => setDietaryTags((prev) => on ? prev.filter((x) => x !== t.value) : [...prev, t.value])}
+                          className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                            on ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#737373] hover:border-black'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-[#F0F0F0] pt-5 space-y-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Options &amp; Add-ons</p>
+                    <p className="text-[11px] text-[#737373] mt-0.5">
+                      Let customers customise this item, e.g. &quot;Choose a protein&quot; (pick one, required) or &quot;Extras&quot; (pick several, +₦500 each).
+                    </p>
+                  </div>
+                  <ModifierGroupsEditor value={modifierGroups} onChange={setModifierGroups} />
+                </div>
+              </>
+            )}
+
             {/* ── Variants ─────────────────────────────────────────────── */}
+            {!isRestaurant && (
             <div className="border-t border-[#F0F0F0] pt-5">
               <label className="flex items-center gap-3 cursor-pointer w-fit">
                 <input
@@ -622,6 +713,8 @@ function VendorProductsPageContent() {
               )}
             </div>
 
+            )}
+
             {/* ── Image gallery manager ────────────────────────────────── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
@@ -711,7 +804,7 @@ function VendorProductsPageContent() {
 
           <div className="px-6 py-5 border-t border-[#E5E5E5] flex items-center gap-3">
             <Button type="submit" loading={submitting}>
-              {mode === 'edit' ? 'Save Changes' : 'Create Product'}
+              {mode === 'edit' ? 'Save Changes' : `Create ${noun}`}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setMode('list')}>
               Cancel
@@ -727,21 +820,21 @@ function VendorProductsPageContent() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Products</h2>
+          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{isRestaurant ? 'Menu' : 'Products'}</h2>
         </div>
-        <Button onClick={openNew} disabled={store?.status !== 'approved' || atLimit}>+ Add Product</Button>
+        <Button onClick={openNew} disabled={store?.status !== 'approved' || atLimit}>+ Add {noun}</Button>
       </div>
 
       {store?.status !== 'approved' && (
         <div className="border border-amber-400 bg-amber-50 px-5 py-3">
-          <p className="text-sm text-amber-700">Your store must be approved before you can add products.</p>
+          <p className="text-sm text-amber-700">Your store must be approved before you can add {isRestaurant ? 'menu items' : 'products'}.</p>
         </div>
       )}
 
       {atLimit && (
         <div className="border border-amber-400 bg-amber-50 px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
           <p className="text-sm text-amber-700">
-            You&apos;ve reached the <strong>20-product limit</strong> on the Starter plan.
+            You&apos;ve reached the <strong>20-{isRestaurant ? 'item' : 'product'} limit</strong> on the Starter plan.
           </p>
           <a href="/vendor/plan" className="text-[10px] font-bold uppercase tracking-widest text-amber-700 hover:text-amber-900 whitespace-nowrap">
             Upgrade Plan →
@@ -749,7 +842,7 @@ function VendorProductsPageContent() {
         </div>
       )}
 
-      <Table columns={columns} data={products} loading={loading} emptyMessage="No products yet. Add your first product." size="relaxed" />
+      <Table columns={columns} data={products} loading={loading} emptyMessage={isRestaurant ? 'Your menu is empty. Add your first menu item.' : 'No products yet. Add your first product.'} size="relaxed" />
     </div>
   );
 }

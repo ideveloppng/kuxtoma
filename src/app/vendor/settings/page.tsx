@@ -12,7 +12,7 @@ import {
   IconUser, IconStorefront, IconLink, IconWallet, IconTruck, IconMegaphone, IconLayers,
   IconInstagram, IconHelpCircle, IconShield, IconFileText, IconLogOut, IconUserX,
   IconChevronRight, IconTag, IconUsers, IconStar, IconRotateLeft, IconGrid, IconPalette,
-  IconScissors, IconOrders, IconCalendar, IconClock, IconBan, IconShare, IconCreditCard,
+  IconScissors, IconOrders, IconCalendar, IconClock, IconBan, IconShare, IconCreditCard, IconUtensils,
 } from '../../../components/vendor/icons';
 
 const PLAN_COLOR: Record<string, string> = {
@@ -90,6 +90,18 @@ export default function VendorSettingsIndex() {
             { label: 'Availability', href: '/vendor/salon/availability', icon: <IconClock size={18} /> },
             { label: 'Blocked Dates', href: '/vendor/salon/blocked', icon: <IconBan size={18} /> },
             { label: 'Customers', href: '/vendor/customers', icon: <IconUsers size={18} /> },
+          ],
+        }
+      : storeType === 'restaurant'
+      ? {
+          title: 'Restaurant',
+          items: [
+            { label: 'Menu', href: '/vendor/products', icon: <IconUtensils size={18} /> },
+            { label: 'Categories', href: '/vendor/categories', icon: <IconGrid size={18} /> },
+            { label: 'Hours & Ordering', href: '/vendor/restaurant', icon: <IconClock size={18} /> },
+            { label: 'Discounts', href: '/vendor/discounts', icon: <IconTag size={18} /> },
+            { label: 'Customers', href: '/vendor/customers', icon: <IconUsers size={18} /> },
+            { label: 'Reviews', href: '/vendor/reviews', icon: <IconStar size={18} /> },
           ],
         }
       : {

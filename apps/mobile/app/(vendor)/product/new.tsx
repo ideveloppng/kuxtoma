@@ -9,7 +9,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getCategories, createProduct, uploadImage } from '../../../lib/firestore';
-import type { Category, ProductVariantOption, ProductVariant } from '@kuxtoma/core';
+import type { Category, ProductVariantOption, ProductVariant, ModifierGroup, DietaryTag } from '@kuxtoma/core';
+import { normalizeModifierGroups } from '@kuxtoma/core';
+import RestaurantItemFields from '../../../components/RestaurantItemFields';
 import Toast from 'react-native-toast-message';
 
 function uuid() {
@@ -78,6 +80,13 @@ export default function NewProductScreen() {
   const [isFeatured, setFeatured] = useState(false);
   const [isActive, setActive]     = useState(true);
 
+  // Restaurant menu-item state
+  const [isRestaurant, setIsRestaurant]     = useState(false);
+  const noun = isRestaurant ? 'Menu Item' : 'Product';
+  const [prepTime, setPrepTime]             = useState('');
+  const [dietaryTags, setDietaryTags]       = useState<DietaryTag[]>([]);
+  const [modifierGroups, setModifierGroups] = useState<ModifierGroup[]>([]);
+
   const [variantOptions, setVariantOptions] = useState<ProductVariantOption[]>([]);
   const [variants, setVariants]             = useState<ProductVariant[]>([]);
   const [newOptName, setNewOptName]         = useState('');
@@ -89,6 +98,7 @@ export default function NewProductScreen() {
       const s = await getStoreByVendorId(user.uid);
       if (!s) return;
       setStoreId(s.id);
+      setIsRestaurant(s.storeType === 'restaurant');
       setCategories(await getCategories(s.id));
     }
     init();
@@ -156,7 +166,7 @@ export default function NewProductScreen() {
   }
 
   async function handleSave() {
-    if (!name.trim()) { Toast.show({ type: 'error', text1: 'Product name is required' }); return; }
+    if (!name.trim()) { Toast.show({ type: 'error', text1: `${isRestaurant ? 'Item' : 'Product'} name is required` }); return; }
     if (!price.trim() || isNaN(parseFloat(price))) { Toast.show({ type: 'error', text1: 'Valid price is required' }); return; }
     if (!storeId) return;
     setSaving(true);
@@ -176,13 +186,21 @@ export default function NewProductScreen() {
         stock: stock.trim() ? parseInt(stock, 10) : 0,
         sku: sku.trim() || undefined, category: category || undefined,
         isFeatured, isActive, imageUrls,
-        variantOptions: variantOptions.length ? variantOptions : undefined,
-        variants: variants.length ? variants : undefined,
+        variantOptions: !isRestaurant && variantOptions.length ? variantOptions : undefined,
+        variants: !isRestaurant && variants.length ? variants : undefined,
+        ...(isRestaurant ? {
+          stock: 9999, // menu items don't track stock; large placeholder keeps legacy screens from showing "out of stock"
+          trackStock: false,
+          isSoldOut: false,
+          prepTimeMins: prepTime.trim() ? Math.max(0, parseInt(prepTime, 10) || 0) : undefined,
+          dietaryTags,
+          modifierGroups: normalizeModifierGroups(modifierGroups),
+        } : {}),
       } as any);
-      Toast.show({ type: 'success', text1: 'Product created' });
+      Toast.show({ type: 'success', text1: `${noun} created` });
       router.back();
     } catch {
-      Toast.show({ type: 'error', text1: 'Failed to create product' });
+      Toast.show({ type: 'error', text1: `Failed to create ${noun.toLowerCase()}` });
     } finally { setSaving(false); }
   }
 
@@ -208,10 +226,10 @@ export default function NewProductScreen() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>
-                  Add Product
+                  {isRestaurant ? 'Add Menu Item' : 'Add Product'}
                 </Text>
                 <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>
-                  Create and list a new product
+                  {isRestaurant ? 'Add a dish or drink to your menu' : 'Create and list a new product'}
                 </Text>
               </View>
               <TouchableOpacity
@@ -296,11 +314,11 @@ export default function NewProductScreen() {
 
           {/* Product Info */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
-            <SectionLabel>Product Info</SectionLabel>
-            <Field label="Product Name *">
+            <SectionLabel>{isRestaurant ? 'Item Info' : 'Product Info'}</SectionLabel>
+            <Field label={isRestaurant ? 'Item Name *' : 'Product Name *'}>
               <TextInput
                 style={INP}
-                placeholder="e.g. Black T-Shirt"
+                placeholder={isRestaurant ? 'e.g. Jollof Rice & Chicken' : 'e.g. Black T-Shirt'}
                 placeholderTextColor="#C7C7CC"
                 value={name}
                 onChangeText={setName}
@@ -309,7 +327,7 @@ export default function NewProductScreen() {
             <Field label="Description">
               <TextInput
                 style={[INP, { minHeight: 90, textAlignVertical: 'top', paddingTop: 13 }]}
-                placeholder="Describe your product..."
+                placeholder={isRestaurant ? 'Ingredients, portion size, spice level...' : 'Describe your product...'}
                 placeholderTextColor="#C7C7CC"
                 value={description}
                 onChangeText={setDesc}
@@ -365,6 +383,8 @@ export default function NewProductScreen() {
             )}
           </View>
 
+          {!isRestaurant && (
+            <>
           {/* Inventory */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
             <SectionLabel>Inventory</SectionLabel>
@@ -391,6 +411,17 @@ export default function NewProductScreen() {
               </Field>
             </View>
           </View>
+
+            </>
+          )}
+
+          {isRestaurant && (
+            <RestaurantItemFields
+              prepTime={prepTime} onPrepTime={setPrepTime}
+              dietaryTags={dietaryTags} onDietaryTags={setDietaryTags}
+              modifierGroups={modifierGroups} onModifierGroups={setModifierGroups}
+            />
+          )}
 
           {/* Category */}
           {categories.length > 0 && (
@@ -431,7 +462,7 @@ export default function NewProductScreen() {
             }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Live (Visible in store)</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Customers can see and buy this product</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{isRestaurant ? 'Customers can see and order this item' : 'Customers can see and buy this product'}</Text>
               </View>
               <Switch
                 value={isActive}
@@ -442,8 +473,8 @@ export default function NewProductScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Featured</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Show in your store's featured section</Text>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>{isRestaurant ? 'Popular item' : 'Featured'}</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{isRestaurant ? 'Show under Popular Items on your menu' : "Show in your store's featured section"}</Text>
               </View>
               <Switch
                 value={isFeatured}
@@ -454,6 +485,8 @@ export default function NewProductScreen() {
             </View>
           </View>
 
+          {!isRestaurant && (
+            <>
           {/* Variants */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
             <View>
@@ -575,6 +608,9 @@ export default function NewProductScreen() {
             </View>
           )}
 
+            </>
+          )}
+
           {/* Save button */}
           <TouchableOpacity
             onPress={handleSave}
@@ -594,7 +630,7 @@ export default function NewProductScreen() {
             {saving || uploading
               ? <ActivityIndicator color="#fff" />
               : <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>
-                  {uploading ? 'Uploading photos...' : 'Create Product'}
+                  {uploading ? 'Uploading photos...' : `Create ${noun}`}
                 </Text>
             }
           </TouchableOpacity>

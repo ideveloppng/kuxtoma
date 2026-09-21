@@ -20,7 +20,7 @@ function avatarColor(str: string) {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
-const PAID_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];
+const PAID_STATUSES = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
 
 interface CustomerRow {
   id: string;

@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { StoreType } from '../../lib/types';
-import { IconHome, IconOrders, IconBox, IconPalette, IconScissors, IconBarChart, IconGrid } from './icons';
+import { IconHome, IconOrders, IconBox, IconPalette, IconScissors, IconUtensils, IconBarChart, IconGrid } from './icons';
 
 const MIDDLE_TAB: Record<StoreType, { label: string; href: string; icon: React.ReactNode }> = {
   storefront: { label: 'Products', href: '/vendor/products',       icon: <IconBox size={22} /> },
+  restaurant: { label: 'Menu',     href: '/vendor/products',       icon: <IconUtensils size={22} /> },
   fashion:    { label: 'Styles',   href: '/vendor/fashion/styles', icon: <IconPalette size={22} /> },
   salon:      { label: 'Services', href: '/vendor/salon/services', icon: <IconScissors size={22} /> },
 };

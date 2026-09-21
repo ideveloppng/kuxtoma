@@ -10,6 +10,7 @@ import SalonStorefront from './SalonStorefront';
 import { useStore, useCart, useCategories } from './layout';
 import Image from 'next/image';
 import FashionStorefront from './FashionStorefront';
+import RestaurantStorefront from './RestaurantStorefront';
 
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -274,6 +275,7 @@ export default function StorefrontPage() {
 
   if (store?.storeType === 'fashion') return <FashionStorefront />;
   if (store?.storeType === 'salon') return <SalonStorefront />;
+  if (store?.storeType === 'restaurant') return <RestaurantStorefront />;
 
   return (
     <div className="bg-white min-h-screen">

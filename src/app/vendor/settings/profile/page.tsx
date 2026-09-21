@@ -5,7 +5,8 @@ import {
   getStoreByVendorId, createStore, updateStore, checkSlugAvailable, setUser,
   getProductsForStore, getFashionStyles, getSalonServices,
 } from '../../../../lib/firestore';
-import type { Store, StoreType, StoreSection } from '../../../../lib/types';
+import type { Store, StoreType } from '../../../../lib/types';
+import { STORE_TYPES, getStoreTypeConfig, buildDefaultSections, getBusinessCategories } from '../../../../lib/storeTypes';
 import { Input, Textarea } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -15,42 +16,6 @@ import { useConfirm } from '../../../../components/ConfirmProvider';
 import Image from 'next/image';
 import Link from 'next/link';
 import SettingsNav from '../_components/SettingsNav';
-
-const CATEGORIES = [
-  'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
-  'Home & Garden', 'Sports & Outdoors', 'Books & Education', 'Arts & Crafts', 'Other',
-];
-
-function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-
-function buildDefaultSections(storeType: StoreType): StoreSection[] {
-  if (storeType === 'fashion') {
-    return [
-      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
-      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
-      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
-    ];
-  }
-  if (storeType === 'salon') {
-    return [
-      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
-      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
-      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
-    ];
-  }
-  return [
-    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
-    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
-    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
-    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
-  ];
-}
-
-const STORE_TYPE_META: Record<StoreType, { label: string; noun: string }> = {
-  storefront: { label: 'Online Store', noun: 'product' },
-  fashion: { label: 'Fashion Designer', noun: 'style' },
-  salon: { label: 'Salon / Spa', noun: 'service' },
-};
 
 async function countStoreTypeItems(storeId: string, storeType: StoreType): Promise<number> {
   if (storeType === 'fashion') return (await getFashionStyles(storeId)).length;
@@ -175,17 +140,20 @@ export default function SettingsProfilePage() {
     setChangingType(true);
     try {
       const count = await countStoreTypeItems(store.id, oldType);
-      const oldMeta = STORE_TYPE_META[oldType];
-      const newMeta = STORE_TYPE_META[newType];
-      const message = count > 0
+      const oldMeta = getStoreTypeConfig(oldType);
+      const newMeta = getStoreTypeConfig(newType);
+      const message = oldMeta.usesProducts && newMeta.usesProducts
+        ? `Switch your store to "${newMeta.label}"? Your ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} carry over and stay available, and your storefront sections reset to the "${newMeta.label}" defaults.`
+        : count > 0
         ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back. Continue?`
         : `Switch your store to "${newMeta.label}"? This changes your dashboard sections and storefront layout.`;
 
       const ok = await confirmDialog({ title: 'Change Store Type', message, confirmLabel: 'Continue' });
       if (!ok) return;
 
-      await updateStore(store.id, { storeType: newType, sections: buildDefaultSections(newType) });
-      setStore((prev) => prev ? { ...prev, storeType: newType, sections: buildDefaultSections(newType) } : null);
+      const sections = buildDefaultSections(newType);
+      await updateStore(store.id, { storeType: newType, sections });
+      setStore((prev) => prev ? { ...prev, storeType: newType, sections } : null);
       setStoreType(newType);
       toast.success(`Store type changed to ${newMeta.label}`);
     } catch (err) {
@@ -249,12 +217,8 @@ export default function SettingsProfilePage() {
                 : 'Picked the wrong type by mistake? You can change it — existing data for your current type is kept, not deleted.'}
             </p>
           </div>
-          <div className="px-6 py-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {([
-              { value: 'storefront', label: 'Online Store', desc: 'Sell physical products, manage inventory, and process orders with delivery.' },
-              { value: 'fashion',    label: 'Fashion Designer', desc: 'Custom-made clothing: styles, fabrics, measurements, and bespoke orders.' },
-              { value: 'salon',      label: 'Salon / Spa', desc: 'Appointment-based services: working hours, time slots, and bookings.' },
-            ] as { value: StoreType; label: string; desc: string }[]).map((t) => (
+          <div className="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {STORE_TYPES.map((t) => (
               <button
                 key={t.value}
                 type="button"
@@ -322,7 +286,7 @@ export default function SettingsProfilePage() {
             </div>
           )}
 
-          <Input label="Store Name" required value={form.name} onChange={(e) => set('name', e.target.value)} />
+          <Input label={storeType === 'restaurant' ? 'Restaurant Name' : 'Store Name'} required value={form.name} onChange={(e) => set('name', e.target.value)} />
 
           <div className="flex flex-col gap-1.5">
             <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
@@ -333,13 +297,13 @@ export default function SettingsProfilePage() {
               className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
             >
               <option value="">Select category</option>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {(getBusinessCategories(storeType).includes(form.category) || !form.category ? getBusinessCategories(storeType) : [form.category, ...getBusinessCategories(storeType)]).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
 
           <Textarea
             label="Description"
-            placeholder="Tell customers about your store..."
+            placeholder={storeType === 'restaurant' ? 'Tell customers about your cuisine, specialties and story...' : 'Tell customers about your store...'}
             value={form.description}
             onChange={(e) => set('description', e.target.value)}
           />

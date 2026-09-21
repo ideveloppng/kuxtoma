@@ -143,7 +143,7 @@ export default function AdminAnalyticsPage() {
   const deliveredOrders   = orders.filter((o) => o.status === 'delivered').length;
   const cancelledOrders   = orders.filter((o) => o.status === 'cancelled').length;
   const pendingPaymentOrders = orders.filter((o) => o.status === 'pending_payment').length;
-  const processingOrders  = orders.filter((o) => o.status === 'processing').length;
+  const processingOrders  = orders.filter((o) => o.status === 'processing' || o.status === 'ready').length;
   const shippedOrders     = orders.filter((o) => o.status === 'shipped').length;
   const paidOrders        = orders.filter((o) => o.status === 'paid').length;
 

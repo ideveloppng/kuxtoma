@@ -6,31 +6,7 @@ import type { Store, StoreSection, Category, FashionCategory, SalonCategory } fr
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
-
-function mkId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-
-function buildDefaultSections(storeType: string): StoreSection[] {
-  if (storeType === 'fashion') {
-    return [
-      { id: mkId(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
-      { id: mkId(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
-      { id: mkId(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
-    ];
-  }
-  if (storeType === 'salon') {
-    return [
-      { id: mkId(), title: 'Featured Services', type: 'featured_services', limit: 8 },
-      { id: mkId(), title: 'New Services',       type: 'new_services',      limit: 8 },
-      { id: mkId(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
-    ];
-  }
-  return [
-    { id: mkId(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
-    { id: mkId(), title: 'Featured Products', type: 'featured',      limit: 8 },
-    { id: mkId(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
-    { id: mkId(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
-  ];
-}
+import { buildDefaultSections } from '../../../../lib/storeTypes';
 
 // ─── Product section types ────────────────────────────────────────────────────
 type ProductSectionType = 'new_arrivals' | 'featured' | 'category' | 'on_sale' | 'best_sellers';
@@ -41,6 +17,13 @@ const PRODUCT_TYPES: { value: ProductSectionType; label: string }[] = [
   { value: 'best_sellers', label: 'Best Sellers' },
   { value: 'category',     label: 'By Category' },
 ];
+const RESTAURANT_TYPE_LABEL: Record<string, string> = {
+  new_arrivals: 'New on the Menu',
+  featured:     'Popular Items',
+  on_sale:      'Deals',
+  best_sellers: 'Best Sellers',
+  category:     'By Category',
+};
 const PRODUCT_AUTO_TITLE: Record<string, string> = {
   new_arrivals: 'New Arrivals',
   featured: 'Featured Products',
@@ -101,6 +84,7 @@ export default function SettingsSectionsPage() {
 
   const isFashion = store?.storeType === 'fashion';
   const isSalon = store?.storeType === 'salon';
+  const isRestaurant = store?.storeType === 'restaurant';
 
   useEffect(() => {
     if (!user) return;
@@ -209,9 +193,9 @@ export default function SettingsSectionsPage() {
     if (s.type === 'new_services')      return 'New Services';
     if (s.type === 'on_sale_services')  return 'On Sale';
     if (s.type === 'category_services') return `Category: ${s.category}`;
-    if (s.type === 'new_arrivals')      return 'New Arrivals';
-    if (s.type === 'featured')          return 'Featured Products';
-    if (s.type === 'on_sale')           return 'On Sale';
+    if (s.type === 'new_arrivals')      return isRestaurant ? 'New on the Menu' : 'New Arrivals';
+    if (s.type === 'featured')          return isRestaurant ? 'Popular Items' : 'Featured Products';
+    if (s.type === 'on_sale')           return isRestaurant ? 'Deals' : 'On Sale';
     if (s.type === 'best_sellers')      return 'Best Sellers';
     return `Category: ${s.category}`;
   }
@@ -223,7 +207,7 @@ export default function SettingsSectionsPage() {
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Settings</p>
         <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
-          {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Storefront Sections'}
+          {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
         </h2>
       </div>
       <SettingsNav />
@@ -231,13 +215,15 @@ export default function SettingsSectionsPage() {
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-6 py-5 border-b border-[#E5E5E5]">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-            {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : 'Storefront Sections'}
+            {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
           </p>
           <p className="text-[11px] text-[#737373] mt-1">
             {isFashion
               ? 'Curated style groups shown on your fashion storefront homepage.'
               : isSalon
               ? 'Curated service groups shown on your salon storefront homepage.'
+              : isRestaurant
+              ? 'Highlighted groups of dishes shown at the top of your menu, like Popular Items or Deals.'
               : 'Curated product carousels shown on your store homepage. Drag to reorder.'}
           </p>
         </div>
@@ -257,7 +243,7 @@ export default function SettingsSectionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-[#0A0A0A] truncate">{s.title}</p>
                     <p className="text-[10px] text-[#737373]">
-                      {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : isSalon ? 'services' : 'products'}
+                      {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : isSalon ? 'services' : isRestaurant ? 'items' : 'products'}
                     </p>
                   </div>
                   <button type="button" onClick={() => removeSection(s.id)}
@@ -426,12 +412,12 @@ export default function SettingsSectionsPage() {
                       value={newProduct.type}
                       onChange={(e) => {
                         const t = e.target.value as ProductSectionType;
-                        setNewProduct((p) => ({ ...p, type: t, title: PRODUCT_AUTO_TITLE[t] ?? p.title }));
+                        setNewProduct((p) => ({ ...p, type: t, title: (isRestaurant ? RESTAURANT_TYPE_LABEL[t] : PRODUCT_AUTO_TITLE[t]) ?? p.title }));
                       }}
                       className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
                     >
                       {PRODUCT_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>{t.label}</option>
+                        <option key={t.value} value={t.value}>{isRestaurant ? RESTAURANT_TYPE_LABEL[t.value] ?? t.label : t.label}</option>
                       ))}
                     </select>
                   </div>
@@ -461,7 +447,7 @@ export default function SettingsSectionsPage() {
                     </div>
                   )}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Max products</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">{isRestaurant ? 'Max items' : 'Max products'}</label>
                     <input
                       type="number" min="2" max="20"
                       value={newProduct.limit}

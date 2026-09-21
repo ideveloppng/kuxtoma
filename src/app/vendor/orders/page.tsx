@@ -15,6 +15,7 @@ import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import BackButton from '../../../components/vendor/BackButton';
+import { restaurantStatusLabel, restaurantStatusFlow, formatScheduledTime } from '../../../lib/restaurant';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -29,6 +30,15 @@ function VendorOrdersContent() {
   const [selected, setSelected] = useState<Order | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | OrderStatus>('all');
+  const isRestaurant = store?.storeType === 'restaurant';
+
+  // Wording differs for food (Preparing / Ready for pickup / Out for delivery).
+  function statusText(o: Pick<Order, 'status' | 'fulfillmentType'>) {
+    return isRestaurant ? restaurantStatusLabel(o.status, o.fulfillmentType) : o.status.replace('_', ' ');
+  }
+  function scheduledText(o: Order) {
+    return o.scheduledFor ? formatScheduledTime(o.scheduledFor.toDate(), store?.restaurant?.timezone) : null;
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -48,11 +58,12 @@ function VendorOrdersContent() {
 
   async function handleStatusChange(orderId: string, status: OrderStatus) {
     setUpdatingId(orderId);
+    const order0 = orders.find((o) => o.id === orderId);
     try {
       await updateOrderStatus(store!.id, orderId, status);
       setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status } : o));
       if (selected?.id === orderId) setSelected((prev) => prev ? { ...prev, status } : null);
-      toast.success(`Order marked as ${status.replace('_', ' ')}`);
+      toast.success(`Order marked as ${isRestaurant ? restaurantStatusLabel(status, order0?.fulfillmentType) : status.replace('_', ' ')}`);
       const order = orders.find((o) => o.id === orderId);
       // Notify customer of status change (skip pending_payment which has its own flow)
       if (status !== 'pending_payment' && order) {
@@ -64,11 +75,12 @@ function VendorOrdersContent() {
           orderId,
           status,
           total: order.total,
+          ...(isRestaurant ? { fulfillmentType: order.fulfillmentType ?? 'delivery' } : {}),
         });
       }
       // Check current stock for low-stock alerts when order enters processing.
       // Stock was already decremented atomically at checkout — do NOT decrement again.
-      if (status === 'processing' && order) {
+      if (status === 'processing' && order && !isRestaurant) {
         order.items.forEach((item) => {
           getProduct(store!.id, item.productId)
             .then((product) => {
@@ -114,6 +126,7 @@ function VendorOrdersContent() {
         orderId: order.id,
         status: 'paid',
         total: order.total,
+        ...(isRestaurant ? { fulfillmentType: order.fulfillmentType ?? 'delivery' } : {}),
       });
     } catch {
       toast.error('Confirmation failed');
@@ -137,8 +150,28 @@ function VendorOrdersContent() {
             <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{selected.customerName}</h2>
             <p className="text-sm text-[#737373]">{selected.customerEmail}</p>
           </div>
-          <Badge variant={orderStatusBadge(selected.status)}>{selected.status.replace('_', ' ')}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {isRestaurant && <Badge variant="neutral">{selected.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}</Badge>}
+            <Badge variant={orderStatusBadge(selected.status)}>{statusText(selected)}</Badge>
+          </div>
         </div>
+
+        {isRestaurant && (scheduledText(selected) || selected.orderNote) && (
+          <div className="border border-[#E5E5E5] bg-white px-5 py-4 space-y-2">
+            {scheduledText(selected) && (
+              <p className="text-sm text-[#0A0A0A]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mr-2">Scheduled for</span>
+                <strong>{scheduledText(selected)}</strong>
+              </p>
+            )}
+            {selected.orderNote && (
+              <p className="text-sm text-[#0A0A0A]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mr-2">Customer note</span>
+                {selected.orderNote}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Bank transfer verification panel */}
         {selected.paymentMethod === 'bank_transfer' && selected.status === 'pending_payment' && (
@@ -182,8 +215,8 @@ function VendorOrdersContent() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
             </div>
             <div className="divide-y divide-[#E5E5E5]">
-              {selected.items.map((item) => (
-                <div key={item.productId} className="px-5 py-3 flex items-center justify-between">
+              {selected.items.map((item, idx) => (
+                <div key={`${item.productId}-${idx}`} className="px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     {item.imageUrl ? (
                       <div className="relative w-10 h-10 border border-[#E5E5E5]">
@@ -195,6 +228,12 @@ function VendorOrdersContent() {
                     <div>
                       <p className="text-sm font-bold text-[#0A0A0A]">{item.productName}</p>
                       <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                      {item.modifiers?.map((m, i) => (
+                        <p key={i} className="text-[11px] text-[#737373]">
+                          + {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}
+                        </p>
+                      ))}
+                      {item.note && <p className="text-[11px] text-[#737373] italic">&ldquo;{item.note}&rdquo;</p>}
                     </div>
                   </div>
                   <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
@@ -210,17 +249,22 @@ function VendorOrdersContent() {
           {/* Shipping */}
           <div className="border border-[#E5E5E5] bg-white">
             <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Shipping Address</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                {isRestaurant && selected.fulfillmentType === 'pickup' ? 'Pickup — Customer' : isRestaurant ? 'Delivery Address' : 'Shipping Address'}
+              </p>
             </div>
             <div className="px-5 py-4 space-y-1">
-              {[
-                selected.shippingAddress.fullName,
-                selected.shippingAddress.address,
-                `${selected.shippingAddress.city}, ${selected.shippingAddress.state}`,
-                selected.shippingAddress.postalCode,
-                selected.shippingAddress.country,
-                selected.shippingAddress.phone,
-              ].map((line, i) => (
+              {(isRestaurant && selected.fulfillmentType === 'pickup'
+                ? [selected.shippingAddress.fullName, selected.shippingAddress.phone]
+                : [
+                    selected.shippingAddress.fullName,
+                    selected.shippingAddress.address,
+                    `${selected.shippingAddress.city}, ${selected.shippingAddress.state}`,
+                    selected.shippingAddress.postalCode,
+                    selected.shippingAddress.country,
+                    selected.shippingAddress.phone,
+                  ]
+              ).map((line, i) => (
                 <p key={i} className="text-sm text-[#737373]">{line}</p>
               ))}
             </div>
@@ -232,7 +276,10 @@ function VendorOrdersContent() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Update Status</p>
             </div>
             <div className="px-5 py-4 space-y-2">
-              {STATUS_OPTIONS.map((s) => (
+              {(isRestaurant
+                ? ['pending_payment', ...restaurantStatusFlow(selected.fulfillmentType), 'cancelled'] as OrderStatus[]
+                : STATUS_OPTIONS
+              ).map((s) => (
                 <button
                   key={s}
                   onClick={() => handleStatusChange(selected.id, s)}
@@ -243,7 +290,7 @@ function VendorOrdersContent() {
                       : 'border-[#E5E5E5] text-[#737373] hover:border-accent hover:text-[#0A0A0A]'
                   }`}
                 >
-                  {s.replace('_', ' ')}
+                  {isRestaurant ? restaurantStatusLabel(s, selected.fulfillmentType) : s.replace('_', ' ')}
                 </button>
               ))}
             </div>
@@ -266,7 +313,13 @@ function VendorOrdersContent() {
       render: (o: Order) => (
         <div>
           <p className="font-bold text-[#0A0A0A]">{o.customerName}</p>
-          <p className="text-[11px] text-[#737373]">{o.items.length} item(s)</p>
+          <p className="text-[11px] text-[#737373]">
+            {o.items.length} item(s)
+            {isRestaurant && ` · ${o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}`}
+          </p>
+          {isRestaurant && scheduledText(o) && (
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Scheduled · {scheduledText(o)}</p>
+          )}
         </div>
       ),
     },
@@ -286,7 +339,7 @@ function VendorOrdersContent() {
     {
       key: 'status',
       header: 'Status',
-      render: (o: Order) => <Badge variant={orderStatusBadge(o.status)}>{o.status.replace('_', ' ')}</Badge>,
+      render: (o: Order) => <Badge variant={orderStatusBadge(o.status)}>{statusText(o)}</Badge>,
     },
     {
       key: 'date',
@@ -303,7 +356,9 @@ function VendorOrdersContent() {
     },
   ];
 
-  const filterLabels: Array<'all' | OrderStatus> = ['all', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
+  const filterLabels: Array<'all' | OrderStatus> = isRestaurant
+    ? ['all', 'pending_payment', 'paid', 'processing', 'ready', 'shipped', 'delivered', 'cancelled']
+    : ['all', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
   return (
     <div className="space-y-6 w-full">
@@ -321,7 +376,7 @@ function VendorOrdersContent() {
               filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
-            {f.replace('_', ' ')}
+            {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}
           </button>
         ))}
       </div>

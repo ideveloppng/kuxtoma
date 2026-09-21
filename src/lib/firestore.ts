@@ -295,6 +295,10 @@ export async function createOrderAtomic(
       if (!snap.exists()) throw new Error(`"${item.productName}" is no longer available`);
       const p = snap.data() as Product;
 
+      // Menu items (restaurants) can be switched off or sold out without touching stock.
+      if (p.isActive === false || p.isSoldOut) throw new Error(`"${item.productName}" is not available right now`);
+      if (p.trackStock === false) continue;
+
       if (item.variantId && p.variants?.length) {
         const variant = p.variants.find((v) => v.id === item.variantId);
         if (!variant || variant.stock < item.quantity) {
@@ -317,6 +321,7 @@ export async function createOrderAtomic(
       const item = data.items[i];
       const p = snaps[i].data() as Product;
       const ref = productRefs[i];
+      if (p.trackStock === false) continue;
 
       if (item.variantId && p.variants?.length) {
         const updated = p.variants.map((v) =>

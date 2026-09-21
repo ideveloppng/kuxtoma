@@ -13,7 +13,7 @@ const PERIODS = [
   { key: 90, label: '90D' },
 ];
 
-const COMPLETED = new Set(['paid', 'processing', 'shipped', 'delivered']);
+const COMPLETED = new Set(['paid', 'processing', 'ready', 'shipped', 'delivered']);
 
 // storeViews is a plain number on each analytics doc
 function sumStoreViews(days: any[]): number {
@@ -92,10 +92,13 @@ export default function AnalyticsScreen() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [isRestaurant, setIsRestaurant] = useState(false);
 
   async function load() {
     if (!user) return;
-    const s = storeId || (await getStoreByVendorId(user.uid))?.id;
+    const st = await getStoreByVendorId(user.uid);
+    if (st) setIsRestaurant(st.storeType === 'restaurant');
+    const s = storeId || st?.id;
     if (!s) { setLoading(false); setRefreshing(false); return; }
     if (!storeId) setStoreId(s);
     const [data, o] = await Promise.all([
@@ -149,7 +152,7 @@ export default function AnalyticsScreen() {
 
   const metricChips = [
     { label: 'Store Visits',  value: String(totalVisits),       icon: 'eye-outline'         as const, iconBg: '#EFF6FF', iconColor: '#3B82F6' },
-    { label: 'Product Views', value: String(totalProductViews), icon: 'cube-outline'        as const, iconBg: '#EEF0FF', iconColor: '#6B6CF4' },
+    { label: isRestaurant ? 'Menu Views' : 'Product Views', value: String(totalProductViews), icon: 'cube-outline'        as const, iconBg: '#EEF0FF', iconColor: '#6B6CF4' },
     { label: 'Add to Cart',   value: String(totalCartAdds),     icon: 'bag-outline'         as const, iconBg: '#ECFDF5', iconColor: '#10B981' },
     { label: 'Conversion',    value: conversionRate,             icon: 'trending-up-outline' as const, iconBg: '#FFF7ED', iconColor: '#F59E0B' },
   ];
@@ -289,7 +292,7 @@ export default function AnalyticsScreen() {
           {/* Product Performance */}
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-              <Text style={{ color: '#0D0D0D', fontSize: 17, fontWeight: '700' }}>Product Performance</Text>
+              <Text style={{ color: '#0D0D0D', fontSize: 17, fontWeight: '700' }}>{isRestaurant ? 'Menu Performance' : 'Product Performance'}</Text>
               <Text style={{ color: '#6B6CF4', fontSize: 13, fontWeight: '600' }}>Top {productPerf.length || 5}</Text>
             </View>
 
