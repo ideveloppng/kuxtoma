@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '../../../../components/PasswordInput';
 import { useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { setUser } from '../../../../lib/firestore';
@@ -18,8 +19,6 @@ export default function AccountSettingsPage() {
   const [currentPw, setCurrentPw]   = useState('');
   const [newPw, setNewPw]           = useState('');
   const [confirmPw, setConfirmPw]   = useState('');
-  const [showCurrentPw, setShowCurrentPw] = useState(false);
-  const [showNewPw, setShowNewPw]   = useState(false);
   const [savingPw, setSavingPw]     = useState(false);
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -123,67 +122,16 @@ export default function AccountSettingsPage() {
           <form onSubmit={handleChangePassword} className="border border-hairline bg-page">
             <div className="divide-y divide-hairline">
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Current Password</label>
-                <div className="relative">
-                  <input
-                    type={showCurrentPw ? 'text' : 'password'}
-                    value={currentPw}
-                    onChange={(e) => setCurrentPw(e.target.value)}
-                    placeholder="Enter current password"
-                    className="w-full border border-hairline px-4 py-3 pr-11 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPw((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1"
-                    tabIndex={-1}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      {showCurrentPw
-                        ? <><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></>
-                        : <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>
-                      }
-                    </svg>
-                  </button>
-                </div>
+              <div className="px-6 py-4">
+                <PasswordInput label="Current Password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="Enter current password" />
               </div>
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">New Password</label>
-                <div className="relative">
-                  <input
-                    type={showNewPw ? 'text' : 'password'}
-                    value={newPw}
-                    onChange={(e) => setNewPw(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="w-full border border-hairline px-4 py-3 pr-11 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPw((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1"
-                    tabIndex={-1}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      {showNewPw
-                        ? <><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></>
-                        : <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>
-                      }
-                    </svg>
-                  </button>
-                </div>
+              <div className="px-6 py-4">
+                <PasswordInput label="New Password" value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="At least 6 characters" />
               </div>
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Confirm New Password</label>
-                <input
-                  type={showNewPw ? 'text' : 'password'}
-                  value={confirmPw}
-                  onChange={(e) => setConfirmPw(e.target.value)}
-                  placeholder="Repeat new password"
-                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
-                />
+              <div className="px-6 py-4">
+                <PasswordInput label="Confirm New Password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} placeholder="Repeat new password" />
               </div>
 
             </div>

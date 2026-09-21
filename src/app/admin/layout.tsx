@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '../../components/PasswordInput';
 import ThemedLogo from '../../components/ThemedLogo';
 import ThemeToggle from '../../components/ThemeToggle';
 import Link from 'next/link';
@@ -58,7 +59,6 @@ function AdminLogin() {
   const { signIn } = useAuth();
   const [email, setEmail]     = useState('');
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw]   = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -74,7 +74,7 @@ function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-soft flex items-center justify-center px-4">
+    <div className="staff-ui min-h-screen bg-soft flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8">
           <Link href="/"><ThemedLogo className="h-6 w-auto object-contain" /></Link>
@@ -89,25 +89,7 @@ function AdminLogin() {
               <input type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink" />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Password</label>
-              <div className="relative">
-                <input type={showPw ? 'text' : 'password'} required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border border-hairline px-4 py-3 pr-11 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink" />
-                <button type="button" tabIndex={-1} onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors p-1">
-                  {showPw ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
+            <PasswordInput label="Password" required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <div className="px-6 py-5 border-t border-hairline">
             <button type="submit" disabled={loading}
@@ -192,7 +174,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const currentLabel = NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Admin';
 
   return (
-    <div className={`${poppins.className} flex h-screen bg-soft overflow-hidden`}>
+    <div className={`${poppins.className} staff-ui flex h-screen bg-soft overflow-hidden`}>
 
       {/* Mobile overlay */}
       {sidebarOpen && (

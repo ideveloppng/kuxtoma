@@ -221,7 +221,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const mobileBackHref = isSettingsOpen ? '/vendor/settings' : '/vendor';
 
   return (
-    <div className={`${poppins.className} vendor-shell flex h-screen bg-soft overflow-hidden`}>
+    <div className={`${poppins.className} vendor-shell staff-ui flex h-screen bg-soft overflow-hidden`}>
 
       {/* Sidebar — desktop only; mobile uses the bottom tab bar / mobile header instead */}
       <aside className="hidden lg:flex relative z-auto w-72 bg-deep flex-col flex-shrink-0">

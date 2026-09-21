@@ -55,21 +55,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ThemeSync />
             {children}
             <Toaster
-              position="top-right"
+              position="top-center"
               toastOptions={{
+                // Flat soft tint over the page colour, hairline border, no shadow.
                 style: {
-                  background: 'rgb(var(--ink))',
-                  color: 'rgb(var(--page))',
-                  fontSize: '13px',
+                  background: 'linear-gradient(rgb(var(--soft)), rgb(var(--soft))) , rgb(var(--page))',
+                  color: 'rgb(var(--ink))',
+                  border: '1px solid rgb(var(--hairline))',
+                  fontSize: '14px',
                   fontFamily: 'inherit',
-                  borderRadius: '0',
+                  borderRadius: '8px',
                   padding: '12px 16px',
+                  boxShadow: 'none',
+                  maxWidth: '28rem',
+                },
+                success: {
+                  iconTheme: { primary: 'rgb(var(--success-strong))', secondary: 'rgb(var(--page))' },
+                  style: {
+                    background: 'linear-gradient(rgb(var(--success) / 0.12), rgb(var(--success) / 0.12)), rgb(var(--page))',
+                    border: '1px solid rgb(var(--success) / 0.4)',
+                  },
                 },
                 error: {
+                  iconTheme: { primary: 'rgb(var(--danger-strong))', secondary: 'rgb(var(--page))' },
                   style: {
-                    background: 'rgb(var(--page))',
-                    color: 'rgb(var(--danger-strong))',
-                    border: '1px solid rgb(var(--danger) / 0.4)',
+                    background: 'linear-gradient(rgb(var(--danger) / 0.10), rgb(var(--danger) / 0.10)), rgb(var(--page))',
+                    border: '1px solid rgb(var(--danger) / 0.45)',
                   },
                 },
               }}

@@ -1,57 +1,96 @@
-import { InputHTMLAttributes, TextareaHTMLAttributes, forwardRef } from 'react';
+'use client';
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+import { InputHTMLAttributes, TextareaHTMLAttributes, forwardRef, useEffect, useId, useRef } from 'react';
+
+interface FieldProps {
   label?: string;
   error?: string;
   hint?: string;
 }
 
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  error?: string;
-  hint?: string;
+interface InputProps extends InputHTMLAttributes<HTMLInputElement>, FieldProps {}
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {}
+
+/** Shake the control once each time an error appears. Skipped automatically under reduced motion (see globals.css). */
+function useShakeOnError(error?: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!error || !el) return;
+    el.classList.remove('field-shake');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('field-shake');
+    const done = () => el.classList.remove('field-shake');
+    el.addEventListener('animationend', done, { once: true });
+    return () => el.removeEventListener('animationend', done);
+  }, [error]);
+  return ref;
 }
 
-const baseClass =
-  'w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors duration-150';
+function ErrorMessage({ id, message }: { id: string; message: string }) {
+  return (
+    <p id={id} role="alert" className="field-error">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flex-shrink-0">
+        <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5M12 16.2v.1" />
+      </svg>
+      {message}
+    </p>
+  );
+}
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, className = '', ...props },
+  { label, error, hint, className = '', id, ...props },
   ref
 ) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const shakeRef = useShakeOnError(error);
+  const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
+
   return (
-    <div className="flex flex-col gap-1.5">
-      {label && (
-        <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-          {label}
-        </label>
-      )}
-      <input ref={ref} className={`${baseClass} ${error ? 'border-danger/60' : ''} ${className}`} {...props} />
-      {hint && !error && <p className="text-[11px] text-muted">{hint}</p>}
-      {error && <p className="text-[11px] text-danger-strong">{error}</p>}
+    <div className="field ui-round flex flex-col gap-1.5" data-invalid={error ? 'true' : undefined}>
+      {label && <label htmlFor={inputId} className="field-label">{label}</label>}
+      <div ref={shakeRef} className="field-control">
+        <input
+          ref={ref}
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`field-input ${className}`}
+          {...props}
+        />
+      </div>
+      {hint && !error && <p id={`${inputId}-hint`} className="field-hint">{hint}</p>}
+      {error && <ErrorMessage id={`${inputId}-error`} message={error} />}
     </div>
   );
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, error, hint, className = '', ...props },
+  { label, error, hint, className = '', id, ...props },
   ref
 ) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const shakeRef = useShakeOnError(error);
+  const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
+
   return (
-    <div className="flex flex-col gap-1.5">
-      {label && (
-        <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-          {label}
-        </label>
-      )}
-      <textarea
-        ref={ref}
-        rows={4}
-        className={`${baseClass} resize-none ${error ? 'border-danger/60' : ''} ${className}`}
-        {...props}
-      />
-      {hint && !error && <p className="text-[11px] text-muted">{hint}</p>}
-      {error && <p className="text-[11px] text-danger-strong">{error}</p>}
+    <div className="field ui-round flex flex-col gap-1.5" data-invalid={error ? 'true' : undefined}>
+      {label && <label htmlFor={inputId} className="field-label">{label}</label>}
+      <div ref={shakeRef} className="field-control">
+        <textarea
+          ref={ref}
+          id={inputId}
+          rows={4}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`field-input ${className}`}
+          {...props}
+        />
+      </div>
+      {hint && !error && <p id={`${inputId}-hint`} className="field-hint">{hint}</p>}
+      {error && <ErrorMessage id={`${inputId}-error`} message={error} />}
     </div>
   );
 });

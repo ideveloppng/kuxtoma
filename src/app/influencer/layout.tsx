@@ -80,7 +80,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const initials = (profile.displayName ?? profile.email ?? '??').slice(0, 2).toUpperCase();
 
   return (
-    <div className="flex h-screen bg-soft overflow-hidden">
+    <div className="staff-ui flex h-screen bg-soft overflow-hidden">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
