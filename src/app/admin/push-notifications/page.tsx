@@ -151,19 +151,19 @@ export default function AdminPushNotificationsPage() {
     <div className="space-y-10 max-w-3xl">
 
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-[#0A0A0A]">Push Notifications</h1>
-        <p className="text-[11px] text-[#737373] mt-0.5">Send notifications to vendor mobile apps</p>
+        <h1 className="text-lg font-bold tracking-tight text-ink">Push Notifications</h1>
+        <p className="text-[11px] text-muted mt-0.5">Send notifications to vendor mobile apps</p>
       </div>
 
       {/* ── Compose form ── */}
       <section>
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Compose</h2>
-        <form onSubmit={handleSend} className="border border-[#E5E5E5] bg-white">
-          <div className="divide-y divide-[#E5E5E5]">
+        <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">Compose</h2>
+        <form onSubmit={handleSend} className="border border-hairline bg-page">
+          <div className="divide-y divide-hairline">
 
             {/* Target */}
             <div className="px-6 py-4 flex flex-col gap-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Target Audience</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Target Audience</label>
               <div className="flex gap-2 flex-wrap">
                 {(['all', 'plan', 'vendor'] as const).map((t) => (
                   <button
@@ -171,7 +171,7 @@ export default function AdminPushNotificationsPage() {
                     type="button"
                     onClick={() => setTarget(t)}
                     className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
-                      target === t ? 'bg-black text-white border-black' : 'border-[#E5E5E5] text-[#737373] hover:border-black hover:text-[#0A0A0A]'
+                      target === t ? 'bg-ink text-page border-ink' : 'border-hairline text-muted hover:border-ink hover:text-ink'
                     }`}
                   >
                     {t === 'all' ? 'All Vendors' : t === 'plan' ? 'By Plan' : 'Single Vendor'}
@@ -187,7 +187,7 @@ export default function AdminPushNotificationsPage() {
                       type="button"
                       onClick={() => setTargetPlan(p)}
                       className={`px-3 py-1.5 text-[9px] font-bold uppercase tracking-widest border transition-colors ${
-                        targetPlan === p ? 'bg-black text-white border-black' : 'border-[#E5E5E5] text-[#737373] hover:border-black'
+                        targetPlan === p ? 'bg-ink text-page border-ink' : 'border-hairline text-muted hover:border-ink'
                       }`}
                     >
                       {p}
@@ -203,21 +203,21 @@ export default function AdminPushNotificationsPage() {
                     value={selectedVendor ? `${selectedVendor.displayName} (${selectedVendor.email})` : vendorSearch}
                     onChange={(e) => { setSelectedVendor(null); setVendorSearch(e.target.value); }}
                     placeholder="Search vendor name or email…"
-                    className="w-full border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black"
+                    className="w-full border border-hairline px-3 py-2 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
                   />
                   {vendors.length > 0 && !selectedVendor && (
-                    <div className="absolute top-full left-0 right-0 bg-white border border-[#E5E5E5] shadow-lg z-10 max-h-48 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 bg-page border border-hairline shadow-lg z-10 max-h-48 overflow-y-auto">
                       {loadingVendors ? (
-                        <p className="px-3 py-2 text-xs text-[#737373]">Searching…</p>
+                        <p className="px-3 py-2 text-xs text-muted">Searching…</p>
                       ) : vendors.map((v) => (
                         <button
                           key={v.uid}
                           type="button"
                           onClick={() => { setSelectedVendor(v); setVendorSearch(''); setVendors([]); }}
-                          className="w-full text-left px-3 py-2.5 text-sm hover:bg-[#F5F5F5] border-b border-[#F5F5F5] last:border-0"
+                          className="w-full text-left px-3 py-2.5 text-sm hover:bg-soft border-b border-hairline last:border-0"
                         >
-                          <p className="font-semibold text-[#0A0A0A] text-xs">{v.displayName}</p>
-                          <p className="text-[11px] text-[#737373]">{v.email}</p>
+                          <p className="font-semibold text-ink text-xs">{v.displayName}</p>
+                          <p className="text-[11px] text-muted">{v.email}</p>
                         </button>
                       ))}
                     </div>
@@ -228,59 +228,59 @@ export default function AdminPushNotificationsPage() {
 
             {/* Title */}
             <div className="px-6 py-4 flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Title *</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Title *</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={65}
                 placeholder="e.g. New feature available!"
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black"
+                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
               />
-              <p className="text-[10px] text-[#AAAAAA] text-right">{title.length}/65</p>
+              <p className="text-[10px] text-muted text-right">{title.length}/65</p>
             </div>
 
             {/* Body */}
             <div className="px-6 py-4 flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Message *</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Message *</label>
               <textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={200}
                 rows={3}
                 placeholder="Write your notification message…"
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-none"
               />
-              <p className="text-[10px] text-[#AAAAAA] text-right">{body.length}/200</p>
+              <p className="text-[10px] text-muted text-right">{body.length}/200</p>
             </div>
 
           </div>
 
           {/* Preview */}
           {(title || body) && (
-            <div className="px-6 py-4 border-t border-[#E5E5E5] bg-[#FAFAFA]">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-2">Preview</p>
-              <div className="bg-white border border-[#E5E5E5] rounded-xl px-4 py-3 max-w-xs shadow-sm">
+            <div className="px-6 py-4 border-t border-hairline bg-soft">
+              <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-2">Preview</p>
+              <div className="bg-page border border-hairline rounded-xl px-4 py-3 max-w-xs shadow-sm">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-5 h-5 bg-[#0A0A0A] rounded-md flex-shrink-0" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">Kuxtoma</span>
+                  <div className="w-5 h-5 bg-ink rounded-md flex-shrink-0" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-muted">Kuxtoma</span>
                 </div>
-                <p className="text-sm font-bold text-[#0A0A0A] leading-tight">{title || 'Title'}</p>
-                <p className="text-xs text-[#737373] mt-0.5 leading-snug">{body || 'Message body'}</p>
+                <p className="text-sm font-bold text-ink leading-tight">{title || 'Title'}</p>
+                <p className="text-xs text-muted mt-0.5 leading-snug">{body || 'Message body'}</p>
               </div>
             </div>
           )}
 
-          <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-4">
+          <div className="px-6 py-4 border-t border-hairline flex items-center gap-4">
             <button
               type="submit"
               disabled={sending}
-              className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[#222] transition-colors disabled:opacity-40 flex items-center gap-2"
+              className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2"
             >
-              {sending && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+              {sending && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
               {sending ? 'Sending…' : 'Send Notification'}
             </button>
-            <p className="text-[10px] text-[#AAAAAA]">
+            <p className="text-[10px] text-muted">
               {target === 'all' ? 'All vendors with the app installed' :
                target === 'plan' ? `Vendors on the ${targetPlan} plan` :
                selectedVendor ? selectedVendor.displayName : 'Select a vendor above'}
@@ -291,43 +291,43 @@ export default function AdminPushNotificationsPage() {
 
       {/* ── History ── */}
       <section>
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">History</h2>
+        <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">History</h2>
         {loadingLogs ? (
-          <p className="text-sm text-[#737373]">Loading…</p>
+          <p className="text-sm text-muted">Loading…</p>
         ) : logs.length === 0 ? (
-          <div className="border border-[#E5E5E5] bg-white px-6 py-8 text-center">
-            <p className="text-sm text-[#737373]">No notifications sent yet.</p>
+          <div className="border border-hairline bg-page px-6 py-8 text-center">
+            <p className="text-sm text-muted">No notifications sent yet.</p>
           </div>
         ) : (
-          <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+          <div className="border border-hairline bg-page overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E5E5E5] bg-[#F5F5F5]">
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373]">Notification</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hidden sm:table-cell">Target</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373]">Delivered</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hidden md:table-cell">Sent</th>
+                <tr className="border-b border-hairline bg-soft">
+                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Notification</th>
+                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hidden sm:table-cell">Target</th>
+                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Delivered</th>
+                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hidden md:table-cell">Sent</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E5E5]">
+              <tbody className="divide-y divide-hairline">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#FAFAFA]">
+                  <tr key={log.id} className="hover:bg-soft">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-[#0A0A0A] text-xs">{log.title}</p>
-                      <p className="text-[11px] text-[#737373] mt-0.5 line-clamp-1">{log.body}</p>
+                      <p className="font-semibold text-ink text-xs">{log.title}</p>
+                      <p className="text-[11px] text-muted mt-0.5 line-clamp-1">{log.body}</p>
                     </td>
                     <td className="px-5 py-3 hidden sm:table-cell">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] bg-[#F5F5F5] px-2 py-1">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted bg-soft px-2 py-1">
                         {targetLabel(log)}
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      <span className="text-xs font-bold text-[#0A0A0A]">{log.sentCount}</span>
+                      <span className="text-xs font-bold text-ink">{log.sentCount}</span>
                       {log.failedCount > 0 && (
-                        <span className="text-[10px] text-red-500 ml-1">({log.failedCount} failed)</span>
+                        <span className="text-[10px] text-danger-strong ml-1">({log.failedCount} failed)</span>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-[11px] text-[#737373] hidden md:table-cell">{formatDate(log.sentAt)}</td>
+                    <td className="px-5 py-3 text-[11px] text-muted hidden md:table-cell">{formatDate(log.sentAt)}</td>
                   </tr>
                 ))}
               </tbody>

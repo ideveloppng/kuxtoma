@@ -48,21 +48,21 @@ export default function AdminSettingsPage() {
   }
 
   if (loading) {
-    return <div className="text-sm text-[#737373]">Loading...</div>;
+    return <div className="text-sm text-muted">Loading...</div>;
   }
 
   return (
     <div className="space-y-6 w-full max-w-3xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Settings</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Settings</h2>
       </div>
 
       {/* ── Support WhatsApp ──────────────────────────────────────────────────── */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Support WhatsApp</p>
-          <p className="text-[11px] text-[#737373] mt-1">
+      <div className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Support WhatsApp</p>
+          <p className="text-[11px] text-muted mt-1">
             The number shown in the WhatsApp chat bubble on the homepage and vendor dashboard.
           </p>
         </div>
@@ -75,16 +75,16 @@ export default function AdminSettingsPage() {
             onChange={(e) => set('supportWhatsapp', e.target.value.replace(/\D/g, ''))}
           />
         </div>
-        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <div className="px-6 py-5 border-t border-hairline">
           <Button loading={saving} onClick={handleSave as never}>Save Settings</Button>
         </div>
       </div>
 
       {/* ── Subscription payment methods ──────────────────────────────────────── */}
-      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Subscription Payment Methods</p>
-          <p className="text-[11px] text-[#737373] mt-1">
+      <form onSubmit={handleSave} className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Subscription Payment Methods</p>
+          <p className="text-[11px] text-muted mt-1">
             Configure how vendors pay for their subscription plans. Enabled methods appear on the vendor upgrade page.
           </p>
         </div>
@@ -97,16 +97,16 @@ export default function AdminSettingsPage() {
                 type="checkbox"
                 checked={config.bankTransferEnabled}
                 onChange={(e) => set('bankTransferEnabled', e.target.checked)}
-                className="w-4 h-4 accent-black"
+                className="w-4 h-4 accent-ink"
               />
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">Bank Transfer</p>
-                <p className="text-[11px] text-[#737373]">Vendors transfer to your account and upload proof of payment.</p>
+                <p className="text-sm font-bold text-ink">Bank Transfer</p>
+                <p className="text-[11px] text-muted">Vendors transfer to your account and upload proof of payment.</p>
               </div>
             </label>
 
             {config.bankTransferEnabled && (
-              <div className="ml-7 space-y-4 border-l-2 border-[#E5E5E5] pl-5">
+              <div className="ml-7 space-y-4 border-l-2 border-hairline pl-5">
                 <Input
                   label="Bank Name"
                   placeholder="e.g. First Bank"
@@ -132,37 +132,37 @@ export default function AdminSettingsPage() {
             )}
           </div>
 
-          <div className="border-t border-[#E5E5E5] pt-4 space-y-3">
+          <div className="border-t border-hairline pt-4 space-y-3">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={config.paystackEnabled ?? false}
                 onChange={(e) => set('paystackEnabled', e.target.checked)}
-                className="w-4 h-4 accent-black"
+                className="w-4 h-4 accent-ink"
               />
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">Online Payment (Paystack)</p>
-                <p className="text-[11px] text-[#737373]">Vendors pay via card or bank account. Plans activate instantly after payment.</p>
+                <p className="text-sm font-bold text-ink">Online Payment (Paystack)</p>
+                <p className="text-[11px] text-muted">Vendors pay via card or bank account. Plans activate instantly after payment.</p>
               </div>
             </label>
             {config.paystackEnabled && !process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && (
-              <p className="ml-7 text-[11px] text-amber-600">
+              <p className="ml-7 text-[11px] text-warning-strong">
                 NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY is not set in your environment — Paystack will not appear to vendors until it is configured.
               </p>
             )}
           </div>
         </div>
 
-        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <div className="px-6 py-5 border-t border-hairline">
           <Button type="submit" loading={saving}>Save Settings</Button>
         </div>
       </form>
 
       {/* ── Social links ─────────────────────────────────────────────────────── */}
-      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Homepage Social Links</p>
-          <p className="text-[11px] text-[#737373] mt-1">
+      <form onSubmit={handleSave} className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Homepage Social Links</p>
+          <p className="text-[11px] text-muted mt-1">
             Icons appear in the footer of the main Kuxtoma landing page. Leave blank to hide.
           </p>
         </div>
@@ -184,16 +184,16 @@ export default function AdminSettingsPage() {
             />
           ))}
         </div>
-        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <div className="px-6 py-5 border-t border-hairline">
           <Button type="submit" loading={saving}>Save Social Links</Button>
         </div>
       </form>
 
       {/* ── Contact Information ─────────────────────────────────────────── */}
-      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Contact Page Information</p>
-          <p className="text-[11px] text-[#737373] mt-1">
+      <form onSubmit={handleSave} className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Contact Page Information</p>
+          <p className="text-[11px] text-muted mt-1">
             Shown on the public Contact page. Leave blank to hide a field.
           </p>
         </div>
@@ -202,7 +202,7 @@ export default function AdminSettingsPage() {
           <Input label="Phone Number" placeholder="+234 800 000 0000" value={config.contactPhone ?? ''} onChange={(e) => set('contactPhone', e.target.value)} />
           <Input label="Address / Location" placeholder="Lagos, Nigeria" value={config.contactAddress ?? ''} onChange={(e) => set('contactAddress', e.target.value)} />
         </div>
-        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <div className="px-6 py-5 border-t border-hairline">
           <Button type="submit" loading={saving}>Save Contact Info</Button>
         </div>
       </form>

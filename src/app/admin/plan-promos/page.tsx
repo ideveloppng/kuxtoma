@@ -77,9 +77,9 @@ function PromoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-[#E5E5E5] bg-white">
-      <div className="px-6 py-5 border-b border-[#E5E5E5]">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">New Promo Code</p>
+    <form onSubmit={handleSubmit} className="border border-hairline bg-page">
+      <div className="px-6 py-5 border-b border-hairline">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-ink">New Promo Code</p>
       </div>
       <div className="px-6 py-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -100,11 +100,11 @@ function PromoForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5 block">Discount Type</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5 block">Discount Type</label>
             <select
               value={form.type}
               onChange={(e) => set('type', e.target.value)}
-              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white text-[#0A0A0A] focus:outline-none focus:border-black"
+              className="w-full border border-hairline px-3 py-2.5 text-sm bg-page text-ink focus:outline-none focus:border-ink"
             >
               <option value="percentage">Percentage (%)</option>
               <option value="fixed">Fixed Amount (₦)</option>
@@ -140,7 +140,7 @@ function PromoForm({
         </div>
 
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Applicable Plans (none selected = all plans)</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Applicable Plans (none selected = all plans)</p>
           <div className="flex gap-2 flex-wrap">
             {PLANS.map((plan) => (
               <button
@@ -150,7 +150,7 @@ function PromoForm({
                 className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
                   form.applicablePlans.includes(plan)
                     ? 'bg-accent text-white border-accent'
-                    : 'bg-white text-[#737373] border-[#E5E5E5] hover:border-accent hover:text-[#0A0A0A]'
+                    : 'bg-white text-muted border-hairline hover:border-accent hover:text-deep'
                 }`}
               >
                 {plan}
@@ -160,10 +160,10 @@ function PromoForm({
         </div>
       </div>
 
-      <div className="px-6 py-5 border-t border-[#E5E5E5] flex items-center gap-3">
+      <div className="px-6 py-5 border-t border-hairline flex items-center gap-3">
         <Button type="submit" loading={saving}>Create Code</Button>
         <button type="button" onClick={onCancel}
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
           Cancel
         </button>
       </div>
@@ -222,9 +222,9 @@ export default function AdminPlanPromosPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Plan Promo Codes</h2>
-          <p className="text-sm text-[#737373] mt-1">Create discount codes vendors can apply when upgrading their plan.</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">Plan Promo Codes</h2>
+          <p className="text-sm text-muted mt-1">Create discount codes vendors can apply when upgrading their plan.</p>
         </div>
         {!showForm && (
           <button
@@ -244,26 +244,26 @@ export default function AdminPlanPromosPage() {
       )}
 
       {loading ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-center text-sm text-[#737373]">Loading...</div>
+        <div className="border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">Loading...</div>
       ) : promos.length === 0 ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-center">
-          <p className="text-sm text-[#737373]">No promo codes yet. Create one to offer discounts on plan upgrades.</p>
+        <div className="border border-hairline bg-page px-5 py-12 text-center">
+          <p className="text-sm text-muted">No promo codes yet. Create one to offer discounts on plan upgrades.</p>
         </div>
       ) : (
-        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        <div className="border border-hairline bg-page divide-y divide-hairline">
           {promos.map((promo) => (
             <div key={promo.id} className="px-5 py-4 flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <p className="text-sm font-bold font-mono text-[#0A0A0A]">{promo.code}</p>
+                  <p className="text-sm font-bold font-mono text-ink">{promo.code}</p>
                   <Badge variant={promo.isActive ? 'active' : 'neutral'}>
                     {promo.isActive ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
                 {promo.description && (
-                  <p className="text-[11px] text-[#737373] mb-1">{promo.description}</p>
+                  <p className="text-[11px] text-muted mb-1">{promo.description}</p>
                 )}
-                <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-[#737373] font-bold uppercase tracking-widest">
+                <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-muted font-bold uppercase tracking-widest">
                   <span>
                     {promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`}
                   </span>
@@ -276,21 +276,21 @@ export default function AdminPlanPromosPage() {
                   {promo.expiresAt && (
                     <span>Expires {formatDate(promo.expiresAt)}</span>
                   )}
-                  <span className="text-[#AAAAAA]">Created {formatDate(promo.createdAt)}</span>
+                  <span className="text-muted">Created {formatDate(promo.createdAt)}</span>
                 </div>
               </div>
               <div className="flex items-center gap-3 flex-shrink-0">
                 <button
                   onClick={() => handleToggle(promo)}
                   disabled={togglingId === promo.id}
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors disabled:opacity-40"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors disabled:opacity-40"
                 >
                   {promo.isActive ? 'Deactivate' : 'Activate'}
                 </button>
                 <button
                   onClick={() => handleDelete(promo)}
                   disabled={deletingId === promo.id}
-                  className="text-[10px] font-bold uppercase tracking-widest text-red-500 hover:text-red-700 transition-colors disabled:opacity-40"
+                  className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong transition-colors disabled:opacity-40"
                 >
                   Delete
                 </button>

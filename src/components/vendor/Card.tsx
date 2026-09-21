@@ -10,7 +10,7 @@ export default function Card({ children, className = '', dark = false, rounded =
   return (
     <div
       className={`border ${rounded ? 'rounded-2xl' : ''} ${
-        dark ? 'bg-panel-dark border-white/10' : 'bg-white border-hairline'
+        dark ? 'bg-panel-dark border-white/10' : 'bg-page border-hairline'
       } ${className}`}
     >
       {children}

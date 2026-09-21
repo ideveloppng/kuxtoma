@@ -174,23 +174,23 @@ export default function SalonServicesPage() {
     return acc;
   }, {});
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Salon</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Services</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">Services</h2>
         </div>
         <Button onClick={openNew}>+ Add Service</Button>
       </div>
 
       {showForm && (
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{editing ? 'Edit Service' : 'New Service'}</p>
-            <button onClick={() => setShowForm(false)} className="text-[#737373] hover:text-[#0A0A0A]">
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">{editing ? 'Edit Service' : 'New Service'}</p>
+            <button onClick={() => setShowForm(false)} className="text-muted hover:text-ink">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -201,12 +201,12 @@ export default function SalonServicesPage() {
               <Input label="Service Name" required value={draft.name} onChange={(e) => setDraft(p => ({ ...p, name: e.target.value }))} />
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Category</label>
                 <select
                   value={draft.category}
                   onChange={(e) => setDraft(p => ({ ...p, category: e.target.value }))}
                   required
-                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
                 >
                   <option value="">Select category</option>
                   {SERVICE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -225,21 +225,21 @@ export default function SalonServicesPage() {
               {/* Featured toggle */}
               <div className="flex items-center justify-between py-1">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Featured</p>
-                  <p className="text-[10px] text-[#737373] mt-0.5">Show in your Featured Services section</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Featured</p>
+                  <p className="text-[10px] text-muted mt-0.5">Show in your Featured Services section</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDraft(p => ({ ...p, isFeatured: !p.isFeatured }))}
-                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-ink' : 'bg-hairline'}`}
                 >
-                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
+                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-page shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
                 </button>
               </div>
 
               {/* Images */}
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
                   Photos {editing && (editing.imageUrls ?? []).length > 0 ? '(new photos add to existing)' : ''}
                 </label>
 
@@ -248,12 +248,12 @@ export default function SalonServicesPage() {
                   <div className="flex flex-wrap gap-2">
                     {editing.imageUrls!.map((url, i) => (
                       <div key={i} className="relative w-20 h-20">
-                        <Image src={url} alt="" fill className="object-cover border border-[#E5E5E5]" />
+                        <Image src={url} alt="" fill className="object-cover border border-hairline" />
                         <button
                           type="button"
                           onClick={() => removeImage(url, editing)}
                           disabled={!!removingImageUrl}
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-600 text-white flex items-center justify-center text-xs disabled:opacity-40"
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-danger-strong text-page flex items-center justify-center text-xs disabled:opacity-40"
                         >{removingImageUrl === url ? '…' : '×'}</button>
                       </div>
                     ))}
@@ -271,7 +271,7 @@ export default function SalonServicesPage() {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="border border-dashed border-[#E5E5E5] px-4 py-3 text-[11px] text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors text-left"
+                  className="border border-dashed border-hairline px-4 py-3 text-[11px] text-muted hover:border-ink hover:text-ink transition-colors text-left"
                 >
                   {imageFiles.length > 0
                     ? `${imageFiles.length} photo${imageFiles.length !== 1 ? 's' : ''} selected`
@@ -280,75 +280,75 @@ export default function SalonServicesPage() {
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-3">
+            <div className="px-6 py-4 border-t border-hairline flex items-center gap-3">
               <Button type="submit" loading={saving}>
                 {saving
                   ? imageFiles.length > 0 ? 'Uploading…' : 'Saving…'
                   : editing ? 'Save Changes' : 'Add Service'}
               </Button>
-              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">Cancel</button>
+              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
       {services.length === 0 ? (
-        <div className="border border-dashed border-[#E5E5E5] px-6 py-10 text-center">
-          <p className="text-sm font-bold text-[#0A0A0A] mb-1">No services yet</p>
-          <p className="text-xs text-[#737373] mb-4">Add the services you offer so customers can book appointments.</p>
+        <div className="border border-dashed border-hairline px-6 py-10 text-center">
+          <p className="text-sm font-bold text-ink mb-1">No services yet</p>
+          <p className="text-xs text-muted mb-4">Add the services you offer so customers can book appointments.</p>
           <Button onClick={openNew}>Add Your First Service</Button>
         </div>
       ) : (
         <div className="space-y-6">
           {Object.entries(grouped).map(([category, svcs]) => (
             <div key={category}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">{category}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">{category}</p>
               <div className="space-y-2">
                 {svcs.map((svc) => (
-                  <div key={svc.id} className="border border-[#E5E5E5] bg-white px-4 py-3 flex items-center gap-4">
+                  <div key={svc.id} className="border border-hairline bg-page px-4 py-3 flex items-center gap-4">
                     {/* Thumbnail */}
                     {(svc.imageUrls ?? []).length > 0 && (
-                      <div className="relative w-14 h-14 flex-shrink-0 overflow-hidden border border-[#E5E5E5]">
+                      <div className="relative w-14 h-14 flex-shrink-0 overflow-hidden border border-hairline">
                         <Image src={svc.imageUrls![0]} alt={svc.name} fill className="object-cover" />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <p className="text-sm font-bold text-[#0A0A0A]">{svc.name}</p>
-                        <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${svc.isActive ? 'bg-green-100 text-green-700' : 'bg-[#F5F5F5] text-[#737373]'}`}>
+                        <p className="text-sm font-bold text-ink">{svc.name}</p>
+                        <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${svc.isActive ? 'bg-success/15 text-success-strong' : 'bg-soft text-muted'}`}>
                           {svc.isActive ? 'Active' : 'Hidden'}
                         </span>
                         {svc.isFeatured && (
-                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-amber-100 text-amber-700">Featured</span>
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-warning/15 text-warning-strong">Featured</span>
                         )}
                       </div>
-                      {svc.description && <p className="text-xs text-[#737373] mb-1 truncate">{svc.description}</p>}
-                      <p className="text-xs text-[#0A0A0A]">
+                      {svc.description && <p className="text-xs text-muted mb-1 truncate">{svc.description}</p>}
+                      <p className="text-xs text-ink">
                         {svc.salePrice != null ? (
                           <>
-                            <span className="font-bold text-red-600">₦{svc.salePrice.toLocaleString()}</span>
-                            <span className="text-[#AAAAAA] line-through ml-1.5">₦{svc.price.toLocaleString()}</span>
+                            <span className="font-bold text-danger-strong">₦{svc.salePrice.toLocaleString()}</span>
+                            <span className="text-muted line-through ml-1.5">₦{svc.price.toLocaleString()}</span>
                           </>
                         ) : (
                           <span className="font-bold">₦{svc.price.toLocaleString()}</span>
                         )}
-                        <span className="text-[#737373] ml-2">· {svc.durationMinutes} min</span>
+                        <span className="text-muted ml-2">· {svc.durationMinutes} min</span>
                         {(svc.imageUrls ?? []).length > 0 && (
-                          <span className="text-[#737373] ml-2">· {svc.imageUrls!.length} photo{svc.imageUrls!.length !== 1 ? 's' : ''}</span>
+                          <span className="text-muted ml-2">· {svc.imageUrls!.length} photo{svc.imageUrls!.length !== 1 ? 's' : ''}</span>
                         )}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      <button onClick={() => toggleActive(svc)} disabled={togglingId === svc.id} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 disabled:opacity-40">
+                      <button onClick={() => toggleActive(svc)} disabled={togglingId === svc.id} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-2.5 py-1.5 disabled:opacity-40">
                         {togglingId === svc.id ? '…' : svc.isActive ? 'Hide' : 'Show'}
                       </button>
-                      <button onClick={() => openEdit(svc)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5">
+                      <button onClick={() => openEdit(svc)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-2.5 py-1.5">
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(svc)}
                         disabled={deleting === svc.id}
-                        className="text-[10px] font-bold uppercase tracking-widest text-red-600 border border-red-200 px-2.5 py-1.5 disabled:opacity-40"
+                        className="text-[10px] font-bold uppercase tracking-widest text-danger-strong border border-danger/30 px-2.5 py-1.5 disabled:opacity-40"
                       >
                         {deleting === svc.id ? '...' : 'Delete'}
                       </button>

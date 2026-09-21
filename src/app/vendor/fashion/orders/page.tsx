@@ -19,15 +19,15 @@ const STATUS_LABELS: Record<CustomOrderStatus, string> = {
 };
 
 const STATUS_COLORS: Record<CustomOrderStatus, string> = {
-  pending:            'bg-amber-100 text-amber-700',
-  deposit_paid:       'bg-blue-100 text-blue-700',
-  in_progress:        'bg-purple-100 text-purple-700',
+  pending:            'bg-warning/15 text-warning-strong',
+  deposit_paid:       'bg-accent/15 text-accent-strong',
+  in_progress:        'bg-accent/15 text-accent-strong',
   ready_for_fitting:  'bg-cyan-100 text-cyan-700',
-  alterations:        'bg-orange-100 text-orange-700',
-  completed:          'bg-green-100 text-green-700',
-  balance_paid:       'bg-emerald-100 text-emerald-700',
-  delivered:          'bg-green-200 text-green-800',
-  cancelled:          'bg-red-100 text-red-600',
+  alterations:        'bg-warning/15 text-warning-strong',
+  completed:          'bg-success/15 text-success-strong',
+  balance_paid:       'bg-success/15 text-success-strong',
+  delivered:          'bg-success/25 text-success-strong',
+  cancelled:          'bg-danger/15 text-danger-strong',
 };
 
 const STATUS_FLOW: CustomOrderStatus[] = [
@@ -77,13 +77,13 @@ export default function CustomOrdersPage() {
 
   const filtered = statusFilter === 'all' ? orders : orders.filter((o) => o.status === statusFilter);
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-3xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Fashion</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Custom Orders</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Fashion</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Custom Orders</h2>
       </div>
 
       {/* Status filter */}
@@ -93,7 +93,7 @@ export default function CustomOrdersPage() {
             key={s}
             onClick={() => setStatusFilter(s)}
             className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
-              statusFilter === s ? 'bg-black text-white border-black' : 'border-[#E5E5E5] text-[#737373] hover:border-black hover:text-[#0A0A0A]'
+              statusFilter === s ? 'bg-ink text-page border-ink' : 'border-hairline text-muted hover:border-ink hover:text-ink'
             }`}
           >
             {s === 'all' ? 'All' : STATUS_LABELS[s]}
@@ -102,39 +102,39 @@ export default function CustomOrdersPage() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="border border-dashed border-[#E5E5E5] px-6 py-10 text-center">
-          <p className="text-sm font-bold text-[#0A0A0A] mb-1">No orders found</p>
-          <p className="text-xs text-[#737373]">Custom orders from your storefront will appear here.</p>
+        <div className="border border-dashed border-hairline px-6 py-10 text-center">
+          <p className="text-sm font-bold text-ink mb-1">No orders found</p>
+          <p className="text-xs text-muted">Custom orders from your storefront will appear here.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map((order) => {
             const isExpanded = expanded === order.id;
             return (
-              <div key={order.id} className="border border-[#E5E5E5] bg-white">
+              <div key={order.id} className="border border-hairline bg-page">
                 {/* Summary row */}
                 <button
-                  className="w-full text-left px-4 py-4 flex items-start gap-4 hover:bg-[#F9F9F9] transition-colors"
+                  className="w-full text-left px-4 py-4 flex items-start gap-4 hover:bg-soft transition-colors"
                   onClick={() => setExpanded(isExpanded ? '' : order.id)}
                 >
                   {order.styleImageUrl ? (
-                    <div className="relative w-12 h-12 flex-shrink-0 border border-[#E5E5E5]">
+                    <div className="relative w-12 h-12 flex-shrink-0 border border-hairline">
                       <Image src={order.styleImageUrl} alt={order.styleName} fill className="object-cover" />
                     </div>
                   ) : (
-                    <div className="w-12 h-12 flex-shrink-0 bg-[#F5F5F5] border border-[#E5E5E5]" />
+                    <div className="w-12 h-12 flex-shrink-0 bg-soft border border-hairline" />
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <p className="text-sm font-bold text-[#0A0A0A]">{order.styleName}</p>
+                      <p className="text-sm font-bold text-ink">{order.styleName}</p>
                       <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUS_COLORS[order.status]}`}>
                         {STATUS_LABELS[order.status]}
                       </span>
                     </div>
-                    <p className="text-xs text-[#737373]">
+                    <p className="text-xs text-muted">
                       {order.customerName} · {order.fabricName} · ₦{order.totalPrice.toLocaleString()}
                     </p>
-                    <p className="text-[10px] text-[#AAAAAA] mt-0.5">{formatDate(order.createdAt)}</p>
+                    <p className="text-[10px] text-muted mt-0.5">{formatDate(order.createdAt)}</p>
                   </div>
                   <svg
                     width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -145,15 +145,15 @@ export default function CustomOrdersPage() {
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-[#E5E5E5] px-4 py-4 space-y-4">
+                  <div className="border-t border-hairline px-4 py-4 space-y-4">
                     {/* Measurements */}
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Measurements</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Measurements</p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {Object.entries(order.measurements).map(([key, val]) => (
-                          <div key={key} className="bg-[#F5F5F5] px-3 py-2">
-                            <p className="text-[9px] text-[#737373] uppercase tracking-widest mb-0.5">{key}</p>
-                            <p className="text-sm font-bold text-[#0A0A0A]">{val}</p>
+                          <div key={key} className="bg-soft px-3 py-2">
+                            <p className="text-[9px] text-muted uppercase tracking-widest mb-0.5">{key}</p>
+                            <p className="text-sm font-bold text-ink">{val}</p>
                           </div>
                         ))}
                       </div>
@@ -162,30 +162,30 @@ export default function CustomOrdersPage() {
                     {/* Customer note */}
                     {order.customerNote && (
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Customer Note</p>
-                        <p className="text-sm text-[#0A0A0A] italic">&ldquo;{order.customerNote}&rdquo;</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Customer Note</p>
+                        <p className="text-sm text-ink italic">&ldquo;{order.customerNote}&rdquo;</p>
                       </div>
                     )}
 
                     {/* Payment summary */}
                     <div className="flex flex-wrap gap-4 text-xs">
                       <div>
-                        <p className="text-[#737373] mb-0.5">Base</p>
+                        <p className="text-muted mb-0.5">Base</p>
                         <p className="font-bold">₦{order.basePrice.toLocaleString()}</p>
                       </div>
                       {order.fabricExtra > 0 && (
                         <div>
-                          <p className="text-[#737373] mb-0.5">Fabric extra</p>
+                          <p className="text-muted mb-0.5">Fabric extra</p>
                           <p className="font-bold">+₦{order.fabricExtra.toLocaleString()}</p>
                         </div>
                       )}
                       <div>
-                        <p className="text-[#737373] mb-0.5">Total</p>
+                        <p className="text-muted mb-0.5">Total</p>
                         <p className="font-bold">₦{order.totalPrice.toLocaleString()}</p>
                       </div>
                       <div>
-                        <p className="text-[#737373] mb-0.5">Deposit</p>
-                        <p className={`font-bold ${order.depositPaid ? 'text-green-600' : 'text-amber-600'}`}>
+                        <p className="text-muted mb-0.5">Deposit</p>
+                        <p className={`font-bold ${order.depositPaid ? 'text-success-strong' : 'text-warning-strong'}`}>
                           ₦{order.depositAmount.toLocaleString()} {order.depositPaid ? '✓ Paid' : '— Unpaid'}
                         </p>
                       </div>
@@ -193,12 +193,12 @@ export default function CustomOrdersPage() {
 
                     {/* Designer note */}
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] block mb-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-ink block mb-1.5">
                         Internal Note (optional)
                       </label>
                       <textarea
                         rows={2}
-                        className="w-full border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black resize-none"
+                        className="w-full border border-hairline px-3 py-2 text-sm bg-soft text-ink focus:outline-none focus:border-ink resize-none"
                         value={noteInputs[order.id] ?? order.designerNote ?? ''}
                         onChange={(e) => setNoteInputs((p) => ({ ...p, [order.id]: e.target.value }))}
                         placeholder="Private note for this order..."
@@ -208,7 +208,7 @@ export default function CustomOrdersPage() {
                     {/* Status update */}
                     {order.status !== 'delivered' && order.status !== 'cancelled' && (
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Update Status</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Update Status</p>
                         <div className="flex flex-wrap gap-2">
                           {([...STATUS_FLOW, 'cancelled'] as CustomOrderStatus[])
                             .filter((s) => s !== order.status)
@@ -217,7 +217,7 @@ export default function CustomOrdersPage() {
                                 key={s}
                                 disabled={updating === order.id}
                                 onClick={() => handleStatusChange(order, s)}
-                                className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border border-[#E5E5E5] text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors disabled:opacity-40"
+                                className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border border-hairline text-muted hover:border-ink hover:text-ink transition-colors disabled:opacity-40"
                               >
                                 {updating === order.id ? '...' : STATUS_LABELS[s]}
                               </button>
@@ -227,10 +227,10 @@ export default function CustomOrdersPage() {
                     )}
 
                     {/* Customer contact */}
-                    <div className="flex items-center gap-4 text-xs border-t border-[#E5E5E5] pt-3">
-                      <a href={`mailto:${order.customerEmail}`} className="font-bold text-[#0A0A0A] hover:underline">{order.customerEmail}</a>
+                    <div className="flex items-center gap-4 text-xs border-t border-hairline pt-3">
+                      <a href={`mailto:${order.customerEmail}`} className="font-bold text-ink hover:underline">{order.customerEmail}</a>
                       {order.customerPhone && (
-                        <a href={`tel:${order.customerPhone}`} className="text-[#737373] hover:text-[#0A0A0A]">{order.customerPhone}</a>
+                        <a href={`tel:${order.customerPhone}`} className="text-muted hover:text-ink">{order.customerPhone}</a>
                       )}
                     </div>
                   </div>

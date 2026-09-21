@@ -9,16 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        accent: '#6B6CF4',
-        'accent-dark': '#5A5BE0',
-        ink: '#0D0D0D',
-        surface: '#F2F2F7',
-        'panel-dark': '#14142A',
-        muted: '#8E8E93',
-        success: '#10B981',
-        warning: '#F59E0B',
-        danger: '#EF4444',
-        hairline: '#E5E5EA',
+        // All colours resolve to CSS variables (see globals.css) so light and dark themes share one set of class names.
+        page: 'rgb(var(--page) / <alpha-value>)',
+        soft: 'rgb(var(--soft) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        hairline: 'rgb(var(--hairline) / <alpha-value>)',
+        field: 'rgb(var(--field) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        'accent-strong': 'rgb(var(--accent-strong) / <alpha-value>)',
+        success: 'rgb(var(--success) / <alpha-value>)',
+        'success-strong': 'rgb(var(--success-strong) / <alpha-value>)',
+        warning: 'rgb(var(--warning) / <alpha-value>)',
+        'warning-strong': 'rgb(var(--warning-strong) / <alpha-value>)',
+        danger: 'rgb(var(--danger) / <alpha-value>)',
+        'danger-strong': 'rgb(var(--danger-strong) / <alpha-value>)',
+        // Fixed dark surfaces that stay dark in both themes (hero sections, sidebars, scrims).
+        deep: 'rgb(var(--deep) / <alpha-value>)',
+        'panel-dark': 'rgb(var(--panel-dark) / <alpha-value>)',
+        // Legacy names still used by the vendor dashboard.
+        surface: 'rgb(var(--soft) / <alpha-value>)',
+        'accent-dark': 'rgb(var(--accent-strong) / <alpha-value>)',
       },
       borderRadius: {
         md: '10px',

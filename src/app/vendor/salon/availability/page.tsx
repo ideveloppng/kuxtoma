@@ -67,23 +67,23 @@ export default function SalonAvailabilityPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Salon</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Availability</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Availability</h2>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
 
         {/* Working hours per day */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Working Hours</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Working Hours</p>
           </div>
-          <div className="divide-y divide-[#E5E5E5]">
+          <div className="divide-y divide-hairline">
             {DAYS.map((day) => {
               const d = avail[day];
               return (
@@ -91,12 +91,12 @@ export default function SalonAvailabilityPage() {
                   <div className="w-24 flex-shrink-0">
                     <label className="flex items-center gap-2.5 cursor-pointer">
                       <div
-                        className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${d.open ? 'bg-black' : 'bg-[#E5E5E5]'}`}
+                        className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${d.open ? 'bg-ink' : 'bg-hairline'}`}
                         onClick={() => updateDay(day, { open: !d.open })}
                       >
-                        <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${d.open ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                        <div className={`absolute top-0.5 w-4 h-4 bg-page rounded-full transition-transform ${d.open ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </div>
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] capitalize">{day.slice(0, 3)}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-ink capitalize">{day.slice(0, 3)}</span>
                     </label>
                   </div>
                   {d.open ? (
@@ -105,18 +105,18 @@ export default function SalonAvailabilityPage() {
                         type="time"
                         value={d.from}
                         onChange={(e) => updateDay(day, { from: e.target.value })}
-                        className="border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                        className="border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink"
                       />
-                      <span className="text-xs text-[#737373]">to</span>
+                      <span className="text-xs text-muted">to</span>
                       <input
                         type="time"
                         value={d.to}
                         onChange={(e) => updateDay(day, { to: e.target.value })}
-                        className="border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                        className="border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink"
                       />
                     </div>
                   ) : (
-                    <p className="text-xs text-[#737373]">Closed</p>
+                    <p className="text-xs text-muted">Closed</p>
                   )}
                 </div>
               );
@@ -125,18 +125,18 @@ export default function SalonAvailabilityPage() {
         </div>
 
         {/* Slot settings */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Booking Settings</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Booking Settings</p>
           </div>
           <div className="px-6 py-5 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Slot Interval (minutes)</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Slot Interval (minutes)</label>
                 <select
                   value={avail.slotIntervalMinutes}
                   onChange={(e) => setAvail(p => ({ ...p, slotIntervalMinutes: Number(e.target.value) }))}
-                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink"
                 >
                   {[15, 30, 45, 60].map((v) => <option key={v} value={v}>{v} min</option>)}
                 </select>

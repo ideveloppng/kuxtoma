@@ -10,7 +10,7 @@ interface Props {
   onChange: (next: ModifierGroup[]) => void;
 }
 
-const inputCls = 'border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black';
+const inputCls = 'border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink';
 
 export default function ModifierGroupsEditor({ value, onChange }: Props) {
   function patchGroup(id: string, patch: Partial<ModifierGroup>) {
@@ -25,7 +25,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
       {value.map((g) => {
         const multi = g.maxSelect > 1;
         return (
-          <div key={g.id} className="border border-[#E5E5E5] bg-[#FAFAFA] p-4 space-y-3">
+          <div key={g.id} className="border border-hairline bg-soft p-4 space-y-3">
             <div className="flex items-start gap-2">
               <input
                 type="text"
@@ -38,7 +38,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
                 type="button"
                 onClick={() => onChange(value.filter((x) => x.id !== g.id))}
                 aria-label="Remove group"
-                className="w-10 h-10 flex items-center justify-center border border-red-200 text-red-400 hover:bg-red-50 flex-shrink-0"
+                className="w-10 h-10 flex items-center justify-center border border-danger/30 text-danger hover:bg-danger/10 flex-shrink-0"
               >
                 ×
               </button>
@@ -54,7 +54,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
                 <option value="multi">Pick several</option>
               </select>
               {multi && (
-                <label className="flex items-center gap-2 text-[11px] text-[#737373]">
+                <label className="flex items-center gap-2 text-[11px] text-muted">
                   Up to
                   <input
                     type="number" min={2} value={g.maxSelect}
@@ -67,9 +67,9 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
                 <input
                   type="checkbox" checked={g.required}
                   onChange={(e) => patchGroup(g.id, { required: e.target.checked })}
-                  className="w-4 h-4 accent-black"
+                  className="w-4 h-4 accent-ink"
                 />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Customer must choose</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-ink">Customer must choose</span>
               </label>
             </div>
 
@@ -82,8 +82,8 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
                     onChange={(e) => patchOption(g.id, o.id, { name: e.target.value })}
                     className={`${inputCls} flex-1 min-w-0`}
                   />
-                  <div className="flex items-center border border-[#E5E5E5] bg-[#F5F5F5] focus-within:border-black">
-                    <span className="pl-3 text-sm text-[#737373]">+₦</span>
+                  <div className="flex items-center border border-hairline bg-soft focus-within:border-ink">
+                    <span className="pl-3 text-sm text-muted">+₦</span>
                     <input
                       type="number" min={0} step="0.01" placeholder="0"
                       value={o.price || ''}
@@ -96,7 +96,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
                     disabled={g.options.length <= 1}
                     onClick={() => patchGroup(g.id, { options: g.options.filter((x) => x.id !== o.id) })}
                     aria-label="Remove option"
-                    className="w-9 h-9 flex items-center justify-center border border-[#E5E5E5] text-[#AAAAAA] hover:text-red-500 hover:border-red-200 disabled:opacity-30 flex-shrink-0"
+                    className="w-9 h-9 flex items-center justify-center border border-hairline text-muted hover:text-danger-strong hover:border-danger/30 disabled:opacity-30 flex-shrink-0"
                   >
                     ×
                   </button>
@@ -105,7 +105,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
               <button
                 type="button"
                 onClick={() => patchGroup(g.id, { options: [...g.options, { id: mkId(), name: '', price: 0 }] })}
-                className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] flex items-center gap-1.5"
+                className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink flex items-center gap-1.5"
               >
                 <span className="text-base leading-none">+</span> Add option
               </button>
@@ -117,7 +117,7 @@ export default function ModifierGroupsEditor({ value, onChange }: Props) {
       <button
         type="button"
         onClick={() => onChange([...value, newModifierGroup()])}
-        className="flex items-center justify-center gap-2 w-full border border-dashed border-[#CCCCCC] hover:border-black bg-[#F9F9F9] hover:bg-white py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-all"
+        className="flex items-center justify-center gap-2 w-full border border-dashed border-field hover:border-ink bg-soft hover:bg-page py-3 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-all"
       >
         <span className="text-base leading-none">+</span> Add option group
       </button>

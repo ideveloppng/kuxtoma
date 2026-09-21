@@ -66,28 +66,28 @@ function PasswordInput({
   const [show, setShow] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{label}</label>
+      <label className="text-[10px] font-bold uppercase tracking-widest text-ink">{label}</label>
       <div className="relative">
         <input
           type={show ? 'text' : 'password'}
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`w-full border px-4 py-3 pr-11 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors ${
-            error ? 'border-red-400' : 'border-[#E5E5E5]'
+          className={`w-full border px-4 py-3 pr-11 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors ${
+            error ? 'border-danger/60' : 'border-hairline'
           }`}
         />
         <button
           type="button"
           onClick={() => setShow((v) => !v)}
           tabIndex={-1}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#0A0A0A] transition-colors p-1"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors p-1"
           aria-label={show ? 'Hide password' : 'Show password'}
         >
           {show ? <EyeOff /> : <EyeOn />}
         </button>
       </div>
-      {error && <p className="text-[11px] text-red-600">{error}</p>}
+      {error && <p className="text-[11px] text-danger-strong">{error}</p>}
     </div>
   );
 }
@@ -345,11 +345,11 @@ function VendorRegisterPageInner() {
 
   if (verifyStep) {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-5">
+      <div className="min-h-screen bg-soft flex items-center justify-center px-5">
         <div className="w-full max-w-md">
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-6 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Verify your email</p>
+          <div className="border border-hairline bg-page">
+            <div className="px-6 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Verify your email</p>
             </div>
             <form onSubmit={handleVerify}>
               <div className="px-6 py-8 space-y-5">
@@ -360,18 +360,18 @@ function VendorRegisterPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">
+                  <h2 className="text-xl font-bold tracking-tighter text-ink mb-1">
                     {isRecovery ? 'Complete your registration' : 'Check your inbox'}
                   </h2>
-                  <p className="text-sm text-[#737373] leading-relaxed">
+                  <p className="text-sm text-muted leading-relaxed">
                     {isRecovery
-                      ? <>Your account was created but never fully activated. We sent a new 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it to complete your registration.</>
-                      : <>We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.</>
+                      ? <>Your account was created but never fully activated. We sent a new 6-digit code to <strong className="text-ink">{verifyEmail}</strong>. Enter it to complete your registration.</>
+                      : <>We sent a 6-digit code to <strong className="text-ink">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.</>
                     }
                   </p>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Verification Code</label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Verification Code</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -379,36 +379,36 @@ function VendorRegisterPageInner() {
                     placeholder="000000"
                     value={verifyCode}
                     onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors"
+                    className="w-full border border-hairline px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
                     autoFocus
                   />
                 </div>
               </div>
-              <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
+              <div className="px-6 py-5 border-t border-hairline space-y-3">
                 <button
                   type="submit"
                   disabled={verifyLoading || verifyCode.length !== 6}
-                  className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                  className="w-full bg-ink text-page py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
                 >
-                  {verifyLoading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
+                  {verifyLoading && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
                   Verify & Continue
                 </button>
                 <button
                   type="button"
                   onClick={handleResendCode}
                   disabled={resendLoading}
-                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors disabled:opacity-40"
+                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors disabled:opacity-40"
                 >
                   {resendLoading ? 'Sending…' : 'Resend code'}
                 </button>
                 {!isRecovery && (
-                  <div className="border-t border-[#E5E5E5] pt-3">
-                    <p className="text-[11px] text-[#737373] text-center">
+                  <div className="border-t border-hairline pt-3">
+                    <p className="text-[11px] text-muted text-center">
                       Wrong email address?{' '}
                       <button
                         type="button"
                         onClick={handleGoBack}
-                        className="font-bold text-[#0A0A0A] hover:underline"
+                        className="font-bold text-ink hover:underline"
                       >
                         Go back and correct it
                       </button>
@@ -435,8 +435,8 @@ function VendorRegisterPageInner() {
           className="object-cover grayscale object-top"
           priority
         />
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-deep/65" />
+        <div className="absolute inset-0 bg-gradient-to-t from-deep/70 via-transparent to-transparent" />
 
         <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
           <Link href="/" className="w-fit">
@@ -457,7 +457,7 @@ function VendorRegisterPageInner() {
             <div className="space-y-4">
               {FEATURES.map((f) => (
                 <div key={f.label} className="flex items-start gap-3">
-                  <div className="w-5 h-5 bg-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-5 h-5 bg-page flex items-center justify-center flex-shrink-0 mt-0.5">
                     <svg width="10" height="10" viewBox="0 0 12 10" fill="none">
                       <path d="M1 5l3.5 3.5L11 1" stroke="#000" strokeWidth="1.8" strokeLinecap="square"/>
                     </svg>
@@ -475,7 +475,7 @@ function VendorRegisterPageInner() {
                 &ldquo;I went from zero to accepting orders in the same afternoon I registered.&rdquo;
               </p>
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 bg-gradient-to-br from-orange-400 to-amber-300 flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 bg-gradient-to-br from-warning/60 to-warning/35 flex items-center justify-center flex-shrink-0">
                   <span className="text-[9px] font-bold text-white">AO</span>
                 </div>
                 <div>
@@ -489,12 +489,12 @@ function VendorRegisterPageInner() {
       </div>
 
       {/* ── Right panel ─────────────────────────────────────────────── */}
-      <div className="flex-1 min-h-screen bg-[#F5F5F5] flex flex-col">
+      <div className="flex-1 min-h-screen bg-soft flex flex-col">
 
         {/* Mobile header */}
-        <header className="lg:hidden h-14 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-5 flex-shrink-0">
+        <header className="lg:hidden h-14 bg-page border-b border-hairline flex items-center justify-between px-5 flex-shrink-0">
           <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
-          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
             ← Home
           </Link>
         </header>
@@ -502,25 +502,25 @@ function VendorRegisterPageInner() {
         <div className="flex-1 flex flex-col items-center justify-start px-5 sm:px-8 py-8 lg:py-12">
           <div className="w-full max-w-md">
 
-            <Link href="/" className="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
+            <Link href="/" className="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors mb-8">
               ← Back to Homepage
             </Link>
 
             <div className="mb-7">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Vendor Portal</p>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tighter text-[#0A0A0A]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Vendor Portal</p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tighter text-ink">
                 {tab === 'register' ? 'Open your store' : 'Welcome back'}
               </h1>
             </div>
 
             {/* Tab switcher */}
-            <div className="flex border border-[#E5E5E5] bg-white mb-6 w-fit">
+            <div className="flex border border-hairline bg-page mb-6 w-fit">
               {(['register', 'login'] as Tab[]).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                    tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                  className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
+                    tab === t ? 'bg-accent text-white' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {t === 'register' ? 'Register' : 'Sign In'}
@@ -533,24 +533,24 @@ function VendorRegisterPageInner() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={googleLoading}
-              className="w-full flex items-center justify-center gap-2.5 border border-[#E5E5E5] bg-white py-3 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:border-black transition-colors disabled:opacity-50 mb-4"
+              className="w-full flex items-center justify-center gap-2.5 border border-hairline bg-page py-3 text-[11px] font-bold uppercase tracking-widest text-ink hover:border-ink transition-colors disabled:opacity-50 mb-4"
             >
               {googleLoading
-                ? <span className="w-3.5 h-3.5 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin" />
+                ? <span className="w-3.5 h-3.5 border-2 border-ink border-t-transparent rounded-full animate-spin" />
                 : <GoogleIcon />}
               Continue with Google
             </button>
             <div className="flex items-center gap-3 mb-6">
-              <div className="flex-1 h-px bg-[#E5E5E5]" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">or</span>
-              <div className="flex-1 h-px bg-[#E5E5E5]" />
+              <div className="flex-1 h-px bg-hairline" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted">or</span>
+              <div className="flex-1 h-px bg-hairline" />
             </div>
 
             {/* ── Register form ── */}
             {tab === 'register' ? (
-              <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white">
-                <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Account Details</p>
+              <form onSubmit={handleRegister} className="border border-hairline bg-page">
+                <div className="px-6 py-4 border-b border-hairline">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Account Details</p>
                 </div>
                 <div className="px-6 py-5 space-y-4">
                   <Input
@@ -575,7 +575,7 @@ function VendorRegisterPageInner() {
                   />
                 </div>
 
-                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
+                <div className="px-6 py-5 border-t border-hairline space-y-4">
                   <label className="flex items-start gap-3 cursor-pointer group">
                     <div className="relative flex-shrink-0 mt-0.5">
                       <input
@@ -585,7 +585,7 @@ function VendorRegisterPageInner() {
                         className="sr-only"
                       />
                       <div className={`w-4 h-4 border flex items-center justify-center transition-colors ${
-                        agreedToTerms ? 'bg-black border-black' : 'bg-[#F5F5F5] border-[#E5E5E5] group-hover:border-black'
+                        agreedToTerms ? 'bg-ink border-ink' : 'bg-soft border-hairline group-hover:border-ink'
                       }`}>
                         {agreedToTerms && (
                           <svg width="9" height="7" viewBox="0 0 12 10" fill="none">
@@ -594,9 +594,9 @@ function VendorRegisterPageInner() {
                         )}
                       </div>
                     </div>
-                    <span className="text-[11px] text-[#737373] leading-relaxed">
+                    <span className="text-[11px] text-muted leading-relaxed">
                       I am an independent seller and take full responsibility for my store and transactions. I have read and agree to the{' '}
-                      <Link href="/legal/terms" target="_blank" className="text-[#0A0A0A] font-bold underline underline-offset-2 hover:text-accent transition-colors">
+                      <Link href="/legal/terms" target="_blank" className="text-ink font-bold underline underline-offset-2 hover:text-accent transition-colors">
                         Vendor Terms of Service
                       </Link>.
                     </span>
@@ -605,7 +605,7 @@ function VendorRegisterPageInner() {
                   <Button type="submit" loading={loading} disabled={!agreedToTerms} className="w-full justify-center">
                     Create Account
                   </Button>
-                  <p className="text-[11px] text-[#737373] leading-relaxed">
+                  <p className="text-[11px] text-muted leading-relaxed">
                     After creating your account, you will set up your store details to go live.
                   </p>
                 </div>
@@ -614,10 +614,10 @@ function VendorRegisterPageInner() {
             ) : (
 
               /* ── Login form ── */
-              <div className="border border-[#E5E5E5] bg-white">
+              <div className="border border-hairline bg-page">
                 <form onSubmit={handleLogin}>
-                  <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Vendor Sign In</p>
+                  <div className="px-6 py-4 border-b border-hairline">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Vendor Sign In</p>
                   </div>
                   <div className="px-6 py-5 space-y-4">
                     <Input
@@ -632,17 +632,17 @@ function VendorRegisterPageInner() {
                       <button
                         type="button"
                         onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
-                        className="text-sm text-[#737373] hover:text-[#0A0A0A] underline underline-offset-2 transition-colors"
+                        className="text-sm text-muted hover:text-ink underline underline-offset-2 transition-colors"
                       >
                         Forgot password?
                       </button>
                     </div>
                   </div>
-                  <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
+                  <div className="px-6 py-5 border-t border-hairline space-y-4">
                     <Button type="submit" loading={loading} className="w-full justify-center">Sign In</Button>
-                    <p className="text-[11px] text-[#737373]">
+                    <p className="text-[11px] text-muted">
                       Don&apos;t have a store yet?{' '}
-                      <button type="button" onClick={() => setTab('register')} className="font-bold text-[#0A0A0A] hover:underline">
+                      <button type="button" onClick={() => setTab('register')} className="font-bold text-ink hover:underline">
                         Register here
                       </button>
                     </p>
@@ -650,23 +650,23 @@ function VendorRegisterPageInner() {
                 </form>
 
                 {showForgot && (
-                  <div className="border-t border-[#E5E5E5] px-6 py-5 bg-[#F9F9F9]">
+                  <div className="border-t border-hairline px-6 py-5 bg-soft">
                     {resetSent ? (
                       <div className="space-y-2">
-                        <p className="text-sm font-bold text-[#0A0A0A]">Check your inbox</p>
-                        <p className="text-[11px] text-[#737373]">
+                        <p className="text-sm font-bold text-ink">Check your inbox</p>
+                        <p className="text-[11px] text-muted">
                           A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
                         </p>
                         <button
                           onClick={() => { setShowForgot(false); setResetSent(false); }}
-                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
                         >
                           ← Back to sign in
                         </button>
                       </div>
                     ) : (
                       <form onSubmit={handlePasswordReset} className="space-y-3">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reset Password</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Reset Password</p>
                         <Input
                           type="email" required
                           placeholder="Enter your email address"
@@ -684,9 +684,9 @@ function VendorRegisterPageInner() {
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Link href="/legal/terms"   className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Terms</Link>
-              <Link href="/legal/privacy" className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Privacy</Link>
-              <Link href="/contact"       className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Help</Link>
+              <Link href="/legal/terms"   className="text-[10px] text-muted hover:text-muted transition-colors">Terms</Link>
+              <Link href="/legal/privacy" className="text-[10px] text-muted hover:text-muted transition-colors">Privacy</Link>
+              <Link href="/contact"       className="text-[10px] text-muted hover:text-muted transition-colors">Help</Link>
             </div>
           </div>
         </div>
@@ -694,15 +694,15 @@ function VendorRegisterPageInner() {
 
       {/* Google account-linking prompt */}
       {linkPrompt && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-5">
-          <div className="w-full max-w-sm bg-white border border-[#E5E5E5]">
+        <div className="fixed inset-0 z-50 bg-deep/50 flex items-center justify-center px-5">
+          <div className="w-full max-w-sm bg-page border border-hairline">
             <form onSubmit={handleLinkSubmit}>
-              <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Account Already Exists</p>
+              <div className="px-6 py-4 border-b border-hairline">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Account Already Exists</p>
               </div>
               <div className="px-6 py-5 space-y-4">
-                <p className="text-sm text-[#737373] leading-relaxed">
-                  An account already exists for <strong className="text-[#0A0A0A]">{linkPrompt.email}</strong> with a password.
+                <p className="text-sm text-muted leading-relaxed">
+                  An account already exists for <strong className="text-ink">{linkPrompt.email}</strong> with a password.
                   Enter your password to sign in and link your Google account for next time.
                 </p>
                 <PasswordInput
@@ -710,11 +710,11 @@ function VendorRegisterPageInner() {
                   value={linkPassword} onChange={(e) => setLinkPassword(e.target.value)}
                 />
               </div>
-              <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
+              <div className="px-6 py-5 border-t border-hairline flex gap-3">
                 <button
                   type="button"
                   onClick={() => { setLinkPrompt(null); setLinkPassword(''); }}
-                  className="flex-1 border border-[#E5E5E5] py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors"
+                  className="flex-1 border border-hairline py-3 text-[10px] font-bold uppercase tracking-widest text-muted hover:border-ink hover:text-ink transition-colors"
                 >
                   Cancel
                 </button>

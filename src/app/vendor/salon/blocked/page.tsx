@@ -68,7 +68,7 @@ export default function BlockedDatesPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   const upcoming = slots.filter((s) => s.date >= today);
   const past = slots.filter((s) => s.date < today);
@@ -77,17 +77,17 @@ export default function BlockedDatesPage() {
     <div className="space-y-6 w-full max-w-2xl">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Salon</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Blocked Dates</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">Blocked Dates</h2>
         </div>
         <Button onClick={() => setShowForm(true)}>+ Block Date</Button>
       </div>
 
       {showForm && (
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Block a Date or Time Slot</p>
-            <button onClick={() => setShowForm(false)} className="text-[#737373] hover:text-[#0A0A0A]">
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Block a Date or Time Slot</p>
+            <button onClick={() => setShowForm(false)} className="text-muted hover:text-ink">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -103,51 +103,51 @@ export default function BlockedDatesPage() {
                   onChange={(e) => setDraft(p => ({ ...p, fullDay: e.target.checked }))}
                   className="w-3.5 h-3.5"
                 />
-                <span className="text-xs text-[#737373]">Block entire day (no appointments)</span>
+                <span className="text-xs text-muted">Block entire day (no appointments)</span>
               </label>
               {!draft.fullDay && (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">From</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">From</label>
                     <input type="time" value={draft.from} onChange={(e) => setDraft(p => ({ ...p, from: e.target.value }))}
-                      className="border border-[#E5E5E5] px-3 py-3 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black" />
+                      className="border border-hairline px-3 py-3 text-sm bg-soft focus:outline-none focus:border-ink" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">To</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">To</label>
                     <input type="time" value={draft.to} onChange={(e) => setDraft(p => ({ ...p, to: e.target.value }))}
-                      className="border border-[#E5E5E5] px-3 py-3 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black" />
+                      className="border border-hairline px-3 py-3 text-sm bg-soft focus:outline-none focus:border-ink" />
                   </div>
                 </div>
               )}
               <Input label="Reason (optional)" placeholder="e.g. Public holiday, vacation..." value={draft.reason} onChange={(e) => setDraft(p => ({ ...p, reason: e.target.value }))} />
             </div>
-            <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-3">
+            <div className="px-6 py-4 border-t border-hairline flex items-center gap-3">
               <Button type="submit" loading={saving}>Block Date</Button>
-              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">Cancel</button>
+              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
       {upcoming.length === 0 && !showForm && (
-        <div className="border border-dashed border-[#E5E5E5] px-6 py-8 text-center">
-          <p className="text-sm font-bold text-[#0A0A0A] mb-1">No upcoming blocked dates</p>
-          <p className="text-xs text-[#737373]">Block specific days or time slots to prevent customers from booking.</p>
+        <div className="border border-dashed border-hairline px-6 py-8 text-center">
+          <p className="text-sm font-bold text-ink mb-1">No upcoming blocked dates</p>
+          <p className="text-xs text-muted">Block specific days or time slots to prevent customers from booking.</p>
         </div>
       )}
 
       {upcoming.length > 0 && (
-        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        <div className="border border-hairline bg-page divide-y divide-hairline">
           <div className="px-5 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Upcoming Blocks</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Upcoming Blocks</p>
           </div>
           {upcoming.map((slot) => (
             <div key={slot.id} className="px-5 py-3 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">
+                <p className="text-sm font-bold text-ink">
                   {new Date(slot.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-                <p className="text-xs text-[#737373]">
+                <p className="text-xs text-muted">
                   {slot.from ? `${slot.from} – ${slot.to}` : 'Full day'}
                   {slot.reason ? ` · ${slot.reason}` : ''}
                 </p>
@@ -155,7 +155,7 @@ export default function BlockedDatesPage() {
               <button
                 onClick={() => handleDelete(slot)}
                 disabled={deleting === slot.id}
-                className="text-[10px] font-bold uppercase tracking-widest text-red-600 border border-red-200 px-2.5 py-1.5 hover:bg-red-50 transition-colors disabled:opacity-40"
+                className="text-[10px] font-bold uppercase tracking-widest text-danger-strong border border-danger/30 px-2.5 py-1.5 hover:bg-danger/10 transition-colors disabled:opacity-40"
               >
                 {deleting === slot.id ? '...' : 'Remove'}
               </button>
@@ -165,22 +165,22 @@ export default function BlockedDatesPage() {
       )}
 
       {past.length > 0 && (
-        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        <div className="border border-hairline bg-page divide-y divide-hairline">
           <div className="px-5 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Past Blocks</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Past Blocks</p>
           </div>
           {past.map((slot) => (
             <div key={slot.id} className="px-5 py-3 flex items-center justify-between opacity-50">
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">
+                <p className="text-sm font-bold text-ink">
                   {new Date(slot.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-                <p className="text-xs text-[#737373]">
+                <p className="text-xs text-muted">
                   {slot.from ? `${slot.from} – ${slot.to}` : 'Full day'}
                   {slot.reason ? ` · ${slot.reason}` : ''}
                 </p>
               </div>
-              <button onClick={() => handleDelete(slot)} disabled={deleting === slot.id} className="text-[10px] text-red-400 border border-red-200 px-2 py-1 disabled:opacity-40">
+              <button onClick={() => handleDelete(slot)} disabled={deleting === slot.id} className="text-[10px] text-danger border border-danger/30 px-2 py-1 disabled:opacity-40">
                 {deleting === slot.id ? '...' : 'Remove'}
               </button>
             </div>

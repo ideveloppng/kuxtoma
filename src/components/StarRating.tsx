@@ -70,7 +70,7 @@ export default function StarRating({
         })}
       </div>
       {count !== undefined && (
-        <span className="text-[11px] text-[#737373] ml-1">
+        <span className="text-[11px] text-muted ml-1">
           {rating > 0 ? rating.toFixed(1) : ''} {count > 0 ? `(${count})` : '(No reviews)'}
         </span>
       )}

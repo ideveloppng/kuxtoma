@@ -21,7 +21,7 @@ interface Props {
 function EmailPreview({ subject, body, mergeData }: { subject: string; body: string; mergeData: VendorMergeData | null }) {
   if (!subject && !body) {
     return (
-      <div className="border border-[#E5E5E5] bg-[#F5F5F5] px-6 py-10 text-center text-sm text-[#737373]">
+      <div className="border border-hairline bg-soft px-6 py-10 text-center text-sm text-muted">
         Select a template to see the preview.
       </div>
     );
@@ -31,24 +31,24 @@ function EmailPreview({ subject, body, mergeData }: { subject: string; body: str
     : { subject, body };
 
   return (
-    <div className="border border-[#E5E5E5] bg-white overflow-hidden">
-      <div className="bg-[#0A0A0A] px-5 py-3">
+    <div className="border border-hairline bg-page overflow-hidden">
+      <div className="bg-ink px-5 py-3">
         <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-0.5">Subject</p>
         <p className="text-sm font-bold text-white">{resolved.subject || '(no subject)'}</p>
       </div>
       <div className="px-5 py-4 border-b-4 border-accent/30">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">Kuxtoma</p>
+        <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Kuxtoma</p>
       </div>
       <div className="px-5 py-5">
         <pre
-          className="text-sm text-[#3A3A3A] leading-relaxed whitespace-pre-wrap font-sans"
+          className="text-sm text-ink leading-relaxed whitespace-pre-wrap font-sans"
           style={{ fontFamily: 'inherit' }}
         >
           {resolved.body}
         </pre>
       </div>
-      <div className="px-5 py-3 border-t border-[#E5E5E5] text-center">
-        <p className="text-[10px] text-[#AAAAAA]">
+      <div className="px-5 py-3 border-t border-hairline text-center">
+        <p className="text-[10px] text-muted">
           Vendor Dashboard · Contact Support · To stop receiving emails, reply &quot;Unsubscribe&quot;
         </p>
       </div>
@@ -66,11 +66,11 @@ function ConfirmModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
-      <div className="relative w-full max-w-md bg-white border border-[#E5E5E5] shadow-2xl">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Confirm Broadcast</p>
-          <p className="text-lg font-bold text-[#0A0A0A] mt-1">Review before sending</p>
+      <div className="absolute inset-0 bg-deep/60" onClick={onCancel} />
+      <div className="relative w-full max-w-md bg-page border border-hairline shadow-2xl">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Confirm Broadcast</p>
+          <p className="text-lg font-bold text-ink mt-1">Review before sending</p>
         </div>
         <div className="px-6 py-5 space-y-3">
           {[
@@ -80,23 +80,23 @@ function ConfirmModal({
             { label: 'Recipients', value: `${recipientCount} vendor${recipientCount !== 1 ? 's' : ''}` },
           ].map(({ label, value }) => (
             <div key={label} className="flex gap-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] w-24 flex-shrink-0 mt-0.5">{label}</p>
-              <p className="text-sm text-[#0A0A0A] font-bold break-all">{value}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted w-24 flex-shrink-0 mt-0.5">{label}</p>
+              <p className="text-sm text-ink font-bold break-all">{value}</p>
             </div>
           ))}
-          <div className="border border-amber-200 bg-amber-50 px-4 py-3 mt-2">
-            <p className="text-[11px] text-amber-700">
+          <div className="border border-warning/30 bg-warning/10 px-4 py-3 mt-2">
+            <p className="text-[11px] text-warning-strong">
               Each recipient will receive a personalised email with their own name and store URL resolved from live data. This cannot be undone.
             </p>
           </div>
         </div>
-        <div className="px-6 py-5 border-t border-[#E5E5E5] flex items-center gap-3">
+        <div className="px-6 py-5 border-t border-hairline flex items-center gap-3">
           <Button onClick={onConfirm} loading={sending}>
             Send {recipientCount} Email{recipientCount !== 1 ? 's' : ''}
           </Button>
           <button
             onClick={onCancel}
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
           >
             Cancel
           </button>
@@ -262,27 +262,27 @@ export default function SendTab({ templates }: Props) {
       <div className="space-y-5">
 
         {lastSent && (
-          <div className="border border-green-200 bg-green-50 px-4 py-3 flex items-center gap-2">
+          <div className="border border-success/30 bg-success/10 px-4 py-3 flex items-center gap-2">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
-            <p className="text-sm font-bold text-green-700">
+            <p className="text-sm font-bold text-success-strong">
               Sent to {lastSent.count} vendor{lastSent.count !== 1 ? 's' : ''} at {lastSent.at}
             </p>
           </div>
         )}
 
         {/* Template selector */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Select Template</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-5 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Select Template</p>
           </div>
           {templates.length === 0 ? (
-            <div className="px-5 py-6 text-sm text-center text-[#737373]">
+            <div className="px-5 py-6 text-sm text-center text-muted">
               No templates yet — go to the Templates tab to initialise them.
             </div>
           ) : (
-            <div className="divide-y divide-[#E5E5E5]">
+            <div className="divide-y divide-hairline">
               {templates.map((t) => {
                 const active = selectedTemplate?.id === t.id;
                 return (
@@ -290,15 +290,15 @@ export default function SendTab({ templates }: Props) {
                     key={t.id}
                     onClick={() => selectTemplate(t)}
                     className={`w-full px-5 py-3.5 text-left flex items-center gap-3 transition-colors ${
-                      active ? 'bg-accent/5 border-l-2 border-accent' : 'hover:bg-[#FAFAFA]'
+                      active ? 'bg-accent/5 border-l-2 border-accent' : 'hover:bg-soft'
                     }`}
                   >
-                    <span className={`text-[9px] font-bold w-5 text-center flex-shrink-0 ${active ? 'text-accent' : 'text-[#AAAAAA]'}`}>
+                    <span className={`text-[9px] font-bold w-5 text-center flex-shrink-0 ${active ? 'text-accent' : 'text-muted'}`}>
                       #{t.sortOrder}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className={`text-sm font-bold truncate ${active ? 'text-accent' : 'text-[#0A0A0A]'}`}>{t.name}</p>
-                      <p className="text-[10px] text-[#737373] truncate">
+                      <p className={`text-sm font-bold truncate ${active ? 'text-accent' : 'text-ink'}`}>{t.name}</p>
+                      <p className="text-[10px] text-muted truncate">
                         {SEGMENT_LABELS[t.segment as SegmentKey] ?? t.segment}
                       </p>
                     </div>
@@ -315,38 +315,38 @@ export default function SendTab({ templates }: Props) {
         </div>
 
         {/* Compose */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Compose</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-5 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Compose</p>
           </div>
           <div className="px-5 py-5 space-y-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Subject</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Subject</label>
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Select a template or type a subject…"
-                className="w-full border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+                className="w-full border border-hairline px-4 py-2.5 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Body</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Body</label>
               <textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Select a template or write a message…"
                 rows={12}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors resize-y font-mono"
+                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors resize-y font-mono"
               />
             </div>
           </div>
         </div>
 
         {/* Recipients */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Recipients</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-5 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Recipients</p>
           </div>
           <div className="px-5 py-5 space-y-4">
             {/* Mode */}
@@ -357,8 +357,8 @@ export default function SendTab({ templates }: Props) {
                   onClick={() => setRecipientMode(mode)}
                   className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
                     recipientMode === mode
-                      ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
-                      : 'bg-white text-[#737373] border-[#E5E5E5] hover:border-[#0A0A0A]'
+                      ? 'bg-ink text-page border-ink'
+                      : 'bg-page text-muted border-hairline hover:border-ink'
                   }`}
                 >
                   {label}
@@ -372,7 +372,7 @@ export default function SendTab({ templates }: Props) {
                 <select
                   value={selectedSegment}
                   onChange={(e) => setSelectedSegment(e.target.value as SegmentKey)}
-                  className="w-full border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                  className="w-full border border-hairline px-4 py-2.5 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
                 >
                   {Object.entries(SEGMENT_LABELS)
                     .filter(([k]) => k !== 'individual')
@@ -381,7 +381,7 @@ export default function SendTab({ templates }: Props) {
                     ))}
                 </select>
                 {metaLoading && (
-                  <p className="text-[11px] text-[#737373]">Loading vendor data for this filter…</p>
+                  <p className="text-[11px] text-muted">Loading vendor data for this filter…</p>
                 )}
               </div>
             )}
@@ -395,29 +395,29 @@ export default function SendTab({ templates }: Props) {
                     placeholder="Search by name or email…"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="flex-1 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+                    className="flex-1 border border-hairline px-4 py-2.5 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
                   />
                   <button
                     onClick={toggleAllVisible}
-                    className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] whitespace-nowrap transition-colors flex-shrink-0"
+                    className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink whitespace-nowrap transition-colors flex-shrink-0"
                   >
                     {allVisibleSelected ? 'Deselect All' : 'Select All'}
                   </button>
                 </div>
-                <div className="border border-[#E5E5E5] divide-y divide-[#E5E5E5] max-h-56 overflow-y-auto">
+                <div className="border border-hairline divide-y divide-hairline max-h-56 overflow-y-auto">
                   {storesLoading ? (
-                    <div className="px-4 py-6 text-sm text-center text-[#737373]">Loading…</div>
+                    <div className="px-4 py-6 text-sm text-center text-muted">Loading…</div>
                   ) : filteredSearch.length === 0 ? (
-                    <div className="px-4 py-6 text-sm text-center text-[#737373]">No vendors found.</div>
+                    <div className="px-4 py-6 text-sm text-center text-muted">No vendors found.</div>
                   ) : filteredSearch.map((s) => {
                     const checked = selectedIds.has(s.id);
                     return (
                       <button
                         key={s.id}
                         onClick={() => toggleStore(s.id)}
-                        className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${checked ? 'bg-[#F5F5F5]' : 'hover:bg-[#FAFAFA]'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${checked ? 'bg-soft' : 'hover:bg-soft'}`}
                       >
-                        <div className={`w-4 h-4 flex-shrink-0 border flex items-center justify-center ${checked ? 'bg-accent border-accent' : 'border-[#D5D5D5]'}`}>
+                        <div className={`w-4 h-4 flex-shrink-0 border flex items-center justify-center ${checked ? 'bg-accent border-accent' : 'border-field'}`}>
                           {checked && (
                             <svg width="8" height="6" viewBox="0 0 12 10" fill="none">
                               <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="2" strokeLinecap="square"/>
@@ -425,8 +425,8 @@ export default function SendTab({ templates }: Props) {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-[#0A0A0A] truncate">{s.name}</p>
-                          <p className="text-[11px] text-[#737373] truncate">{s.vendorEmail}</p>
+                          <p className="text-sm font-bold text-ink truncate">{s.name}</p>
+                          <p className="text-[11px] text-muted truncate">{s.vendorEmail}</p>
                         </div>
                       </button>
                     );
@@ -436,9 +436,9 @@ export default function SendTab({ templates }: Props) {
             )}
 
             {/* Footer */}
-            <div className="flex items-center justify-between pt-2 border-t border-[#E5E5E5]">
-              <p className="text-sm text-[#737373]">
-                <span className="text-base font-bold text-[#0A0A0A]">{recipients.length}</span>{' '}
+            <div className="flex items-center justify-between pt-2 border-t border-hairline">
+              <p className="text-sm text-muted">
+                <span className="text-base font-bold text-ink">{recipients.length}</span>{' '}
                 vendor{recipients.length !== 1 ? 's' : ''} will receive this email
               </p>
               <Button
@@ -455,15 +455,15 @@ export default function SendTab({ templates }: Props) {
 
       {/* ── Right column: live preview ── */}
       <div className="space-y-4">
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between gap-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Live Preview</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-5 py-4 border-b border-hairline flex items-center justify-between gap-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Live Preview</p>
             <div className="flex items-center gap-2 min-w-0">
-              <p className="text-[10px] text-[#737373] flex-shrink-0">Preview as:</p>
+              <p className="text-[10px] text-muted flex-shrink-0">Preview as:</p>
               <select
                 value={previewStoreId}
                 onChange={(e) => setPreviewStoreId(e.target.value)}
-                className="border border-[#E5E5E5] px-3 py-1.5 text-[11px] bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black max-w-[180px] truncate"
+                className="border border-hairline px-3 py-1.5 text-[11px] bg-soft text-ink focus:outline-none focus:border-ink max-w-[180px] truncate"
               >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
@@ -476,7 +476,7 @@ export default function SendTab({ templates }: Props) {
           </div>
           <div className="px-5 py-5">
             {previewStore && previewMergeData && (
-              <div className="mb-3 flex flex-wrap gap-3 text-[10px] text-[#737373]">
+              <div className="mb-3 flex flex-wrap gap-3 text-[10px] text-muted">
                 <span>👤 {previewMergeData.firstName}</span>
                 <span>🏪 {previewMergeData.storeName}</span>
                 <span>🔗 {previewMergeData.storeUrl}</span>
@@ -489,8 +489,8 @@ export default function SendTab({ templates }: Props) {
           </div>
         </div>
 
-        <div className="border border-[#E5E5E5] bg-white px-5 py-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2">Available Merge Tags</p>
+        <div className="border border-hairline bg-page px-5 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-2">Available Merge Tags</p>
           <div className="flex flex-wrap gap-2">
             {[
               '{{first_name}}', '{{store_name}}', '{{store_url}}', '{{store_slug}}', '{{dashboard_url}}',
@@ -498,13 +498,13 @@ export default function SendTab({ templates }: Props) {
             ].map((tag) => (
               <code
                 key={tag}
-                className="text-[10px] bg-[#F5F5F5] border border-[#E5E5E5] px-2 py-1 text-accent font-mono"
+                className="text-[10px] bg-soft border border-hairline px-2 py-1 text-accent font-mono"
               >
                 {tag}
               </code>
             ))}
           </div>
-          <p className="text-[10px] text-[#737373] mt-2">
+          <p className="text-[10px] text-muted mt-2">
             Each tag resolves to the individual vendor&apos;s live data at send time. Missing values fall back to safe defaults.
           </p>
         </div>

@@ -73,14 +73,14 @@ function VendorDetail({
         <div>
           <button
             onClick={onBack}
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-3 flex items-center gap-1"
+            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors mb-3 flex items-center gap-1"
           >
             ← Back to Vendors
           </button>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">
             {store.name}
           </h2>
-          <p className="text-sm text-[#737373] mt-0.5">{store.vendorEmail}</p>
+          <p className="text-sm text-muted mt-0.5">{store.vendorEmail}</p>
         </div>
         <Badge variant={storeStatusBadge(store.status)} className="self-start sm:self-auto">
           {store.status}
@@ -89,18 +89,18 @@ function VendorDetail({
 
       {/* Logo + banner preview */}
       {(store.logoUrl || store.bannerUrl) && (
-        <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+        <div className="border border-hairline bg-page overflow-hidden">
           {store.bannerUrl && (
-            <div className="relative h-32 w-full bg-[#F5F5F5]">
+            <div className="relative h-32 w-full bg-soft">
               <Image src={store.bannerUrl} alt="Banner" fill className="object-cover" />
             </div>
           )}
           {store.logoUrl && (
-            <div className="px-5 py-4 flex items-center gap-3 border-t border-[#E5E5E5]">
-              <div className="relative w-12 h-12 border border-[#E5E5E5] overflow-hidden flex-shrink-0">
+            <div className="px-5 py-4 flex items-center gap-3 border-t border-hairline">
+              <div className="relative w-12 h-12 border border-hairline overflow-hidden flex-shrink-0">
                 <Image src={store.logoUrl} alt="Logo" fill className="object-cover" />
               </div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Store Logo</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Store Logo</p>
             </div>
           )}
         </div>
@@ -108,17 +108,17 @@ function VendorDetail({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Store info */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Store Details</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-5 py-4 border-b border-hairline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Store Details</p>
           </div>
-          <div className="divide-y divide-[#E5E5E5]">
+          <div className="divide-y divide-hairline">
             {INFO_ROWS.map(({ label, value }) => (
               <div key={label} className="px-5 py-3 flex items-start justify-between gap-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 mt-0.5">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex-shrink-0 mt-0.5">
                   {label}
                 </p>
-                <p className="text-sm text-[#0A0A0A] text-right break-all">{value}</p>
+                <p className="text-sm text-ink text-right break-all">{value}</p>
               </div>
             ))}
           </div>
@@ -126,17 +126,17 @@ function VendorDetail({
 
         {/* Vendor info + docs */}
         <div className="space-y-4">
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Vendor Details</p>
+          <div className="border border-hairline bg-page">
+            <div className="px-5 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Vendor Details</p>
             </div>
-            <div className="divide-y divide-[#E5E5E5]">
+            <div className="divide-y divide-hairline">
               {VENDOR_ROWS.map(({ label, value }) => (
                 <div key={label} className="px-5 py-3 flex items-start justify-between gap-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 mt-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex-shrink-0 mt-0.5">
                     {label}
                   </p>
-                  <p className="text-sm text-[#0A0A0A] text-right break-all">{value}</p>
+                  <p className="text-sm text-ink text-right break-all">{value}</p>
                 </div>
               ))}
             </div>
@@ -144,9 +144,9 @@ function VendorDetail({
 
           {/* Registration document */}
           {store.registrationDocUrl && (
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-5 py-4 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Registration Document</p>
+            <div className="border border-hairline bg-page">
+              <div className="px-5 py-4 border-b border-hairline">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Registration Document</p>
               </div>
               <div className="px-5 py-4">
                 <a
@@ -165,9 +165,9 @@ function VendorDetail({
           )}
 
           {/* Payment config summary */}
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Methods</p>
+          <div className="border border-hairline bg-page">
+            <div className="px-5 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Payment Methods</p>
             </div>
             <div className="px-5 py-4 flex items-center gap-3">
               {store.enableBankTransfer && (
@@ -177,7 +177,7 @@ function VendorDetail({
                 <Badge variant="neutral">Online Payments</Badge>
               )}
               {!store.enableBankTransfer && !store.enableOnlinePayments && (
-                <p className="text-sm text-[#737373]">None configured</p>
+                <p className="text-sm text-muted">None configured</p>
               )}
             </div>
           </div>
@@ -185,8 +185,8 @@ function VendorDetail({
       </div>
 
       {/* Action bar */}
-      <div className="border border-[#E5E5E5] bg-white px-5 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Actions</p>
+      <div className="border border-hairline bg-page px-5 py-5">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">Actions</p>
         <div className="flex flex-wrap items-center gap-3">
           {store.status === 'pending' && (
             <Button onClick={() => confirm('approved')} loading={actionLoading}>
@@ -217,13 +217,13 @@ function VendorDetail({
         </div>
 
         {store.status === 'approved' && store.id && (
-          <p className="text-[11px] text-[#737373] mt-4">
+          <p className="text-[11px] text-muted mt-4">
             Store is live at{' '}
             <a
               href={`/${store.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#0A0A0A] hover:underline"
+              className="font-bold text-ink hover:underline"
             >
               /{store.slug}
             </a>
@@ -305,19 +305,19 @@ export default function AdminVendorsPage() {
       render: (s: Store) => (
         <div className="flex items-center gap-3">
           {s.logoUrl ? (
-            <div className="w-8 h-8 border border-[#E5E5E5] overflow-hidden flex-shrink-0 relative">
+            <div className="w-8 h-8 border border-hairline overflow-hidden flex-shrink-0 relative">
               <Image src={s.logoUrl} alt={s.name} fill className="object-cover" />
             </div>
           ) : (
-            <div className="w-8 h-8 border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center flex-shrink-0">
-              <span className="text-[9px] font-bold text-[#AAAAAA]">
+            <div className="w-8 h-8 border border-hairline bg-soft flex items-center justify-center flex-shrink-0">
+              <span className="text-[9px] font-bold text-muted">
                 {s.name.slice(0, 2).toUpperCase()}
               </span>
             </div>
           )}
           <div>
-            <p className="font-bold text-[#0A0A0A]">{s.name}</p>
-            <p className="text-[11px] text-[#737373]">{s.vendorEmail}</p>
+            <p className="font-bold text-ink">{s.name}</p>
+            <p className="text-[11px] text-muted">{s.vendorEmail}</p>
           </div>
         </div>
       ),
@@ -325,7 +325,7 @@ export default function AdminVendorsPage() {
     {
       key: 'category',
       header: 'Category',
-      render: (s: Store) => <span className="text-[#737373]">{s.category}</span>,
+      render: (s: Store) => <span className="text-muted">{s.category}</span>,
     },
     {
       key: 'status',
@@ -335,7 +335,7 @@ export default function AdminVendorsPage() {
     {
       key: 'created',
       header: 'Applied',
-      render: (s: Store) => <span className="text-[#737373]">{formatDate(s.createdAt)}</span>,
+      render: (s: Store) => <span className="text-muted">{formatDate(s.createdAt)}</span>,
     },
     {
       key: 'actions',
@@ -358,18 +358,18 @@ export default function AdminVendorsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Vendor Management</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Vendor Management</h2>
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center border border-[#E5E5E5] bg-white w-fit flex-wrap">
+      <div className="flex items-center border border-hairline bg-page w-fit flex-wrap">
         {FILTERS.map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
+              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
             }`}
           >
             {f}

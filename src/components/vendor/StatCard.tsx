@@ -6,7 +6,7 @@ type StatCardProps = {
 
 export default function StatCard({ icon, value, label }: StatCardProps) {
   return (
-    <div className="flex-shrink-0 w-[104px] rounded-xl bg-white border border-hairline px-3 py-3 flex flex-col items-center gap-1.5 text-center">
+    <div className="flex-shrink-0 w-[104px] rounded-xl bg-page border border-hairline px-3 py-3 flex flex-col items-center gap-1.5 text-center">
       <div className="w-8 h-8 rounded-full bg-surface flex items-center justify-center text-ink">
         {icon}
       </div>

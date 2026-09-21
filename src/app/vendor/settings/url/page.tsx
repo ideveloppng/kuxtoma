@@ -206,77 +206,77 @@ export default function SettingsUrlPage() {
     } catch { toast.error('Request failed'); } finally { setRemovingDomain(false); }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   const domainStatusBadge = (s: Store['customDomainStatus']) => {
-    if (s === 'active')  return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-green-600 text-white">Active</span>;
-    if (s === 'pending') return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-amber-500 text-white">Pending DNS</span>;
-    if (s === 'failed')  return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-red-500 text-white">Failed</span>;
+    if (s === 'active')  return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-success-strong text-page">Active</span>;
+    if (s === 'pending') return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-warning text-white">Pending DNS</span>;
+    if (s === 'failed')  return <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-danger text-white">Failed</span>;
     return null;
   };
 
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Store URL</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Store URL</h2>
       </div>
       <SettingsNav />
 
       {/* Slug */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Store URL</p>
+      <div className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Store URL</p>
         </div>
         <div className="px-6 py-5 space-y-3">
-          <p className="text-[11px] text-[#737373] leading-relaxed">
-            Your store is accessible at <span className="font-mono font-bold text-[#0A0A0A]">/{store?.slug}</span>. Only lowercase letters, numbers, and hyphens.
+          <p className="text-[11px] text-muted leading-relaxed">
+            Your store is accessible at <span className="font-mono font-bold text-ink">/{store?.slug}</span>. Only lowercase letters, numbers, and hyphens.
           </p>
           <div className="space-y-3">
-            <div className="flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
-              <span className="px-3 text-[11px] text-[#AAAAAA] border-r border-[#E5E5E5] py-3 whitespace-nowrap select-none">/</span>
+            <div className="flex items-center border border-hairline focus-within:border-ink transition-colors bg-soft">
+              <span className="px-3 text-[11px] text-muted border-r border-hairline py-3 whitespace-nowrap select-none">/</span>
               <input value={slugInput} onChange={(e) => handleSlugChange(e.target.value)} placeholder="your-store-name"
-                className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none" />
+                className="flex-1 px-3 py-3 text-sm bg-transparent text-ink focus:outline-none" />
               {slugStatus !== 'idle' && (
                 <span className="px-3 text-[11px] font-bold whitespace-nowrap">
-                  {slugStatus === 'checking'  && <span className="text-[#AAAAAA]">checking…</span>}
-                  {slugStatus === 'available' && <span className="text-green-600">✓ available</span>}
-                  {slugStatus === 'taken'     && <span className="text-red-500">✗ taken</span>}
-                  {slugStatus === 'invalid'   && <span className="text-red-500">too short</span>}
+                  {slugStatus === 'checking'  && <span className="text-muted">checking…</span>}
+                  {slugStatus === 'available' && <span className="text-success-strong">✓ available</span>}
+                  {slugStatus === 'taken'     && <span className="text-danger-strong">✗ taken</span>}
+                  {slugStatus === 'invalid'   && <span className="text-danger-strong">too short</span>}
                 </span>
               )}
             </div>
             <Button onClick={saveSlug} loading={savingSlug} disabled={!slugInput || slugInput === store?.slug || slugStatus !== 'available'} type="button">Save</Button>
           </div>
           {slugInput !== store?.slug && slugStatus === 'available' && (
-            <p className="text-[11px] text-amber-600 leading-relaxed">Heads up: changing your URL will break any existing links you have shared.</p>
+            <p className="text-[11px] text-warning-strong leading-relaxed">Heads up: changing your URL will break any existing links you have shared.</p>
           )}
         </div>
       </div>
 
       {/* Subdomain — Growth/Premium only */}
       {store && ['growth', 'premium'].includes(store.plan ?? '') && (
-        <div id="subdomain" className="border border-[#E5E5E5] bg-white scroll-mt-6">
-          <div className="px-6 py-5 border-b border-[#E5E5E5] flex items-center gap-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Custom Subdomain</p>
-            <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#0A0A0A] text-white">Growth</span>
+        <div id="subdomain" className="border border-hairline bg-page scroll-mt-6">
+          <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Custom Subdomain</p>
+            <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-ink text-page">Growth</span>
           </div>
           <div className="px-6 py-5 space-y-3">
-            <p className="text-[11px] text-[#737373] leading-relaxed">
-              Set a subdomain so customers can access your store at <span className="font-mono font-bold text-[#0A0A0A]">[your-name].kuxtoma.com</span>.
+            <p className="text-[11px] text-muted leading-relaxed">
+              Set a subdomain so customers can access your store at <span className="font-mono font-bold text-ink">[your-name].kuxtoma.com</span>.
             </p>
             <div className="flex gap-2 items-start">
               <div className="flex-1">
-                <div className="flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
+                <div className="flex items-center border border-hairline focus-within:border-ink transition-colors bg-soft">
                   <input value={subdomainInput} onChange={(e) => handleSubdomainChange(e.target.value)} placeholder="mystore"
-                    className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none" />
-                  <span className="px-3 text-[11px] text-[#AAAAAA] border-l border-[#E5E5E5] py-3 whitespace-nowrap select-none">.kuxtoma.com</span>
+                    className="flex-1 px-3 py-3 text-sm bg-transparent text-ink focus:outline-none" />
+                  <span className="px-3 text-[11px] text-muted border-l border-hairline py-3 whitespace-nowrap select-none">.kuxtoma.com</span>
                   {subdomainStatus !== 'idle' && (
                     <span className="px-3 text-[11px] font-bold whitespace-nowrap">
-                      {subdomainStatus === 'checking'  && <span className="text-[#AAAAAA]">checking…</span>}
-                      {subdomainStatus === 'available' && <span className="text-green-600">✓ available</span>}
-                      {subdomainStatus === 'taken'     && <span className="text-red-500">✗ taken</span>}
-                      {subdomainStatus === 'invalid'   && <span className="text-red-500">too short</span>}
+                      {subdomainStatus === 'checking'  && <span className="text-muted">checking…</span>}
+                      {subdomainStatus === 'available' && <span className="text-success-strong">✓ available</span>}
+                      {subdomainStatus === 'taken'     && <span className="text-danger-strong">✗ taken</span>}
+                      {subdomainStatus === 'invalid'   && <span className="text-danger-strong">too short</span>}
                     </span>
                   )}
                 </div>
@@ -285,9 +285,9 @@ export default function SettingsUrlPage() {
                 disabled={subdomainInput === (store?.subdomain ?? '') || (!!subdomainInput && subdomainStatus !== 'available')} type="button">Save</Button>
             </div>
             {store.subdomain && (
-              <p className="text-[11px] text-[#737373]">
-                Active: <span className="font-mono font-bold text-[#0A0A0A]">{store.subdomain}.kuxtoma.com</span>{' — '}
-                <button type="button" className="text-red-500 hover:underline"
+              <p className="text-[11px] text-muted">
+                Active: <span className="font-mono font-bold text-ink">{store.subdomain}.kuxtoma.com</span>{' — '}
+                <button type="button" className="text-danger-strong hover:underline"
                   onClick={async () => {
                     setSavingSubdomain(true);
                     try {
@@ -305,9 +305,9 @@ export default function SettingsUrlPage() {
 
       {/* Custom Domain — Premium only */}
       {store?.plan === 'premium' && (
-        <div id="custom-domain" className="border border-[#E5E5E5] bg-white scroll-mt-6">
-          <div className="px-6 py-5 border-b border-[#E5E5E5] flex items-center gap-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Custom Domain</p>
+        <div id="custom-domain" className="border border-hairline bg-page scroll-mt-6">
+          <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Custom Domain</p>
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7C3AED] text-white">Premium</span>
             {store.customDomainStatus && domainStatusBadge(store.customDomainStatus)}
           </div>
@@ -319,19 +319,19 @@ export default function SettingsUrlPage() {
                 {/* Standard: .store / .shop */}
                 <div className="space-y-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">Choose your store name</p>
-                    <p className="text-[11px] text-[#737373]">Included with your Premium plan — pick a <span className="font-mono font-bold text-[#0A0A0A]">.store</span> or <span className="font-mono font-bold text-[#0A0A0A]">.shop</span> domain at no extra cost.</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-1">Choose your store name</p>
+                    <p className="text-[11px] text-muted">Included with your Premium plan — pick a <span className="font-mono font-bold text-ink">.store</span> or <span className="font-mono font-bold text-ink">.shop</span> domain at no extra cost.</p>
                   </div>
 
-                  <div className="flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
+                  <div className="flex items-center border border-hairline focus-within:border-ink transition-colors bg-soft">
                     <input
                       value={nameInput}
                       onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="mystorename"
-                      className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none"
+                      className="flex-1 px-3 py-3 text-sm bg-transparent text-ink focus:outline-none"
                     />
                     {Object.keys(tldStatus).length > 0 && tldStatus['.store'] === 'checking' && (
-                      <span className="px-3 text-[11px] text-[#AAAAAA]">checking…</span>
+                      <span className="px-3 text-[11px] text-muted">checking…</span>
                     )}
                   </div>
 
@@ -339,7 +339,7 @@ export default function SettingsUrlPage() {
                   {nameInput && Object.keys(tldStatus).length > 0 && tldStatus['.store'] !== 'checking' && (
                     <>
                       {(tldStatus['.store'] === 'error' || tldStatus['.shop'] === 'error') && (
-                        <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2">
+                        <p className="text-[11px] text-warning-strong bg-warning/10 border border-warning/30 px-3 py-2">
                           Could not check availability — please try again in a moment.
                         </p>
                       )}
@@ -349,7 +349,7 @@ export default function SettingsUrlPage() {
                           const isAvailable = s === 'available';
                           const isSelected  = selectedTld === tld;
                           const labelText = s === 'available' ? 'Available' : s === 'in_use' ? 'In use' : s === 'error' ? 'Try again' : 'Taken';
-                          const labelColor = isSelected ? 'text-white/70' : isAvailable ? 'text-green-600' : s === 'error' ? 'text-amber-500' : 'text-red-400';
+                          const labelColor = isSelected ? 'text-white/70' : isAvailable ? 'text-success-strong' : s === 'error' ? 'text-warning-strong' : 'text-danger';
                           return (
                             <button
                               key={tld}
@@ -357,12 +357,12 @@ export default function SettingsUrlPage() {
                               disabled={!isAvailable}
                               onClick={() => setSelectedTld(isSelected ? null : tld)}
                               className={`flex items-center justify-between px-4 py-3 border text-left transition-colors
-                                ${isSelected ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white' : ''}
-                                ${isAvailable && !isSelected ? 'border-[#E5E5E5] bg-white hover:border-[#0A0A0A] cursor-pointer' : ''}
-                                ${!isAvailable ? 'border-[#E5E5E5] bg-[#F5F5F5] opacity-50 cursor-not-allowed' : ''}
+                                ${isSelected ? 'border-ink bg-ink text-page' : ''}
+                                ${isAvailable && !isSelected ? 'border-hairline bg-page hover:border-ink cursor-pointer' : ''}
+                                ${!isAvailable ? 'border-hairline bg-soft opacity-50 cursor-not-allowed' : ''}
                               `}
                             >
-                              <span className={`font-mono font-bold text-sm ${isSelected ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                              <span className={`font-mono font-bold text-sm ${isSelected ? 'text-white' : 'text-ink'}`}>
                                 {nameInput}{tld}
                               </span>
                               <span className={`text-[9px] font-bold uppercase tracking-widest ${labelColor}`}>
@@ -383,40 +383,40 @@ export default function SettingsUrlPage() {
                 </div>
 
                 {/* Divider */}
-                <div className="border-t border-[#E5E5E5]" />
+                <div className="border-t border-hairline" />
 
                 {/* Special: .com / .ng */}
                 <div className="space-y-3">
                   <button
                     type="button"
                     onClick={() => setShowSpecial((v) => !v)}
-                    className="flex items-center gap-2 text-[11px] font-bold text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                    className="flex items-center gap-2 text-[11px] font-bold text-muted hover:text-ink transition-colors"
                   >
                     <span>{showSpecial ? '▾' : '▸'}</span>
                     Want a .com or .ng domain instead?
                   </button>
 
                   {showSpecial && (
-                    <div className="space-y-3 pl-4 border-l-2 border-[#E5E5E5]">
-                      <p className="text-[11px] text-[#737373] leading-relaxed">
+                    <div className="space-y-3 pl-4 border-l-2 border-hairline">
+                      <p className="text-[11px] text-muted leading-relaxed">
                         .com and .ng domains are not included by default but you can request one. Our team will review and contact you — additional costs may apply.
                       </p>
                       <div className="flex gap-2">
-                        <div className="flex-1 flex items-center border border-[#E5E5E5] focus-within:border-black transition-colors bg-[#F5F5F5]">
+                        <div className="flex-1 flex items-center border border-hairline focus-within:border-ink transition-colors bg-soft">
                           <input
                             value={specialDomainInput}
                             onChange={(e) => handleSpecialDomainChange(e.target.value)}
                             placeholder="mystore.com"
-                            className="flex-1 px-3 py-3 text-sm bg-transparent text-[#0A0A0A] focus:outline-none"
+                            className="flex-1 px-3 py-3 text-sm bg-transparent text-ink focus:outline-none"
                           />
                           {specialAvailability !== 'idle' && (
                             <span className="px-3 text-[11px] font-bold whitespace-nowrap">
-                              {specialAvailability === 'checking'  && <span className="text-[#AAAAAA]">checking…</span>}
-                              {specialAvailability === 'available' && <span className="text-green-600">✓ available</span>}
-                              {specialAvailability === 'taken'     && <span className="text-red-500">✗ taken</span>}
-                              {specialAvailability === 'in_use'    && <span className="text-red-500">✗ in use</span>}
-                              {specialAvailability === 'invalid'   && <span className="text-red-500">invalid</span>}
-                              {specialAvailability === 'error'     && <span className="text-amber-500">try again</span>}
+                              {specialAvailability === 'checking'  && <span className="text-muted">checking…</span>}
+                              {specialAvailability === 'available' && <span className="text-success-strong">✓ available</span>}
+                              {specialAvailability === 'taken'     && <span className="text-danger-strong">✗ taken</span>}
+                              {specialAvailability === 'in_use'    && <span className="text-danger-strong">✗ in use</span>}
+                              {specialAvailability === 'invalid'   && <span className="text-danger-strong">invalid</span>}
+                              {specialAvailability === 'error'     && <span className="text-warning-strong">try again</span>}
                             </span>
                           )}
                         </div>
@@ -430,10 +430,10 @@ export default function SettingsUrlPage() {
                         </Button>
                       </div>
                       {specialAvailability === 'taken' && (
-                        <p className="text-[11px] text-[#737373]">That domain is already registered. Try a different name.</p>
+                        <p className="text-[11px] text-muted">That domain is already registered. Try a different name.</p>
                       )}
                       {specialAvailability === 'error' && (
-                        <p className="text-[11px] text-amber-700">Could not check availability — please try again in a moment.</p>
+                        <p className="text-[11px] text-warning-strong">Could not check availability — please try again in a moment.</p>
                       )}
                     </div>
                   )}
@@ -446,17 +446,17 @@ export default function SettingsUrlPage() {
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">
                       {store.customDomainRequestType === 'special' ? 'Requested domain (under review)' : 'Requested domain'}
                     </p>
-                    <p className="font-mono font-bold text-[#0A0A0A]">{store.customDomain}</p>
+                    <p className="font-mono font-bold text-ink">{store.customDomain}</p>
                   </div>
                   {store.customDomainStatus !== 'active' && (
                     <button
                       type="button"
                       disabled={removingDomain}
                       onClick={removeDomain}
-                      className="text-[11px] text-red-500 hover:underline disabled:opacity-50 shrink-0 mt-1"
+                      className="text-[11px] text-danger-strong hover:underline disabled:opacity-50 shrink-0 mt-1"
                     >
                       {removingDomain ? 'Cancelling…' : 'Cancel'}
                     </button>
@@ -464,29 +464,29 @@ export default function SettingsUrlPage() {
                 </div>
 
                 {store.customDomainStatus === 'pending' && store.customDomainRequestType === 'special' && (
-                  <div className="bg-amber-50 border border-amber-200 px-4 py-3 text-[11px] text-amber-800 leading-relaxed">
+                  <div className="bg-warning/10 border border-warning/30 px-4 py-3 text-[11px] text-warning-strong leading-relaxed">
                     <strong>Under review.</strong> Our team will assess your .com/.ng request and get back to you. Additional costs may apply.
                   </div>
                 )}
                 {store.customDomainStatus === 'pending' && store.customDomainRequestType !== 'special' && (
-                  <div className="bg-amber-50 border border-amber-200 px-4 py-3 text-[11px] text-amber-800 leading-relaxed">
+                  <div className="bg-warning/10 border border-warning/30 px-4 py-3 text-[11px] text-warning-strong leading-relaxed">
                     <strong>Request received.</strong> Our team will set up your domain shortly — you don&apos;t need to do anything.
                   </div>
                 )}
                 {store.customDomainStatus === 'configuring' && (
-                  <div className="bg-blue-50 border border-blue-200 px-4 py-3 text-[11px] text-blue-800 leading-relaxed">
+                  <div className="bg-accent/10 border border-accent/30 px-4 py-3 text-[11px] text-accent-strong leading-relaxed">
                     <strong>Setup in progress.</strong> Your domain is being configured. You&apos;ll receive an email once it&apos;s live.
                   </div>
                 )}
                 {store.customDomainStatus === 'active' && (
-                  <div className="bg-green-50 border border-green-200 px-4 py-3 text-[11px] text-green-800 leading-relaxed">
+                  <div className="bg-success/10 border border-success/30 px-4 py-3 text-[11px] text-success-strong leading-relaxed">
                     <strong>Live at </strong>
                     <a href={`https://${store.customDomain}`} target="_blank" rel="noopener noreferrer"
                       className="font-mono font-bold hover:underline">{store.customDomain}</a>
                   </div>
                 )}
                 {store.customDomainStatus === 'failed' && (
-                  <div className="bg-red-50 border border-red-200 px-4 py-3 text-[11px] text-red-800 leading-relaxed">
+                  <div className="bg-danger/10 border border-danger/30 px-4 py-3 text-[11px] text-danger-strong leading-relaxed">
                     <strong>Setup failed.</strong> Please contact support and we&apos;ll resolve this.
                   </div>
                 )}
@@ -498,17 +498,17 @@ export default function SettingsUrlPage() {
 
       {/* Upgrade prompt for non-Premium */}
       {store && store.plan !== 'premium' && (
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-5 border-b border-[#E5E5E5] flex items-center gap-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">Custom Domain</p>
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Custom Domain</p>
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7C3AED] text-white">Premium</span>
           </div>
           <div className="px-6 py-5">
-            <p className="text-[11px] text-[#737373] leading-relaxed">
-              Serve your store on your own domain like <span className="font-mono font-bold text-[#AAAAAA]">mystore.com</span>. Upgrade to Premium to unlock this.
+            <p className="text-[11px] text-muted leading-relaxed">
+              Serve your store on your own domain like <span className="font-mono font-bold text-muted">mystore.com</span>. Upgrade to Premium to unlock this.
             </p>
           </div>
-          <div className="px-6 py-4 border-t border-[#E5E5E5]">
+          <div className="px-6 py-4 border-t border-hairline">
             <a href="/vendor/plan" className="inline-block text-[11px] font-bold text-white bg-[#7C3AED] px-4 py-2.5 hover:opacity-90 transition-opacity">
               Upgrade to Premium
             </a>

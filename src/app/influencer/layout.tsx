@@ -1,5 +1,6 @@
 'use client';
 
+import ThemeToggle from '../../components/ThemeToggle';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -59,7 +60,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
 
   if (loading || !user || profile?.role !== 'influencer') {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
+      <div className="min-h-screen bg-soft flex items-center justify-center">
         <PageLoader />
       </div>
     );
@@ -78,12 +79,12 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const initials = (profile.displayName ?? profile.email ?? '??').slice(0, 2).toUpperCase();
 
   return (
-    <div className="flex h-screen bg-[#F5F5F5] overflow-hidden">
+    <div className="flex h-screen bg-soft overflow-hidden">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-deep/50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -92,7 +93,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       <aside
         className={`
           fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto
-          w-72 bg-black flex flex-col flex-shrink-0
+          w-72 bg-deep flex flex-col flex-shrink-0
           transition-transform duration-[220ms] ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -131,7 +132,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center px-4 py-3 text-[11px] font-bold uppercase tracking-widest transition-colors ${
-                  active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                  active ? 'bg-white text-deep' : 'text-white/50 hover:text-white hover:bg-white/10'
                 }`}
               >
                 {item.label}
@@ -154,22 +155,25 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
+        <header className="h-16 bg-page border-b border-hairline flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
               aria-label="Open menu"
             >
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
             </button>
-            <h1 className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+            <h1 className="text-[10px] font-bold uppercase tracking-widest text-muted">
               {currentLabel}
             </h1>
           </div>
-          <Link href="/" className="lg:hidden"><Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="h-7 w-7 object-contain" /></Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className="lg:hidden"><Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="h-7 w-7 object-contain" /></Link>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">

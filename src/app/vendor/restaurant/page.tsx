@@ -18,11 +18,11 @@ function Toggle({ checked, onChange, label, hint, disabled }: {
       <input
         type="checkbox" checked={checked} disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 mt-0.5 accent-black"
+        className="w-4 h-4 mt-0.5 accent-ink"
       />
       <span>
-        <span className="block text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{label}</span>
-        {hint && <span className="block text-[11px] text-[#737373] mt-0.5">{hint}</span>}
+        <span className="block text-[10px] font-bold uppercase tracking-widest text-ink">{label}</span>
+        {hint && <span className="block text-[11px] text-muted mt-0.5">{hint}</span>}
       </span>
     </label>
   );
@@ -30,16 +30,16 @@ function Toggle({ checked, onChange, label, hint, disabled }: {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-[#E5E5E5] bg-white">
-      <div className="px-6 py-4 border-b border-[#E5E5E5]">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{title}</p>
+    <div className="border border-hairline bg-page">
+      <div className="px-6 py-4 border-b border-hairline">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-ink">{title}</p>
       </div>
       <div className="px-6 py-5 space-y-4">{children}</div>
     </div>
   );
 }
 
-const timeCls = 'border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black disabled:opacity-40';
+const timeCls = 'border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink disabled:opacity-40';
 
 export default function RestaurantSettingsPage() {
   const { user } = useAuth();
@@ -122,12 +122,12 @@ export default function RestaurantSettingsPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   if (store && store.storeType !== 'restaurant') {
     return (
-      <div className="max-w-2xl border border-[#E5E5E5] bg-white px-6 py-5 space-y-3">
-        <p className="text-sm text-[#0A0A0A]">This page is only for Restaurant stores.</p>
+      <div className="max-w-2xl border border-hairline bg-page px-6 py-5 space-y-3">
+        <p className="text-sm text-ink">This page is only for Restaurant stores.</p>
         <Link href="/vendor/settings/profile" className="text-[10px] font-bold uppercase tracking-widest hover:underline">
           Change business type →
         </Link>
@@ -136,14 +136,14 @@ export default function RestaurantSettingsPage() {
   }
 
   const status = getOpenStatus(settings);
-  const statusColor = status.state === 'open' ? 'bg-green-500' : status.state === 'paused' ? 'bg-amber-500' : 'bg-red-500';
+  const statusColor = status.state === 'open' ? 'bg-success' : status.state === 'paused' ? 'bg-warning' : 'bg-danger';
 
   return (
     <form onSubmit={handleSave} className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Restaurant</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Hours &amp; Ordering</h2>
-        <p className="flex items-center gap-2 mt-2 text-xs text-[#737373]">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Restaurant</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Hours &amp; Ordering</h2>
+        <p className="flex items-center gap-2 mt-2 text-xs text-muted">
           <span className={`w-2 h-2 rounded-full ${statusColor}`} /> Right now: {status.label}
         </p>
       </div>
@@ -158,7 +158,7 @@ export default function RestaurantSettingsPage() {
       </Card>
 
       <Card title="Opening Hours">
-        <div className="divide-y divide-[#F0F0F0]">
+        <div className="divide-y divide-hairline">
           {DAY_KEYS.map((k) => {
             const d = settings.hours[k];
             return (
@@ -169,14 +169,14 @@ export default function RestaurantSettingsPage() {
                 {d.isOpen ? (
                   <div className="flex items-center gap-2">
                     <input type="time" value={d.open} onChange={(e) => patchDay(k, { open: e.target.value })} className={timeCls} />
-                    <span className="text-xs text-[#737373]">to</span>
+                    <span className="text-xs text-muted">to</span>
                     <input type="time" value={d.close} onChange={(e) => patchDay(k, { close: e.target.value })} className={timeCls} />
                     {d.close && d.open && d.close <= d.open && (
-                      <span className="text-[10px] text-[#737373]">closes next day</span>
+                      <span className="text-[10px] text-muted">closes next day</span>
                     )}
                   </div>
                 ) : (
-                  <span className="text-xs text-[#AAAAAA]">Closed</span>
+                  <span className="text-xs text-muted">Closed</span>
                 )}
               </div>
             );
@@ -184,11 +184,11 @@ export default function RestaurantSettingsPage() {
         </div>
         <button
           type="button" onClick={copyMondayToAll}
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]"
+          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink"
         >
           Copy Monday to all days
         </button>
-        <p className="text-[11px] text-[#AAAAAA]">Times are in {settings.timezone.replace('_', ' ')} time.</p>
+        <p className="text-[11px] text-muted">Times are in {settings.timezone.replace('_', ' ')} time.</p>
       </Card>
 
       <Card title="Pickup & Delivery">
@@ -199,7 +199,7 @@ export default function RestaurantSettingsPage() {
           <Input label="Prep time (mins)" type="number" min="0" value={String(settings.prepTimeMins)} onChange={(e) => patch({ prepTimeMins: parseInt(e.target.value, 10) || 0 })} />
           <Input label="Delivery time (mins)" type="number" min="0" value={String(settings.deliveryTimeMins)} onChange={(e) => patch({ deliveryTimeMins: parseInt(e.target.value, 10) || 0 })} />
         </div>
-        <p className="text-[11px] text-[#737373]">
+        <p className="text-[11px] text-muted">
           Delivery fees are set in <Link href="/vendor/settings/delivery" className="underline">Delivery Zones</Link>. Pickup orders are always free.
         </p>
       </Card>
@@ -216,11 +216,11 @@ export default function RestaurantSettingsPage() {
             <Input label="Minimum notice (mins)" type="number" min="0" value={String(settings.scheduling.minLeadMins)} onChange={(e) => patchSched({ minLeadMins: parseInt(e.target.value, 10) || 0 })} />
             <Input label="Book up to (days ahead)" type="number" min="1" max="30" value={String(settings.scheduling.maxDaysAhead)} onChange={(e) => patchSched({ maxDaysAhead: parseInt(e.target.value, 10) || 1 })} />
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Time slots every</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Time slots every</label>
               <select
                 value={settings.scheduling.slotIntervalMins}
                 onChange={(e) => patchSched({ slotIntervalMins: parseInt(e.target.value, 10) })}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+                className="w-full border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink"
               >
                 {[15, 30, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}
               </select>

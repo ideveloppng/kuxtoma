@@ -137,7 +137,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
           {templates.length} template{templates.length !== 1 ? 's' : ''} · click to expand and edit
         </p>
         <button
@@ -157,22 +157,22 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
           <div className="px-5 py-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Template Name</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Template Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Product Launch Announcement"
                   value={newForm.name}
                   onChange={(e) => setNewForm((p) => ({ ...p, name: e.target.value }))}
-                  className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-white text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+                  className="border border-hairline px-4 py-2.5 text-sm bg-page text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Default Segment</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Default Segment</label>
                 <select
                   value={newForm.segment}
                   onChange={(e) => setNewForm((p) => ({ ...p, segment: e.target.value }))}
-                  className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-white text-[#0A0A0A] focus:outline-none focus:border-black"
+                  className="border border-hairline px-4 py-2.5 text-sm bg-page text-ink focus:outline-none focus:border-ink"
                 >
                   {SEGMENT_KEYS.filter((k) => k !== 'individual').map((k) => (
                     <option key={k} value={k}>{SEGMENT_LABELS[k]}</option>
@@ -181,20 +181,20 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Subject</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Subject</label>
               <input
                 type="text"
                 required
                 placeholder="Email subject line"
                 value={newForm.subject}
                 onChange={(e) => setNewForm((p) => ({ ...p, subject: e.target.value }))}
-                className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-white text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+                className="border border-hairline px-4 py-2.5 text-sm bg-page text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
                 Body
-                <span className="ml-2 font-normal normal-case tracking-normal text-[11px] text-[#737373]">
+                <span className="ml-2 font-normal normal-case tracking-normal text-[11px] text-muted">
                   — use {'{{first_name}} {{store_name}} {{store_url}} {{dashboard_url}}'}
                 </span>
               </label>
@@ -204,7 +204,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
                 value={newForm.body}
                 onChange={(e) => setNewForm((p) => ({ ...p, body: e.target.value }))}
                 rows={10}
-                className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors resize-y font-mono"
+                className="border border-hairline px-4 py-3 text-sm bg-page text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors resize-y font-mono"
               />
             </div>
           </div>
@@ -221,22 +221,22 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
         const dirty = isDirty(t);
 
         return (
-          <div key={t.id} className="border border-[#E5E5E5] bg-white">
+          <div key={t.id} className="border border-hairline bg-page">
             {/* Row header */}
             <div className="flex items-center gap-3 pr-3">
               <button
                 onClick={() => setExpandedId(open ? null : t.id)}
-                className="flex-1 px-5 py-4 flex items-center gap-3 text-left hover:bg-[#FAFAFA] transition-colors min-w-0"
+                className="flex-1 px-5 py-4 flex items-center gap-3 text-left hover:bg-soft transition-colors min-w-0"
               >
-                <span className="text-[9px] font-bold bg-[#F5F5F5] text-[#737373] px-2 py-0.5 uppercase tracking-widest flex-shrink-0">
+                <span className="text-[9px] font-bold bg-soft text-muted px-2 py-0.5 uppercase tracking-widest flex-shrink-0">
                   #{t.sortOrder}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <p className="text-sm font-bold text-[#0A0A0A] truncate">{t.name}</p>
-                    {dirty && <span className="text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 flex-shrink-0">Unsaved</span>}
+                    <p className="text-sm font-bold text-ink truncate">{t.name}</p>
+                    {dirty && <span className="text-[9px] font-bold text-warning-strong bg-warning/10 px-2 py-0.5 flex-shrink-0">Unsaved</span>}
                   </div>
-                  <p className="text-[11px] text-[#737373] truncate">
+                  <p className="text-[11px] text-muted truncate">
                     {SEGMENT_LABELS[t.segment as keyof typeof SEGMENT_LABELS] ?? t.segment} · {t.subject}
                   </p>
                 </div>
@@ -250,7 +250,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
               <button
                 onClick={() => handleDelete(t)}
                 disabled={deletingId === t.id}
-                className="text-[10px] font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors disabled:opacity-40 flex-shrink-0 px-2 py-1"
+                className="text-[10px] font-bold uppercase tracking-widest text-danger hover:text-danger-strong transition-colors disabled:opacity-40 flex-shrink-0 px-2 py-1"
               >
                 {deletingId === t.id ? '…' : 'Delete'}
               </button>
@@ -258,23 +258,23 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
 
             {/* Expanded editor */}
             {open && (
-              <div className="px-5 pb-5 border-t border-[#E5E5E5] space-y-4 pt-4">
+              <div className="px-5 pb-5 border-t border-hairline space-y-4 pt-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Template Name</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Template Name</label>
                     <input
                       type="text"
                       value={edit.name}
                       onChange={(e) => setField(t.id, 'name', e.target.value)}
-                      className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black transition-colors"
+                      className="border border-hairline px-4 py-2.5 text-sm bg-soft text-ink focus:outline-none focus:border-ink transition-colors"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Default Segment</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Default Segment</label>
                     <select
                       value={edit.segment}
                       onChange={(e) => setField(t.id, 'segment', e.target.value)}
-                      className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                      className="border border-hairline px-4 py-2.5 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
                     >
                       {SEGMENT_KEYS.filter((k) => k !== 'individual').map((k) => (
                         <option key={k} value={k}>{SEGMENT_LABELS[k]}</option>
@@ -284,19 +284,19 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Subject</label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Subject</label>
                   <input
                     type="text"
                     value={edit.subject}
                     onChange={(e) => setField(t.id, 'subject', e.target.value)}
-                    className="border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black transition-colors"
+                    className="border border-hairline px-4 py-2.5 text-sm bg-soft text-ink focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
                     Body
-                    <span className="ml-2 font-normal normal-case tracking-normal text-[11px] text-[#737373]">
+                    <span className="ml-2 font-normal normal-case tracking-normal text-[11px] text-muted">
                       — {'{{first_name}} {{store_name}} {{store_url}} {{store_slug}} {{dashboard_url}} {{products_status}} {{payment_status}} {{delivery_status}} {{url_status}}'}
                     </span>
                   </label>
@@ -304,7 +304,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
                     value={edit.body}
                     onChange={(e) => setField(t.id, 'body', e.target.value)}
                     rows={16}
-                    className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black transition-colors resize-y font-mono"
+                    className="border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink transition-colors resize-y font-mono"
                   />
                 </div>
 
@@ -315,7 +315,7 @@ export default function TemplatesTab({ templates, onUpdated, onCreated, onDelete
                   {dirty && (
                     <button
                       onClick={() => discard(t.id)}
-                      className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                      className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
                     >
                       Discard
                     </button>

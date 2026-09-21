@@ -5,6 +5,7 @@ import { Inter } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '../context/AuthContext';
 import ConfirmProvider from '../components/ConfirmProvider';
+import { ThemeSync } from '../components/ThemeToggle';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -39,19 +40,26 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before first paint: apply the saved theme, or the system setting, so there is no flash.
+const themeScript = `(function(){try{var t=localStorage.getItem('kuxtoma-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(!/^\\/(vendor|admin|influencer)(\\/|$)/.test(location.pathname)){t='light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className={inter.className}>
         <AuthProvider>
           <ConfirmProvider>
+            <ThemeSync />
             {children}
             <Toaster
               position="top-right"
               toastOptions={{
                 style: {
-                  background: '#0A0A0A',
-                  color: '#FFFFFF',
+                  background: 'rgb(var(--ink))',
+                  color: 'rgb(var(--page))',
                   fontSize: '13px',
                   fontFamily: 'inherit',
                   borderRadius: '0',
@@ -59,9 +67,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 },
                 error: {
                   style: {
-                    background: '#FFFFFF',
-                    color: '#dc2626',
-                    border: '1px solid #fca5a5',
+                    background: 'rgb(var(--page))',
+                    color: 'rgb(var(--danger-strong))',
+                    border: '1px solid rgb(var(--danger) / 0.4)',
                   },
                 },
               }}

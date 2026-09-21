@@ -25,38 +25,38 @@ export default function Table<T>({ columns, data, emptyMessage = 'No records fou
     : 'px-2 py-3 sm:px-4 sm:py-4';
 
   return (
-    <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
+    <div className="border border-hairline bg-page overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-[#E5E5E5]">
+          <tr className="border-b border-hairline">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`${headPad} text-left text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-[#737373] whitespace-nowrap ${col.width ?? ''} ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}
+                className={`${headPad} text-left text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-muted whitespace-nowrap ${col.width ?? ''} ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}
               >
                 {col.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E5E5E5]">
+        <tbody className="divide-y divide-hairline">
           {loading ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-[#737373]">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-muted">
                 Loading...
               </td>
             </tr>
           ) : data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-[#737373]">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-muted">
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             data.map((row, i) => (
-              <tr key={i} className="hover:bg-[#F5F5F5] transition-colors duration-100">
+              <tr key={i} className="hover:bg-soft transition-colors duration-100">
                 {columns.map((col) => (
-                  <td key={col.key} className={`${cellPad} text-xs sm:text-sm text-[#0A0A0A] ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}>
+                  <td key={col.key} className={`${cellPad} text-xs sm:text-sm text-ink ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}>
                     {col.render(row)}
                   </td>
                 ))}

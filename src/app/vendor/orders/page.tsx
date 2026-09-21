@@ -144,11 +144,11 @@ function VendorOrdersContent() {
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">
               Order #{selected.id.slice(0, 10)}
             </p>
-            <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{selected.customerName}</h2>
-            <p className="text-sm text-[#737373]">{selected.customerEmail}</p>
+            <h2 className="text-2xl font-bold tracking-tighter text-ink">{selected.customerName}</h2>
+            <p className="text-sm text-muted">{selected.customerEmail}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {isRestaurant && <Badge variant="neutral">{selected.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}</Badge>}
@@ -157,16 +157,16 @@ function VendorOrdersContent() {
         </div>
 
         {isRestaurant && (scheduledText(selected) || selected.orderNote) && (
-          <div className="border border-[#E5E5E5] bg-white px-5 py-4 space-y-2">
+          <div className="border border-hairline bg-page px-5 py-4 space-y-2">
             {scheduledText(selected) && (
-              <p className="text-sm text-[#0A0A0A]">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mr-2">Scheduled for</span>
+              <p className="text-sm text-ink">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted mr-2">Scheduled for</span>
                 <strong>{scheduledText(selected)}</strong>
               </p>
             )}
             {selected.orderNote && (
-              <p className="text-sm text-[#0A0A0A]">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mr-2">Customer note</span>
+              <p className="text-sm text-ink">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted mr-2">Customer note</span>
                 {selected.orderNote}
               </p>
             )}
@@ -175,28 +175,28 @@ function VendorOrdersContent() {
 
         {/* Bank transfer verification panel */}
         {selected.paymentMethod === 'bank_transfer' && selected.status === 'pending_payment' && (
-          <div className="border border-amber-400 bg-amber-50">
-            <div className="px-5 py-4 border-b border-amber-400">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700">
+          <div className="border border-warning/60 bg-warning/10">
+            <div className="px-5 py-4 border-b border-warning/60">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-warning-strong">
                 Bank Transfer Pending Verification
               </p>
             </div>
             <div className="px-5 py-5 space-y-4">
-              <p className="text-sm text-amber-800">
+              <p className="text-sm text-warning-strong">
                 The customer has submitted a payment for this order via bank transfer. Review the receipt below and confirm when you have verified the funds in your account.
               </p>
               {selected.receiptUrl ? (
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Receipt</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Receipt</p>
                   <a href={selected.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
-                    <div className="relative w-40 h-52 border border-amber-300 overflow-hidden">
+                    <div className="relative w-40 h-52 border border-warning/45 overflow-hidden">
                       <Image src={selected.receiptUrl} alt="Receipt" fill className="object-cover" />
                     </div>
-                    <p className="text-[11px] text-amber-700 mt-1">Click to view full size</p>
+                    <p className="text-[11px] text-warning-strong mt-1">Click to view full size</p>
                   </a>
                 </div>
               ) : (
-                <p className="text-sm text-amber-700 italic">No receipt uploaded yet.</p>
+                <p className="text-sm text-warning-strong italic">No receipt uploaded yet.</p>
               )}
               <Button
                 onClick={() => confirmBankTransfer(selected)}
@@ -210,46 +210,46 @@ function VendorOrdersContent() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Order Items */}
-          <div className="border border-[#E5E5E5] bg-white sm:col-span-2">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
+          <div className="border border-hairline bg-page sm:col-span-2">
+            <div className="px-5 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Items</p>
             </div>
-            <div className="divide-y divide-[#E5E5E5]">
+            <div className="divide-y divide-hairline">
               {selected.items.map((item, idx) => (
                 <div key={`${item.productId}-${idx}`} className="px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     {item.imageUrl ? (
-                      <div className="relative w-10 h-10 border border-[#E5E5E5]">
+                      <div className="relative w-10 h-10 border border-hairline">
                         <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
                       </div>
                     ) : (
-                      <div className="w-10 h-10 border border-[#E5E5E5] bg-[#F5F5F5]" />
+                      <div className="w-10 h-10 border border-hairline bg-soft" />
                     )}
                     <div>
-                      <p className="text-sm font-bold text-[#0A0A0A]">{item.productName}</p>
-                      <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                      <p className="text-sm font-bold text-ink">{item.productName}</p>
+                      <p className="text-[11px] text-muted">Qty: {item.quantity}</p>
                       {item.modifiers?.map((m, i) => (
-                        <p key={i} className="text-[11px] text-[#737373]">
+                        <p key={i} className="text-[11px] text-muted">
                           + {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}
                         </p>
                       ))}
-                      {item.note && <p className="text-[11px] text-[#737373] italic">&ldquo;{item.note}&rdquo;</p>}
+                      {item.note && <p className="text-[11px] text-muted italic">&ldquo;{item.note}&rdquo;</p>}
                     </div>
                   </div>
                   <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
                 </div>
               ))}
-              <div className="px-5 py-3 flex items-center justify-between bg-[#F5F5F5]">
-                <p className="text-sm font-bold text-[#0A0A0A]">Total</p>
+              <div className="px-5 py-3 flex items-center justify-between bg-soft">
+                <p className="text-sm font-bold text-ink">Total</p>
                 <p className="text-sm font-bold">{formatCurrency(selected.total)}</p>
               </div>
             </div>
           </div>
 
           {/* Shipping */}
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+          <div className="border border-hairline bg-page">
+            <div className="px-5 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
                 {isRestaurant && selected.fulfillmentType === 'pickup' ? 'Pickup — Customer' : isRestaurant ? 'Delivery Address' : 'Shipping Address'}
               </p>
             </div>
@@ -265,15 +265,15 @@ function VendorOrdersContent() {
                     selected.shippingAddress.phone,
                   ]
               ).map((line, i) => (
-                <p key={i} className="text-sm text-[#737373]">{line}</p>
+                <p key={i} className="text-sm text-muted">{line}</p>
               ))}
             </div>
           </div>
 
           {/* Update Status */}
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Update Status</p>
+          <div className="border border-hairline bg-page">
+            <div className="px-5 py-4 border-b border-hairline">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Update Status</p>
             </div>
             <div className="px-5 py-4 space-y-2">
               {(isRestaurant
@@ -287,7 +287,7 @@ function VendorOrdersContent() {
                   className={`w-full text-left px-3 py-2 text-[11px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
                     selected.status === s
                       ? 'bg-accent text-white border-accent'
-                      : 'border-[#E5E5E5] text-[#737373] hover:border-accent hover:text-[#0A0A0A]'
+                      : 'border-hairline text-muted hover:border-accent hover:text-ink'
                   }`}
                 >
                   {isRestaurant ? restaurantStatusLabel(s, selected.fulfillmentType) : s.replace('_', ' ')}
@@ -305,20 +305,20 @@ function VendorOrdersContent() {
       key: 'id',
       header: 'Order ID',
       hideOnMobile: true,
-      render: (o: Order) => <span className="text-[11px] font-mono text-[#737373]">{o.id.slice(0, 10)}...</span>,
+      render: (o: Order) => <span className="text-[11px] font-mono text-muted">{o.id.slice(0, 10)}...</span>,
     },
     {
       key: 'customer',
       header: 'Customer',
       render: (o: Order) => (
         <div>
-          <p className="font-bold text-[#0A0A0A]">{o.customerName}</p>
-          <p className="text-[11px] text-[#737373]">
+          <p className="font-bold text-ink">{o.customerName}</p>
+          <p className="text-[11px] text-muted">
             {o.items.length} item(s)
             {isRestaurant && ` · ${o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}`}
           </p>
           {isRestaurant && scheduledText(o) && (
-            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Scheduled · {scheduledText(o)}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-warning-strong">Scheduled · {scheduledText(o)}</p>
           )}
         </div>
       ),
@@ -345,7 +345,7 @@ function VendorOrdersContent() {
       key: 'date',
       header: 'Date',
       hideOnMobile: true,
-      render: (o: Order) => <span className="text-[#737373]">{formatDate(o.createdAt)}</span>,
+      render: (o: Order) => <span className="text-muted">{formatDate(o.createdAt)}</span>,
     },
     {
       key: 'actions',
@@ -363,17 +363,17 @@ function VendorOrdersContent() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Orders</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Orders</h2>
       </div>
 
-      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white overflow-x-auto w-full sm:w-fit">
+      <div className="flex items-center gap-0 border border-hairline bg-page overflow-x-auto w-full sm:w-fit">
         {filterLabels.map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`whitespace-nowrap flex-shrink-0 px-2.5 py-2 sm:px-4 sm:py-2.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`whitespace-nowrap flex-shrink-0 px-2.5 py-2 sm:px-4 sm:py-2.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
+              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
             }`}
           >
             {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}

@@ -43,18 +43,18 @@ export default function ConfirmProvider({ children }: { children: React.ReactNod
       {children}
       {state && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => close(false)} />
+          <div className="absolute inset-0 bg-deep/50" onClick={() => close(false)} />
           <div
-            className={`relative w-full max-w-sm bg-white shadow-2xl ${vendorStyled ? 'rounded-2xl' : ''}`}
+            className={`relative w-full max-w-sm bg-page shadow-2xl ${vendorStyled ? 'rounded-2xl' : ''}`}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
           >
             <div className="px-6 pt-6 pb-2">
-              <p id="confirm-title" className={`text-base font-bold mb-2 ${vendorStyled ? 'text-ink' : 'text-[#0A0A0A]'}`}>
+              <p id="confirm-title" className={`text-base font-bold mb-2 ${vendorStyled ? 'text-ink' : 'text-ink'}`}>
                 {state.title}
               </p>
-              <p className={`text-sm leading-relaxed ${vendorStyled ? 'text-muted' : 'text-[#737373]'}`}>
+              <p className={`text-sm leading-relaxed ${vendorStyled ? 'text-muted' : 'text-muted'}`}>
                 {state.message}
               </p>
             </div>
@@ -64,13 +64,13 @@ export default function ConfirmProvider({ children }: { children: React.ReactNod
                 onClick={() => close(true)}
                 className={`flex-1 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white transition-colors ${
                   vendorStyled ? 'rounded-xl' : ''
-                } ${state.destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-black hover:bg-black/80'}`}
+                } ${state.destructive ? 'bg-danger-strong hover:bg-danger-strong' : 'bg-ink hover:bg-ink/80'}`}
               >
                 {state.confirmLabel ?? 'Confirm'}
               </button>
               <button
                 onClick={() => close(false)}
-                className={`flex-1 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border border-[#E5E5E5] text-[#737373] hover:text-[#0A0A0A] transition-colors ${
+                className={`flex-1 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border border-hairline text-muted hover:text-ink transition-colors ${
                   vendorStyled ? 'rounded-xl' : ''
                 }`}
               >

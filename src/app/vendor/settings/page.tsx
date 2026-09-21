@@ -8,6 +8,7 @@ import { getStoreByVendorId } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
+import ThemeToggle from '../../../components/ThemeToggle';
 import {
   IconUser, IconStorefront, IconLink, IconWallet, IconTruck, IconMegaphone, IconLayers,
   IconInstagram, IconHelpCircle, IconShield, IconFileText, IconLogOut, IconUserX,
@@ -38,7 +39,7 @@ function Row({ item, last }: { item: MenuItem; last: boolean }) {
         {item.icon}
       </span>
       <span className="flex-1 text-[14px] font-semibold text-ink">{item.label}</span>
-      <IconChevronRight size={14} className="text-[#C7C7CC]" />
+      <IconChevronRight size={14} className="text-muted" />
     </Link>
   );
 }
@@ -199,7 +200,7 @@ export default function VendorSettingsIndex() {
         {SECTIONS.map((section) => (
           <div key={section.title}>
             <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">{section.title}</p>
-            <div className="bg-white rounded-xl overflow-hidden">
+            <div className="bg-page rounded-xl overflow-hidden">
               {section.items.map((item, i) => (
                 <Row key={item.label} item={item} last={i === section.items.length - 1} />
               ))}
@@ -208,14 +209,22 @@ export default function VendorSettingsIndex() {
         ))}
 
         <div>
+          <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">Appearance</p>
+          <div className="bg-page rounded-xl overflow-hidden flex items-center px-4 py-1.5">
+            <span className="flex-1 text-[14px] font-semibold text-ink">Light or dark theme</span>
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div>
           <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">Account</p>
-          <div className="bg-white rounded-xl overflow-hidden">
+          <div className="bg-page rounded-xl overflow-hidden">
             <button onClick={handleSignOut} disabled={signingOut} className="w-full flex items-center px-4 py-3.5 border-b border-surface disabled:opacity-50">
               <span className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center text-danger mr-3.5 flex-shrink-0">
                 <IconLogOut size={18} />
               </span>
               <span className="flex-1 text-[14px] font-semibold text-danger text-left">{signingOut ? 'Signing Out…' : 'Sign Out'}</span>
-              <IconChevronRight size={14} className="text-[#C7C7CC]" />
+              <IconChevronRight size={14} className="text-muted" />
             </button>
             <button onClick={handleDeleteAccount} className="w-full flex items-center px-4 py-3.5">
               <span className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center text-danger mr-3.5 flex-shrink-0">
@@ -223,14 +232,14 @@ export default function VendorSettingsIndex() {
               </span>
               <span className="flex-1 text-left">
                 <span className="block text-[14px] font-semibold text-danger">Delete Account</span>
-                <span className="block text-[11px] text-[#AAAAAA] mt-0.5">Permanently erase your account and all data</span>
+                <span className="block text-[11px] text-muted mt-0.5">Permanently erase your account and all data</span>
               </span>
-              <IconChevronRight size={14} className="text-[#C7C7CC]" />
+              <IconChevronRight size={14} className="text-muted" />
             </button>
           </div>
         </div>
 
-        <p className="text-center text-[#C7C7CC] text-[11px] mt-1">Kuxtoma v1.0.0</p>
+        <p className="text-center text-muted text-[11px] mt-1">Kuxtoma v1.0.0</p>
       </div>
     </div>
   );

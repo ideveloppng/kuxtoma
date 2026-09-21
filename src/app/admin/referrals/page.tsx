@@ -15,9 +15,9 @@ import { useConfirm } from '../../../components/ConfirmProvider';
 type Filter = 'all' | 'pending' | 'paid' | 'rejected';
 
 const STATUS_STYLES: Record<string, string> = {
-  pending:  'bg-amber-100 text-amber-700',
-  paid:     'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
+  pending:  'bg-warning/15 text-warning-strong',
+  paid:     'bg-success/15 text-success-strong',
+  rejected: 'bg-danger/15 text-danger-strong',
 };
 
 export default function AdminReferralsPage() {
@@ -69,32 +69,32 @@ export default function AdminReferralsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Referral Withdrawals</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Referral Withdrawals</h2>
       </div>
 
       {/* Stats strip */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length,  color: 'text-amber-600' },
-          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)), color: 'text-green-700' },
-          { label: 'Total Requests', value: withdrawals.length, color: 'text-[#0A0A0A]' },
+          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length,  color: 'text-warning-strong' },
+          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)), color: 'text-success-strong' },
+          { label: 'Total Requests', value: withdrawals.length, color: 'text-ink' },
         ].map((s) => (
-          <div key={s.label} className="border border-[#E5E5E5] bg-white px-5 py-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-1">{s.label}</p>
+          <div key={s.label} className="border border-hairline bg-page px-5 py-4">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1">{s.label}</p>
             <p className={`text-xl font-bold tracking-tighter ${s.color}`}>{s.value}</p>
           </div>
         ))}
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center border border-[#E5E5E5] bg-white w-fit flex-wrap">
+      <div className="flex items-center border border-hairline bg-page w-fit flex-wrap">
         {FILTERS.map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
+              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
             }`}
           >
             {f}
@@ -109,37 +109,37 @@ export default function AdminReferralsPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="text-sm text-[#737373]">Loading...</div>
+        <div className="text-sm text-muted">Loading...</div>
       ) : filtered.length === 0 ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-10 text-center text-sm text-[#737373]">
+        <div className="border border-hairline bg-page px-5 py-10 text-center text-sm text-muted">
           No {filter === 'all' ? '' : filter} withdrawal requests.
         </div>
       ) : (
         <div className="space-y-4">
           {filtered.map((w) => (
-            <div key={w.id} className="border border-[#E5E5E5] bg-white">
-              <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-start justify-between gap-4">
+            <div key={w.id} className="border border-hairline bg-page">
+              <div className="px-5 py-4 border-b border-hairline flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3 mb-1">
-                    <p className="text-sm font-bold text-[#0A0A0A]">{w.storeName}</p>
-                    <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUS_STYLES[w.status] ?? 'bg-[#F5F5F5] text-[#737373]'}`}>
+                    <p className="text-sm font-bold text-ink">{w.storeName}</p>
+                    <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUS_STYLES[w.status] ?? 'bg-soft text-muted'}`}>
                       {w.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#737373]">{w.vendorEmail} · Requested {formatDate(w.createdAt)}</p>
+                  <p className="text-[11px] text-muted">{w.vendorEmail} · Requested {formatDate(w.createdAt)}</p>
                 </div>
-                <p className="text-lg font-bold text-[#0A0A0A] flex-shrink-0">{formatCurrency(w.amount)}</p>
+                <p className="text-lg font-bold text-ink flex-shrink-0">{formatCurrency(w.amount)}</p>
               </div>
 
-              <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-[#E5E5E5]">
+              <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-hairline">
                 {[
                   { label: 'Bank',           value: w.bankName },
                   { label: 'Account Number', value: w.bankAccountNumber },
                   { label: 'Account Name',   value: w.bankAccountName },
                 ].map(({ label, value }) => (
                   <div key={label}>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-0.5">{label}</p>
-                    <p className="text-sm font-bold text-[#0A0A0A] font-mono">{value}</p>
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-0.5">{label}</p>
+                    <p className="text-sm font-bold text-ink font-mono">{value}</p>
                   </div>
                 ))}
               </div>
@@ -151,7 +151,7 @@ export default function AdminReferralsPage() {
                     placeholder="Optional note (e.g. transfer reference)"
                     value={noteMap[w.id] ?? ''}
                     onChange={(e) => setNoteMap((p) => ({ ...p, [w.id]: e.target.value }))}
-                    className="flex-1 border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F9F9F9] text-[#0A0A0A] focus:outline-none focus:border-black"
+                    className="flex-1 border border-hairline px-3 py-2 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
                   />
                   <div className="flex gap-2 flex-shrink-0">
                     <Button
@@ -174,9 +174,9 @@ export default function AdminReferralsPage() {
               )}
 
               {w.notes && w.status !== 'pending' && (
-                <div className="px-5 py-3 border-t border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-0.5">Note</p>
-                  <p className="text-sm text-[#0A0A0A]">{w.notes}</p>
+                <div className="px-5 py-3 border-t border-hairline">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">Note</p>
+                  <p className="text-sm text-ink">{w.notes}</p>
                 </div>
               )}
             </div>

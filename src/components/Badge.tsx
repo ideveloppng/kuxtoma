@@ -8,10 +8,10 @@ interface BadgeProps {
 
 const variantClasses: Record<BadgeVariant, string> = {
   active: 'bg-accent text-white',
-  neutral: 'border border-[#E5E5E5] text-[#737373]',
+  neutral: 'border border-hairline text-muted',
   warning: 'border border-warning text-warning',
   error: 'border border-danger text-danger',
-  info: 'border border-[#0A0A0A] text-[#0A0A0A]',
+  info: 'border border-ink text-ink',
 };
 
 export default function Badge({ variant = 'neutral', children, className = '' }: BadgeProps) {

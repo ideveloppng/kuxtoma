@@ -28,7 +28,7 @@ export default function TabBar({ storeType = 'storefront' }: { storeType?: Store
 
   return (
     <nav
-      className="fixed left-5 right-5 z-40 flex items-center rounded-[34px] border border-black/[0.08] bg-white/95 backdrop-blur"
+      className="fixed left-5 right-5 z-40 flex items-center rounded-[34px] border border-ink/[0.08] bg-white/95 backdrop-blur"
       style={{
         bottom: 'calc(16px + env(safe-area-inset-bottom))',
         height: 68,

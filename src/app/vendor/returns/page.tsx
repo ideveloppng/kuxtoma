@@ -46,9 +46,9 @@ function ReturnDetail({
 
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Return Request</p>
-          <h2 className="text-lg font-bold tracking-tighter text-[#0A0A0A]">#{request.orderId.slice(0, 12)}</h2>
-          <p className="text-sm text-[#737373] mt-0.5">{formatDate(request.createdAt)}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Return Request</p>
+          <h2 className="text-lg font-bold tracking-tighter text-ink">#{request.orderId.slice(0, 12)}</h2>
+          <p className="text-sm text-muted mt-0.5">{formatDate(request.createdAt)}</p>
         </div>
         <Badge variant={statusBadge(request.status)} className="flex-shrink-0">
           {request.status}
@@ -56,29 +56,29 @@ function ReturnDetail({
       </div>
 
       {/* Customer */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Customer</p>
+      <div className="border border-hairline bg-page">
+        <div className="px-5 py-4 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Customer</p>
         </div>
         <div className="px-5 py-4 space-y-2">
           <div className="flex justify-between gap-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Name</p>
-            <p className="text-sm text-[#0A0A0A]">{request.customerName}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Name</p>
+            <p className="text-sm text-ink">{request.customerName}</p>
           </div>
           <div className="flex justify-between gap-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Email</p>
-            <a href={`mailto:${request.customerEmail}`} className="text-sm text-[#0A0A0A] hover:underline">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Email</p>
+            <a href={`mailto:${request.customerEmail}`} className="text-sm text-ink hover:underline">
               {request.customerEmail}
             </a>
           </div>
           {request.customerWhatsapp && (
             <div className="flex justify-between gap-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">WhatsApp</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">WhatsApp</p>
               <a
                 href={`https://wa.me/${request.customerWhatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${request.customerName}, regarding your return request for order #${request.orderId.slice(0, 8)}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-[#0A0A0A] hover:underline flex items-center gap-1.5"
+                className="text-sm text-ink hover:underline flex items-center gap-1.5"
               >
                 {request.customerWhatsapp}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-[#25D366]">
@@ -91,25 +91,25 @@ function ReturnDetail({
       </div>
 
       {/* Reason */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reason for Return</p>
+      <div className="border border-hairline bg-page">
+        <div className="px-5 py-4 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Reason for Return</p>
         </div>
         <div className="px-5 py-4">
-          <p className="text-sm text-[#737373] leading-relaxed">{request.reason}</p>
+          <p className="text-sm text-muted leading-relaxed">{request.reason}</p>
         </div>
       </div>
 
       {/* Order link */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Order</p>
+      <div className="border border-hairline bg-page">
+        <div className="px-5 py-4 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Order</p>
         </div>
         <div className="px-5 py-4 flex items-center justify-between">
-          <p className="text-sm font-mono text-[#0A0A0A]">#{request.orderId.slice(0, 14)}</p>
+          <p className="text-sm font-mono text-ink">#{request.orderId.slice(0, 14)}</p>
           <Link
             href={`/vendor/orders?id=${request.orderId}`}
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
           >
             View Order →
           </Link>
@@ -122,14 +122,14 @@ function ReturnDetail({
           <button
             onClick={handleResolve}
             disabled={resolving}
-            className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+            className="bg-ink text-page px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            {resolving && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+            {resolving && <span className="w-3 h-3 border-2 border-page border-t-transparent rounded-full animate-spin" />}
             Mark as Resolved
           </button>
           <a
             href={`mailto:${request.customerEmail}?subject=Return Request — Order %23${request.orderId.slice(0, 8)}&body=Hi ${encodeURIComponent(request.customerName)},%0A%0AThank you for reaching out about your return request.`}
-            className="px-6 py-3 border border-[#E5E5E5] text-[10px] font-bold uppercase tracking-[0.2em] text-[#737373] hover:text-[#0A0A0A] hover:border-black transition-colors"
+            className="px-6 py-3 border border-hairline text-[10px] font-bold uppercase tracking-[0.2em] text-muted hover:text-ink hover:border-ink transition-colors"
           >
             Reply via Email
           </a>
@@ -182,24 +182,24 @@ export default function VendorReturnsPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Store</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Return Requests</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Store</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">Return Requests</h2>
         </div>
         {openCount > 0 && (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-amber-700 bg-amber-50 border border-amber-300 px-3 py-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-warning-strong bg-warning/10 border border-warning/45 px-3 py-1.5">
             {openCount} open
           </span>
         )}
       </div>
 
       {/* Filter tabs */}
-      <div className="flex border border-[#E5E5E5] bg-white w-fit">
+      <div className="flex border border-hairline bg-page w-fit">
         {(['all', 'open', 'resolved'] as Filter[]).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
             }`}
           >
             {f}
@@ -208,34 +208,34 @@ export default function VendorReturnsPage() {
       </div>
 
       {loading ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-center text-sm text-[#737373]">
+        <div className="border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">
           Loading...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-center">
-          <p className="text-sm text-[#737373]">
+        <div className="border border-hairline bg-page px-5 py-12 text-center">
+          <p className="text-sm text-muted">
             {filter === 'all' ? 'No return requests yet.' : `No ${filter} return requests.`}
           </p>
         </div>
       ) : (
-        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        <div className="border border-hairline bg-page divide-y divide-hairline">
           {filtered.map((r) => (
             <div
               key={r.id}
               onClick={() => setSelected(r)}
-              className="px-5 py-4 flex items-start justify-between gap-4 hover:bg-[#F9F9F9] cursor-pointer transition-colors"
+              className="px-5 py-4 flex items-start justify-between gap-4 hover:bg-soft cursor-pointer transition-colors"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-bold text-[#0A0A0A]">{r.customerName}</p>
+                  <p className="text-sm font-bold text-ink">{r.customerName}</p>
                   <Badge variant={statusBadge(r.status)}>{r.status}</Badge>
                 </div>
-                <p className="text-[11px] text-[#737373] mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   Order #{r.orderId.slice(0, 12)} · {formatDate(r.createdAt)}
                 </p>
-                <p className="text-[11px] text-[#737373] mt-1 line-clamp-1">{r.reason}</p>
+                <p className="text-[11px] text-muted mt-1 line-clamp-1">{r.reason}</p>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 mt-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted flex-shrink-0 mt-0.5">
                 View →
               </span>
             </div>

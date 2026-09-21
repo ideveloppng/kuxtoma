@@ -17,7 +17,7 @@ export default function ScrollToTop() {
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Scroll to top"
-      className="fixed bottom-24 right-5 sm:right-6 z-50 w-10 h-10 bg-white border border-[#E5E5E5] hover:border-black shadow-md hover:shadow-lg text-[#737373] hover:text-[#0A0A0A] flex items-center justify-center transition-all"
+      className="fixed bottom-24 right-5 sm:right-6 z-50 w-10 h-10 bg-page border border-hairline hover:border-ink shadow-md hover:shadow-lg text-muted hover:text-ink flex items-center justify-center transition-all"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
         <polyline points="18 15 12 9 6 15"/>

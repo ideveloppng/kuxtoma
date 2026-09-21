@@ -23,7 +23,7 @@ export default function NotificationBell({ hasNew, variant = 'dark', className =
       {hasNew && (
         <span
           className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-danger border-2 ${
-            variant === 'dark' ? 'border-panel-dark' : 'border-white'
+            variant === 'dark' ? 'border-panel-dark' : 'border-page'
           }`}
         />
       )}

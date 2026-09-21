@@ -27,8 +27,8 @@ export default function CopyButton({ text }: { text: string }) {
       title="Copy to clipboard"
       className={`flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest border transition-all duration-200 flex-shrink-0 ${
         copied
-          ? 'border-green-400 text-green-600 bg-green-50'
-          : 'border-[#E5E5E5] text-[#737373] hover:border-black hover:text-black'
+          ? 'border-success/60 text-success-strong bg-success/10'
+          : 'border-hairline text-muted hover:border-ink hover:text-ink'
       }`}
     >
       {copied ? (
