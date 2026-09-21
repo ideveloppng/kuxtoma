@@ -250,7 +250,7 @@ export default function VendorPlanPage() {
                         </span>
                       )}
                       {!isCurrent && plan.badge && (
-                        <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 ${dark ? 'bg-page text-accent' : 'bg-accent text-white'}`}>
+                        <span className={`inline-block text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 ${dark ? 'bg-white text-accent' : 'bg-accent text-white'}`}>
                           {plan.badge}
                         </span>
                       )}
@@ -338,7 +338,7 @@ export default function VendorPlanPage() {
                       <Link
                         href={upgradeHref}
                         className={`block w-full text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border transition-colors ${
-                          dark ? 'border-page text-white hover:bg-white hover:text-ink'
+                          dark ? 'border-white text-white hover:bg-white hover:text-deep'
                                : 'border-ink text-ink hover:bg-accent hover:border-accent hover:text-white'
                         }`}
                       >

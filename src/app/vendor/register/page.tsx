@@ -457,7 +457,7 @@ function VendorRegisterPageInner() {
             <div className="space-y-4">
               {FEATURES.map((f) => (
                 <div key={f.label} className="flex items-start gap-3">
-                  <div className="w-5 h-5 bg-page flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-5 h-5 bg-white flex items-center justify-center flex-shrink-0 mt-0.5">
                     <svg width="10" height="10" viewBox="0 0 12 10" fill="none">
                       <path d="M1 5l3.5 3.5L11 1" stroke="#000" strokeWidth="1.8" strokeLinecap="square"/>
                     </svg>
