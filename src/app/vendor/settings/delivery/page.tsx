@@ -51,7 +51,7 @@ export default function SettingsDeliveryPage() {
     if (!store) return;
     const invalid = deliveryZones.find((z) => z.states.length === 0);
     if (invalid) {
-      toast.error(`Zone "${invalid.name}" has no state selected — pick at least one state.`);
+      toast.error(`Zone "${invalid.name}" has no state selected, pick at least one state.`);
       return;
     }
     setSavingDelivery(true);
@@ -119,15 +119,15 @@ export default function SettingsDeliveryPage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Delivery</h2>
+        <p className="field-label mb-1">Settings</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Delivery</h2>
       </div>
       <SettingsNav />
 
-      <form onSubmit={saveDeliverySettings} className="border border-hairline bg-page">
-        <div className="px-6 py-5 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Delivery Fees</p>
-          <p className="text-[11px] text-muted mt-1">
+      <form onSubmit={saveDeliverySettings} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">Delivery Fees</p>
+          <p className="mt-1 text-[0.8125rem] text-muted">
             Set state-level zones or narrow down to specific areas/LGAs within a state.
             Area zones take priority over state zones at checkout.
           </p>
@@ -138,13 +138,13 @@ export default function SettingsDeliveryPage() {
             <Input
               label="Default Delivery Fee (₦)"
               type="number" min="0" step="1"
-              placeholder="e.g. 3000 — for states not in any zone"
+              placeholder="e.g. 3000, for states not in any zone"
               hint="Leave blank to show 'Contact vendor' for unlisted states."
               value={defaultDeliveryFee}
               onChange={(e) => setDefaultDeliveryFee(e.target.value)}
             />
             <Input
-              label="Free Delivery Above (₦) — optional"
+              label="Free Delivery Above (₦), optional"
               type="number" min="0" step="1"
               placeholder="e.g. 50000"
               hint="Orders above this amount get free delivery."
@@ -155,34 +155,34 @@ export default function SettingsDeliveryPage() {
 
           {deliveryZones.length > 0 && (
             <div className="space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+              <p className="field-label">
                 Current Zones ({deliveryZones.length})
               </p>
               {deliveryZones.map((zone) => (
-                <div key={zone.id} className="border border-hairline px-4 py-3 flex items-start justify-between gap-4">
+                <div key={zone.id} className="flex items-start justify-between gap-4 rounded-ui border border-hairline px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-3 mb-1.5">
-                      <p className="text-sm font-bold text-ink">{zone.name}</p>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted bg-soft px-2 py-0.5">
+                    <div className="mb-1.5 flex items-center gap-3">
+                      <p className="text-sm font-medium text-ink">{zone.name}</p>
+                      <span className="rounded-full bg-soft px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted">
                         {formatCurrency(zone.fee)}
                       </span>
                       {(zone.areas ?? []).length > 0 && (
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-accent-strong bg-accent/10 px-2 py-0.5">
+                        <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-accent-strong">
                           Area Zone
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-muted leading-relaxed">
+                    <p className="text-[0.8125rem] leading-relaxed text-muted">
                       States: {zone.states.join(', ')}
                     </p>
                     {(zone.areas ?? []).length > 0 && (
-                      <p className="text-[11px] text-accent-strong leading-relaxed mt-0.5">
+                      <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-accent-strong">
                         Areas: {zone.areas!.join(', ')}
                       </p>
                     )}
                   </div>
                   <button type="button" onClick={() => removeZone(zone.id)}
-                    className="text-muted hover:text-danger-strong transition-colors flex-shrink-0 mt-0.5">
+                    className="mt-0.5 flex-shrink-0 text-muted transition-colors hover:text-danger-strong">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
                     </svg>
@@ -192,8 +192,8 @@ export default function SettingsDeliveryPage() {
             </div>
           )}
 
-          <div className="border border-hairline px-4 py-4 space-y-4 bg-soft">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Add Zone</p>
+          <div className="space-y-4 rounded-ui border border-hairline bg-soft px-4 py-4">
+            <p className="field-label text-ink">Add Zone</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Zone Name"
@@ -212,7 +212,7 @@ export default function SettingsDeliveryPage() {
 
             {/* States */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink block mb-2">
+              <label className="field-label text-ink block mb-2">
                 States in this Zone
                 {newZoneStates.length > 0 && (
                   <span className="ml-2 text-muted font-normal normal-case tracking-normal">
@@ -220,8 +220,8 @@ export default function SettingsDeliveryPage() {
                   </span>
                 )}
               </label>
-              <div className="border border-hairline bg-page p-3 max-h-40 overflow-y-auto">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              <div className="max-h-40 overflow-y-auto rounded-ui border border-hairline bg-page p-3">
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                   {NIGERIAN_STATES.map((state) => {
                     const taken = allAssignedStates.includes(state);
                     const selected = newZoneStates.includes(state);
@@ -244,27 +244,27 @@ export default function SettingsDeliveryPage() {
                 </div>
               </div>
               {newZoneStates.length > 0 && (
-                <p className="text-[10px] text-muted mt-1.5">{newZoneStates.join(', ')}</p>
+                <p className="mt-1.5 text-[0.75rem] text-muted">{newZoneStates.join(', ')}</p>
               )}
             </div>
 
             {/* Areas (intra-state) */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink block mb-1">
-                Specific Areas / LGAs <span className="font-normal normal-case tracking-normal text-muted">— optional</span>
+              <label className="field-label text-ink block mb-1">
+                Specific Areas / LGAs <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
               </label>
-              <p className="text-[10px] text-warning-strong bg-warning/10 border border-warning/30 px-3 py-2 mb-2 leading-relaxed">
+              <p className="mb-2 rounded-ui border border-warning/30 bg-warning/10 px-3 py-2 text-[0.75rem] leading-relaxed text-warning-strong">
                 <strong>Important:</strong> You must also select the state(s) above that contain these areas.
-                Example: to cover Wuse in FCT → select <strong>FCT</strong> in States above, then add &ldquo;Wuse&rdquo; here.
+                Example: to cover Wuse in FCT, select <strong>FCT</strong> in States above, then add &ldquo;Wuse&rdquo; here.
                 Area zones take priority over state zones at checkout.
               </p>
               {newZoneAreas.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <div className="mb-2 flex flex-wrap gap-1.5">
                   {newZoneAreas.map((area) => (
-                    <span key={area} className="inline-flex items-center gap-1 bg-accent/15 text-accent-strong text-[11px] font-bold px-2 py-0.5">
+                    <span key={area} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-[0.75rem] font-medium text-accent-strong">
                       {area}
                       <button type="button" onClick={() => setNewZoneAreas((p) => p.filter((a) => a !== area))}
-                        className="text-accent hover:text-accent-strong leading-none">×</button>
+                        className="leading-none text-accent hover:text-accent-strong">×</button>
                     </span>
                   ))}
                 </div>
@@ -277,23 +277,23 @@ export default function SettingsDeliveryPage() {
                   onChange={(e) => setAreaInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAreaTag(); } }}
                   placeholder="Type area name, press Enter"
-                  className="flex-1 border border-hairline px-3 py-2 text-sm bg-page focus:outline-none focus:border-ink"
+                  className="flex-1 rounded-ui border border-hairline bg-page px-3 py-2 text-sm focus:border-ink focus:outline-none"
                 />
                 <button type="button" onClick={addAreaTag}
-                  className="border border-hairline px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-ink hover:border-ink transition-colors">
+                  className="rounded-full border border-hairline px-4 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-ink">
                   Add
                 </button>
               </div>
             </div>
 
             <button type="button" onClick={addZone}
-              className="border border-ink text-ink px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
-              + Add Zone
+              className="rounded-full border border-ink px-5 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-accent hover:bg-accent hover:text-white">
+              Add Zone
             </button>
           </div>
         </div>
 
-        <div className="px-6 py-5 border-t border-hairline">
+        <div className="border-t border-hairline px-6 py-5">
           <Button type="submit" loading={savingDelivery}>Save Delivery Settings</Button>
         </div>
       </form>
