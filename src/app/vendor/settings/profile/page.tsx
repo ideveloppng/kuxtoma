@@ -145,7 +145,7 @@ export default function SettingsProfilePage() {
       const message = oldMeta.usesProducts && newMeta.usesProducts
         ? `Switch your store to "${newMeta.label}"? Your ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} carry over and stay available, and your storefront sections reset to the "${newMeta.label}" defaults.`
         : count > 0
-        ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back. Continue?`
+        ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront, they won't be deleted, and switching back to "${oldMeta.label}" will bring them back. Continue?`
         : `Switch your store to "${newMeta.label}"? This changes your dashboard sections and storefront layout.`;
 
       const ok = await confirmDialog({ title: 'Change Store Type', message, confirmLabel: 'Continue' });
@@ -174,8 +174,8 @@ export default function SettingsProfilePage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">
+        <p className="field-label mb-1">Settings</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">
           {isFirstSetup ? 'Set Up Your Store' : 'Store Profile'}
         </h2>
       </div>
@@ -184,85 +184,81 @@ export default function SettingsProfilePage() {
 
       {/* Live store URL banner */}
       {store?.status === 'approved' && storeUrl && (
-        <div className="border border-hairline bg-page px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">Your Store is Live</p>
-            <p className="text-sm font-bold text-ink truncate">{storeUrl}</p>
+        <div className="flex flex-col gap-3 rounded-ui border border-hairline bg-page px-5 py-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="field-label mb-0.5">Your Store is Live</p>
+            <p className="truncate text-sm font-medium text-ink">{storeUrl}</p>
           </div>
-          <Link
-            href={storeUrl}
-            target="_blank"
-            className="flex-shrink-0 bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors"
-          >
-            Visit Store →
+          <Link href={storeUrl} target="_blank" className="btn btn-primary btn-sm flex-shrink-0">
+            <span className="btn-label">Visit Store</span>
           </Link>
         </div>
       )}
 
       {isFirstSetup && (
         <div className="border border-hairline bg-page px-5 py-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted mb-1">How it works</p>
+          <p className="field-label mb-1">How it works</p>
           <p className="text-sm text-muted">
-            Fill in your store details below. Once you save, your store goes live instantly — no approval needed.
+            Fill in your store details below. Once you save, your store goes live instantly, no approval needed.
           </p>
         </div>
       )}
 
-      <div className="border border-hairline bg-page">
-          <div className="px-6 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Business Type</p>
-            <p className="text-xs text-muted mt-0.5">
+      <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-6 py-4">
+            <p className="field-label text-ink">Business Type</p>
+            <p className="mt-0.5 text-xs text-muted">
               {isFirstSetup
                 ? 'Choose the type that best describes your business. This shapes your dashboard and storefront.'
-                : 'Picked the wrong type by mistake? You can change it — existing data for your current type is kept, not deleted.'}
+                : 'Picked the wrong type by mistake? You can change it, existing data for your current type is kept, not deleted.'}
             </p>
           </div>
-          <div className="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 px-6 py-5 sm:grid-cols-2">
             {STORE_TYPES.map((t) => (
               <button
                 key={t.value}
                 type="button"
                 disabled={changingType}
                 onClick={() => isFirstSetup ? setStoreType(t.value) : handleChangeStoreType(t.value)}
-                className={`text-left p-4 border-2 transition-colors disabled:opacity-50 ${
+                className={`rounded-ui border-2 p-4 text-left transition-colors disabled:opacity-50 ${
                   storeType === t.value
                     ? 'border-ink bg-ink text-page'
                     : 'border-hairline bg-soft text-ink hover:border-ink'
                 }`}
               >
-                <p className="text-[11px] font-bold uppercase tracking-widest mb-1.5">{t.label}</p>
+                <p className={`field-label mb-1.5 ${storeType === t.value ? "text-page" : ""}`}>{t.label}</p>
                 <p className={`text-xs leading-relaxed ${storeType === t.value ? 'text-white/70' : 'text-muted'}`}>{t.desc}</p>
               </button>
             ))}
           </div>
       </div>
 
-      <form onSubmit={handleSave} className="border border-hairline bg-page">
-        <div className="px-6 py-5 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
+      <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">
             {isFirstSetup ? 'Store Details' : 'Store Profile'}
           </p>
         </div>
-        <div className="px-6 py-5 space-y-4">
+        <div className="space-y-4 px-6 py-5">
           {/* Logo */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             {store?.logoUrl ? (
-              <div className="relative w-16 h-16 border border-hairline flex-shrink-0">
+              <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
                 <Image src={store.logoUrl} alt="Logo" fill className="object-cover" />
               </div>
             ) : (
-              <div className="w-16 h-16 border border-hairline bg-soft flex items-center justify-center flex-shrink-0">
-                <span className="text-[9px] font-bold uppercase tracking-widest text-muted">Logo</span>
+              <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-ui border border-hairline bg-soft">
+                <span className="field-label">Logo</span>
               </div>
             )}
-            <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Store Logo <span className="font-normal normal-case tracking-normal text-muted text-[11px]">(optional)</span>
+            <div className="flex flex-1 flex-col gap-1.5">
+              <label className="field-label text-ink">
+                Store Logo <span className="text-[0.75rem] font-normal normal-case tracking-normal text-muted">(optional)</span>
               </label>
               <input
                 type="file" accept="image/*"
                 onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
-                className="border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-accent file:mr-4 file:border-0 file:bg-accent file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+                className="rounded-ui border border-hairline bg-soft px-4 py-3 text-sm focus:border-accent focus:outline-none file:mr-4 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1 file:text-[0.75rem] file:font-medium file:text-white"
               />
             </div>
           </div>
@@ -270,18 +266,18 @@ export default function SettingsProfilePage() {
           {/* Banner (existing stores only) */}
           {!isFirstSetup && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Banner Image <span className="font-normal normal-case tracking-normal text-muted text-[11px]">(optional)</span>
+              <label className="field-label text-ink">
+                Banner Image <span className="text-[0.75rem] font-normal normal-case tracking-normal text-muted">(optional)</span>
               </label>
               {store?.bannerUrl && (
-                <div className="relative w-full h-24 border border-hairline mb-1">
+                <div className="relative mb-1 h-24 w-full overflow-hidden rounded-ui border border-hairline">
                   <Image src={store.bannerUrl} alt="Banner" fill className="object-cover" />
                 </div>
               )}
               <input
                 type="file" accept="image/*"
                 onChange={(e) => setBannerFile(e.target.files?.[0] ?? null)}
-                className="border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-accent file:mr-4 file:border-0 file:bg-accent file:text-white file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:px-3 file:py-1"
+                className="rounded-ui border border-hairline bg-soft px-4 py-3 text-sm focus:border-accent focus:outline-none file:mr-4 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1 file:text-[0.75rem] file:font-medium file:text-white"
               />
             </div>
           )}
@@ -289,12 +285,12 @@ export default function SettingsProfilePage() {
           <Input label={storeType === 'restaurant' ? 'Restaurant Name' : 'Store Name'} required value={form.name} onChange={(e) => set('name', e.target.value)} />
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Category</label>
+            <label className="field-label text-ink">Category</label>
             <select
               value={form.category}
               onChange={(e) => set('category', e.target.value)}
               required
-              className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+              className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
             >
               <option value="">Select category</option>
               {(getBusinessCategories(storeType).includes(form.category) || !form.category ? getBusinessCategories(storeType) : [form.category, ...getBusinessCategories(storeType)]).map((c) => <option key={c} value={c}>{c}</option>)}
@@ -319,7 +315,7 @@ export default function SettingsProfilePage() {
           />
           <Textarea label="Address" rows={2} value={form.address} onChange={(e) => set('address', e.target.value)} />
         </div>
-        <div className="px-6 py-5 border-t border-hairline">
+        <div className="border-t border-hairline px-6 py-5">
           <Button type="submit" loading={saving}>
             {isFirstSetup ? 'Create Store & Go Live' : 'Save Store Details'}
           </Button>
