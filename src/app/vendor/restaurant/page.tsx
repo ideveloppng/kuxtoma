@@ -21,8 +21,8 @@ function Toggle({ checked, onChange, label, hint, disabled }: {
         className="w-4 h-4 mt-0.5 accent-ink"
       />
       <span>
-        <span className="block text-[10px] font-bold uppercase tracking-widest text-ink">{label}</span>
-        {hint && <span className="block text-[11px] text-muted mt-0.5">{hint}</span>}
+        <span className="field-label block text-ink">{label}</span>
+        {hint && <span className="mt-0.5 block text-[0.75rem] text-muted">{hint}</span>}
       </span>
     </label>
   );
@@ -30,16 +30,16 @@ function Toggle({ checked, onChange, label, hint, disabled }: {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-hairline bg-page">
-      <div className="px-6 py-4 border-b border-hairline">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-ink">{title}</p>
+    <div className="rounded-ui border border-hairline bg-page">
+      <div className="border-b border-hairline px-6 py-4">
+        <p className="field-label text-ink">{title}</p>
       </div>
-      <div className="px-6 py-5 space-y-4">{children}</div>
+      <div className="space-y-4 px-6 py-5">{children}</div>
     </div>
   );
 }
 
-const timeCls = 'border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink disabled:opacity-40';
+const timeCls = 'rounded-ui border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink disabled:opacity-40';
 
 export default function RestaurantSettingsPage() {
   const { user } = useAuth();
@@ -126,10 +126,10 @@ export default function RestaurantSettingsPage() {
 
   if (store && store.storeType !== 'restaurant') {
     return (
-      <div className="max-w-2xl border border-hairline bg-page px-6 py-5 space-y-3">
+      <div className="max-w-2xl space-y-3 rounded-ui border border-hairline bg-page px-6 py-5">
         <p className="text-sm text-ink">This page is only for Restaurant stores.</p>
-        <Link href="/vendor/settings/profile" className="text-[10px] font-bold uppercase tracking-widest hover:underline">
-          Change business type →
+        <Link href="/vendor/settings/profile" className="link-draw text-[0.8125rem] text-ink">
+          Change business type
         </Link>
       </div>
     );
@@ -141,10 +141,10 @@ export default function RestaurantSettingsPage() {
   return (
     <form onSubmit={handleSave} className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Restaurant</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Hours &amp; Ordering</h2>
-        <p className="flex items-center gap-2 mt-2 text-xs text-muted">
-          <span className={`w-2 h-2 rounded-full ${statusColor}`} /> Right now: {status.label}
+        <p className="field-label mb-1">Restaurant</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Hours &amp; Ordering</h2>
+        <p className="mt-2 flex items-center gap-2 text-xs text-muted">
+          <span className={`h-2 w-2 rounded-full ${statusColor}`} /> Right now: {status.label}
         </p>
       </div>
 
@@ -172,7 +172,7 @@ export default function RestaurantSettingsPage() {
                     <span className="text-xs text-muted">to</span>
                     <input type="time" value={d.close} onChange={(e) => patchDay(k, { close: e.target.value })} className={timeCls} />
                     {d.close && d.open && d.close <= d.open && (
-                      <span className="text-[10px] text-muted">closes next day</span>
+                      <span className="text-[0.75rem] text-muted">closes next day</span>
                     )}
                   </div>
                 ) : (
@@ -184,11 +184,11 @@ export default function RestaurantSettingsPage() {
         </div>
         <button
           type="button" onClick={copyMondayToAll}
-          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink"
+          className="text-[0.8125rem] font-medium text-muted hover:text-ink"
         >
           Copy Monday to all days
         </button>
-        <p className="text-[11px] text-muted">Times are in {settings.timezone.replace('_', ' ')} time.</p>
+        <p className="text-[0.8125rem] text-muted">Times are in {settings.timezone.replace('_', ' ')} time.</p>
       </Card>
 
       <Card title="Pickup & Delivery">
@@ -199,7 +199,7 @@ export default function RestaurantSettingsPage() {
           <Input label="Prep time (mins)" type="number" min="0" value={String(settings.prepTimeMins)} onChange={(e) => patch({ prepTimeMins: parseInt(e.target.value, 10) || 0 })} />
           <Input label="Delivery time (mins)" type="number" min="0" value={String(settings.deliveryTimeMins)} onChange={(e) => patch({ deliveryTimeMins: parseInt(e.target.value, 10) || 0 })} />
         </div>
-        <p className="text-[11px] text-muted">
+        <p className="text-[0.8125rem] text-muted">
           Delivery fees are set in <Link href="/vendor/settings/delivery" className="underline">Delivery Zones</Link>. Pickup orders are always free.
         </p>
       </Card>
@@ -216,11 +216,11 @@ export default function RestaurantSettingsPage() {
             <Input label="Minimum notice (mins)" type="number" min="0" value={String(settings.scheduling.minLeadMins)} onChange={(e) => patchSched({ minLeadMins: parseInt(e.target.value, 10) || 0 })} />
             <Input label="Book up to (days ahead)" type="number" min="1" max="30" value={String(settings.scheduling.maxDaysAhead)} onChange={(e) => patchSched({ maxDaysAhead: parseInt(e.target.value, 10) || 1 })} />
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Time slots every</label>
+              <label className="field-label text-ink">Time slots every</label>
               <select
                 value={settings.scheduling.slotIntervalMins}
                 onChange={(e) => patchSched({ slotIntervalMins: parseInt(e.target.value, 10) })}
-                className="w-full border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink"
+                className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm focus:border-ink focus:outline-none"
               >
                 {[15, 30, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}
               </select>
