@@ -18,39 +18,39 @@ function BannerLinkEditor({ productId, customUrl, products, onProductChange, onU
   onUrlChange: (v: string) => void;
 }) {
   return (
-    <div className="px-3 py-2.5 bg-soft space-y-2 border-t border-hairline">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Link when clicked (optional)</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div className="space-y-2 border-t border-hairline bg-soft px-3 py-2.5">
+      <p className="field-label">Link when clicked (optional)</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-bold uppercase tracking-widest text-muted">Select product</label>
+          <label className="field-label">Select product</label>
           <select
             value={productId}
             onChange={(e) => onProductChange(e.target.value)}
-            className="border border-hairline px-2 py-2 text-[11px] bg-page focus:outline-none focus:border-ink"
+            className="rounded-ui border border-hairline bg-page px-2 py-2 text-[0.75rem] focus:border-ink focus:outline-none"
           >
-            <option value="">— No product link —</option>
+            <option value="">No product link</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-bold uppercase tracking-widest text-muted">Or custom URL</label>
+          <label className="field-label">Or custom URL</label>
           <input
             type="url"
             placeholder="https://..."
             value={customUrl}
             onChange={(e) => onUrlChange(e.target.value)}
-            className="border border-hairline px-2 py-2 text-[11px] bg-page focus:outline-none focus:border-ink"
+            className="rounded-ui border border-hairline bg-page px-2 py-2 text-[0.75rem] focus:border-ink focus:outline-none"
           />
         </div>
       </div>
       {(productId || customUrl) && (
-        <p className="text-[10px] text-success-strong flex items-center gap-1">
+        <p className="flex items-center gap-1 text-[0.75rem] text-success-strong">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          Linked — customers will be taken to this destination when they tap the banner
+          Linked, customers will be taken to this destination when they tap the banner
         </p>
       )}
     </div>
@@ -171,15 +171,15 @@ export default function SettingsPromotionsPage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Promotions</h2>
+        <p className="field-label mb-1">Settings</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Promotions</h2>
       </div>
       <SettingsNav />
 
-      <form onSubmit={savePromotions} className="border border-hairline bg-page">
-        <div className="px-6 py-5 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Promotions</p>
-          <p className="text-[11px] text-muted mt-1">
+      <form onSubmit={savePromotions} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">Promotions</p>
+          <p className="mt-1 text-[0.8125rem] text-muted">
             Announcement bar and image banners shown on your storefront.
           </p>
         </div>
@@ -187,17 +187,17 @@ export default function SettingsPromotionsPage() {
 
           {/* Announcement bar */}
           <div className="space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Announcement Bar</p>
+            <p className="field-label">Announcement Bar</p>
             <input
               type="text"
               maxLength={120}
               placeholder='e.g. "Free delivery this week on all orders! 🎉"'
               value={announcementText}
               onChange={(e) => setAnnouncementText(e.target.value)}
-              className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+              className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted mr-1">Colour</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="field-label mr-1">Colour</p>
               {([
                 { key: 'black', bg: 'bg-ink', label: 'Black' },
                 { key: 'red',   bg: 'bg-danger-strong',   label: 'Red' },
@@ -210,12 +210,12 @@ export default function SettingsPromotionsPage() {
                   type="button"
                   title={label}
                   onClick={() => setAnnouncementColor(key)}
-                  className={`w-7 h-7 ${bg} transition-all ${announcementColor === key ? 'ring-2 ring-offset-2 ring-ink' : 'opacity-60 hover:opacity-100'}`}
+                  className={`h-7 w-7 rounded-full ${bg} transition-all ${announcementColor === key ? 'ring-2 ring-offset-2 ring-ink' : 'opacity-60 hover:opacity-100'}`}
                 />
               ))}
             </div>
             {announcementText.trim() && (
-              <div className={`px-4 py-2.5 text-center text-[12px] font-medium ${
+              <div className={`rounded-ui px-4 py-2.5 text-center text-[0.75rem] font-medium ${
                 announcementColor === 'black' ? 'bg-deep text-white' :
                 announcementColor === 'red'   ? 'bg-danger-strong text-page' :
                 announcementColor === 'green' ? 'bg-success-strong text-page' :
@@ -229,14 +229,14 @@ export default function SettingsPromotionsPage() {
 
           {/* Promo banners */}
           <div className="space-y-3 border-t border-hairline pt-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Image Banners</p>
-            <p className="text-[11px] text-muted leading-relaxed">
+            <p className="field-label">Image Banners</p>
+            <p className="text-[0.8125rem] leading-relaxed text-muted">
               Add promotional images to your storefront. Rectangular banners display full-width; square banners appear in a grid.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               {(['rectangular', 'square'] as const).map((shape) => (
-                <label key={shape} className="flex-1 flex items-center justify-center gap-2 border border-dashed border-field hover:border-ink bg-soft hover:bg-page py-3 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-all cursor-pointer">
+                <label key={shape} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-ui border border-dashed border-field bg-soft py-3 text-[0.75rem] font-medium text-muted transition-all hover:border-ink hover:bg-page hover:text-ink">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                   </svg>
@@ -251,18 +251,18 @@ export default function SettingsPromotionsPage() {
 
             {newBannerFiles.length > 0 && (
               <div className="space-y-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
-                  Staged — will upload on save
+                <p className="field-label">
+                  Staged, will upload on save
                 </p>
                 {newBannerFiles.map(({ preview, shape, productId, customUrl }, i) => (
-                  <div key={i} className="border border-dashed border-field">
+                  <div key={i} className="overflow-hidden rounded-ui border border-dashed border-field">
                     <div className={`relative overflow-hidden ${shape === 'square' ? 'aspect-square' : 'aspect-[4/1]'}`}>
                       <Image src={preview} alt="" fill className="object-cover opacity-80" />
-                      <span className="absolute top-1 left-1 bg-deep/60 text-white text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
+                      <span className="absolute left-1 top-1 rounded-full bg-deep/60 px-2 py-0.5 text-[0.6875rem] font-medium text-white">
                         {shape === 'square' ? '1:1' : 'Wide'} · New
                       </span>
                       <button type="button" onClick={() => removeNewBanner(i)}
-                        className="absolute top-1 right-1 w-5 h-5 bg-deep/70 hover:bg-danger-strong text-page flex items-center justify-center text-xs">×</button>
+                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-deep/70 text-xs text-page hover:bg-danger-strong">×</button>
                     </div>
                     <BannerLinkEditor
                       productId={productId}
@@ -278,18 +278,18 @@ export default function SettingsPromotionsPage() {
 
             {promoBanners.length > 0 && (
               <div className="space-y-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Saved Banners</p>
+                <p className="field-label">Saved Banners</p>
                 {promoBanners.map((b) => {
                   const edit = bannerLinks[b.id] ?? { productId: '', customUrl: '' };
                   return (
-                    <div key={b.id} className="border border-hairline">
-                      <div className={`relative overflow-hidden group ${b.shape === 'square' ? 'aspect-square' : 'aspect-[4/1]'}`}>
+                    <div key={b.id} className="overflow-hidden rounded-ui border border-hairline">
+                      <div className={`group relative overflow-hidden ${b.shape === 'square' ? 'aspect-square' : 'aspect-[4/1]'}`}>
                         <Image src={b.url} alt="" fill className="object-cover" />
-                        <span className="absolute top-1 left-1 bg-deep/50 text-white text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
+                        <span className="absolute left-1 top-1 rounded-full bg-deep/50 px-2 py-0.5 text-[0.6875rem] font-medium text-white">
                           {b.shape === 'square' ? '1:1' : 'Wide'}
                         </span>
                         <button type="button" onClick={() => deleteBanner(b)} disabled={!!deletingBannerId}
-                          className="absolute top-1 right-1 w-5 h-5 bg-deep/70 hover:bg-danger-strong text-page flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-40">{deletingBannerId === b.id ? '…' : '×'}</button>
+                          className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-deep/70 text-xs text-page opacity-0 transition-opacity hover:bg-danger-strong disabled:opacity-40 group-hover:opacity-100">{deletingBannerId === b.id ? '…' : '×'}</button>
                       </div>
                       <BannerLinkEditor
                         productId={edit.productId}
@@ -305,7 +305,7 @@ export default function SettingsPromotionsPage() {
             )}
           </div>
         </div>
-        <div className="px-6 py-5 border-t border-hairline">
+        <div className="border-t border-hairline px-6 py-5">
           <Button type="submit" loading={savingPromos}>Save Promotions</Button>
         </div>
       </form>
