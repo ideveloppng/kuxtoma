@@ -1,18 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-
-// Fixed dark palette: the scene looks the same in both themes.
-const BG = '#0B0C0E';
-const INK = '#F3F3EF';
-const MUTED = '#A0A0A8';
-const LINE = '#25272C';
-const ACCENT = '#6B6CF4';
-const GOOD = '#34D399';
-const WARM = '#FBBF24';
+import { BG, INK, MUTED, LINE, ACCENT, GOOD, WARM } from '../lib/sceneTokens';
 
 const RING_R = 30;
-const RING_LEN = 2 * Math.PI * RING_R; // 188.5
+const RING_LEN = 2 * Math.PI * RING_R; // 188.5, also used as-is by HeroCarousel's payment illustration
 
 const STRIPES = Array.from({ length: 6 }, (_, i) => {
   const w = 28.67;
@@ -41,10 +33,71 @@ const FIT_CLASS = {
 } as const;
 
 /**
- * The composition reads top to bottom, shop / bag / payment, spread across the full viewBox
- * height rather than clustered in one band, so a box that covers (crops) it edge to edge still
- * shows a considered scene rather than artwork with empty canvas beneath it. Module-level, not
- * nested inside HeroScene, so it never remounts on that component's own re-renders.
+ * The shop / bag / payment content itself, with no background of its own — just the `scene-art`
+ * group. Exported so HeroCarousel can show it as one illustration among several, sharing a single
+ * persistent background across all of them instead of each carrying (and restarting) its own.
+ * Module-level, not nested inside HeroScene, so it never remounts on that component's own re-renders.
+ */
+export function CommerceScene() {
+  return (
+    <g className="scene-art">
+      {/* 1. Storefront — top third. A door and two windows read as a real building, not
+          abstract tiles; a small badge pulses to say "open now". */}
+      <g className="scene-shop-body">
+        <rect x="36" y="64" width="164" height="140" rx="6" fill="#14161A" stroke={LINE} />
+        <rect x="54" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
+        <line x1="68" x2="68" y1="104" y2="132" stroke={LINE} />
+        <line x1="54" x2="82" y1="118" y2="118" stroke={LINE} />
+        <rect x="154" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
+        <line x1="168" x2="168" y1="104" y2="132" stroke={LINE} />
+        <line x1="154" x2="182" y1="118" y2="118" stroke={LINE} />
+        <rect x="101" y="134" width="34" height="70" rx="4" fill="#1A1C21" stroke={LINE} />
+        <circle cx="127" cy="170" r="2" fill={INK} />
+      </g>
+      <g className="scene-awning">
+        {STRIPES.map((s, i) => (
+          <path key={i} d={`M${s.x} 36h${s.w}v22a${s.w / 2} ${s.w / 2} 0 0 1 -${s.w} 0z`} fill={s.fill} />
+        ))}
+      </g>
+      <circle cx="190" cy="46" r="5" fill={GOOD} />
+      <circle className="scene-live-ring" cx="190" cy="46" r="5" fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
+
+      {/* 2. Order — middle third. An item leaves the store and lands in the customer's
+          bag; a count badge confirms it, like a cart notification. */}
+      <g className="scene-bag">
+        <path d="M285 292v-12a15 15 0 0 1 30 0v12" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        <path d="M265 292L335 292L344 360A4 4 0 0 1 340 364L260 364A4 4 0 0 1 256 360Z" fill="#1A1C21" stroke={LINE} />
+        <line x1="270" x2="330" y1="302" y2="302" stroke={LINE} opacity="0.6" />
+      </g>
+      {/* The order that drops in; its resting place is inside the bag. */}
+      <g className="scene-flytile">
+        <rect x="95" y="210" width="30" height="30" rx="6" fill={MUTED} />
+        <circle cx="110" cy="225" r="6" fill={WARM} />
+      </g>
+      <g className="scene-order-badge">
+        <circle cx="338" cy="296" r="11" fill={ACCENT} />
+        <text x="338" y="300" textAnchor="middle" fontSize="13" fontWeight="600" fill={INK}>1</text>
+      </g>
+
+      {/* 3. Payment — bottom third. The ring fills and resolves to a check. */}
+      <g className="scene-ring">
+        <circle cx="300" cy="410" r={RING_R} fill="none" stroke={LINE} strokeWidth="4" />
+        <circle
+          className="scene-ring-arc" cx="300" cy="410" r={RING_R} fill="none" stroke={GOOD} strokeWidth="4"
+          strokeLinecap="round" strokeDasharray={RING_LEN} strokeDashoffset="0" transform="rotate(-90 300 410)"
+        />
+        <text className="scene-naira" x="300" y="420" textAnchor="middle" fontSize="28" fontWeight="500" fill={INK} opacity="0">₦</text>
+        <path className="scene-check" d="M286 411l9 9 19-20" fill="none" stroke={GOOD} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="34" strokeDashoffset="0" />
+        <circle className="scene-pulse" cx="300" cy="410" r={RING_R} fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
+      </g>
+    </g>
+  );
+}
+
+/**
+ * Full illustration: shared-style background (grid pattern, soft ambient circles, bled far past
+ * the frame so no edge ever shows in a tall or wide panel) plus CommerceScene. This is what
+ * HeroScene renders — unchanged, still used as-is by AuthShell's tall side panel.
  */
 function SceneArtwork({ uid }: { uid: string }) {
   return (
@@ -55,64 +108,13 @@ function SceneArtwork({ uid }: { uid: string }) {
         </pattern>
       </defs>
 
-      {/* Background runs far past the frame so no edge ever shows in a tall or wide panel. */}
       <rect x="-1200" y="-800" width="2800" height="3200" fill={BG} />
       <rect x="-1200" y="-800" width="2800" height="3200" fill={`url(#${uid}-grid)`} opacity="0.55" />
       <circle cx="10" cy="40" r="190" fill="#101216" />
       <circle cx="410" cy="330" r="230" fill="#0E1013" />
       <circle cx="200" cy="560" r="260" fill="#0F1114" />
 
-      <g className="scene-art">
-        {/* 1. Storefront — top third. A door and two windows read as a real building, not
-            abstract tiles; a small badge pulses to say "open now". */}
-        <g className="scene-shop-body">
-          <rect x="36" y="64" width="164" height="140" rx="6" fill="#14161A" stroke={LINE} />
-          <rect x="54" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
-          <line x1="68" x2="68" y1="104" y2="132" stroke={LINE} />
-          <line x1="54" x2="82" y1="118" y2="118" stroke={LINE} />
-          <rect x="154" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
-          <line x1="168" x2="168" y1="104" y2="132" stroke={LINE} />
-          <line x1="154" x2="182" y1="118" y2="118" stroke={LINE} />
-          <rect x="101" y="134" width="34" height="70" rx="4" fill="#1A1C21" stroke={LINE} />
-          <circle cx="127" cy="170" r="2" fill={INK} />
-        </g>
-        <g className="scene-awning">
-          {STRIPES.map((s, i) => (
-            <path key={i} d={`M${s.x} 36h${s.w}v22a${s.w / 2} ${s.w / 2} 0 0 1 -${s.w} 0z`} fill={s.fill} />
-          ))}
-        </g>
-        <circle cx="190" cy="46" r="5" fill={GOOD} />
-        <circle className="scene-live-ring" cx="190" cy="46" r="5" fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
-
-        {/* 2. Order — middle third. An item leaves the store and lands in the customer's
-            bag; a count badge confirms it, like a cart notification. */}
-        <g className="scene-bag">
-          <path d="M285 292v-12a15 15 0 0 1 30 0v12" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-          <path d="M265 292L335 292L344 360A4 4 0 0 1 340 364L260 364A4 4 0 0 1 256 360Z" fill="#1A1C21" stroke={LINE} />
-          <line x1="270" x2="330" y1="302" y2="302" stroke={LINE} opacity="0.6" />
-        </g>
-        {/* The order that drops in; its resting place is inside the bag. */}
-        <g className="scene-flytile">
-          <rect x="95" y="210" width="30" height="30" rx="6" fill={MUTED} />
-          <circle cx="110" cy="225" r="6" fill={WARM} />
-        </g>
-        <g className="scene-order-badge">
-          <circle cx="338" cy="296" r="11" fill={ACCENT} />
-          <text x="338" y="300" textAnchor="middle" fontSize="13" fontWeight="600" fill={INK}>1</text>
-        </g>
-
-        {/* 3. Payment — bottom third. The ring fills and resolves to a check. */}
-        <g className="scene-ring">
-          <circle cx="300" cy="410" r={RING_R} fill="none" stroke={LINE} strokeWidth="4" />
-          <circle
-            className="scene-ring-arc" cx="300" cy="410" r={RING_R} fill="none" stroke={GOOD} strokeWidth="4"
-            strokeLinecap="round" strokeDasharray={RING_LEN} strokeDashoffset="0" transform="rotate(-90 300 410)"
-          />
-          <text className="scene-naira" x="300" y="420" textAnchor="middle" fontSize="28" fontWeight="500" fill={INK} opacity="0">₦</text>
-          <path className="scene-check" d="M286 411l9 9 19-20" fill="none" stroke={GOOD} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="34" strokeDashoffset="0" />
-          <circle className="scene-pulse" cx="300" cy="410" r={RING_R} fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
-        </g>
-      </g>
+      <CommerceScene />
     </>
   );
 }

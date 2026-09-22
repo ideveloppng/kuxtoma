@@ -6,7 +6,7 @@ import type { PlatformPaymentConfig } from '../lib/types';
 import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel } from '../lib/billingPeriods';
 import Link from 'next/link';
 import SiteHeader from '../components/SiteHeader';
-import FeatureScene from '../components/FeatureScene';
+import HeroCarousel from '../components/HeroCarousel';
 import ThemedLogo from '../components/ThemedLogo';
 import { FadeUp, StaggerGrid, StaggerItem } from '../components/landing/ScrollReveal';
 import Marquee from '../components/landing/Marquee';
@@ -201,19 +201,11 @@ export default function LandingPage() {
                 ))}
               </dl>
             </div>
-            {/* Three small, independent animations instead of one tall panel — each one idea:
-                your storefront, an order coming in, a payment confirming. */}
-            <div className="grid grid-cols-1 gap-3 px-[var(--gutter)] py-10 lg:pr-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
-              {([
-                ['store', 'Custom Storefronts'],
-                ['order', 'Order Processing'],
-                ['pay', 'Instant Payments'],
-              ] as const).map(([kind, label]) => (
-                <div key={kind} className="rounded-ui border border-[#25272C] bg-[#101216] p-2">
-                  <FeatureScene kind={kind} className="h-36 sm:h-40" />
-                  <p className="px-2 pb-1 pt-2 text-[0.78rem] font-medium uppercase tracking-[0.12em] text-[#A0A0A8]">{label}</p>
-                </div>
-              ))}
+            {/* One illustration at a time, rotating through three: selling online, every
+                business type, and growth — a fixed, moderate height rather than stretching
+                to match the text column (that previously made it tower over the page). */}
+            <div className="px-[var(--gutter)] py-10 lg:py-14 lg:pr-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
+              <HeroCarousel className="ui-round h-[380px] rounded-ui border border-[#25272C] sm:h-[440px]" />
             </div>
           </div>
         </section>
@@ -228,7 +220,7 @@ export default function LandingPage() {
         <section id="features" className="border-b border-hairline py-20 sm:py-28">
           <div className={WRAP}>
             <SectionHead eyebrow="Features">Everything a vendor needs.<br />Nothing they don&apos;t.</SectionHead>
-            <StaggerGrid className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+            <StaggerGrid className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
               {FEATURES.map((f, i) => (
                 <StaggerItem key={f.label} index={i}>
                   <div className="h-full border-t border-hairline py-8">
