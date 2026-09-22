@@ -220,7 +220,7 @@ export default function LandingPage() {
         <section id="features" className="border-b border-hairline py-20 sm:py-28">
           <div className={WRAP}>
             <SectionHead eyebrow="Features">Everything a vendor needs.<br />Nothing they don&apos;t.</SectionHead>
-            <StaggerGrid className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+            <StaggerGrid className="grid grid-cols-2 gap-x-10 lg:grid-cols-4">
               {FEATURES.map((f, i) => (
                 <StaggerItem key={f.label} index={i}>
                   <div className="h-full border-t border-hairline py-8">
