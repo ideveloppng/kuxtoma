@@ -139,39 +139,39 @@ export default function FashionTemplatePage() {
     <div className="space-y-6 w-full max-w-2xl">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Fashion</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-ink">Measurement Templates</h2>
-          <p className="text-[11px] text-muted mt-1">Create named templates (e.g. &ldquo;Pant Trousers&rdquo;, &ldquo;Gown&rdquo;) and attach them to styles.</p>
+          <p className="field-label mb-1">Fashion</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">Measurement Templates</h2>
+          <p className="mt-1 text-[0.8125rem] text-muted">Create named templates (e.g. &ldquo;Pant Trousers&rdquo;, &ldquo;Gown&rdquo;) and attach them to styles.</p>
         </div>
         <Button onClick={openNew}>+ New Template</Button>
       </div>
 
       {/* Template list */}
       {templates.length === 0 ? (
-        <div className="border border-dashed border-hairline px-6 py-10 text-center">
-          <p className="text-sm font-bold text-ink mb-1">No templates yet</p>
-          <p className="text-xs text-muted mb-4">Create a template for each garment type you make (e.g. &ldquo;Dress&rdquo;, &ldquo;Suit&rdquo;, &ldquo;Shirt&rdquo;).</p>
+        <div className="rounded-ui border border-dashed border-hairline px-6 py-10 text-center">
+          <p className="mb-1 text-sm font-medium text-ink">No templates yet</p>
+          <p className="mb-4 text-xs text-muted">Create a template for each garment type you make (e.g. &ldquo;Dress&rdquo;, &ldquo;Suit&rdquo;, &ldquo;Shirt&rdquo;).</p>
           <Button onClick={openNew}>Create First Template</Button>
         </div>
       ) : (
-        <div className="border border-hairline bg-page divide-y divide-hairline">
+        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {templates.map((t) => (
-            <div key={t.id} className="px-6 py-4 flex items-center gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-ink">{t.name}</p>
-                <p className="text-[10px] text-muted mt-0.5">
+            <div key={t.id} className="flex items-center gap-4 px-6 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-ink">{t.name}</p>
+                <p className="mt-0.5 text-[0.75rem] text-muted">
                   {t.fields.length} measurement field{t.fields.length !== 1 ? 's' : ''}
                   {t.fabrics.length > 0 ? ` · ${t.fabrics.length} fabric option${t.fabrics.length !== 1 ? 's' : ''}` : ''}
                   {t.depositPercent > 0 ? ` · ${t.depositPercent}% deposit` : ''}
                 </p>
               </div>
-              <button onClick={() => openEdit(t)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-3 py-1.5 transition-colors">
+              <button onClick={() => openEdit(t)} className="rounded-full border border-hairline px-3.5 py-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:text-ink">
                 Edit
               </button>
               <button
                 onClick={() => handleDelete(t)}
                 disabled={deleting === t.id}
-                className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong border border-danger/30 px-3 py-1.5 transition-colors disabled:opacity-40"
+                className="rounded-full border border-danger/30 px-3.5 py-1.5 text-[0.75rem] font-medium text-danger-strong transition-colors hover:opacity-80 disabled:opacity-40"
               >
                 {deleting === t.id ? '…' : 'Delete'}
               </button>
@@ -182,9 +182,9 @@ export default function FashionTemplatePage() {
 
       {/* Add / Edit form */}
       {showForm && (
-        <div className="border border-hairline bg-page">
-          <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
+            <p className="field-label text-ink">
               {editing ? `Editing: ${editing.name}` : 'New Template'}
             </p>
             <button onClick={() => setShowForm(false)} className="text-muted hover:text-ink">
@@ -206,24 +206,24 @@ export default function FashionTemplatePage() {
 
             {/* Measurement Fields */}
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Measurement Fields</p>
-                  <p className="text-[10px] text-muted mt-0.5">Fields customers fill in when placing a custom order for this style.</p>
+                  <p className="field-label text-ink">Measurement Fields</p>
+                  <p className="mt-0.5 text-[0.75rem] text-muted">Fields customers fill in when placing a custom order for this style.</p>
                 </div>
               </div>
               <div className="space-y-3">
                 {draft.fields.map((field, i) => (
-                  <div key={field.id} className="border border-hairline px-4 py-3 space-y-3">
+                  <div key={field.id} className="space-y-3 rounded-ui border border-hairline px-4 py-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-muted uppercase tracking-widest">Field {i + 1}</span>
-                      <button type="button" onClick={() => removeField(field.id)} className="text-danger-strong hover:text-danger-strong text-xs">Remove</button>
+                      <span className="field-label">Field {i + 1}</span>
+                      <button type="button" onClick={() => removeField(field.id)} className="text-xs text-danger-strong hover:opacity-80">Remove</button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <Input label="Label" required value={field.label} onChange={(e) => updateField(field.id, { label: e.target.value })} placeholder="e.g. Waist" />
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Unit</label>
-                        <select value={field.unit} onChange={(e) => updateField(field.id, { unit: e.target.value as 'inches' | 'cm' })} className="w-full border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink">
+                        <label className="field-label text-ink">Unit</label>
+                        <select value={field.unit} onChange={(e) => updateField(field.id, { unit: e.target.value as 'inches' | 'cm' })} className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm focus:border-ink focus:outline-none">
                           <option value="inches">Inches</option>
                           <option value="cm">Centimetres</option>
                         </select>
@@ -236,8 +236,8 @@ export default function FashionTemplatePage() {
                     </label>
                   </div>
                 ))}
-                <button type="button" onClick={addField} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-dashed border-hairline w-full py-3 transition-colors">
-                  + Add Measurement Field
+                <button type="button" onClick={addField} className="w-full rounded-ui border border-dashed border-hairline py-3 text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink">
+                  Add Measurement Field
                 </button>
               </div>
             </div>
@@ -245,8 +245,8 @@ export default function FashionTemplatePage() {
             {/* Fabric Options */}
             <div>
               <div className="mb-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Fabric Options</p>
-                <p className="text-[10px] text-muted mt-0.5">Fabrics customers can choose from. Leave empty if not applicable.</p>
+                <p className="field-label text-ink">Fabric Options</p>
+                <p className="mt-0.5 text-[0.75rem] text-muted">Fabrics customers can choose from. Leave empty if not applicable.</p>
               </div>
               <div className="space-y-3">
                 {draft.fabrics.map((fabric) => (
@@ -257,11 +257,11 @@ export default function FashionTemplatePage() {
                     <div className="w-32">
                       <Input label="Extra Price (₦)" type="number" value={String(fabric.priceExtra)} onChange={(e) => updateFabric(fabric.id, { priceExtra: Number(e.target.value) })} />
                     </div>
-                    <button type="button" onClick={() => removeFabric(fabric.id)} className="mb-0.5 text-danger-strong hover:text-danger-strong text-xs pb-3">Remove</button>
+                    <button type="button" onClick={() => removeFabric(fabric.id)} className="mb-0.5 pb-3 text-xs text-danger-strong hover:opacity-80">Remove</button>
                   </div>
                 ))}
-                <button type="button" onClick={addFabric} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-dashed border-hairline w-full py-3 transition-colors">
-                  + Add Fabric Option
+                <button type="button" onClick={addFabric} className="w-full rounded-ui border border-dashed border-hairline py-3 text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink">
+                  Add Fabric Option
                 </button>
               </div>
             </div>
@@ -283,9 +283,9 @@ export default function FashionTemplatePage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-hairline">
+            <div className="flex items-center gap-3 border-t border-hairline pt-2">
               <Button type="submit" loading={saving}>{editing ? 'Save Changes' : 'Create Template'}</Button>
-              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink">Cancel</button>
+              <button type="button" onClick={() => setShowForm(false)} className="text-[0.8125rem] font-medium text-muted hover:text-ink">Cancel</button>
             </div>
           </form>
         </div>
