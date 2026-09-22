@@ -134,12 +134,12 @@ export default function AdminHelpPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-ink">Help Articles</h1>
-          <p className="text-[11px] text-muted mt-0.5">{articles.length} article{articles.length !== 1 ? 's' : ''} · shown to vendors in the Help Center</p>
+          <h1 className="text-lg font-medium tracking-tight text-ink">Help Articles</h1>
+          <p className="mt-0.5 text-[0.8125rem] text-muted">{articles.length} article{articles.length !== 1 ? 's' : ''} · shown to vendors in the Help Center</p>
         </div>
         <button
           onClick={openNew}
-          className="bg-ink text-page px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors"
+          className="bg-ink text-page rounded-full px-5 py-2.5 text-[0.8125rem] font-medium transition-colors hover:opacity-90"
         >
           + New Article
         </button>
@@ -147,11 +147,11 @@ export default function AdminHelpPage() {
 
       {/* ── Article form modal ── */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4">
-          <div className="absolute inset-0 bg-deep/50" onClick={closeForm} />
-          <div className="relative w-full max-w-2xl bg-page shadow-2xl max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-ink">
+        <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16">
+          <div className="modal-scrim absolute inset-0 bg-deep/50" onClick={closeForm} />
+          <div className="modal-panel relative flex max-h-[80vh] w-full max-w-2xl flex-col rounded-ui bg-page">
+            <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
+              <h2 className="field-label text-ink">
                 {editing ? 'Edit Article' : 'New Help Article'}
               </h2>
               <button onClick={closeForm} className="text-muted hover:text-ink transition-colors">
@@ -165,18 +165,18 @@ export default function AdminHelpPage() {
               <div className="divide-y divide-hairline">
 
                 <div className="px-6 py-4 flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Title *</label>
+                  <label className="field-label text-ink">Title *</label>
                   <input
                     type="text"
                     value={form.title}
                     onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                     placeholder="e.g. How do I add products?"
-                    className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                    className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                   />
                 </div>
 
                 <div className="px-6 py-4 flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Category</label>
+                  <label className="field-label text-ink">Category</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -184,7 +184,7 @@ export default function AdminHelpPage() {
                       onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                       placeholder="e.g. Getting Started"
                       list="category-list"
-                      className="flex-1 border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                      className="flex-1 rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                     />
                     <datalist id="category-list">
                       {categories.map((c) => <option key={c} value={c} />)}
@@ -193,25 +193,25 @@ export default function AdminHelpPage() {
                 </div>
 
                 <div className="px-6 py-4 flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Body *</label>
+                  <label className="field-label text-ink">Body *</label>
                   <textarea
                     value={form.body}
                     onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
                     rows={8}
                     placeholder="Write the help content here…"
-                    className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-y"
+                    className="w-full resize-y rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                   />
                 </div>
 
                 <div className="px-6 py-4 flex items-center gap-6">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Order</label>
+                    <label className="field-label text-ink">Order</label>
                     <input
                       type="number"
                       value={form.order}
                       min={0}
                       onChange={(e) => setForm((f) => ({ ...f, order: Number(e.target.value) }))}
-                      className="w-20 border border-hairline px-3 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                      className="w-20 rounded-ui border border-hairline bg-soft px-3 py-3 text-sm text-ink focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div className="flex items-center gap-3 pt-5">
@@ -222,7 +222,7 @@ export default function AdminHelpPage() {
                     >
                       <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-page shadow transition-transform ${form.isPublished ? 'left-5' : 'left-0.5'}`} />
                     </button>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                    <span className="field-label text-ink">
                       {form.isPublished ? 'Published' : 'Draft'}
                     </span>
                   </div>
@@ -230,16 +230,16 @@ export default function AdminHelpPage() {
 
               </div>
 
-              <div className="px-6 py-4 border-t border-hairline flex items-center gap-3">
+              <div className="flex items-center gap-3 border-t border-hairline px-6 py-4">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2"
+                  className="flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-[0.8125rem] font-medium text-page transition-colors hover:opacity-90 disabled:opacity-40"
                 >
                   {saving && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
                   {editing ? 'Save Changes' : 'Create Article'}
                 </button>
-                <button type="button" onClick={closeForm} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors px-3 py-2.5">
+                <button type="button" onClick={closeForm} className="px-3 py-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink">
                   Cancel
                 </button>
               </div>
@@ -252,43 +252,43 @@ export default function AdminHelpPage() {
       {loading ? (
         <p className="text-sm text-muted">Loading…</p>
       ) : articles.length === 0 ? (
-        <div className="border border-hairline bg-page px-8 py-12 text-center">
-          <p className="text-sm font-bold text-ink mb-1">No help articles yet</p>
-          <p className="text-[12px] text-muted mb-6">Create your first article to populate the vendor Help Center.</p>
+        <div className="rounded-ui border border-hairline bg-page px-8 py-12 text-center">
+          <p className="mb-1 text-sm font-medium text-ink">No help articles yet</p>
+          <p className="mb-6 text-[0.75rem] text-muted">Create your first article to populate the vendor Help Center.</p>
           <button
             onClick={handleSeed}
             disabled={seeding}
-            className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2 mx-auto"
+            className="mx-auto flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-[0.8125rem] font-medium text-page transition-colors hover:opacity-90 disabled:opacity-40"
           >
             {seeding && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
             Seed 7 Demo Articles
           </button>
         </div>
       ) : (
-        <div className="border border-hairline bg-page overflow-hidden">
+        <div className="overflow-hidden rounded-ui border border-hairline bg-page">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-hairline bg-soft">
-                <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">#</th>
-                <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Title</th>
-                <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hidden sm:table-cell">Category</th>
-                <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Status</th>
-                <th className="text-right px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Actions</th>
+                <th className="field-label px-5 py-3 text-left">#</th>
+                <th className="field-label px-5 py-3 text-left">Title</th>
+                <th className="field-label hidden px-5 py-3 text-left sm:table-cell">Category</th>
+                <th className="field-label px-5 py-3 text-left">Status</th>
+                <th className="field-label px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
               {articles.map((article) => (
-                <tr key={article.id} className="hover:bg-soft transition-colors">
-                  <td className="px-5 py-3 text-muted text-xs">{article.order}</td>
-                  <td className="px-5 py-3 font-medium text-ink max-w-[240px] truncate">{article.title}</td>
-                  <td className="px-5 py-3 text-muted text-xs hidden sm:table-cell">{article.category || '—'}</td>
+                <tr key={article.id} className="transition-colors hover:bg-soft">
+                  <td className="px-5 py-3 text-xs text-muted tnum">{article.order}</td>
+                  <td className="max-w-[240px] truncate px-5 py-3 font-medium text-ink">{article.title}</td>
+                  <td className="hidden px-5 py-3 text-xs text-muted sm:table-cell">{article.category || '—'}</td>
                   <td className="px-5 py-3">
                     <button
                       onClick={() => togglePublish(article)}
                       disabled={!!togglingId}
-                      className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest disabled:opacity-40 ${
+                      className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-medium disabled:opacity-40 ${
                         article.isPublished
-                          ? 'bg-ink text-page hover:bg-ink/90'
+                          ? 'bg-ink text-page hover:opacity-90'
                           : 'bg-soft text-muted hover:bg-hairline'
                       } transition-colors`}
                     >
@@ -299,14 +299,14 @@ export default function AdminHelpPage() {
                     <div className="flex items-center justify-end gap-3">
                       <button
                         onClick={() => openEdit(article)}
-                        className="text-[10px] font-bold uppercase tracking-widest text-ink hover:underline"
+                        className="text-[0.8125rem] font-medium text-ink hover:underline"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(article.id)}
                         disabled={deletingId === article.id}
-                        className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:underline disabled:opacity-40"
+                        className="text-[0.8125rem] font-medium text-danger-strong hover:underline disabled:opacity-40"
                       >
                         Delete
                       </button>
