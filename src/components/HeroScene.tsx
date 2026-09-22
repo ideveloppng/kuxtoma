@@ -77,7 +77,11 @@ export default function HeroScene({ videoSrc, fit = 'auto', className = '' }: He
         <svg
           className="absolute inset-0 h-full w-full"
           viewBox="0 0 400 460"
-          preserveAspectRatio="xMidYMin meet"
+          // 'panel' (the auth pages) keeps the composition pinned to the top so the overlaid
+          // headline never touches it. Elsewhere (this has no overlaid text) the scene should
+          // read as a full-bleed visual, so it covers its box edge to edge like a background
+          // image on `cover`, at the cost of a little off-centre cropping at extreme aspect ratios.
+          preserveAspectRatio={fit === 'panel' ? 'xMidYMin meet' : 'xMidYMid slice'}
           overflow="visible"
           focusable="false"
         >

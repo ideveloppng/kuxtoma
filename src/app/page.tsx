@@ -163,13 +163,15 @@ export default function LandingPage() {
           },
         ]) }}
       />
-      <SiteHeader />
+      <SiteHeader dark />
       <div className="flex flex-col bg-page" style={{ overflowX: 'clip' }}>
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <section className="bg-deep text-[#F3F3EF]">
           <div className="grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr]">
-            <div className="order-2 flex flex-col justify-center px-[var(--gutter)] py-14 sm:py-20 lg:order-1 lg:py-24 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
+            {/* No `order` utility here: DOM order alone puts this first on the mobile stack (text
+                before the animation) and, from `lg` up, first in the grid's row (the left column). */}
+            <div className="flex flex-col justify-center px-[var(--gutter)] py-14 sm:py-20 lg:py-24 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
               <p className="mb-6 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-[#A0A0A8]">
                 Free for Nigerian business owners
               </p>
@@ -197,7 +199,7 @@ export default function LandingPage() {
                 ))}
               </dl>
             </div>
-            <div className="order-1 lg:order-2">
+            <div>
               <HeroScene fit="auto" />
             </div>
           </div>

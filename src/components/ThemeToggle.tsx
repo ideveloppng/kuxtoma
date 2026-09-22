@@ -30,7 +30,7 @@ function currentTheme(): Theme {
 }
 
 /** Sun / moon switch. The initial theme is set by the inline script in the document head, so there is no flash. */
-export default function ThemeToggle({ className = '' }: { className?: string }) {
+export default function ThemeToggle({ className = '', tone = 'auto' }: { className?: string; tone?: 'auto' | 'light' }) {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
@@ -68,7 +68,9 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       title={label}
       // Render an inert placeholder until mounted so server and client markup match.
       disabled={theme === null}
-      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors duration-200 hover:bg-soft active:scale-95 ${className}`}
+      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200 active:scale-95 ${
+        tone === 'light' ? 'text-[#F3F3EF] hover:bg-white/10' : 'text-ink hover:bg-soft'
+      } ${className}`}
     >
       <svg
         aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
