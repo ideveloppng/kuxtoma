@@ -352,22 +352,22 @@ function VendorProductsPageContent() {
       render: (p: Product) => (
         <div className="flex items-center gap-2">
           {p.imageUrls[0] ? (
-            <div className="w-6 h-6 sm:w-10 sm:h-10 border border-hairline overflow-hidden flex-shrink-0 relative">
+            <div className="relative h-6 w-6 flex-shrink-0 overflow-hidden rounded-ui border border-hairline sm:h-10 sm:w-10">
               <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover" />
             </div>
           ) : (
-            <div className="w-6 h-6 sm:w-10 sm:h-10 border border-hairline bg-soft flex-shrink-0" />
+            <div className="h-6 w-6 flex-shrink-0 rounded-ui border border-hairline bg-soft sm:h-10 sm:w-10" />
           )}
           <div className="min-w-0">
-            <p className="font-bold text-ink text-xs sm:text-sm truncate max-w-[90px] sm:max-w-none">{p.name}</p>
+            <p className="max-w-[90px] truncate text-xs font-medium text-ink sm:max-w-none sm:text-sm">{p.name}</p>
             {isRestaurant && (p.modifierGroups?.length ?? 0) > 0 && (
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted">
+              <p className="field-label">
                 {p.modifierGroups!.length} option group{p.modifierGroups!.length !== 1 ? 's' : ''}
               </p>
             )}
-            {p.sku && <p className="hidden sm:block text-[11px] text-muted">SKU: {p.sku}</p>}
+            {p.sku && <p className="hidden text-[0.8125rem] text-muted sm:block">SKU: {p.sku}</p>}
             {(p.variants?.length ?? 0) > 0 && (
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted">
+              <p className="field-label">
                 {p.variants!.length} variant{p.variants!.length !== 1 ? 's' : ''}
               </p>
             )}
@@ -380,11 +380,11 @@ function VendorProductsPageContent() {
       header: 'Price',
       render: (p: Product) => p.salePrice !== undefined ? (
         <span className="flex flex-col">
-          <span className="font-bold text-danger-strong whitespace-nowrap">{formatCurrency(p.salePrice)}</span>
-          <span className="text-[11px] text-muted line-through whitespace-nowrap">{formatCurrency(p.price)}</span>
+          <span className="whitespace-nowrap font-medium tnum text-danger-strong">{formatCurrency(p.salePrice)}</span>
+          <span className="whitespace-nowrap text-[0.8125rem] tnum text-muted line-through">{formatCurrency(p.price)}</span>
         </span>
       ) : (
-        <span className="font-bold whitespace-nowrap">{formatCurrency(p.price)}</span>
+        <span className="whitespace-nowrap font-medium tnum">{formatCurrency(p.price)}</span>
       ),
     },
     isRestaurant
@@ -430,7 +430,7 @@ function VendorProductsPageContent() {
           <button
             onClick={() => openEdit(p)}
             aria-label="Edit"
-            className="sm:hidden w-7 h-7 flex items-center justify-center border border-hairline hover:border-ink bg-page transition-colors"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-page transition-colors hover:border-ink sm:hidden"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
@@ -441,7 +441,7 @@ function VendorProductsPageContent() {
             onClick={() => handleDelete(p)}
             aria-label="Delete"
             disabled={deletingId === p.id}
-            className="sm:hidden w-7 h-7 flex items-center justify-center border border-danger/30 hover:bg-danger/10 bg-page text-danger-strong transition-colors disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-danger/30 bg-page text-danger-strong transition-colors hover:bg-danger/10 disabled:opacity-40 sm:hidden"
           >
             {deletingId === p.id ? (
               <span className="w-2.5 h-2.5 border border-current border-t-transparent rounded-full animate-spin" />
@@ -473,14 +473,14 @@ function VendorProductsPageContent() {
       <div className="max-w-2xl space-y-6">
         <div className="flex items-center gap-4">
           <BackButton label="Back" onClick={() => setMode('list')} />
-          <h2 className="text-2xl font-bold tracking-tighter text-ink">
+          <h2 className="text-2xl font-medium tracking-tight text-ink">
             {mode === 'edit' ? `Edit ${noun}` : `New ${noun}`}
           </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="border border-hairline bg-page">
+        <form onSubmit={handleSubmit} className="rounded-ui border border-hairline bg-page">
           <div className="px-6 py-5 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">{noun} Details</p>
+            <p className="field-label">{noun} Details</p>
           </div>
           <div className="px-6 py-5 space-y-4">
             <Input label={isRestaurant ? 'Item Name' : 'Product Name'} required placeholder={isRestaurant ? 'e.g. Jollof Rice & Chicken' : 'e.g. Premium Cotton T-Shirt'} value={form.name} onChange={(e) => set('name', e.target.value)} />
@@ -488,14 +488,14 @@ function VendorProductsPageContent() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
               {isRestaurant ? (
-                <Input label="Prep Time (minutes) — optional" type="number" min="0" placeholder="e.g. 25" hint="Overrides your restaurant's default prep time for this item." value={form.prepTime} onChange={(e) => set('prepTime', e.target.value)} />
+                <Input label="Prep Time (minutes), optional" type="number" min="0" placeholder="e.g. 25" hint="Overrides your restaurant's default prep time for this item." value={form.prepTime} onChange={(e) => set('prepTime', e.target.value)} />
               ) : !hasVariants && (
-                <Input label="Stock Quantity — optional" type="number" min="0" placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+                <Input label="Stock Quantity, optional" type="number" min="0" placeholder="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
               )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Input
-                label="Sale Price (₦) — optional"
+                label="Sale Price (₦), optional"
                 type="number" min="0" step="0.01"
                 placeholder="Leave blank if not on sale"
                 hint="Must be lower than the regular price. Customers will see the original price struck through."
@@ -503,20 +503,20 @@ function VendorProductsPageContent() {
                 onChange={(e) => set('salePrice', e.target.value)}
               />
               {form.salePrice && parseFloat(form.salePrice) >= parseFloat(form.price || '0') && (
-                <p className="text-[11px] text-danger-strong">Sale price must be lower than the regular price</p>
+                <p className="text-[0.8125rem] text-danger-strong">Sale price must be lower than the regular price</p>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                <label className="field-label text-ink">
                   Category
-                  <span className="text-muted normal-case tracking-normal font-normal text-[11px] ml-1">(optional)</span>
+                  <span className="ml-1 text-[0.75rem] font-normal normal-case tracking-normal text-muted">(optional)</span>
                 </label>
                 {categories.length > 0 ? (
                   <select
                     value={form.category}
                     onChange={(e) => set('category', e.target.value)}
-                    className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                    className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
                   >
                     <option value="">No category</option>
                     {categories.map((c) => (
@@ -524,13 +524,13 @@ function VendorProductsPageContent() {
                     ))}
                   </select>
                 ) : (
-                  <div className="border border-hairline px-4 py-3 bg-soft flex items-center justify-between">
+                  <div className="flex items-center justify-between rounded-ui border border-hairline bg-soft px-4 py-3">
                     <span className="text-sm text-muted">No categories yet</span>
                     <a
                       href="/vendor/categories"
-                      className="text-[10px] font-bold uppercase tracking-widest text-ink hover:underline"
+                      className="field-label text-ink hover:underline"
                     >
-                      Create →
+                      Create
                     </a>
                   </div>
                 )}
@@ -544,7 +544,7 @@ function VendorProductsPageContent() {
                 onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))}
                 className="w-4 h-4 accent-ink"
               />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-ink">
+              <span className="field-label text-ink">
                 {isRestaurant ? 'Show in Popular Items on the storefront' : 'Feature this product on the storefront'}
               </span>
             </label>
@@ -562,7 +562,7 @@ function VendorProductsPageContent() {
             {isRestaurant && (
               <>
                 <div className="border-t border-hairline pt-5 space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Dietary Tags</p>
+                  <p className="field-label text-ink">Dietary Tags</p>
                   <div className="flex flex-wrap gap-2">
                     {DIETARY_TAGS.map((t) => {
                       const on = dietaryTags.includes(t.value);
@@ -571,7 +571,7 @@ function VendorProductsPageContent() {
                           key={t.value}
                           type="button"
                           onClick={() => setDietaryTags((prev) => on ? prev.filter((x) => x !== t.value) : [...prev, t.value])}
-                          className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                          className={`rounded-full border px-3.5 py-1.5 text-[0.75rem] font-medium transition-colors ${
                             on ? 'border-ink bg-ink text-page' : 'border-hairline bg-soft text-muted hover:border-ink'
                           }`}
                         >
@@ -584,8 +584,8 @@ function VendorProductsPageContent() {
 
                 <div className="border-t border-hairline pt-5 space-y-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Options &amp; Add-ons</p>
-                    <p className="text-[11px] text-muted mt-0.5">
+                    <p className="field-label text-ink">Options &amp; Add-ons</p>
+                    <p className="mt-0.5 text-[0.8125rem] text-muted">
                       Let customers customise this item, e.g. &quot;Choose a protein&quot; (pick one, required) or &quot;Extras&quot; (pick several, +₦500 each).
                     </p>
                   </div>
@@ -611,7 +611,7 @@ function VendorProductsPageContent() {
                   }}
                   className="w-4 h-4 accent-ink"
                 />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                <span className="field-label text-ink">
                   This product has variants (sizes, colors, etc.)
                 </span>
               </label>
@@ -628,21 +628,21 @@ function VendorProductsPageContent() {
                             placeholder="Option name (e.g. Size)"
                             value={draft.name}
                             onChange={(e) => setOptionDrafts((prev) => prev.map((d, i) => i === idx ? { ...d, name: e.target.value } : d))}
-                            className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
+                            className="rounded-ui border border-hairline bg-soft px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                           />
                           <input
                             type="text"
                             placeholder="Values, comma-separated (e.g. S, M, L, XL)"
                             value={draft.values}
                             onChange={(e) => setOptionDrafts((prev) => prev.map((d, i) => i === idx ? { ...d, values: e.target.value } : d))}
-                            className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
+                            className="rounded-ui border border-hairline bg-soft px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                           />
                         </div>
                         {optionDrafts.length > 1 && (
                           <button
                             type="button"
                             onClick={() => setOptionDrafts((prev) => prev.filter((_, i) => i !== idx))}
-                            className="mt-0.5 w-9 h-9 flex items-center justify-center border border-danger/30 text-danger hover:bg-danger/10 flex-shrink-0"
+                            className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ui border border-danger/30 text-danger hover:bg-danger/10"
                           >
                             ×
                           </button>
@@ -653,7 +653,7 @@ function VendorProductsPageContent() {
                       <button
                         type="button"
                         onClick={() => setOptionDrafts((prev) => [...prev, { name: '', values: '' }])}
-                        className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors flex items-center gap-1.5"
+                        className="field-label hover:text-ink transition-colors flex items-center gap-1.5"
                       >
                         <span className="text-base leading-none">+</span> Add another option
                       </button>
@@ -667,14 +667,14 @@ function VendorProductsPageContent() {
                     if (!combos.length) return null;
                     return (
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">
+                        <p className="field-label mb-2">
                           Variant Stock &amp; Price
                         </p>
-                        <div className="border border-hairline divide-y divide-hairline">
-                          <div className="grid grid-cols-[1fr_80px_110px] px-4 py-2 bg-soft">
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Variant</p>
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Stock</p>
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Price (₦) override</p>
+                        <div className="divide-y divide-hairline rounded-ui border border-hairline">
+                          <div className="grid grid-cols-[1fr_80px_110px] bg-soft px-4 py-2">
+                            <p className="field-label">Variant</p>
+                            <p className="field-label">Stock</p>
+                            <p className="field-label">Price (₦) override</p>
                           </div>
                           {combos.map((combo) => {
                             const id = Object.entries(combo).map(([k, v]) => `${k}:${v}`).join('|');
@@ -688,7 +688,7 @@ function VendorProductsPageContent() {
                                   placeholder="0"
                                   value={variantStock[id] ?? ''}
                                   onChange={(e) => setVariantStock((prev) => ({ ...prev, [id]: parseInt(e.target.value, 10) || 0 }))}
-                                  className="border border-hairline px-2 py-1.5 text-sm bg-soft focus:outline-none focus:border-ink w-full"
+                                  className="w-full rounded-ui border border-hairline bg-soft px-2 py-1.5 text-sm focus:border-ink focus:outline-none"
                                 />
                                 <input
                                   type="number"
@@ -697,13 +697,13 @@ function VendorProductsPageContent() {
                                   placeholder={form.price || 'Base'}
                                   value={variantPrice[id] ?? ''}
                                   onChange={(e) => setVariantPrice((prev) => ({ ...prev, [id]: e.target.value }))}
-                                  className="border border-hairline px-2 py-1.5 text-sm bg-soft focus:outline-none focus:border-ink w-full"
+                                  className="w-full rounded-ui border border-hairline bg-soft px-2 py-1.5 text-sm focus:border-ink focus:outline-none"
                                 />
                               </div>
                             );
                           })}
                         </div>
-                        <p className="text-[10px] text-muted mt-1.5">
+                        <p className="mt-1.5 text-[0.75rem] text-muted">
                           Leave price blank to use the base price above.
                         </p>
                       </div>
@@ -718,10 +718,10 @@ function VendorProductsPageContent() {
             {/* ── Image gallery manager ────────────────────────────────── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                <label className="field-label text-ink">
                   Product Images
                 </label>
-                <span className="text-[10px] text-muted">
+                <span className="text-[0.75rem] text-muted">
                   {existingUrls.length + newFiles.length} image{existingUrls.length + newFiles.length !== 1 ? 's' : ''}
                 </span>
               </div>
@@ -731,17 +731,17 @@ function VendorProductsPageContent() {
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {/* Existing saved images */}
                   {existingUrls.map((url, i) => (
-                    <div key={`existing-${i}`} className="relative group aspect-square border border-hairline bg-soft">
+                    <div key={`existing-${i}`} className="group relative aspect-square overflow-hidden rounded-ui border border-hairline bg-soft">
                       <Image src={url} alt={`Image ${i + 1}`} fill className="object-cover" />
                       {i === 0 && existingUrls.length + newFiles.length > 0 && (
-                        <span className="absolute bottom-0 inset-x-0 bg-deep/60 text-white text-[7px] font-bold uppercase tracking-widest text-center py-0.5">
+                        <span className="absolute inset-x-0 bottom-0 bg-deep/60 py-0.5 text-center text-[0.65rem] font-medium uppercase tracking-[0.14em] text-white">
                           Cover
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => removeExisting(i)}
-                        className="absolute top-1 right-1 w-5 h-5 bg-deep/70 hover:bg-danger-strong text-page flex items-center justify-center text-xs leading-none transition-colors"
+                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-deep/70 text-xs leading-none text-page transition-colors hover:bg-danger-strong"
                         aria-label="Remove image"
                       >
                         ×
@@ -751,15 +751,15 @@ function VendorProductsPageContent() {
 
                   {/* New file previews */}
                   {previews.map((src, i) => (
-                    <div key={`new-${i}`} className="relative group aspect-square border border-dashed border-field bg-soft">
+                    <div key={`new-${i}`} className="group relative aspect-square overflow-hidden rounded-ui border border-dashed border-field bg-soft">
                       <Image src={src} alt={`New ${i + 1}`} fill className="object-cover opacity-80" />
-                      <span className="absolute top-1 left-1 bg-deep/50 text-white text-[7px] font-bold uppercase tracking-widest px-1 py-0.5">
+                      <span className="absolute left-1 top-1 rounded-full bg-deep/50 px-1.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-white">
                         New
                       </span>
                       <button
                         type="button"
                         onClick={() => removeNew(i)}
-                        className="absolute top-1 right-1 w-5 h-5 bg-deep/70 hover:bg-danger-strong text-page flex items-center justify-center text-xs leading-none transition-colors"
+                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-deep/70 text-xs leading-none text-page transition-colors hover:bg-danger-strong"
                         aria-label="Remove image"
                       >
                         ×
@@ -788,7 +788,7 @@ function VendorProductsPageContent() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex items-center justify-center gap-2 border border-dashed border-field hover:border-ink bg-soft hover:bg-page py-4 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-all"
+                className="flex items-center justify-center gap-2 rounded-ui border border-dashed border-field bg-soft py-4 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-muted transition-all hover:border-ink hover:bg-page hover:text-ink"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -796,13 +796,13 @@ function VendorProductsPageContent() {
                 Add Images
               </button>
 
-              <p className="text-[10px] text-muted">
+              <p className="text-[0.75rem] text-muted">
                 First image is used as the cover. Click × to remove any image.
               </p>
             </div>
           </div>
 
-          <div className="px-6 py-5 border-t border-hairline flex items-center gap-3">
+          <div className="flex items-center gap-3 border-t border-hairline px-6 py-5">
             <Button type="submit" loading={submitting}>
               {mode === 'edit' ? 'Save Changes' : `Create ${noun}`}
             </Button>
@@ -819,25 +819,25 @@ function VendorProductsPageContent() {
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-ink">{isRestaurant ? 'Menu' : 'Products'}</h2>
+          <p className="field-label mb-1">Vendor Portal</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">{isRestaurant ? 'Menu' : 'Products'}</h2>
         </div>
         <Button onClick={openNew} disabled={store?.status !== 'approved' || atLimit}>+ Add {noun}</Button>
       </div>
 
       {store?.status !== 'approved' && (
-        <div className="border border-warning/60 bg-warning/10 px-5 py-3">
+        <div className="rounded-ui border border-warning/60 bg-warning/10 px-5 py-3">
           <p className="text-sm text-warning-strong">Your store must be approved before you can add {isRestaurant ? 'menu items' : 'products'}.</p>
         </div>
       )}
 
       {atLimit && (
-        <div className="border border-warning/60 bg-warning/10 px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-ui border border-warning/60 bg-warning/10 px-5 py-3">
           <p className="text-sm text-warning-strong">
             You&apos;ve reached the <strong>20-{isRestaurant ? 'item' : 'product'} limit</strong> on the Starter plan.
           </p>
-          <a href="/vendor/plan" className="text-[10px] font-bold uppercase tracking-widest text-warning-strong hover:text-warning-strong whitespace-nowrap">
-            Upgrade Plan →
+          <a href="/vendor/plan" className="field-label text-warning-strong hover:text-warning-strong whitespace-nowrap">
+            Upgrade plan
           </a>
         </div>
       )}
