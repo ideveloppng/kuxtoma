@@ -12,6 +12,7 @@ import Card from '../../components/vendor/Card';
 import StatCard from '../../components/vendor/StatCard';
 import { IconOrders, IconBox, IconClock, IconCreditCard, IconPlus, IconList, IconLink, IconTrendingUp } from '../../components/vendor/icons';
 import NotificationBell from '../../components/vendor/NotificationBell';
+import Button from '../../components/Button';
 
 const PLAN_ORDER = ['starter', 'growth', 'premium', 'enterprise'];
 const REVENUE_STATUSES = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
@@ -30,12 +31,12 @@ function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; 
     : `₦${promo.value.toLocaleString()} off`;
 
   return (
-    <div className="border border-accent/30 bg-accent/5 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
-      <div className="flex-1 min-w-0">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-accent mb-0.5">
-          Limited Offer — {discount} on {nextPlan.charAt(0).toUpperCase() + nextPlan.slice(1)} plan
+    <div className="flex flex-col gap-4 rounded-ui border border-accent/30 bg-accent/5 px-5 py-4 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="field-label mb-0.5 text-accent">
+          Limited offer, {discount} on {nextPlan.charAt(0).toUpperCase() + nextPlan.slice(1)} plan
         </p>
-        <p className="text-sm font-bold text-ink">
+        <p className="text-sm font-medium text-ink">
           {promo.description ?? `Upgrade to ${nextPlan.charAt(0).toUpperCase() + nextPlan.slice(1)} and save ${discount}`}
         </p>
         {promo.expiresAt && (
@@ -44,10 +45,10 @@ function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; 
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center gap-2">
         <button
           onClick={copyCode}
-          className="flex items-center gap-2 border border-accent text-accent px-3 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-accent hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-full border border-accent px-3 py-2 text-[0.75rem] font-medium text-accent transition-colors hover:bg-accent hover:text-white"
         >
           <span className="font-mono tracking-wider">{promo.code}</span>
           {copied ? (
@@ -60,11 +61,8 @@ function PromoBanner({ promo, nextPlan }: { promo: PlanPromo; nextPlan: string; 
             </svg>
           )}
         </button>
-        <Link
-          href="/vendor/plan"
-          className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors whitespace-nowrap"
-        >
-          Upgrade Now →
+        <Link href="/vendor/plan" className="btn btn-primary btn-sm whitespace-nowrap">
+          <span className="btn-label">Upgrade Now</span>
         </Link>
       </div>
     </div>
@@ -183,10 +181,10 @@ export default function VendorDashboard() {
     <>
       {/* ── Desktop ─────────────────────────────────────────────────────── */}
       <div className="hidden lg:block space-y-6 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Portal</p>
-            <h2 className="text-2xl font-bold tracking-tighter text-ink">
+            <p className="field-label mb-1">Vendor Portal</p>
+            <h2 className="text-2xl font-medium tracking-tight text-ink">
               {loading ? 'Loading...' : store?.name ?? 'Dashboard'}
             </h2>
           </div>
@@ -196,27 +194,27 @@ export default function VendorDashboard() {
               <Link
                 href={store.subdomain ? `https://${store.subdomain}.kuxtoma.com` : `/${store.slug}`}
                 target="_blank"
-                className="flex items-center gap-2 bg-accent text-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
                 </svg>
-                Visit Store
+                <span className="btn-label">Visit Store</span>
               </Link>
             </div>
           )}
         </div>
 
         {store?.status === 'approved' && (
-          <div className="flex items-center gap-2 border border-hairline bg-soft px-4 py-2.5">
+          <div className="flex items-center gap-2 rounded-ui border border-hairline bg-soft px-4 py-2.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" className="flex-shrink-0">
               <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
             </svg>
-            <p className="flex-1 text-[11px] text-muted truncate font-mono">{storeUrl(store)}</p>
+            <p className="flex-1 truncate font-mono text-[0.8125rem] text-muted">{storeUrl(store)}</p>
             <button
               onClick={copyUrl}
               title="Copy store link"
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors px-2 py-1 border border-transparent hover:border-hairline"
+              className="flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-[0.75rem] font-medium text-muted transition-colors hover:border-hairline hover:text-ink"
             >
               {copied ? (
                 <>
@@ -233,7 +231,7 @@ export default function VendorDashboard() {
             <button
               onClick={shareUrl}
               title="Share store link"
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors px-2 py-1 border border-transparent hover:border-hairline"
+              className="flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-[0.75rem] font-medium text-muted transition-colors hover:border-hairline hover:text-ink"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
               Share
@@ -242,8 +240,8 @@ export default function VendorDashboard() {
         )}
 
         {store?.status === 'suspended' && (
-          <div className="border border-danger/60 bg-danger/10 px-5 py-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-danger-strong mb-1">Store Suspended</p>
+          <div className="rounded-ui border border-danger/60 bg-danger/10 px-5 py-4">
+            <p className="field-label mb-1 text-danger-strong">Store Suspended</p>
             <p className="text-sm text-danger-strong">
               Your store has been suspended. Contact platform support to resolve this.
             </p>
@@ -251,19 +249,19 @@ export default function VendorDashboard() {
         )}
 
         {store && (
-          <div className={`px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
+          <div className={`flex flex-col gap-3 rounded-ui px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${
             pendingUpgrade ? 'border border-warning/60 bg-warning/10' : 'border border-hairline bg-page'
           }`}>
             <div className="flex items-center gap-3">
               <div>
-                <p className={`text-[9px] font-bold uppercase tracking-widest mb-0.5 ${pendingUpgrade ? 'text-warning-strong' : 'text-muted'}`}>
+                <p className={`field-label mb-0.5 ${pendingUpgrade ? 'text-warning-strong' : ''}`}>
                   Current Plan
                 </p>
-                <p className={`text-sm font-bold capitalize ${pendingUpgrade ? 'text-warning-strong' : 'text-ink'}`}>
+                <p className={`text-sm font-medium capitalize ${pendingUpgrade ? 'text-warning-strong' : 'text-ink'}`}>
                   {store.plan ?? 'Starter'}
                 </p>
               </div>
-              <span className={`px-2 py-1 text-[8px] font-bold uppercase tracking-widest ${
+              <span className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-medium ${
                 pendingUpgrade           ? 'bg-warning/25 text-warning-strong' :
                 store.planStatus === 'overdue'   ? 'bg-warning/15 text-warning-strong' :
                 store.planStatus === 'cancelled' ? 'bg-danger/15 text-danger-strong' :
@@ -277,16 +275,13 @@ export default function VendorDashboard() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <p className="text-[11px] text-warning-strong">
-                  Upgrade to <span className="font-bold capitalize">{pendingUpgrade.requestedPlan}</span> is awaiting payment confirmation.
+                <p className="text-[0.8125rem] text-warning-strong">
+                  Upgrade to <span className="font-medium capitalize">{pendingUpgrade.requestedPlan}</span> is awaiting payment confirmation.
                 </p>
               </div>
             ) : (store.plan ?? 'starter') !== 'enterprise' && (
-              <Link
-                href="/vendor/plan"
-                className="bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-accent/80 transition-colors whitespace-nowrap"
-              >
-                {(store.plan ?? 'starter') === 'starter' ? 'Upgrade Plan →' : 'Manage Plan →'}
+              <Link href="/vendor/plan" className="btn btn-primary btn-sm whitespace-nowrap">
+                <span className="btn-label">{(store.plan ?? 'starter') === 'starter' ? 'Upgrade Plan' : 'Manage Plan'}</span>
               </Link>
             )}
           </div>
@@ -303,39 +298,36 @@ export default function VendorDashboard() {
             { label: 'Pending Payment', value: loading ? '—' : pendingOrders },
             { label: 'Active Products', value: loading ? '—' : products.filter((p) => p.isActive).length },
           ].map((s) => (
-            <Card key={s.label} rounded={false}>
-              <div className="px-5 py-4 border-b border-hairline">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{s.label}</p>
+            <Card key={s.label} rounded={false} className="rounded-ui overflow-hidden">
+              <div className="border-b border-hairline px-5 py-4">
+                <p className="field-label">{s.label}</p>
               </div>
               <div className="px-5 py-5">
-                <p className="text-2xl font-bold tracking-tighter text-ink">{s.value}</p>
+                <p className="text-2xl font-medium tracking-tight text-ink tnum">{s.value}</p>
               </div>
             </Card>
           ))}
         </div>
 
         {pendingBankTransfers > 0 && (
-          <Card rounded={false} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <Card rounded={false} className="flex flex-col gap-3 rounded-ui px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                {pendingBankTransfers} Bank Transfer{pendingBankTransfers > 1 ? 's' : ''} Awaiting Verification
+              <p className="text-sm font-medium text-ink">
+                {pendingBankTransfers} bank transfer{pendingBankTransfers > 1 ? 's' : ''} awaiting verification
               </p>
-              <p className="text-sm text-muted mt-0.5">Review uploaded receipts and confirm payment.</p>
+              <p className="mt-0.5 text-sm text-muted">Review uploaded receipts and confirm payment.</p>
             </div>
-            <Link
-              href="/vendor/orders"
-              className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors"
-            >
-              Review
+            <Link href="/vendor/orders" className="btn btn-primary btn-sm whitespace-nowrap">
+              <span className="btn-label">Review</span>
             </Link>
           </Card>
         )}
 
-        <Card rounded={false}>
-          <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Recent Orders</p>
-            <Link href="/vendor/orders" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
-              View All →
+        <Card rounded={false} className="rounded-ui overflow-hidden">
+          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+            <p className="text-sm font-medium text-ink">Recent Orders</p>
+            <Link href="/vendor/orders" className="link-draw text-[0.8125rem] text-muted">
+              View all
             </Link>
           </div>
           {loading ? (
@@ -351,13 +343,13 @@ export default function VendorDashboard() {
                   className="px-5 py-3 flex items-center justify-between hover:bg-soft transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-ink truncate">{order.customerName}</p>
-                    <p className="text-[11px] text-muted">
+                    <p className="truncate text-sm font-medium text-ink">{order.customerName}</p>
+                    <p className="text-[0.8125rem] text-muted">
                       {order.items.length} item{order.items.length > 1 ? 's' : ''} · {formatDate(order.createdAt)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-                    <p className="text-xs sm:text-sm font-bold">{formatCurrency(order.total)}</p>
+                  <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4">
+                    <p className="text-xs font-medium tnum sm:text-sm">{formatCurrency(order.total)}</p>
                     <div className="flex-shrink-0">
                       <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
                     </div>
