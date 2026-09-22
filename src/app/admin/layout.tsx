@@ -7,7 +7,6 @@ import AuthShell from '../../components/AuthShell';
 import { Input } from '../../components/Input';
 import Button from '../../components/Button';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
@@ -111,20 +110,14 @@ function AccessDenied({ email }: { email: string }) {
     router.push('/admin');
   }
   return (
-    <div className="min-h-screen bg-soft flex items-center justify-center px-4">
+    <div className="admin-shell flex min-h-screen items-center justify-center bg-soft px-4">
       <div className="w-full max-w-sm text-center">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Admin Portal</p>
-        <h1 className="text-2xl font-bold tracking-tighter text-ink mb-2">Access Denied</h1>
-        <p className="text-sm text-muted mb-6 leading-relaxed">
+        <p className="field-label mb-3">Admin Portal</p>
+        <h1 className="mb-2 text-2xl font-medium tracking-tight text-ink">Access Denied</h1>
+        <p className="mb-6 text-sm leading-relaxed text-muted">
           <strong>{email}</strong> does not have admin privileges.
         </p>
-        <button
-          onClick={handleSignOut}
-          disabled={signingOut}
-          className="bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {signingOut ? 'Signing Out…' : 'Sign Out & Try Again'}
-        </button>
+        <Button onClick={handleSignOut} loading={signingOut}>Sign Out &amp; Try Again</Button>
       </div>
     </div>
   );
@@ -164,12 +157,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const currentLabel = NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Admin';
 
   return (
-    <div className="staff-ui flex h-screen bg-soft overflow-hidden">
+    <div className="admin-shell staff-ui flex h-screen bg-soft overflow-hidden">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-deep/50 z-40 lg:hidden"
+          className="modal-scrim fixed inset-0 z-40 bg-deep/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -178,21 +171,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside
         className={`
           fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto
-          w-72 bg-deep flex flex-col flex-shrink-0
+          w-72 flex flex-col flex-shrink-0 border-r border-hairline bg-page
           transition-transform duration-[220ms] ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        <div className="min-h-[72px] flex items-center justify-between px-6 border-b border-white/10 flex-shrink-0 py-4">
+        <div className="flex min-h-[72px] flex-shrink-0 items-center justify-between border-b border-hairline px-6 py-4">
           <div className="flex items-center gap-3">
             <div>
-              <Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain mb-0.5" />
-              <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">Admin Portal</span>
+              <ThemedLogo kind="logo" className="mb-0.5 h-6 w-auto object-contain" />
+              <span className="field-label">Admin Portal</span>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-white/40 hover:text-white transition-colors p-1"
+            className="p-1 text-muted transition-colors hover:text-ink lg:hidden"
             aria-label="Close menu"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -201,10 +194,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
 
-        <nav className="flex-1 py-3 overflow-y-auto">
+        <nav className="flex-1 overflow-y-auto py-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="px-4 pt-4 pb-1 text-[9px] font-bold tracking-widest text-white/25 uppercase">{group.label}</p>
+              <p className="field-label px-4 pb-1 pt-4">{group.label}</p>
               {group.items.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -212,8 +205,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     key={item.href}
                     href={item.href}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors ${
-                      active ? 'bg-white text-deep' : 'text-white/50 hover:text-white hover:bg-white/10'
+                    className={`mx-2 flex items-center rounded-ui px-4 py-2.5 text-[0.8125rem] font-medium transition-colors ${
+                      active ? 'bg-ink text-page' : 'text-muted hover:bg-soft hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -224,12 +217,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </nav>
 
-        <div className="px-4 py-5 border-t border-white/10 flex-shrink-0">
-          <p className="px-4 text-[10px] text-white/40 mb-2 truncate">{profile.email}</p>
+        <div className="flex-shrink-0 border-t border-hairline px-4 py-5">
+          <p className="mb-2 truncate px-4 text-[0.75rem] text-muted">{profile.email}</p>
           <button
             onClick={handleSignOut}
             disabled={signingOut}
-            className="w-full text-left px-4 py-3 text-[13px] font-bold tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-ui px-4 py-2.5 text-left text-[0.8125rem] font-medium text-muted transition-colors hover:bg-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             {signingOut ? 'Signing Out…' : 'Sign Out'}
           </button>
@@ -249,7 +242,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="block w-5 h-[1.5px] bg-ink" />
               <span className="block w-5 h-[1.5px] bg-ink" />
             </button>
-            <h1 className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <h1 className="field-label">
               {currentLabel}
             </h1>
           </div>

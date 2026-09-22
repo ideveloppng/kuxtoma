@@ -65,12 +65,12 @@
   box-sizing: border-box;
 }
 
-/* Square corners in the legacy areas. The vendor dashboard and anything inside a
-   .ui-round element (all shared components) use the new rounded language. This
-   rule goes away once every area has been redesigned. */
-*:not(.vendor-shell, .vendor-shell *, .ui-round, .ui-round *),
-*:not(.vendor-shell, .vendor-shell *, .ui-round, .ui-round *)::before,
-*:not(.vendor-shell, .vendor-shell *, .ui-round, .ui-round *)::after {
+/* Square corners in the legacy areas. The vendor, admin and influencer dashboards
+   and anything inside a .ui-round element (all shared components) use the new
+   rounded language. This rule goes away once every area has been redesigned. */
+*:not(.vendor-shell, .vendor-shell *, .admin-shell, .admin-shell *, .influencer-shell, .influencer-shell *, .ui-round, .ui-round *),
+*:not(.vendor-shell, .vendor-shell *, .admin-shell, .admin-shell *, .influencer-shell, .influencer-shell *, .ui-round, .ui-round *)::before,
+*:not(.vendor-shell, .vendor-shell *, .admin-shell, .admin-shell *, .influencer-shell, .influencer-shell *, .ui-round, .ui-round *)::after {
   border-radius: 0 !important;
 }
 
