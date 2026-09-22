@@ -470,7 +470,7 @@ function VendorProductsPageContent() {
 
   if (mode !== 'list') {
     return (
-      <div className="max-w-2xl space-y-6">
+      <div className="max-w-4xl space-y-6">
         <div className="flex items-center gap-4">
           <BackButton label="Back" onClick={() => setMode('list')} />
           <h2 className="text-2xl font-medium tracking-tight text-ink">

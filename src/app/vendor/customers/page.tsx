@@ -146,7 +146,7 @@ function CustomerDetail({
   const c = customer as UserProfile & { phone?: string; address?: string };
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <BackButton label="Back to Customers" onClick={onBack} />
 
       {/* Header */}

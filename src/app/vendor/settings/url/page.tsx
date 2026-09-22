@@ -216,7 +216,7 @@ export default function SettingsUrlPage() {
   };
 
   return (
-    <div className="space-y-6 w-full max-w-2xl">
+    <div className="space-y-6 w-full max-w-4xl">
       <div>
         <p className="field-label mb-1">Settings</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">Store URL</h2>
@@ -349,7 +349,7 @@ export default function SettingsUrlPage() {
                           const isAvailable = s === 'available';
                           const isSelected  = selectedTld === tld;
                           const labelText = s === 'available' ? 'Available' : s === 'in_use' ? 'In use' : s === 'error' ? 'Try again' : 'Taken';
-                          const labelColor = isSelected ? 'text-white/70' : isAvailable ? 'text-success-strong' : s === 'error' ? 'text-warning-strong' : 'text-danger';
+                          const labelColor = isSelected ? 'text-page/70' : isAvailable ? 'text-success-strong' : s === 'error' ? 'text-warning-strong' : 'text-danger';
                           return (
                             <button
                               key={tld}
@@ -362,7 +362,7 @@ export default function SettingsUrlPage() {
                                 ${!isAvailable ? 'cursor-not-allowed border-hairline bg-soft opacity-50' : ''}
                               `}
                             >
-                              <span className={`font-mono text-sm font-bold ${isSelected ? 'text-white' : 'text-ink'}`}>
+                              <span className={`font-mono text-sm font-bold ${isSelected ? 'text-page' : 'text-ink'}`}>
                                 {nameInput}{tld}
                               </span>
                               <span className={`text-[0.6875rem] font-medium ${labelColor}`}>

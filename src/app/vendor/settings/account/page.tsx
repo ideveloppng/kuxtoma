@@ -68,7 +68,7 @@ export default function AccountSettingsPage() {
     <div>
       <SettingsNav />
 
-      <div className="max-w-xl space-y-10">
+      <div className="max-w-2xl space-y-10">
 
         {/* ── Personal info ── */}
         <section>

@@ -34,7 +34,7 @@ export default function VendorHelpPage() {
   if (loading) return <p className="text-sm text-muted">Loading…</p>;
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="w-full space-y-8">
 
       <div>
         <h1 className="text-lg font-medium tracking-tight text-ink">Help Center</h1>
@@ -112,8 +112,8 @@ export default function VendorHelpPage() {
           <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
             {config.contactEmail && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                     <polyline points="22,6 12,13 2,6"/>
                   </svg>
@@ -128,8 +128,8 @@ export default function VendorHelpPage() {
             )}
             {config.contactPhone && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 0114 2.18 2 2 0 0116 4v3a2 2 0 01-1.44 1.93l-.17.06A16 16 0 0110 8c-.98 0-1.93.1-2.83.28L7 9a2 2 0 001.22 1.63l1.41.57A2 2 0 0111 13v1"/>
                   </svg>
                 </div>
@@ -143,8 +143,8 @@ export default function VendorHelpPage() {
             )}
             {config.contactAddress && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>

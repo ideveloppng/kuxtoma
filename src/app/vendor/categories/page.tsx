@@ -108,7 +108,7 @@ export default function VendorCategoriesPage() {
   }
 
   return (
-    <div className="w-full max-w-2xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <p className="field-label mb-1">Vendor Portal</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h2>

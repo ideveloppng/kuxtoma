@@ -139,7 +139,7 @@ function VendorOrdersContent() {
 
   if (selected) {
     return (
-      <div className="max-w-3xl space-y-6">
+      <div className="w-full max-w-4xl space-y-6">
         <BackButton label="Back to Orders" onClick={() => setSelected(null)} />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

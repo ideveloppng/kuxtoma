@@ -139,7 +139,7 @@ export default function RestaurantSettingsPage() {
   const statusColor = status.state === 'open' ? 'bg-success' : status.state === 'paused' ? 'bg-warning' : 'bg-danger';
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 w-full max-w-2xl">
+    <form onSubmit={handleSave} className="space-y-6 w-full max-w-4xl">
       <div>
         <p className="field-label mb-1">Restaurant</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">Hours &amp; Ordering</h2>

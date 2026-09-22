@@ -177,7 +177,7 @@ export default function SalonServicesPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full max-w-3xl">
+    <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
           <p className="field-label mb-1">Salon</p>

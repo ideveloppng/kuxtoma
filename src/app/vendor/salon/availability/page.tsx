@@ -70,7 +70,7 @@ export default function SalonAvailabilityPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full max-w-2xl">
+    <div className="space-y-6 w-full">
       <div>
         <p className="field-label mb-1">Salon</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">Availability</h2>

@@ -115,7 +115,7 @@ export default function VendorDiscountsPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="w-full max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <p className="field-label mb-1">Vendor Portal</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">Discount Codes</h2>

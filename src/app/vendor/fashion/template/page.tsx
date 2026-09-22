@@ -136,7 +136,7 @@ export default function FashionTemplatePage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full max-w-2xl">
+    <div className="space-y-6 w-full">
       <div className="flex items-start justify-between">
         <div>
           <p className="field-label mb-1">Fashion</p>

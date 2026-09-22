@@ -207,7 +207,7 @@ export default function VendorDashboard() {
 
         {store?.status === 'approved' && (
           <div className="flex items-center gap-2 rounded-ui border border-hairline bg-soft px-4 py-2.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" className="flex-shrink-0">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted">
               <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
             </svg>
             <p className="flex-1 truncate font-mono text-[0.8125rem] text-muted">{storeUrl(store)}</p>

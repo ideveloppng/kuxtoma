@@ -172,7 +172,7 @@ export default function SettingsProfilePage() {
     : null;
 
   return (
-    <div className="space-y-6 w-full max-w-2xl">
+    <div className="space-y-6 w-full">
       <div>
         <p className="field-label mb-1">Settings</p>
         <h2 className="text-2xl font-medium tracking-tight text-ink">
@@ -227,7 +227,7 @@ export default function SettingsProfilePage() {
                 }`}
               >
                 <p className={`field-label mb-1.5 ${storeType === t.value ? "text-page" : ""}`}>{t.label}</p>
-                <p className={`text-xs leading-relaxed ${storeType === t.value ? 'text-white/70' : 'text-muted'}`}>{t.desc}</p>
+                <p className={`text-xs leading-relaxed ${storeType === t.value ? 'text-page/70' : 'text-muted'}`}>{t.desc}</p>
               </button>
             ))}
           </div>
