@@ -2,7 +2,9 @@ import Image from 'next/image';
 
 const SOURCES = {
   logo: { light: '/logo.png', dark: '/logo-white.png', width: 100, height: 28 },
-  icon: { light: '/icon.png', dark: '/icon-white.png', width: 28, height: 28 },
+  // '/icon.png' is not used here on purpose: src/app/icon.png makes Next.js auto-generate
+  // a metadata route at that exact URL, which shadows the static file and 500s on request.
+  icon: { light: '/icon-mark.png', dark: '/icon-white.png', width: 28, height: 28 },
 } as const;
 
 /**
