@@ -139,20 +139,20 @@ export default function SettingsPaymentPage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Payment</h2>
+        <p className="field-label mb-1">Settings</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Payment</h2>
       </div>
       <SettingsNav />
 
-      <form onSubmit={savePaymentConfig} className="border border-hairline bg-page">
-        <div className="px-6 py-5 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Payment Configuration</p>
+      <form onSubmit={savePaymentConfig} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">Payment Configuration</p>
         </div>
 
         <div className="px-6 py-5 space-y-6">
           {/* Enable toggles */}
           <div className="space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Enabled Methods</p>
+            <p className="field-label">Enabled Methods</p>
             {[
               { key: 'enableBankTransfer', label: 'Bank Transfer' },
               { key: 'enableOnlinePayments', label: 'Online Payments (Stripe / Paystack)' },
@@ -172,7 +172,7 @@ export default function SettingsPaymentPage() {
           {/* Bank transfer */}
           {paymentForm.enableBankTransfer && (
             <div className="space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted border-t border-hairline pt-4">
+              <p className="field-label border-t border-hairline pt-4">
                 Bank Transfer Details
               </p>
               <Input label="Bank Name" placeholder="e.g. First Bank" value={paymentForm.bankName} onChange={(e) => setP('bankName', e.target.value)} />
@@ -185,27 +185,27 @@ export default function SettingsPaymentPage() {
           {paymentForm.enableOnlinePayments && (
             <div className="space-y-4 border-t border-hairline pt-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                <p className="field-label text-ink">
                   Connect Your Bank Account
                 </p>
                 <p className="text-[11px] text-muted mt-1 leading-relaxed">
-                  Customer payments go through Kuxtoma&apos;s Paystack account and are automatically settled to your bank. You only need your bank account — no Paystack account required.
+                  Customer payments go through Kuxtoma&apos;s Paystack account and are automatically settled to your bank. You only need your bank account, no Paystack account required.
                 </p>
               </div>
 
               {connectedCode && (
-                <div className="flex items-center gap-3 border border-success/45 bg-success/10 px-4 py-3">
+                <div className="flex items-center gap-3 rounded-ui border border-success/45 bg-success/10 px-4 py-3">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-success-strong">Connected</p>
-                    <p className="text-[11px] text-success-strong font-mono">{connectedCode}</p>
+                    <p className="field-label text-success-strong">Connected</p>
+                    <p className="font-mono text-[0.8125rem] text-success-strong">{connectedCode}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setConnectedCode('')}
-                    className="text-[10px] font-bold uppercase tracking-widest text-success-strong hover:text-success-strong"
+                    className="text-[0.8125rem] font-medium text-success-strong hover:opacity-80"
                   >
                     Change
                   </button>
@@ -215,7 +215,7 @@ export default function SettingsPaymentPage() {
               {!connectedCode && (
                 <div className="space-y-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Bank</label>
+                    <label className="field-label text-ink">Bank</label>
                     <select
                       value={subBankCode}
                       onChange={(e) => {
@@ -223,7 +223,7 @@ export default function SettingsPaymentPage() {
                         setSubAccountName('');
                         resolveAccount(subAccountNo, e.target.value);
                       }}
-                      className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                      className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
                     >
                       <option value="">Select your bank</option>
                       {banks.map((b) => (
@@ -233,7 +233,7 @@ export default function SettingsPaymentPage() {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Account Number</label>
+                    <label className="field-label text-ink">Account Number</label>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -246,16 +246,16 @@ export default function SettingsPaymentPage() {
                         setSubAccountName('');
                         resolveAccount(v, subBankCode);
                       }}
-                      className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink font-mono tracking-wider"
+                      className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 font-mono text-sm tracking-wider text-ink focus:border-ink focus:outline-none"
                     />
                     {subResolving && (
-                      <p className="text-[11px] text-muted flex items-center gap-1.5">
-                        <span className="w-3 h-3 border-2 border-field border-t-transparent rounded-full animate-spin inline-block" />
-                        Verifying account…
+                      <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
+                        <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-field border-t-transparent" />
+                        Verifying account
                       </p>
                     )}
                     {subAccountName && !subResolving && (
-                      <p className="text-[11px] text-success-strong font-bold flex items-center gap-1.5">
+                      <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-success-strong">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <polyline points="20 6 9 17 4 12"/>
                         </svg>
@@ -278,7 +278,7 @@ export default function SettingsPaymentPage() {
           )}
         </div>
 
-        <div className="px-6 py-5 border-t border-hairline">
+        <div className="border-t border-hairline px-6 py-5">
           <Button type="submit" loading={saving}>Save Payment Config</Button>
         </div>
       </form>
