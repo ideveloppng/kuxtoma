@@ -10,9 +10,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Poppins } from 'next/font/google';
 
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import PageLoader from '../../components/PageLoader';
@@ -166,7 +164,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const currentLabel = NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Admin';
 
   return (
-    <div className={`${poppins.className} staff-ui flex h-screen bg-soft overflow-hidden`}>
+    <div className="staff-ui flex h-screen bg-soft overflow-hidden">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
