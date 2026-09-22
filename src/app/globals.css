@@ -273,44 +273,80 @@ body {
 @keyframes grow-x { from { transform: scaleX(0); } }
 
 /* ── Hero scene ─────────────────────────────────────────────────────────────
-   The base styles in HeroScene.tsx are the finished picture. The loop below only
-   runs when the visitor has not asked for reduced motion, and pauses off screen. */
+   Three independent animations, each telling one idea on its own timer, rather
+   than one fast sequence sharing a single clock: your storefront (live badge
+   pulses), an order landing in the bag (with a count badge), and a payment
+   confirming (ring fills, then a check). The base styles in HeroScene.tsx are
+   each one's finished picture. Loops only run without prefers-reduced-motion,
+   and pause off screen via [data-paused]. */
 .hero-scene svg * { transform-box: fill-box; }
 /* The progress ring is rotated with an SVG attribute that names its centre in user space, so it must not use fill-box. */
 .hero-scene svg .scene-ring-arc { transform-box: view-box; }
-.hero-scene .scene-flytile { transform: translate(138px, 174px); } /* finished picture: the product is in the bag */
+.hero-scene .scene-flytile { transform: translate(187px, 90px); } /* finished picture: the order is in the bag */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-scene .scene-art        { animation: scene-cycle 10s linear infinite; }
-  .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning 10s var(--ease) infinite; }
-  .hero-scene .scene-shop       { animation: scene-fade-in 10s var(--ease) infinite; }
-  .hero-scene .scene-tile-1     { transform-origin: 50% 100%; animation: scene-pop-a 10s var(--ease) infinite; }
-  .hero-scene .scene-tile-2     { transform-origin: 50% 100%; animation: scene-pop-b 10s var(--ease) infinite; }
-  .hero-scene .scene-flytile    { transform-origin: 50% 50%; animation: scene-fly 10s var(--ease) infinite; }
-  .hero-scene .scene-bag        { transform-origin: 50% 100%; animation: scene-bag 10s var(--ease) infinite; }
-  .hero-scene .scene-ring       { animation: scene-ring-in 10s var(--ease) infinite; }
-  .hero-scene .scene-ring-arc   { animation: scene-arc 10s var(--ease) infinite; }
-  .hero-scene .scene-naira      { animation: scene-naira 10s var(--ease) infinite; }
-  .hero-scene .scene-check      { animation: scene-check 10s var(--ease) infinite; }
-  .hero-scene .scene-pulse      { transform-origin: 50% 50%; animation: scene-pulse 10s var(--ease) infinite; }
+  /* 1. Storefront: unrolls once on load, then a small "live" badge pulses forever. */
+  .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning-in 900ms var(--ease) both; }
+  .hero-scene .scene-shop-body  { animation: scene-fade-in 700ms var(--ease) both; }
+  .hero-scene .scene-live-ring  { transform-origin: 50% 50%; animation: scene-live-pulse 2.4s var(--ease) infinite; }
+
+  /* 2. Order: an item leaves the shelf, lands in the bag, and a count badge appears — its own slower loop. */
+  .hero-scene .scene-flytile    { transform-origin: 50% 50%; animation: scene-order-item 6s var(--ease) infinite; }
+  .hero-scene .scene-order-badge{ transform-origin: 50% 50%; animation: scene-order-badge 6s var(--ease) infinite; }
+
+  /* 3. Payment: the ring fills, resolves to a check, one pulse — a third, independent loop. */
+  .hero-scene .scene-ring-arc   { animation: scene-pay-arc 6s var(--ease) infinite; }
+  .hero-scene .scene-naira      { animation: scene-pay-naira 6s var(--ease) infinite; }
+  .hero-scene .scene-check      { animation: scene-pay-check 6s var(--ease) infinite; }
+  .hero-scene .scene-pulse      { transform-origin: 50% 50%; animation: scene-pay-pulse 6s var(--ease) infinite; }
+
   .hero-scene[data-paused="true"] svg * { animation-play-state: paused; }
 }
-@keyframes scene-cycle   { 0% { opacity: 0; } 3% { opacity: 1; } 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
-@keyframes scene-fade-in { 0% { opacity: 0; } 5%, 100% { opacity: 1; } }
-@keyframes scene-awning  { 0%, 3% { transform: scaleY(0); } 12%, 100% { transform: scaleY(1); } }
-@keyframes scene-pop-a   { 0%, 10% { opacity: 0; transform: scale(.6); } 17%, 100% { opacity: 1; transform: scale(1); } }
-@keyframes scene-pop-b   { 0%, 13% { opacity: 0; transform: scale(.6); } 20%, 100% { opacity: 1; transform: scale(1); } }
-@keyframes scene-fly {
-  0%, 16%  { opacity: 0; transform: translate(0, 0) scale(.6); }
-  23%, 30% { opacity: 1; transform: translate(0, 0) scale(1); }
-  37%      { transform: translate(78px, -22px) scale(1); }
-  44%, 100%{ opacity: 1; transform: translate(138px, 174px) scale(1); }
+@keyframes scene-fade-in      { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes scene-awning-in    { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+
+@keyframes scene-live-pulse {
+  0%, 15%  { opacity: 0; transform: scale(1); }
+  16%      { opacity: .6; transform: scale(1); }
+  55%, 100%{ opacity: 0; transform: scale(2.4); }
 }
-@keyframes scene-bag     { 0%, 28% { opacity: 0; transform: scale(.85); } 36% { opacity: 1; transform: scale(1); } 44% { transform: scaleY(.95); } 48%, 100% { opacity: 1; transform: scale(1); } }
-@keyframes scene-ring-in { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
-@keyframes scene-arc     { 0%, 50% { stroke-dashoffset: 188.5; stroke: #6B6CF4; } 70% { stroke-dashoffset: 0; stroke: #6B6CF4; } 72%, 100% { stroke-dashoffset: 0; stroke: #34D399; } }
-@keyframes scene-naira   { 0%, 50% { opacity: 0; } 54%, 70% { opacity: 1; } 74%, 100% { opacity: 0; } }
-@keyframes scene-check   { 0%, 70% { stroke-dashoffset: 34; } 80%, 100% { stroke-dashoffset: 0; } }
-@keyframes scene-pulse   { 0%, 72% { opacity: 0; transform: scale(1); } 74% { opacity: .55; } 86%, 100% { opacity: 0; transform: scale(1.5); } }
+
+@keyframes scene-order-item {
+  0%, 14%  { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20%      { opacity: 1; transform: translate(0, 0) scale(1); }
+  30%      { opacity: 1; transform: translate(90px, -10px) scale(1); }
+  38%, 78% { opacity: 1; transform: translate(187px, 90px) scale(1); }
+  86%      { opacity: 0; transform: translate(187px, 90px) scale(1); }
+  100%     { opacity: 0; transform: translate(0, 0) scale(.6); }
+}
+@keyframes scene-order-badge {
+  0%, 36%  { opacity: 0; transform: scale(.5); }
+  44%, 78% { opacity: 1; transform: scale(1); }
+  86%, 100%{ opacity: 0; transform: scale(.5); }
+}
+
+@keyframes scene-pay-arc {
+  0%, 42%  { stroke-dashoffset: 188.5; stroke: #6B6CF4; opacity: 1; }
+  58%      { stroke-dashoffset: 0; stroke: #6B6CF4; opacity: 1; }
+  62%, 80% { stroke-dashoffset: 0; stroke: #34D399; opacity: 1; }
+  88%      { stroke-dashoffset: 0; stroke: #34D399; opacity: 0; }
+  94%, 100%{ stroke-dashoffset: 188.5; stroke: #6B6CF4; opacity: 0; }
+}
+@keyframes scene-pay-naira {
+  0%, 44%  { opacity: 0; }
+  48%, 58% { opacity: 1; }
+  64%, 100%{ opacity: 0; }
+}
+@keyframes scene-pay-check {
+  0%, 60%  { stroke-dashoffset: 34; opacity: 1; }
+  70%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  90%      { stroke-dashoffset: 0; opacity: 0; }
+  96%, 100%{ stroke-dashoffset: 34; opacity: 0; }
+}
+@keyframes scene-pay-pulse {
+  0%, 68%  { opacity: 0; transform: scale(1); }
+  72%      { opacity: .5; transform: scale(1); }
+  88%, 100%{ opacity: 0; transform: scale(1.5); }
+}
 
 /* ── Dual price range slider ──────────────────────────────────────────────── */
 .range-thumb {

@@ -63,40 +63,45 @@ function SceneArtwork({ uid }: { uid: string }) {
       <circle cx="200" cy="560" r="260" fill="#0F1114" />
 
       <g className="scene-art">
-        {/* Shop — top third */}
-        <g className="scene-shop">
+        {/* 1. Storefront — top third. A door and two windows read as a real building, not
+            abstract tiles; a small badge pulses to say "open now". */}
+        <g className="scene-shop-body">
           <rect x="36" y="64" width="164" height="140" rx="6" fill="#14161A" stroke={LINE} />
-          <line x1="52" x2="184" y1="164" y2="164" stroke={LINE} strokeWidth="2" />
-          <rect x="150" y="174" width="26" height="26" rx="3" fill="none" stroke={LINE} />
+          <rect x="54" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
+          <line x1="68" x2="68" y1="104" y2="132" stroke={LINE} />
+          <line x1="54" x2="82" y1="118" y2="118" stroke={LINE} />
+          <rect x="154" y="104" width="28" height="28" rx="3" fill="none" stroke={LINE} />
+          <line x1="168" x2="168" y1="104" y2="132" stroke={LINE} />
+          <line x1="154" x2="182" y1="118" y2="118" stroke={LINE} />
+          <rect x="101" y="134" width="34" height="70" rx="4" fill="#1A1C21" stroke={LINE} />
+          <circle cx="127" cy="170" r="2" fill={INK} />
         </g>
         <g className="scene-awning">
           {STRIPES.map((s, i) => (
             <path key={i} d={`M${s.x} 36h${s.w}v22a${s.w / 2} ${s.w / 2} 0 0 1 -${s.w} 0z`} fill={s.fill} />
           ))}
         </g>
+        <circle cx="190" cy="46" r="5" fill={GOOD} />
+        <circle className="scene-live-ring" cx="190" cy="46" r="5" fill="none" stroke={GOOD} strokeWidth="2" opacity="0" />
 
-        {/* Products on the shelf */}
-        <g className="scene-tile scene-tile-1">
-          <rect x="56" y="126" width="30" height="30" rx="6" fill={INK} opacity="0.92" />
-          <circle cx="71" cy="141" r="6" fill={BG} opacity="0.75" />
-        </g>
-        <g className="scene-tile scene-tile-2">
-          <rect x="100" y="126" width="30" height="30" rx="6" fill={ACCENT} />
-          <rect x="108" y="136" width="14" height="4" rx="2" fill={BG} opacity="0.6" />
-        </g>
-
-        {/* Bag — middle third, the item lands here */}
+        {/* 2. Order — middle third. An item leaves the store and lands in the customer's
+            bag; a count badge confirms it, like a cart notification. */}
         <g className="scene-bag">
           <path d="M285 292v-12a15 15 0 0 1 30 0v12" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-          {/* The product that drops in; its resting place is inside the bag. */}
-          <g className="scene-flytile">
-            <rect x="144" y="126" width="30" height="30" rx="6" fill={MUTED} />
-            <circle cx="159" cy="141" r="6" fill={WARM} />
-          </g>
-          <rect x="255" y="292" width="90" height="70" rx="8" fill="#1A1C21" stroke={LINE} />
+          <path d="M265 292L335 292L344 360A4 4 0 0 1 340 364L260 364A4 4 0 0 1 256 360Z" fill="#1A1C21" stroke={LINE} />
+          <line x1="270" x2="330" y1="302" y2="302" stroke={LINE} opacity="0.6" />
+        </g>
+        {/* The order that drops in; its resting place is inside the bag. */}
+        <g className="scene-flytile">
+          <rect x="95" y="210" width="30" height="30" rx="6" fill={MUTED} />
+          <circle cx="110" cy="225" r="6" fill={WARM} />
+        </g>
+        <g className="scene-order-badge">
+          <circle cx="338" cy="296" r="11" fill={ACCENT} />
+          <text x="338" y="300" textAnchor="middle" fontSize="13" fontWeight="600" fill={INK}>1</text>
         </g>
 
-        {/* Payment ring and check — bottom third */}
+        {/* 3. Payment — bottom third. The ring fills and resolves to a check. */}
         <g className="scene-ring">
           <circle cx="300" cy="410" r={RING_R} fill="none" stroke={LINE} strokeWidth="4" />
           <circle
