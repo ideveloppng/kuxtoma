@@ -57,8 +57,8 @@ export default function VendorReviewsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Reviews & Ratings</h2>
+        <p className="field-label mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Reviews & Ratings</h2>
       </div>
 
       {/* Summary stats */}
@@ -69,12 +69,12 @@ export default function VendorReviewsPage() {
           { label: 'Order Ratings',    value: ratedOrders.length },
           { label: 'Avg Order Rating', value: avgOrderRating > 0 ? avgOrderRating.toFixed(1) + ' ★' : '—' },
         ].map((s) => (
-          <div key={s.label} className="border border-hairline bg-page">
-            <div className="px-4 py-3 border-b border-hairline">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{s.label}</p>
+          <div key={s.label} className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-4 py-3">
+              <p className="field-label">{s.label}</p>
             </div>
             <div className="px-4 py-4">
-              <p className="text-2xl font-bold tracking-tighter text-ink">{s.value}</p>
+              <p className="text-2xl font-medium tracking-tight text-ink tnum">{s.value}</p>
             </div>
           </div>
         ))}
@@ -86,7 +86,7 @@ export default function VendorReviewsPage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-b-2 transition-colors -mb-px ${
+            className={`-mb-px border-b-2 px-5 py-3 text-[0.8125rem] font-medium transition-colors ${
               tab === t ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
@@ -102,7 +102,7 @@ export default function VendorReviewsPage() {
             <select
               value={filterProduct}
               onChange={(e) => setFilterProduct(e.target.value)}
-              className="border border-hairline px-3 py-2.5 text-[11px] font-bold uppercase tracking-widest bg-page text-muted focus:outline-none focus:border-ink"
+              className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-[0.8125rem] font-medium text-muted focus:border-ink focus:outline-none"
             >
               <option value="">{store?.storeType === 'restaurant' ? 'All Items' : 'All Products'}</option>
               {productNames.map((n) => <option key={n} value={n}>{n}</option>)}
@@ -110,22 +110,22 @@ export default function VendorReviewsPage() {
           )}
 
           {filteredReviews.length === 0 ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
               No product reviews yet.
             </div>
           ) : (
-            <div className="border border-hairline bg-page divide-y divide-hairline">
+            <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {filteredReviews.map((r) => (
                 <div key={r.id} className="px-5 py-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">{r.productName}</p>
+                      <p className="field-label mb-0.5">{r.productName}</p>
                       <div className="flex items-center gap-2">
                         <StarRating rating={r.rating} size="sm" />
-                        <p className="text-sm font-bold text-ink">{r.customerName}</p>
+                        <p className="text-sm font-medium text-ink">{r.customerName}</p>
                       </div>
                     </div>
-                    <p className="text-[10px] text-muted flex-shrink-0">{formatDate(r.createdAt)}</p>
+                    <p className="flex-shrink-0 text-[0.75rem] text-muted">{formatDate(r.createdAt)}</p>
                   </div>
                   {r.comment && <p className="text-sm text-muted leading-relaxed">{r.comment}</p>}
                 </div>
@@ -139,24 +139,24 @@ export default function VendorReviewsPage() {
       {tab === 'orders' && (
         <div>
           {ratedOrders.length === 0 ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
               No order ratings yet.
             </div>
           ) : (
-            <div className="border border-hairline bg-page divide-y divide-hairline">
+            <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {ratedOrders.map((o) => (
                 <div key={o.id} className="px-5 py-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-1.5">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">
+                      <p className="field-label mb-0.5">
                         Order #{o.id.slice(0, 12)}
                       </p>
                       <div className="flex items-center gap-2">
                         <StarRating rating={o.customerRating!.score} size="sm" />
-                        <p className="text-sm font-bold text-ink">{o.customerName}</p>
+                        <p className="text-sm font-medium text-ink">{o.customerName}</p>
                       </div>
                     </div>
-                    <p className="text-[10px] text-muted flex-shrink-0">
+                    <p className="flex-shrink-0 text-[0.75rem] text-muted">
                       {formatDate(o.customerRating!.ratedAt)}
                     </p>
                   </div>
