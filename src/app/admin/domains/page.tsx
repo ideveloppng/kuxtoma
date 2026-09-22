@@ -39,7 +39,7 @@ export default function AdminDomainsPage() {
       const json = await res.json() as { success?: boolean; error?: string };
       if (!res.ok || !json.success) { toast.error(json.error ?? 'Failed to activate'); return; }
       setStores((prev) => prev.map((s) => s.id === store.id ? { ...s, customDomainStatus: 'configuring' } : s));
-      toast.success(`${store.customDomain} registered with Vercel — DNS instructions emailed to vendor`);
+      toast.success(`${store.customDomain} registered with Vercel, DNS instructions emailed to vendor`);
     } catch { toast.error('Request failed'); } finally { setWorking1(store.id, false); }
   }
 
@@ -57,7 +57,7 @@ export default function AdminDomainsPage() {
         setStores((prev) => prev.map((s) => s.id === store.id ? { ...s, customDomainStatus: 'active' } : s));
         toast.success(`${store.customDomain} is live!`);
       } else {
-        toast(`${store.customDomain} — DNS not propagated yet. Try again later.`, { icon: '⏳' });
+        toast(`${store.customDomain}, DNS not propagated yet. Try again later.`, { icon: '⏳' });
       }
     } catch { toast.error('Request failed'); } finally { setWorking1(store.id, false); }
   }
@@ -87,26 +87,26 @@ export default function AdminDomainsPage() {
   if (loading) return <div className="text-sm text-muted">Loading…</div>;
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full max-w-5xl space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">System</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Custom Domains</h2>
-        <p className="text-[11px] text-muted mt-1">Premium vendor domains — activate, monitor, and remove.</p>
+        <p className="field-label mb-1">System</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Custom Domains</h2>
+        <p className="mt-1 text-[0.8125rem] text-muted">Premium vendor domains, activate, monitor, and remove.</p>
       </div>
 
       {stores.length === 0 ? (
-        <div className="border border-hairline bg-page px-6 py-10 text-center">
+        <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center">
           <p className="text-sm text-muted">No custom domain requests yet.</p>
         </div>
       ) : (
-        <div className="border border-hairline bg-page divide-y divide-hairline">
+        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {/* Header */}
           <div className="grid grid-cols-[1fr_180px_120px_120px_180px] gap-4 px-6 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Store / Vendor</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Domain</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Type</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Status</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Actions</p>
+            <p className="field-label">Store / Vendor</p>
+            <p className="field-label">Domain</p>
+            <p className="field-label">Type</p>
+            <p className="field-label">Status</p>
+            <p className="field-label">Actions</p>
           </div>
 
           {stores.map((store) => {
@@ -116,23 +116,23 @@ export default function AdminDomainsPage() {
             const isSpecial   = store.customDomainRequestType === 'special';
 
             return (
-              <div key={store.id} className="grid grid-cols-[1fr_180px_120px_120px_180px] gap-4 px-6 py-4 items-center">
+              <div key={store.id} className="grid grid-cols-[1fr_180px_120px_120px_180px] items-center gap-4 px-6 py-4">
                 {/* Store info */}
                 <div>
-                  <p className="text-sm font-bold text-ink">{store.name}</p>
-                  <p className="text-[11px] text-muted">{store.vendorEmail}</p>
+                  <p className="text-sm font-medium text-ink">{store.name}</p>
+                  <p className="text-[0.8125rem] text-muted">{store.vendorEmail}</p>
                 </div>
 
                 {/* Domain */}
-                <p className="text-[12px] font-mono text-ink break-all">{store.customDomain}</p>
+                <p className="break-all font-mono text-[0.75rem] text-ink">{store.customDomain}</p>
 
                 {/* Request type */}
-                <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border inline-block ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>
+                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>
                   {isSpecial ? 'Special' : 'Standard'}
                 </span>
 
                 {/* Status badge */}
-                <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border inline-block ${badge.cls}`}>
+                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${badge.cls}`}>
                   {badge.label}
                 </span>
 
@@ -142,7 +142,7 @@ export default function AdminDomainsPage() {
                     <button
                       disabled={busy}
                       onClick={() => activate(store)}
-                      className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 bg-ink text-page hover:opacity-80 disabled:opacity-40 transition-opacity"
+                      className="rounded-full bg-ink px-3.5 py-1.5 text-[0.75rem] font-medium text-page transition-opacity hover:opacity-80 disabled:opacity-40"
                     >
                       {busy ? 'Activating…' : 'Activate'}
                     </button>
@@ -152,7 +152,7 @@ export default function AdminDomainsPage() {
                     <button
                       disabled={busy}
                       onClick={() => checkStatus(store)}
-                      className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 border border-ink text-ink hover:bg-ink hover:text-page disabled:opacity-40 transition-colors"
+                      className="rounded-full border border-ink px-3.5 py-1.5 text-[0.75rem] font-medium text-ink transition-colors hover:bg-ink hover:text-page disabled:opacity-40"
                     >
                       {busy ? 'Checking…' : 'Check Status'}
                     </button>
@@ -163,7 +163,7 @@ export default function AdminDomainsPage() {
                       href={`https://${store.customDomain}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 border border-hairline text-muted hover:border-ink hover:text-ink transition-colors"
+                      className="rounded-full border border-hairline px-3.5 py-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
                     >
                       Visit
                     </a>
@@ -172,7 +172,7 @@ export default function AdminDomainsPage() {
                   <button
                     disabled={busy}
                     onClick={() => remove(store)}
-                    className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 text-danger-strong hover:underline disabled:opacity-40"
+                    className="rounded-full px-3.5 py-1.5 text-[0.75rem] font-medium text-danger-strong hover:underline disabled:opacity-40"
                   >
                     Remove
                   </button>
