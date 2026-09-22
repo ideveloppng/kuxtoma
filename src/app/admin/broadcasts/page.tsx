@@ -51,22 +51,24 @@ export default function BroadcastsPage() {
   ];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Marketing</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Vendor Email System</h2>
-        <p className="text-sm text-muted mt-1">
+        <p className="field-label mb-1">Marketing</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Vendor Email System</h2>
+        <p className="mt-1 text-sm text-muted">
           Select a pre-written template, preview it personalised for any vendor, then broadcast to a segment or individuals.
         </p>
       </div>
 
-      <div className="flex items-center border border-hairline bg-page w-fit">
+      <div role="tablist" aria-label="Broadcasts" className="ui-round inline-flex w-fit gap-1 rounded-full bg-soft p-1">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
+            role="tab"
+            aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
-              tab === key ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+            className={`rounded-full px-4 py-1.5 text-[0.8125rem] font-medium transition-colors ${
+              tab === key ? 'bg-ink text-page' : 'text-muted hover:text-ink'
             }`}
           >
             {label}
@@ -75,7 +77,7 @@ export default function BroadcastsPage() {
       </div>
 
       {loading ? (
-        <div className="border border-hairline bg-page px-5 py-12 text-sm text-center text-muted">
+        <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">
           Loading templates…
         </div>
       ) : (
