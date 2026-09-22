@@ -42,7 +42,7 @@ export default function AnalyticsScreen() {
   cutoff.setDate(cutoff.getDate() - days);
   const periodOrders = orders.filter(o => {
     const d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt);
-    return d >= cutoff && ['paid', 'processing', 'shipped', 'delivered'].includes(o.status);
+    return d >= cutoff && ['paid', 'processing', 'ready', 'shipped', 'delivered'].includes(o.status);
   });
 
   const revenue = periodOrders.reduce((s: number, o: any) => s + (o.total ?? 0), 0);

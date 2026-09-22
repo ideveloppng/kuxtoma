@@ -16,15 +16,15 @@ const SETTINGS_TABS = [
 export default function SettingsNav() {
   const pathname = usePathname();
   return (
-    <div className="flex flex-wrap gap-1 border-b border-[#E5E5E5] mb-6 pb-0">
+    <div className="flex flex-wrap gap-1 border-b border-hairline mb-6 pb-0">
       {SETTINGS_TABS.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           className={`px-4 py-2.5 text-[10px] font-bold tracking-widest border-b-2 transition-colors ${
             pathname === t.href
-              ? 'border-black text-[#0A0A0A]'
-              : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
+              ? 'border-ink text-ink'
+              : 'border-transparent text-muted hover:text-ink'
           }`}
         >
           {t.label}

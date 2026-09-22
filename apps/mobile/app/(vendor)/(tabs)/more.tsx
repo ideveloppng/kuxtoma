@@ -110,6 +110,18 @@ export default function MoreScreen() {
             { label: 'Customers',     icon: 'people-outline',       route: '/(vendor)/customers' },
           ],
         }
+      : storeType === 'restaurant'
+      ? {
+          title: 'Restaurant',
+          items: [
+            { label: 'Menu',             icon: 'restaurant-outline', route: '/(vendor)/(tabs)/products' },
+            { label: 'Categories',       icon: 'grid-outline',       route: '/(vendor)/categories' },
+            { label: 'Hours & Ordering', icon: 'time-outline',       route: '/(vendor)/restaurant/settings' },
+            { label: 'Discounts',        icon: 'pricetag-outline',   route: '/(vendor)/discounts' },
+            { label: 'Customers',        icon: 'people-outline',     route: '/(vendor)/customers' },
+            { label: 'Reviews',          icon: 'star-outline',       route: '/(vendor)/reviews' },
+          ],
+        }
       : {
           title: 'Store',
           items: [

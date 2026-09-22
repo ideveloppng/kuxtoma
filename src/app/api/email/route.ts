@@ -266,6 +266,7 @@ function vendorNewOrderHtml(d: {
 function orderStatusUpdateHtml(d: {
   customerName: string; storeName: string; storeSlug: string;
   orderId: string; status: string; total: number;
+  fulfillmentType?: 'delivery' | 'pickup'; // set for restaurant orders
 }) {
   const statusConfig: Record<string, { label: string; message: string; tip?: string; type: 'success' | 'info' | 'warning' }> = {
     paid: {
@@ -298,7 +299,25 @@ function orderStatusUpdateHtml(d: {
       type: 'warning',
     },
   };
-  const cfg = statusConfig[d.status] ?? { label: d.status.replace(/_/g, ' '), message: 'Your order has been updated.', type: 'info' as const };
+  const pickup = d.fulfillmentType === 'pickup';
+  const foodConfig: Record<string, { label: string; message: string; tip?: string; type: 'success' | 'info' | 'warning' }> = {
+    paid: { label: 'Order Received', message: 'Your order has been received and confirmed by the restaurant.', type: 'success' },
+    processing: { label: 'Your Order Is Being Prepared', message: 'The kitchen is preparing your food now.', type: 'info' },
+    ready: {
+      label: pickup ? 'Ready for Pickup' : 'Your Order Is Ready',
+      message: pickup ? 'Your order is ready. Come collect it whenever you&rsquo;re ready!' : 'Your order is ready and will be on its way shortly.',
+      type: 'success',
+    },
+    shipped: { label: 'Out for Delivery', message: 'Your order is on its way to you.', type: 'info' },
+    delivered: {
+      label: pickup ? 'Order Collected' : 'Order Delivered',
+      message: pickup ? 'Thanks for collecting your order. Enjoy your meal!' : 'Your order has been delivered. Enjoy your meal!',
+      type: 'success',
+    },
+  };
+  const cfg = (d.fulfillmentType ? foodConfig[d.status] : undefined)
+    ?? statusConfig[d.status]
+    ?? { label: d.status.replace(/_/g, ' '), message: 'Your order has been updated.', type: 'info' as const };
 
   return layout(`Order Update: ${cfg.label}`, `
     ${heading(cfg.label)}

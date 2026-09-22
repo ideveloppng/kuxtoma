@@ -9,7 +9,7 @@ import { getAdminDb } from '../../../../../../config/firebase-admin';
  * spreading the raw store doc — stripeSecretKey/paystackSecretKey live
  * on that doc and must never leave this server.
  */
-const COMPLETED_STATUSES = new Set(['paid', 'processing', 'shipped', 'delivered']);
+const COMPLETED_STATUSES = new Set(['paid', 'processing', 'ready', 'shipped', 'delivered']);
 
 export async function GET(req: NextRequest, { params }: { params: { uid: string } }) {
   if (!verifyInternalSecret(req, 'OFFICEOS_API_SECRET')) {

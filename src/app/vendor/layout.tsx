@@ -4,9 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Poppins } from 'next/font/google';
 
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore } from '../../lib/firestore';
 import type { Store } from '../../lib/types';
@@ -16,6 +14,7 @@ import PageLoader from '../../components/PageLoader';
 import TabBar, { tabRoutes } from '../../components/vendor/TabBar';
 import MobileHeader from '../../components/vendor/MobileHeader';
 import NotificationBell from '../../components/vendor/NotificationBell';
+import ThemeToggle from '../../components/ThemeToggle';
 
 type NavGroup = { label: string; items: { href: string; label: string }[] };
 
@@ -45,6 +44,16 @@ function buildNavGroups(storeType?: string): NavGroup[] {
           { href: '/vendor/customers',             label: 'Customers' },
         ],
       }
+    : storeType === 'restaurant'
+    ? {
+        label: 'Restaurant',
+        items: [
+          { href: '/vendor',              label: 'Dashboard' },
+          { href: '/vendor/products',     label: 'Menu' },
+          { href: '/vendor/categories',   label: 'Categories' },
+          { href: '/vendor/restaurant',   label: 'Hours & Ordering' },
+        ],
+      }
     : {
         label: 'Store',
         items: [
@@ -58,7 +67,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
     ? { label: 'Commerce', items: [{ href: '/vendor/reviews', label: 'Reviews' }, { href: '/vendor/discounts', label: 'Discounts' }] }
     : { label: 'Commerce', items: [
         { href: '/vendor/orders',    label: 'Orders' },
-        { href: '/vendor/returns',   label: 'Returns' },
+        ...(storeType === 'restaurant' ? [] : [{ href: '/vendor/returns', label: 'Returns' }]),
         { href: '/vendor/customers', label: 'Customers' },
         { href: '/vendor/reviews',   label: 'Reviews' },
         { href: '/vendor/discounts', label: 'Discounts' },
@@ -140,7 +149,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
   if (loading || !user || profile?.role !== 'vendor') {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
+      <div className="min-h-screen bg-soft flex items-center justify-center">
         <PageLoader />
       </div>
     );
@@ -210,10 +219,10 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const mobileBackHref = isSettingsOpen ? '/vendor/settings' : '/vendor';
 
   return (
-    <div className={`${poppins.className} vendor-shell flex h-screen bg-[#F5F5F5] overflow-hidden`}>
+    <div className="vendor-shell staff-ui flex h-screen bg-soft overflow-hidden">
 
       {/* Sidebar — desktop only; mobile uses the bottom tab bar / mobile header instead */}
-      <aside className="hidden lg:flex relative z-auto w-72 bg-black flex-col flex-shrink-0">
+      <aside className="hidden lg:flex relative z-auto w-72 bg-deep flex-col flex-shrink-0">
         <div className="flex items-center justify-between px-5 border-b border-white/10 flex-shrink-0 py-4 min-h-[72px]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 flex-shrink-0 relative overflow-hidden bg-white/10">
@@ -247,7 +256,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                     key={item.href}
                     href={item.href}
                     className={`flex items-center px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors ${
-                      active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                      active ? 'bg-white text-deep' : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}
                   >
                     {item.label}
@@ -263,7 +272,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link
               href="/vendor/settings/profile"
               className={`flex items-center justify-between px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors ${
-                isSettingsOpen ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                isSettingsOpen ? 'bg-white text-deep' : 'text-white/50 hover:text-white hover:bg-white/10'
               }`}
             >
               <span>Settings</span>
@@ -278,7 +287,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                       key={sub.href}
                       href={sub.href}
                       className={`flex items-center pl-8 pr-4 py-2 mx-2 text-[12px] font-bold tracking-widest transition-colors ${
-                        active ? 'bg-white text-black' : 'text-white/40 hover:text-white hover:bg-white/10'
+                        active ? 'bg-white text-deep' : 'text-white/40 hover:text-white hover:bg-white/10'
                       }`}
                     >
                       {sub.label}
@@ -305,11 +314,14 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Desktop-only top bar */}
-        <header className="hidden lg:flex h-16 bg-white border-b border-[#E5E5E5] items-center justify-between px-8 flex-shrink-0">
-          <h1 className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+        <header className="hidden lg:flex h-16 bg-page border-b border-hairline items-center justify-between px-8 flex-shrink-0">
+          <h1 className="text-[10px] font-bold uppercase tracking-widest text-muted">
             {currentLabel}
           </h1>
-          <NotificationBell hasNew={hasNotifications} variant="light" />
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <NotificationBell hasNew={hasNotifications} variant="light" />
+          </div>
         </header>
 
         {/* Mobile-only top bar — stack pages only; tab pages render their own hero */}
@@ -318,11 +330,11 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         {/* Store-not-set-up popup */}
         {storeLoaded && !store && showStorePopup && (
           <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-            <div className="absolute inset-0 bg-black/50" onClick={() => setShowStorePopup(false)} />
-            <div className="relative w-full max-w-md bg-white border-t-4 border-red-600 shadow-2xl">
+            <div className="modal-scrim absolute inset-0 bg-deep/50" onClick={() => setShowStorePopup(false)} />
+            <div className="modal-panel relative w-full max-w-md rounded-ui border-t-4 border-danger bg-page" role="alertdialog" aria-modal="true" aria-labelledby="store-popup-title">
               <button
                 onClick={() => setShowStorePopup(false)}
-                className="absolute top-4 right-4 text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-ink"
                 aria-label="Close"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -331,30 +343,30 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
               </button>
 
               <div className="px-6 pt-6 pb-2">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-9 h-9 bg-red-600 flex items-center justify-center flex-shrink-0">
+                <div className="mb-3 flex items-center gap-3">
+                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-danger-strong">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
                       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
                   </div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-red-600">Store Not Set Up</p>
+                  <p id="store-popup-title" className="text-lg font-medium tracking-tight text-ink">Your store isn&apos;t set up yet</p>
                 </div>
-                <p className="text-sm text-[#737373] leading-relaxed">
-                  Your store is not live yet. Complete your store setup to start receiving orders and reach customers.
+                <p className="text-sm leading-relaxed text-muted">
+                  Complete your store setup to start receiving orders and reach customers.
                 </p>
               </div>
 
-              <div className="px-6 py-5 flex items-center gap-3">
+              <div className="flex items-center gap-3 px-6 py-5">
                 <Link
                   href="/vendor/settings/profile"
                   onClick={() => setShowStorePopup(false)}
-                  className="bg-red-600 text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-red-700 transition-colors"
+                  className="btn btn-primary btn-md flex-1"
                 >
-                  Setup Store →
+                  <span className="btn-label">Set Up Store</span>
                 </Link>
                 <button
                   onClick={() => setShowStorePopup(false)}
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                  className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink"
                 >
                   Later
                 </button>
@@ -365,12 +377,12 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
         <main className={`flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8 ${isTabRoute ? 'pb-28 lg:pb-8' : 'pb-8'}`}>
           {profile && !profile.emailVerified && (
-            <div className="mb-6 border border-amber-200 bg-amber-50 rounded-xl lg:rounded-none px-4 py-3 flex flex-col gap-3">
+            <div className="mb-6 flex flex-col gap-3 rounded-ui border border-warning/30 bg-warning/10 px-4 py-3">
               <div className="flex items-start gap-3">
                 <svg className="flex-shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <p className="text-[12px] text-amber-800 leading-relaxed">
+                <p className="text-[12px] text-warning-strong leading-relaxed">
                   <strong>Verify your email address.</strong> Enter the 6-digit code sent to <span className="font-mono">{profile.email}</span> below.
                 </p>
               </div>
@@ -382,13 +394,13 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                   placeholder="000000"
                   value={verifyCode}
                   onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full sm:w-32 border border-amber-300 rounded-lg lg:rounded-none px-3 py-1.5 text-base font-bold text-center tracking-[0.3em] bg-white text-amber-900 placeholder:text-amber-300 focus:outline-none focus:border-amber-600 transition-colors"
+                  className="w-full rounded-ui border border-warning/45 bg-page px-3 py-1.5 text-center text-base font-medium tracking-[0.3em] text-warning-strong tnum placeholder:text-warning focus:border-warning focus:outline-none sm:w-32"
                 />
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     type="submit"
                     disabled={verifyingCode || verifyCode.length !== 6}
-                    className="text-[10px] font-bold uppercase tracking-widest text-white bg-amber-800 hover:bg-amber-900 rounded-lg lg:rounded-none px-3 py-1.5 transition-colors disabled:opacity-50"
+                    className="rounded-full bg-warning-strong px-4 py-1.5 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90 disabled:opacity-50"
                   >
                     {verifyingCode ? 'Verifying…' : 'Verify'}
                   </button>
@@ -396,7 +408,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendingVerification}
-                    className="text-[10px] font-bold uppercase tracking-widest text-amber-800 hover:text-amber-900 border border-amber-300 rounded-lg lg:rounded-none px-3 py-1.5 transition-colors disabled:opacity-50"
+                    className="rounded-full border border-warning/45 px-4 py-1.5 text-[0.75rem] font-medium text-warning-strong transition-colors hover:bg-warning/10 disabled:opacity-50"
                   >
                     {resendingVerification ? 'Sending…' : 'Resend code'}
                   </button>

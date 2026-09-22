@@ -34,19 +34,19 @@ export default function SettingsSocialPage() {
     } catch { toast.error('Failed to save'); } finally { setSaving(false); }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Social Links</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Social Links</h2>
       </div>
       <SettingsNav />
-      <form onSubmit={handleSave} className="border border-[#E5E5E5] bg-white">
-        <div className="px-6 py-5 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Social Media Links</p>
-          <p className="text-[11px] text-[#737373] mt-1">Shown as icons in your store footer.</p>
+      <form onSubmit={handleSave} className="border border-hairline bg-page">
+        <div className="px-6 py-5 border-b border-hairline">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Social Media Links</p>
+          <p className="text-[11px] text-muted mt-1">Shown as icons in your store footer.</p>
         </div>
         <div className="px-6 py-5 space-y-3">
           {([
@@ -57,14 +57,14 @@ export default function SettingsSocialPage() {
             { key: 'youtube',   label: 'YouTube',   placeholder: 'https://youtube.com/@yourstore' },
           ] as { key: keyof typeof socialLinks; label: string; placeholder: string }[]).map(({ key, label, placeholder }) => (
             <div key={key} className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#737373] sm:w-24 flex-shrink-0">{label}</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted sm:w-24 flex-shrink-0">{label}</label>
               <input type="url" placeholder={placeholder} value={socialLinks[key]}
                 onChange={(e) => setSocialLinks((p) => ({ ...p, [key]: e.target.value }))}
-                className="flex-1 min-w-0 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black" />
+                className="flex-1 min-w-0 border border-hairline px-4 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink" />
             </div>
           ))}
         </div>
-        <div className="px-6 py-5 border-t border-[#E5E5E5]">
+        <div className="px-6 py-5 border-t border-hairline">
           <Button type="submit" loading={saving}>Save Social Links</Button>
         </div>
       </form>

@@ -1,12 +1,16 @@
 'use client';
 
+import PasswordInput from '../../components/PasswordInput';
+import ThemedLogo from '../../components/ThemedLogo';
+import ThemeToggle from '../../components/ThemeToggle';
+import AuthShell from '../../components/AuthShell';
+import { Input } from '../../components/Input';
+import Button from '../../components/Button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Poppins } from 'next/font/google';
 
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import PageLoader from '../../components/PageLoader';
@@ -56,7 +60,6 @@ function AdminLogin() {
   const { signIn } = useAuth();
   const [email, setEmail]     = useState('');
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw]   = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -72,55 +75,26 @@ function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8">
-          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mt-6 mb-2">Admin Portal</p>
-          <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Sign in to continue</h1>
-        </div>
+    <AuthShell
+      headline="Run the platform from one place."
+      sub="Review vendor applications, monitor transactions, and keep Kuxtoma running smoothly."
+      bannerHeadline="Admin sign in"
+    >
+      <div className="staff-ui">
+        <p className="field-label mb-3">Admin Portal</p>
+        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">Sign in to continue</h1>
 
-        <form onSubmit={handleSubmit} className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-5 space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Email Address</label>
-              <input type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Password</label>
-              <div className="relative">
-                <input type={showPw ? 'text' : 'password'} required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border border-[#E5E5E5] px-4 py-3 pr-11 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black" />
-                <button type="button" tabIndex={-1} onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#0A0A0A] transition-colors p-1">
-                  {showPw ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="px-6 py-5 border-t border-[#E5E5E5]">
-            <button type="submit" disabled={loading}
-              className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2">
-              {loading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
-              Sign In
-            </button>
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Input label="Email address" type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <PasswordInput label="Password" required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
         </form>
 
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] hover:text-[#737373] transition-colors">← Back to Homepage</Link>
+        <div className="mt-8">
+          <Link href="/" className="link-draw text-[0.8125rem] text-muted">← Back to homepage</Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -137,11 +111,11 @@ function AccessDenied({ email }: { email: string }) {
     router.push('/admin');
   }
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-soft flex items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Admin Portal</p>
-        <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A] mb-2">Access Denied</h1>
-        <p className="text-sm text-[#737373] mb-6 leading-relaxed">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Admin Portal</p>
+        <h1 className="text-2xl font-bold tracking-tighter text-ink mb-2">Access Denied</h1>
+        <p className="text-sm text-muted mb-6 leading-relaxed">
           <strong>{email}</strong> does not have admin privileges.
         </p>
         <button
@@ -170,7 +144,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
+      <div className="min-h-screen bg-soft flex items-center justify-center">
         <PageLoader />
       </div>
     );
@@ -190,12 +164,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const currentLabel = NAV_FLAT.find((n) => n.href === pathname)?.label ?? 'Admin';
 
   return (
-    <div className={`${poppins.className} flex h-screen bg-[#F5F5F5] overflow-hidden`}>
+    <div className="staff-ui flex h-screen bg-soft overflow-hidden">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-deep/50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -204,7 +178,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside
         className={`
           fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto
-          w-72 bg-black flex flex-col flex-shrink-0
+          w-72 bg-deep flex flex-col flex-shrink-0
           transition-transform duration-[220ms] ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -239,7 +213,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     href={item.href}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center px-4 py-3 mx-2 text-[13px] font-bold tracking-widest transition-colors ${
-                      active ? 'bg-white text-black' : 'text-white/50 hover:text-white hover:bg-white/10'
+                      active ? 'bg-white text-deep' : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}
                   >
                     {item.label}
@@ -264,22 +238,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
+        <header className="h-16 bg-page border-b border-hairline flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
               aria-label="Open menu"
             >
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
-              <span className="block w-5 h-[1.5px] bg-[#0A0A0A]" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
+              <span className="block w-5 h-[1.5px] bg-ink" />
             </button>
-            <h1 className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+            <h1 className="text-[10px] font-bold uppercase tracking-widest text-muted">
               {currentLabel}
             </h1>
           </div>
-          <Image src="/icon.png" alt="Kuxtoma" width={28} height={28} className="lg:hidden h-7 w-7 object-contain" />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <ThemedLogo kind="icon" wrapperClassName="inline-flex lg:hidden" className="h-7 w-7 object-contain" />
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">

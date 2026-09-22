@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore } from '../../../lib/firestore';
-import { formatCurrency } from '@kuxtoma/core';
+import { formatCurrency, restaurantStatusLabel, formatScheduledTime } from '@kuxtoma/core';
 import type { Store, Order } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 
@@ -14,6 +14,7 @@ const STATUSES = [
   { key: 'pending_payment', label: 'Pending' },
   { key: 'paid',            label: 'Paid' },
   { key: 'processing',      label: 'Processing' },
+  { key: 'ready',           label: 'Ready' },
   { key: 'shipped',         label: 'Shipped' },
   { key: 'delivered',       label: 'Delivered' },
   { key: 'cancelled',       label: 'Cancelled' },
@@ -23,6 +24,7 @@ const STATUS_CFG: Record<string, { label: string; bar: string }> = {
   pending_payment: { label: 'Pending',    bar: '#F59E0B' },
   paid:            { label: 'Paid',       bar: '#6B6CF4' },
   processing:      { label: 'Processing', bar: '#6B6CF4' },
+  ready:           { label: 'Ready',      bar: '#10B981' },
   shipped:         { label: 'Shipped',    bar: '#6B6CF4' },
   delivered:       { label: 'Delivered',  bar: '#10B981' },
   cancelled:       { label: 'Cancelled',  bar: '#EF4444' },
@@ -67,7 +69,7 @@ export default function OrdersScreen() {
 
   const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
 
-  const PAID_S = ['paid', 'processing', 'shipped', 'delivered'];
+  const PAID_S = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
   const pendingCount   = orders.filter(o => o.status === 'pending_payment').length;
   const deliveredCount = orders.filter(o => o.status === 'delivered').length;
   const paidCount      = orders.filter(o => PAID_S.includes(o.status)).length;
@@ -167,7 +169,12 @@ export default function OrdersScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8 }}
           >
-            {STATUSES.map(s => {
+            {STATUSES
+              // 'Ready' only exists in the restaurant flow
+              .filter(s => s.key !== 'ready' || store?.storeType === 'restaurant')
+              .map(s => {
+              const isFoodStore = store?.storeType === 'restaurant';
+              const label = isFoodStore && s.key !== 'all' ? restaurantStatusLabel(s.key as any) : s.label;
               const count = countFor(s.key);
               const active = filter === s.key;
               return (
@@ -184,7 +191,7 @@ export default function OrdersScreen() {
                   }}
                 >
                   <Text style={{ color: active ? '#fff' : '#737373', fontSize: 12, fontWeight: '600' }}>
-                    {s.label}
+                    {label}
                   </Text>
                   {count > 0 && (
                     <View style={{
@@ -270,8 +277,14 @@ export default function OrdersScreen() {
                           {name}
                         </Text>
                         <Text style={{ color: cfg.bar, fontSize: 11, fontWeight: '600', marginTop: 2 }}>
-                          {cfg.label}
+                          {order.fulfillmentType ? restaurantStatusLabel(order.status, order.fulfillmentType) : cfg.label}
+                          {order.fulfillmentType ? ` · ${order.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}` : ''}
                         </Text>
+                        {order.scheduledFor ? (
+                          <Text style={{ color: '#D97706', fontSize: 10, fontWeight: '700', marginTop: 2 }}>
+                            Scheduled · {formatScheduledTime((order.scheduledFor as any).toDate())}
+                          </Text>
+                        ) : null}
                       </View>
 
                       {/* Amount + time */}

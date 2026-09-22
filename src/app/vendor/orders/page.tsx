@@ -15,6 +15,7 @@ import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import BackButton from '../../../components/vendor/BackButton';
+import { restaurantStatusLabel, restaurantStatusFlow, formatScheduledTime } from '../../../lib/restaurant';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -29,6 +30,15 @@ function VendorOrdersContent() {
   const [selected, setSelected] = useState<Order | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | OrderStatus>('all');
+  const isRestaurant = store?.storeType === 'restaurant';
+
+  // Wording differs for food (Preparing / Ready for pickup / Out for delivery).
+  function statusText(o: Pick<Order, 'status' | 'fulfillmentType'>) {
+    return isRestaurant ? restaurantStatusLabel(o.status, o.fulfillmentType) : o.status.replace('_', ' ');
+  }
+  function scheduledText(o: Order) {
+    return o.scheduledFor ? formatScheduledTime(o.scheduledFor.toDate(), store?.restaurant?.timezone) : null;
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -48,11 +58,12 @@ function VendorOrdersContent() {
 
   async function handleStatusChange(orderId: string, status: OrderStatus) {
     setUpdatingId(orderId);
+    const order0 = orders.find((o) => o.id === orderId);
     try {
       await updateOrderStatus(store!.id, orderId, status);
       setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status } : o));
       if (selected?.id === orderId) setSelected((prev) => prev ? { ...prev, status } : null);
-      toast.success(`Order marked as ${status.replace('_', ' ')}`);
+      toast.success(`Order marked as ${isRestaurant ? restaurantStatusLabel(status, order0?.fulfillmentType) : status.replace('_', ' ')}`);
       const order = orders.find((o) => o.id === orderId);
       // Notify customer of status change (skip pending_payment which has its own flow)
       if (status !== 'pending_payment' && order) {
@@ -64,11 +75,12 @@ function VendorOrdersContent() {
           orderId,
           status,
           total: order.total,
+          ...(isRestaurant ? { fulfillmentType: order.fulfillmentType ?? 'delivery' } : {}),
         });
       }
       // Check current stock for low-stock alerts when order enters processing.
       // Stock was already decremented atomically at checkout — do NOT decrement again.
-      if (status === 'processing' && order) {
+      if (status === 'processing' && order && !isRestaurant) {
         order.items.forEach((item) => {
           getProduct(store!.id, item.productId)
             .then((product) => {
@@ -114,6 +126,7 @@ function VendorOrdersContent() {
         orderId: order.id,
         status: 'paid',
         total: order.total,
+        ...(isRestaurant ? { fulfillmentType: order.fulfillmentType ?? 'delivery' } : {}),
       });
     } catch {
       toast.error('Confirmation failed');
@@ -129,41 +142,61 @@ function VendorOrdersContent() {
       <div className="max-w-3xl space-y-6">
         <BackButton label="Back to Orders" onClick={() => setSelected(null)} />
 
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">
+            <p className="field-label mb-1">
               Order #{selected.id.slice(0, 10)}
             </p>
-            <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{selected.customerName}</h2>
-            <p className="text-sm text-[#737373]">{selected.customerEmail}</p>
+            <h2 className="text-2xl font-medium tracking-tight text-ink">{selected.customerName}</h2>
+            <p className="text-sm text-muted">{selected.customerEmail}</p>
           </div>
-          <Badge variant={orderStatusBadge(selected.status)}>{selected.status.replace('_', ' ')}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {isRestaurant && <Badge variant="neutral">{selected.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}</Badge>}
+            <Badge variant={orderStatusBadge(selected.status)}>{statusText(selected)}</Badge>
+          </div>
         </div>
+
+        {isRestaurant && (scheduledText(selected) || selected.orderNote) && (
+          <div className="space-y-2 rounded-ui border border-hairline bg-page px-5 py-4">
+            {scheduledText(selected) && (
+              <p className="text-sm text-ink">
+                <span className="field-label mr-2">Scheduled for</span>
+                <strong className="font-medium">{scheduledText(selected)}</strong>
+              </p>
+            )}
+            {selected.orderNote && (
+              <p className="text-sm text-ink">
+                <span className="field-label mr-2">Customer note</span>
+                {selected.orderNote}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Bank transfer verification panel */}
         {selected.paymentMethod === 'bank_transfer' && selected.status === 'pending_payment' && (
-          <div className="border border-amber-400 bg-amber-50">
-            <div className="px-5 py-4 border-b border-amber-400">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700">
+          <div className="rounded-ui border border-warning/60 bg-warning/10">
+            <div className="border-b border-warning/60 px-5 py-4">
+              <p className="field-label text-warning-strong">
                 Bank Transfer Pending Verification
               </p>
             </div>
-            <div className="px-5 py-5 space-y-4">
-              <p className="text-sm text-amber-800">
+            <div className="space-y-4 px-5 py-5">
+              <p className="text-sm text-warning-strong">
                 The customer has submitted a payment for this order via bank transfer. Review the receipt below and confirm when you have verified the funds in your account.
               </p>
               {selected.receiptUrl ? (
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Receipt</p>
+                  <p className="field-label mb-2">Receipt</p>
                   <a href={selected.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
-                    <div className="relative w-40 h-52 border border-amber-300 overflow-hidden">
+                    <div className="relative h-52 w-40 overflow-hidden rounded-ui border border-warning/45">
                       <Image src={selected.receiptUrl} alt="Receipt" fill className="object-cover" />
                     </div>
-                    <p className="text-[11px] text-amber-700 mt-1">Click to view full size</p>
+                    <p className="mt-1 text-[0.8125rem] text-warning-strong">Click to view full size</p>
                   </a>
                 </div>
               ) : (
-                <p className="text-sm text-amber-700 italic">No receipt uploaded yet.</p>
+                <p className="text-sm italic text-warning-strong">No receipt uploaded yet.</p>
               )}
               <Button
                 onClick={() => confirmBankTransfer(selected)}
@@ -177,73 +210,87 @@ function VendorOrdersContent() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Order Items */}
-          <div className="border border-[#E5E5E5] bg-white sm:col-span-2">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
+          <div className="rounded-ui border border-hairline bg-page sm:col-span-2">
+            <div className="border-b border-hairline px-5 py-4">
+              <p className="field-label text-ink">Items</p>
             </div>
-            <div className="divide-y divide-[#E5E5E5]">
-              {selected.items.map((item) => (
-                <div key={item.productId} className="px-5 py-3 flex items-center justify-between">
+            <div className="divide-y divide-hairline">
+              {selected.items.map((item, idx) => (
+                <div key={`${item.productId}-${idx}`} className="flex items-center justify-between px-5 py-3">
                   <div className="flex items-center gap-3">
                     {item.imageUrl ? (
-                      <div className="relative w-10 h-10 border border-[#E5E5E5]">
+                      <div className="relative h-10 w-10 overflow-hidden rounded-ui border border-hairline">
                         <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
                       </div>
                     ) : (
-                      <div className="w-10 h-10 border border-[#E5E5E5] bg-[#F5F5F5]" />
+                      <div className="h-10 w-10 rounded-ui border border-hairline bg-soft" />
                     )}
                     <div>
-                      <p className="text-sm font-bold text-[#0A0A0A]">{item.productName}</p>
-                      <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                      <p className="text-sm font-medium text-ink">{item.productName}</p>
+                      <p className="text-[0.8125rem] text-muted">Qty: {item.quantity}</p>
+                      {item.modifiers?.map((m, i) => (
+                        <p key={i} className="text-[0.8125rem] text-muted">
+                          + {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}
+                        </p>
+                      ))}
+                      {item.note && <p className="text-[0.8125rem] italic text-muted">&ldquo;{item.note}&rdquo;</p>}
                     </div>
                   </div>
-                  <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
+                  <p className="text-sm font-medium tnum">{formatCurrency(item.price * item.quantity)}</p>
                 </div>
               ))}
-              <div className="px-5 py-3 flex items-center justify-between bg-[#F5F5F5]">
-                <p className="text-sm font-bold text-[#0A0A0A]">Total</p>
-                <p className="text-sm font-bold">{formatCurrency(selected.total)}</p>
+              <div className="flex items-center justify-between bg-soft px-5 py-3">
+                <p className="text-sm font-medium text-ink">Total</p>
+                <p className="text-sm font-medium tnum">{formatCurrency(selected.total)}</p>
               </div>
             </div>
           </div>
 
           {/* Shipping */}
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Shipping Address</p>
+          <div className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-5 py-4">
+              <p className="field-label text-ink">
+                {isRestaurant && selected.fulfillmentType === 'pickup' ? 'Pickup, Customer' : isRestaurant ? 'Delivery Address' : 'Shipping Address'}
+              </p>
             </div>
-            <div className="px-5 py-4 space-y-1">
-              {[
-                selected.shippingAddress.fullName,
-                selected.shippingAddress.address,
-                `${selected.shippingAddress.city}, ${selected.shippingAddress.state}`,
-                selected.shippingAddress.postalCode,
-                selected.shippingAddress.country,
-                selected.shippingAddress.phone,
-              ].map((line, i) => (
-                <p key={i} className="text-sm text-[#737373]">{line}</p>
+            <div className="space-y-1 px-5 py-4">
+              {(isRestaurant && selected.fulfillmentType === 'pickup'
+                ? [selected.shippingAddress.fullName, selected.shippingAddress.phone]
+                : [
+                    selected.shippingAddress.fullName,
+                    selected.shippingAddress.address,
+                    `${selected.shippingAddress.city}, ${selected.shippingAddress.state}`,
+                    selected.shippingAddress.postalCode,
+                    selected.shippingAddress.country,
+                    selected.shippingAddress.phone,
+                  ]
+              ).map((line, i) => (
+                <p key={i} className="text-sm text-muted">{line}</p>
               ))}
             </div>
           </div>
 
           {/* Update Status */}
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-5 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Update Status</p>
+          <div className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-5 py-4">
+              <p className="field-label text-ink">Update Status</p>
             </div>
-            <div className="px-5 py-4 space-y-2">
-              {STATUS_OPTIONS.map((s) => (
+            <div className="space-y-2 px-5 py-4">
+              {(isRestaurant
+                ? ['pending_payment', ...restaurantStatusFlow(selected.fulfillmentType), 'cancelled'] as OrderStatus[]
+                : STATUS_OPTIONS
+              ).map((s) => (
                 <button
                   key={s}
                   onClick={() => handleStatusChange(selected.id, s)}
                   disabled={selected.status === s || updatingId === selected.id}
-                  className={`w-full text-left px-3 py-2 text-[11px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                  className={`w-full rounded-full border px-3.5 py-2 text-left text-[0.8125rem] font-medium capitalize transition-colors disabled:opacity-40 ${
                     selected.status === s
-                      ? 'bg-accent text-white border-accent'
-                      : 'border-[#E5E5E5] text-[#737373] hover:border-accent hover:text-[#0A0A0A]'
+                      ? 'border-ink bg-ink text-page'
+                      : 'border-hairline text-muted hover:border-ink hover:text-ink'
                   }`}
                 >
-                  {s.replace('_', ' ')}
+                  {isRestaurant ? restaurantStatusLabel(s, selected.fulfillmentType) : s.replace('_', ' ')}
                 </button>
               ))}
             </div>
@@ -258,15 +305,21 @@ function VendorOrdersContent() {
       key: 'id',
       header: 'Order ID',
       hideOnMobile: true,
-      render: (o: Order) => <span className="text-[11px] font-mono text-[#737373]">{o.id.slice(0, 10)}...</span>,
+      render: (o: Order) => <span className="font-mono text-[0.8125rem] text-muted">{o.id.slice(0, 10)}...</span>,
     },
     {
       key: 'customer',
       header: 'Customer',
       render: (o: Order) => (
         <div>
-          <p className="font-bold text-[#0A0A0A]">{o.customerName}</p>
-          <p className="text-[11px] text-[#737373]">{o.items.length} item(s)</p>
+          <p className="font-medium text-ink">{o.customerName}</p>
+          <p className="text-[0.8125rem] text-muted">
+            {o.items.length} item(s)
+            {isRestaurant && ` · ${o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}`}
+          </p>
+          {isRestaurant && scheduledText(o) && (
+            <p className="field-label text-warning-strong">Scheduled, {scheduledText(o)}</p>
+          )}
         </div>
       ),
     },
@@ -281,18 +334,18 @@ function VendorOrdersContent() {
     {
       key: 'total',
       header: 'Total',
-      render: (o: Order) => <span className="font-bold">{formatCurrency(o.total)}</span>,
+      render: (o: Order) => <span className="font-medium tnum">{formatCurrency(o.total)}</span>,
     },
     {
       key: 'status',
       header: 'Status',
-      render: (o: Order) => <Badge variant={orderStatusBadge(o.status)}>{o.status.replace('_', ' ')}</Badge>,
+      render: (o: Order) => <Badge variant={orderStatusBadge(o.status)}>{statusText(o)}</Badge>,
     },
     {
       key: 'date',
       header: 'Date',
       hideOnMobile: true,
-      render: (o: Order) => <span className="text-[#737373]">{formatDate(o.createdAt)}</span>,
+      render: (o: Order) => <span className="text-muted">{formatDate(o.createdAt)}</span>,
     },
     {
       key: 'actions',
@@ -303,25 +356,29 @@ function VendorOrdersContent() {
     },
   ];
 
-  const filterLabels: Array<'all' | OrderStatus> = ['all', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
+  const filterLabels: Array<'all' | OrderStatus> = isRestaurant
+    ? ['all', 'pending_payment', 'paid', 'processing', 'ready', 'shipped', 'delivered', 'cancelled']
+    : ['all', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Orders</h2>
+        <p className="field-label mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Orders</h2>
       </div>
 
-      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white overflow-x-auto w-full sm:w-fit">
+      <div role="tablist" aria-label="Order status" className="ui-round inline-flex w-full flex-shrink-0 gap-1 overflow-x-auto rounded-full bg-soft p-1 sm:w-fit">
         {filterLabels.map((f) => (
           <button
             key={f}
+            role="tab"
+            aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`whitespace-nowrap flex-shrink-0 px-2.5 py-2 sm:px-4 sm:py-2.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`flex-shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
+              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
             }`}
           >
-            {f.replace('_', ' ')}
+            {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}
           </button>
         ))}
       </div>

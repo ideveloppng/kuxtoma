@@ -175,19 +175,19 @@ export default function FashionStylesPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Fashion</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Styles</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Fashion</p>
+          <h2 className="text-2xl font-bold tracking-tighter text-ink">Styles</h2>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/vendor/fashion/categories"
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-3 py-2"
+            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-3 py-2"
           >
             Categories
           </Link>
@@ -196,12 +196,12 @@ export default function FashionStylesPage() {
       </div>
 
       {showForm && (
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+        <div className="border border-hairline bg-page">
+          <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
               {editing ? 'Edit Style' : 'New Style'}
             </p>
-            <button onClick={() => setShowForm(false)} className="text-[#737373] hover:text-[#0A0A0A]">
+            <button onClick={() => setShowForm(false)} className="text-muted hover:text-ink">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -220,11 +220,11 @@ export default function FashionStylesPage() {
               <div className="grid grid-cols-2 gap-4">
                 <Input label="Estimated Days" type="number" required value={draft.estimatedDays} onChange={(e) => setDraft(p => ({ ...p, estimatedDays: e.target.value }))} />
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Category</label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Category</label>
                   <select
                     value={draft.category}
                     onChange={(e) => setDraft(p => ({ ...p, category: e.target.value }))}
-                    className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white focus:outline-none focus:border-black"
+                    className="border border-hairline px-4 py-3 text-sm bg-page focus:outline-none focus:border-ink"
                   >
                     <option value="">— No category —</option>
                     {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
@@ -234,17 +234,17 @@ export default function FashionStylesPage() {
 
               {/* Measurement Template */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Measurement Template</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Measurement Template</label>
                 <select
                   value={draft.measurementTemplateId}
                   onChange={(e) => setDraft(p => ({ ...p, measurementTemplateId: e.target.value }))}
-                  className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white focus:outline-none focus:border-black"
+                  className="border border-hairline px-4 py-3 text-sm bg-page focus:outline-none focus:border-ink"
                 >
                   <option value="">— None (use defaults) —</option>
                   {measurementTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
                 {measurementTemplates.length === 0 && (
-                  <p className="text-[10px] text-[#AAAAAA]">
+                  <p className="text-[10px] text-muted">
                     No templates yet — create them in <a href="/vendor/fashion/template" className="underline">Fabrics & Measurements</a>.
                   </p>
                 )}
@@ -254,103 +254,103 @@ export default function FashionStylesPage() {
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <div
                   onClick={() => setDraft(p => ({ ...p, isFeatured: !p.isFeatured }))}
-                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+                  className={`w-10 h-6 rounded-full transition-colors relative flex-shrink-0 ${draft.isFeatured ? 'bg-ink' : 'bg-hairline'}`}
                 >
-                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
+                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-page shadow transition-transform ${draft.isFeatured ? 'translate-x-5' : 'translate-x-1'}`} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Featured Style</p>
-                  <p className="text-[10px] text-[#737373]">Shown in Featured Styles sections on your storefront</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Featured Style</p>
+                  <p className="text-[10px] text-muted">Shown in Featured Styles sections on your storefront</p>
                 </div>
               </label>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
-                  Photos {editing && <span className="font-normal normal-case text-[#737373]">(adds to existing)</span>}
+                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                  Photos {editing && <span className="font-normal normal-case text-muted">(adds to existing)</span>}
                 </label>
                 <input
                   type="file" accept="image/*" multiple
                   onChange={(e) => setImageFiles(Array.from(e.target.files ?? []))}
-                  className="border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black file:mr-4 file:border-0 file:bg-black file:text-white file:text-[10px] file:font-bold file:uppercase file:px-3 file:py-1"
+                  className="border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink file:mr-4 file:border-0 file:bg-ink file:text-page file:text-[10px] file:font-bold file:uppercase file:px-3 file:py-1"
                 />
               </div>
               {editing && editing.imageUrls.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {editing.imageUrls.map((url, i) => (
-                    <div key={i} className="relative w-16 h-16 border border-[#E5E5E5]">
+                    <div key={i} className="relative w-16 h-16 border border-hairline">
                       <Image src={url} alt="" fill className="object-cover" />
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            <div className="px-6 py-4 border-t border-[#E5E5E5] flex items-center gap-3">
+            <div className="px-6 py-4 border-t border-hairline flex items-center gap-3">
               <Button type="submit" loading={saving}>
                 {saving
                   ? (imageFiles.length > 0 ? 'Uploading photos…' : 'Saving…')
                   : (editing ? 'Save Changes' : 'Add Style')}
               </Button>
-              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]">Cancel</button>
+              <button type="button" onClick={() => setShowForm(false)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
       {styles.length === 0 ? (
-        <div className="border border-dashed border-[#E5E5E5] px-6 py-10 text-center">
-          <p className="text-sm font-bold text-[#0A0A0A] mb-1">No styles yet</p>
-          <p className="text-xs text-[#737373] mb-4">Add your first design style so customers can browse and place custom orders.</p>
+        <div className="border border-dashed border-hairline px-6 py-10 text-center">
+          <p className="text-sm font-bold text-ink mb-1">No styles yet</p>
+          <p className="text-xs text-muted mb-4">Add your first design style so customers can browse and place custom orders.</p>
           <Button onClick={openNew}>Add Your First Style</Button>
         </div>
       ) : (
         <div className="space-y-3">
           {styles.map((style) => (
-            <div key={style.id} className="border border-[#E5E5E5] bg-white flex items-start gap-4 p-4">
+            <div key={style.id} className="border border-hairline bg-page flex items-start gap-4 p-4">
               {style.imageUrls[0] ? (
-                <div className="relative w-16 h-16 flex-shrink-0 border border-[#E5E5E5]">
+                <div className="relative w-16 h-16 flex-shrink-0 border border-hairline">
                   <Image src={style.imageUrls[0]} alt={style.name} fill className="object-cover" />
                 </div>
               ) : (
-                <div className="w-16 h-16 flex-shrink-0 bg-[#F5F5F5] border border-[#E5E5E5] flex items-center justify-center">
-                  <span className="text-[9px] text-[#737373] uppercase tracking-widest">No photo</span>
+                <div className="w-16 h-16 flex-shrink-0 bg-soft border border-hairline flex items-center justify-center">
+                  <span className="text-[9px] text-muted uppercase tracking-widest">No photo</span>
                 </div>
               )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2 mb-1 flex-wrap">
-                  <p className="text-sm font-bold text-[#0A0A0A]">{style.name}</p>
+                  <p className="text-sm font-bold text-ink">{style.name}</p>
                   {style.isFeatured && (
-                    <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-amber-100 text-amber-700">Featured</span>
+                    <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-warning/15 text-warning-strong">Featured</span>
                   )}
-                  <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${style.isActive ? 'bg-green-100 text-green-700' : 'bg-[#F5F5F5] text-[#737373]'}`}>
+                  <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${style.isActive ? 'bg-success/15 text-success-strong' : 'bg-soft text-muted'}`}>
                     {style.isActive ? 'Active' : 'Hidden'}
                   </span>
                 </div>
-                {style.category && <p className="text-[10px] text-[#AAAAAA] mb-1">{style.category}</p>}
-                {style.description && <p className="text-xs text-[#737373] mb-1.5 line-clamp-2">{style.description}</p>}
-                <p className="text-xs text-[#0A0A0A]">
+                {style.category && <p className="text-[10px] text-muted mb-1">{style.category}</p>}
+                {style.description && <p className="text-xs text-muted mb-1.5 line-clamp-2">{style.description}</p>}
+                <p className="text-xs text-ink">
                   {style.salePrice ? (
                     <>
-                      <span className="font-bold text-red-600">₦{style.salePrice.toLocaleString()}</span>
-                      <span className="text-[#AAAAAA] line-through ml-1.5">₦{style.basePrice.toLocaleString()}</span>
+                      <span className="font-bold text-danger-strong">₦{style.salePrice.toLocaleString()}</span>
+                      <span className="text-muted line-through ml-1.5">₦{style.basePrice.toLocaleString()}</span>
                     </>
                   ) : (
                     <span className="font-bold">₦{style.basePrice.toLocaleString()}</span>
                   )}
-                  <span className="text-[#737373] ml-2">· ~{style.estimatedDays} days</span>
-                  <span className="text-[#737373] ml-2">· {style.imageUrls.length} photo{style.imageUrls.length !== 1 ? 's' : ''}</span>
+                  <span className="text-muted ml-2">· ~{style.estimatedDays} days</span>
+                  <span className="text-muted ml-2">· {style.imageUrls.length} photo{style.imageUrls.length !== 1 ? 's' : ''}</span>
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <button onClick={() => toggleActive(style)} disabled={togglingId === style.id} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 transition-colors disabled:opacity-40">
+                <button onClick={() => toggleActive(style)} disabled={togglingId === style.id} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-2.5 py-1.5 transition-colors disabled:opacity-40">
                   {togglingId === style.id ? '…' : style.isActive ? 'Hide' : 'Show'}
                 </button>
-                <button onClick={() => openEdit(style)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] border border-[#E5E5E5] px-2.5 py-1.5 transition-colors">
+                <button onClick={() => openEdit(style)} className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline px-2.5 py-1.5 transition-colors">
                   Edit
                 </button>
                 <button
                   onClick={() => handleDelete(style)}
                   disabled={deleting === style.id}
-                  className="text-[10px] font-bold uppercase tracking-widest text-red-600 hover:text-red-700 border border-red-200 px-2.5 py-1.5 transition-colors disabled:opacity-40"
+                  className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong border border-danger/30 px-2.5 py-1.5 transition-colors disabled:opacity-40"
                 >
                   {deleting === style.id ? '...' : 'Delete'}
                 </button>

@@ -86,19 +86,19 @@ export default function FashionCategoriesPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-[#737373]">Loading...</div>;
+  if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
     <div className="space-y-6 w-full max-w-xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Fashion</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Style Categories</h2>
-        <p className="text-[11px] text-[#737373] mt-1">Organise your styles and power category sections on your storefront.</p>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Fashion</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Style Categories</h2>
+        <p className="text-[11px] text-muted mt-1">Organise your styles and power category sections on your storefront.</p>
       </div>
 
       {/* Add form */}
-      <form onSubmit={handleAdd} className="border border-[#E5E5E5] bg-white px-6 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">Add Category</p>
+      <form onSubmit={handleAdd} className="border border-hairline bg-page px-6 py-5">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">Add Category</p>
         <div className="flex gap-3">
           <Input
             label=""
@@ -112,10 +112,10 @@ export default function FashionCategoriesPage() {
       </form>
 
       {/* List */}
-      <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+      <div className="border border-hairline bg-page divide-y divide-hairline">
         {categories.length === 0 ? (
           <div className="px-6 py-8 text-center">
-            <p className="text-sm text-[#737373]">No categories yet. Add your first one above.</p>
+            <p className="text-sm text-muted">No categories yet. Add your first one above.</p>
           </div>
         ) : (
           categories.map((cat) => (
@@ -127,32 +127,32 @@ export default function FashionCategoriesPage() {
                     onChange={(e) => setEditName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(cat.id)}
                     autoFocus
-                    className="flex-1 border border-[#E5E5E5] px-3 py-2 text-sm focus:outline-none focus:border-black"
+                    className="flex-1 border border-hairline px-3 py-2 text-sm focus:outline-none focus:border-ink"
                   />
                   <button
                     onClick={() => handleSaveEdit(cat.id)}
                     disabled={saving === cat.id}
-                    className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:text-[#737373] disabled:opacity-40"
+                    className="text-[10px] font-bold uppercase tracking-widest text-ink hover:text-muted disabled:opacity-40"
                   >
                     {saving === cat.id ? '…' : 'Save'}
                   </button>
-                  <button onClick={() => setEditingId(null)} className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+                  <button onClick={() => setEditingId(null)} className="text-[10px] font-bold uppercase tracking-widest text-muted">
                     Cancel
                   </button>
                 </>
               ) : (
                 <>
-                  <p className="flex-1 text-sm font-bold text-[#0A0A0A]">{cat.name}</p>
+                  <p className="flex-1 text-sm font-bold text-ink">{cat.name}</p>
                   <button
                     onClick={() => { setEditingId(cat.id); setEditName(cat.name); }}
-                    className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                    className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(cat)}
                     disabled={deleting === cat.id}
-                    className="text-[10px] font-bold uppercase tracking-widest text-red-600 hover:text-red-700 transition-colors disabled:opacity-40"
+                    className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong transition-colors disabled:opacity-40"
                   >
                     {deleting === cat.id ? '…' : 'Delete'}
                   </button>

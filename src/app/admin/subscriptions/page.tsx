@@ -143,8 +143,8 @@ export default function AdminSubscriptionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Subscriptions</h2>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Subscriptions</h2>
       </div>
 
       {/* Stats */}
@@ -154,12 +154,12 @@ export default function AdminSubscriptionsPage() {
             { label: 'Total Vendors', value: stores.length },
             ...DEFAULT_PLANS.map((p) => ({ label: p.name, value: planCounts[p.id] ?? 0 })),
           ].map((s) => (
-            <div key={s.label} className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 border-b border-[#E5E5E5]">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">{s.label}</p>
+            <div key={s.label} className="border border-hairline bg-page">
+              <div className="px-4 py-3 border-b border-hairline">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{s.label}</p>
               </div>
               <div className="px-4 py-4">
-                <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{s.value}</p>
+                <p className="text-2xl font-bold tracking-tighter text-ink">{s.value}</p>
               </div>
             </div>
           ))}
@@ -167,13 +167,13 @@ export default function AdminSubscriptionsPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-[#E5E5E5]">
+      <div className="flex border-b border-hairline">
         {(['requests', 'vendors'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-b-2 transition-colors -mb-px ${
-              tab === t ? 'border-black text-[#0A0A0A]' : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
+              tab === t ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             {t === 'requests' ? `Upgrade Requests${requests.filter((r) => r.status === 'pending').length > 0 ? ` (${requests.filter((r) => r.status === 'pending').length})` : ''}` : 'Manage Vendors'}
@@ -185,13 +185,13 @@ export default function AdminSubscriptionsPage() {
       {tab === 'requests' && (
         <div className="space-y-4">
           {/* Filter */}
-          <div className="flex gap-0 border border-[#E5E5E5] bg-white w-fit overflow-x-auto">
+          <div className="flex gap-0 border border-hairline bg-page w-fit overflow-x-auto">
             {(['all', 'pending', 'approved', 'rejected'] as RequestFilter[]).map((f) => (
               <button
                 key={f}
                 onClick={() => setReqFilter(f)}
-                className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 whitespace-nowrap transition-colors ${
-                  reqFilter === f ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+                className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 whitespace-nowrap transition-colors ${
+                  reqFilter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
                 }`}
               >
                 {f}
@@ -200,24 +200,24 @@ export default function AdminSubscriptionsPage() {
           </div>
 
           {reqLoading ? (
-            <div className="border border-[#E5E5E5] bg-white px-6 py-10 text-center text-sm text-[#737373]">Loading...</div>
+            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">Loading...</div>
           ) : filteredReqs.length === 0 ? (
-            <div className="border border-[#E5E5E5] bg-white px-6 py-10 text-center text-sm text-[#737373]">No requests found.</div>
+            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">No requests found.</div>
           ) : (
-            <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+            <div className="border border-hairline bg-page divide-y divide-hairline">
               {filteredReqs.map((req) => (
                 <div key={req.id} className="px-5 py-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <p className="text-sm font-bold text-[#0A0A0A]">{req.storeName}</p>
+                        <p className="text-sm font-bold text-ink">{req.storeName}</p>
                         <Badge variant={STATUS_BADGE[req.status] ?? 'neutral'}>{req.status}</Badge>
                       </div>
-                      <p className="text-[11px] text-[#737373]">{req.vendorEmail}</p>
-                      <p className="text-[11px] text-[#737373] mt-0.5">
+                      <p className="text-[11px] text-muted">{req.vendorEmail}</p>
+                      <p className="text-[11px] text-muted mt-0.5">
                         <span className="capitalize">{req.currentPlan}</span>
                         {' → '}
-                        <span className="font-bold text-[#0A0A0A] capitalize">{req.requestedPlan}</span>
+                        <span className="font-bold text-ink capitalize">{req.requestedPlan}</span>
                         {req.billingPeriod && req.billingPeriod !== 'monthly' && (
                           <span className="text-[#7C3AED] font-bold"> · {periodDisplayName(req.billingPeriod as Parameters<typeof periodDisplayName>[0])}</span>
                         )}
@@ -225,7 +225,7 @@ export default function AdminSubscriptionsPage() {
                         {' · '}{formatDate(req.createdAt)}
                       </p>
                       {req.notes && (
-                        <p className="text-[11px] text-[#737373] italic mt-1">Note: {req.notes}</p>
+                        <p className="text-[11px] text-muted italic mt-1">Note: {req.notes}</p>
                       )}
                     </div>
 
@@ -236,7 +236,7 @@ export default function AdminSubscriptionsPage() {
                           href={req.proofUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 border border-[#E5E5E5] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors"
+                          className="flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted hover:border-ink hover:text-ink transition-colors"
                         >
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
@@ -276,7 +276,7 @@ export default function AdminSubscriptionsPage() {
                         value={noteId === req.id ? note : ''}
                         onFocus={() => setNoteId(req.id)}
                         onChange={(e) => { setNoteId(req.id); setNote(e.target.value); }}
-                        className="flex-1 max-w-sm border border-[#E5E5E5] px-3 py-2 text-sm bg-white focus:outline-none focus:border-black"
+                        className="flex-1 max-w-sm border border-hairline px-3 py-2 text-sm bg-page focus:outline-none focus:border-ink"
                       />
                     </div>
                   )}
@@ -289,13 +289,13 @@ export default function AdminSubscriptionsPage() {
 
       {/* ── Manage Vendors tab ────────────────────────────────────────────────── */}
       {tab === 'vendors' && (
-        <div className="border border-[#E5E5E5] bg-white">
+        <div className="border border-hairline bg-page">
           {storesLoading ? (
-            <div className="px-6 py-10 text-center text-sm text-[#737373]">Loading...</div>
+            <div className="px-6 py-10 text-center text-sm text-muted">Loading...</div>
           ) : stores.length === 0 ? (
-            <div className="px-6 py-10 text-center text-sm text-[#737373]">No approved vendors yet.</div>
+            <div className="px-6 py-10 text-center text-sm text-muted">No approved vendors yet.</div>
           ) : (
-            <div className="divide-y divide-[#E5E5E5]">
+            <div className="divide-y divide-hairline">
               {stores.map((store) => {
                 const changes = vendorChanges[store.id] ?? {};
                 const currentPlan   = (changes.plan       ?? store.plan       ?? 'starter') as string;
@@ -305,15 +305,15 @@ export default function AdminSubscriptionsPage() {
                 return (
                   <div key={store.id} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-[#0A0A0A] truncate">{store.name}</p>
-                      <p className="text-[11px] text-[#737373]">{store.vendorEmail}</p>
+                      <p className="text-sm font-bold text-ink truncate">{store.name}</p>
+                      <p className="text-[11px] text-muted">{store.vendorEmail}</p>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
                       <Badge variant={storeStatusBadge(store.status)}>{store.status}</Badge>
                       <select
                         value={currentPlan}
                         onChange={(e) => setVendorChange(store.id, 'plan' as keyof Store, e.target.value)}
-                        className="border border-[#E5E5E5] px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest bg-white text-[#0A0A0A] focus:outline-none focus:border-black"
+                        className="border border-hairline px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest bg-page text-ink focus:outline-none focus:border-ink"
                       >
                         {DEFAULT_PLANS.map((p) => (
                           <option key={p.id} value={p.id}>{p.name}</option>
@@ -322,10 +322,10 @@ export default function AdminSubscriptionsPage() {
                       <select
                         value={currentStatus}
                         onChange={(e) => setVendorChange(store.id, 'planStatus' as keyof Store, e.target.value)}
-                        className={`border px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest bg-white focus:outline-none focus:border-black ${
-                          currentStatus === 'active'    ? 'border-black text-black' :
-                          currentStatus === 'overdue'   ? 'border-amber-400 text-amber-600' :
-                          'border-red-300 text-red-600'
+                        className={`border px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest bg-page focus:outline-none focus:border-ink ${
+                          currentStatus === 'active'    ? 'border-ink text-ink' :
+                          currentStatus === 'overdue'   ? 'border-warning/60 text-warning-strong' :
+                          'border-danger/45 text-danger-strong'
                         }`}
                       >
                         {Object.entries(PLAN_STATUS_LABELS).map(([v, l]) => (

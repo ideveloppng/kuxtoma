@@ -12,51 +12,12 @@ import {
   getStoreByVendorId, createStore, updateStore, uploadImage,
   getProductsForStore, getFashionStyles, getSalonServices,
 } from '../../../lib/firestore';
-import type { Store, StoreType, StoreSection } from '@kuxtoma/core';
+import type { Store, StoreType } from '@kuxtoma/core';
+import { STORE_TYPES, getStoreTypeConfig, buildDefaultSections, getBusinessCategories } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
 function uuid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-
-function buildDefaultSections(storeType: StoreType): StoreSection[] {
-  if (storeType === 'fashion') {
-    return [
-      { id: uuid(), title: 'Featured Styles',  type: 'featured_styles',  limit: 8 },
-      { id: uuid(), title: 'New Styles',        type: 'new_styles',        limit: 8 },
-      { id: uuid(), title: 'On Sale',           type: 'on_sale_styles',    limit: 8 },
-    ];
-  }
-  if (storeType === 'salon') {
-    return [
-      { id: uuid(), title: 'Featured Services', type: 'featured_services', limit: 8 },
-      { id: uuid(), title: 'New Services',       type: 'new_services',      limit: 8 },
-      { id: uuid(), title: 'On Sale',            type: 'on_sale_services',  limit: 8 },
-    ];
-  }
-  return [
-    { id: uuid(), title: 'New Arrivals',      type: 'new_arrivals',  limit: 8 },
-    { id: uuid(), title: 'Featured Products', type: 'featured',      limit: 8 },
-    { id: uuid(), title: 'On Sale',           type: 'on_sale',       limit: 8 },
-    { id: uuid(), title: 'Best Sellers',      type: 'best_sellers',  limit: 8 },
-  ];
-}
-
-const CATEGORIES = [
-  'Fashion & Apparel', 'Electronics', 'Food & Beverages', 'Health & Beauty',
-  'Home & Garden', 'Sports & Outdoors', 'Books & Education', 'Arts & Crafts', 'Other',
-];
-
-const STORE_TYPES: { value: StoreType; label: string; desc: string }[] = [
-  { value: 'storefront', label: 'Online Store',      desc: 'Sell products with a full online storefront' },
-  { value: 'fashion',    label: 'Fashion Designer',  desc: 'Custom orders, measurements & fabric catalog' },
-  { value: 'salon',      label: 'Salon / Spa',       desc: 'Book appointments, services & availability' },
-];
-
-const STORE_TYPE_META: Record<StoreType, { label: string; noun: string }> = {
-  storefront: { label: 'Online Store', noun: 'product' },
-  fashion: { label: 'Fashion Designer', noun: 'style' },
-  salon: { label: 'Salon / Spa', noun: 'service' },
-};
 
 async function countStoreTypeItems(storeId: string, storeType: StoreType): Promise<number> {
   if (storeType === 'fashion') return (await getFashionStyles(storeId)).length;
@@ -219,8 +180,8 @@ export default function StoreProfileScreen() {
     if (!store || newType === store.storeType) { setStoreType(newType); return; }
 
     const oldType = store.storeType ?? 'storefront';
-    const oldMeta = STORE_TYPE_META[oldType];
-    const newMeta = STORE_TYPE_META[newType];
+    const oldMeta = getStoreTypeConfig(oldType);
+    const newMeta = getStoreTypeConfig(newType);
 
     setChangingType(true);
     let count = 0;
@@ -231,7 +192,9 @@ export default function StoreProfileScreen() {
     }
     setChangingType(false);
 
-    const message = count > 0
+    const message = oldMeta.usesProducts && newMeta.usesProducts
+      ? `Your ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} carry over and stay available. Your storefront sections reset to the "${newMeta.label}" defaults.`
+      : count > 0
       ? `You have ${count} ${oldMeta.noun}${count === 1 ? '' : 's'} in your "${oldMeta.label}" store. Switching to "${newMeta.label}" will hide them from your dashboard and storefront — they won't be deleted, and switching back to "${oldMeta.label}" will bring them back.`
       : `This changes your dashboard sections and storefront layout.`;
 
@@ -253,7 +216,7 @@ export default function StoreProfileScreen() {
       await updateStore(store.id, { storeType: newType, sections });
       setStore((prev) => prev ? { ...prev, storeType: newType, sections } : null);
       setStoreType(newType);
-      Toast.show({ type: 'success', text1: `Store type changed to ${STORE_TYPE_META[newType].label}` });
+      Toast.show({ type: 'success', text1: `Store type changed to ${getStoreTypeConfig(newType).label}` });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to change store type' });
     } finally {
@@ -280,7 +243,7 @@ export default function StoreProfileScreen() {
             </TouchableOpacity>
           </View>
           <FlatList
-            data={CATEGORIES}
+            data={getBusinessCategories(storeType)}
             keyExtractor={(item) => item}
             renderItem={({ item }) => (
               <TouchableOpacity
@@ -398,8 +361,8 @@ export default function StoreProfileScreen() {
             <View>
               <SectionHeader>Store Info</SectionHeader>
               <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
-                <Field label="Store Name *" value={name} onChangeText={setName} placeholder="Your store name" />
-                <Field label="Description" value={description} onChangeText={setDescription} placeholder="Tell customers about your store" multiline />
+                <Field label={storeType === 'restaurant' ? 'Restaurant Name *' : 'Store Name *'} value={name} onChangeText={setName} placeholder={storeType === 'restaurant' ? 'Your restaurant name' : 'Your store name'} />
+                <Field label="Description" value={description} onChangeText={setDescription} placeholder={storeType === 'restaurant' ? 'Tell customers about your cuisine and specialties' : 'Tell customers about your store'} multiline />
 
                 {/* Category — modal picker */}
                 <View>

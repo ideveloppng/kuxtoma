@@ -12,7 +12,9 @@ import {
   getStoreByVendorId, getProduct, getCategories,
   updateProduct, deleteProduct, uploadImage,
 } from '../../../lib/firestore';
-import type { Category, Product, ProductVariantOption, ProductVariant } from '@kuxtoma/core';
+import type { Category, Product, ProductVariantOption, ProductVariant, ModifierGroup, DietaryTag } from '@kuxtoma/core';
+import { normalizeModifierGroups } from '@kuxtoma/core';
+import RestaurantItemFields from '../../../components/RestaurantItemFields';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
 
@@ -87,6 +89,14 @@ export default function EditProductScreen() {
   const [isFeatured, setFeatured] = useState(false);
   const [isActive, setActive]     = useState(true);
 
+  // Restaurant menu-item state
+  const [isRestaurant, setIsRestaurant]     = useState(false);
+  const noun = isRestaurant ? 'Menu Item' : 'Product';
+  const [prepTime, setPrepTime]             = useState('');
+  const [dietaryTags, setDietaryTags]       = useState<DietaryTag[]>([]);
+  const [modifierGroups, setModifierGroups] = useState<ModifierGroup[]>([]);
+  const [isSoldOut, setSoldOut]           = useState(false);
+
   const [variantOptions, setVariantOptions] = useState<ProductVariantOption[]>([]);
   const [variants, setVariants]             = useState<ProductVariant[]>([]);
   const [newOptName, setNewOptName]         = useState('');
@@ -96,8 +106,9 @@ export default function EditProductScreen() {
     async function init() {
       if (!user || !id) return;
       let sid = paramStoreId;
+      const s = await getStoreByVendorId(user.uid);
+      if (s) setIsRestaurant(s.storeType === 'restaurant');
       if (!sid) {
-        const s = await getStoreByVendorId(user.uid);
         if (!s) { setLoading(false); return; }
         sid = s.id;
         setStoreId(sid);
@@ -118,6 +129,10 @@ export default function EditProductScreen() {
       setActive(p.isActive ?? true);
       setVariantOptions(p.variantOptions ?? []);
       setVariants(p.variants ?? []);
+      setPrepTime(p.prepTimeMins != null ? String(p.prepTimeMins) : '');
+      setDietaryTags(p.dietaryTags ?? []);
+      setModifierGroups(p.modifierGroups ?? []);
+      setSoldOut(p.isSoldOut ?? false);
       setLoading(false);
     }
     init();
@@ -185,7 +200,7 @@ export default function EditProductScreen() {
   }
 
   async function handleSave() {
-    if (!name.trim()) { Toast.show({ type: 'error', text1: 'Product name is required' }); return; }
+    if (!name.trim()) { Toast.show({ type: 'error', text1: `${isRestaurant ? 'Item' : 'Product'} name is required` }); return; }
     if (!price.trim() || isNaN(parseFloat(price))) { Toast.show({ type: 'error', text1: 'Valid price is required' }); return; }
     if (!storeId || !id) return;
     setSaving(true);
@@ -206,19 +221,27 @@ export default function EditProductScreen() {
         stock: stock.trim() ? parseInt(stock, 10) : 0,
         sku: sku.trim() || undefined, category: category || undefined,
         isFeatured, isActive, imageUrls,
-        variantOptions: variantOptions.length ? variantOptions : undefined,
-        variants: variants.length ? variants : undefined,
+        variantOptions: !isRestaurant && variantOptions.length ? variantOptions : undefined,
+        variants: !isRestaurant && variants.length ? variants : undefined,
+        ...(isRestaurant ? {
+          stock: 9999, // menu items don't track stock; large placeholder keeps legacy screens from showing "out of stock"
+          trackStock: false,
+          isSoldOut,
+          prepTimeMins: prepTime.trim() ? Math.max(0, parseInt(prepTime, 10) || 0) : undefined,
+          dietaryTags,
+          modifierGroups: normalizeModifierGroups(modifierGroups),
+        } : {}),
       });
-      Toast.show({ type: 'success', text1: 'Product updated' });
+      Toast.show({ type: 'success', text1: `${noun} updated` });
       router.back();
     } catch {
-      Toast.show({ type: 'error', text1: 'Failed to update product' });
+      Toast.show({ type: 'error', text1: `Failed to update ${noun.toLowerCase()}` });
     } finally { setSaving(false); setUploading(false); }
   }
 
   function handleDelete() {
     Alert.alert(
-      'Delete Product',
+      `Delete ${noun}`,
       `Delete "${name}"? This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
@@ -229,10 +252,10 @@ export default function EditProductScreen() {
             setDeleting(true);
             try {
               await deleteProduct(storeId, id);
-              Toast.show({ type: 'success', text1: 'Product deleted' });
+              Toast.show({ type: 'success', text1: `${noun} deleted` });
               router.back();
             } catch {
-              Toast.show({ type: 'error', text1: 'Failed to delete product' });
+              Toast.show({ type: 'error', text1: `Failed to delete ${noun.toLowerCase()}` });
               setDeleting(false);
             }
           },
@@ -244,7 +267,7 @@ export default function EditProductScreen() {
   if (loading) return <Spinner />;
   if (!product) return (
     <View style={{ flex: 1, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#8E8E93', fontSize: 14 }}>Product not found</Text>
+      <Text style={{ color: '#8E8E93', fontSize: 14 }}>Not found</Text>
     </View>
   );
 
@@ -272,7 +295,7 @@ export default function EditProductScreen() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>
-                  Edit Product
+                  {isRestaurant ? 'Edit Menu Item' : 'Edit Product'}
                 </Text>
                 <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }} numberOfLines={1}>
                   {product.name}
@@ -358,11 +381,11 @@ export default function EditProductScreen() {
 
           {/* Product Info */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
-            <SectionLabel>Product Info</SectionLabel>
-            <Field label="Product Name *">
+            <SectionLabel>{isRestaurant ? 'Item Info' : 'Product Info'}</SectionLabel>
+            <Field label={isRestaurant ? 'Item Name *' : 'Product Name *'}>
               <TextInput
                 style={INP}
-                placeholder="e.g. Black T-Shirt"
+                placeholder={isRestaurant ? 'e.g. Jollof Rice & Chicken' : 'e.g. Black T-Shirt'}
                 placeholderTextColor="#C7C7CC"
                 value={name}
                 onChangeText={setName}
@@ -371,7 +394,7 @@ export default function EditProductScreen() {
             <Field label="Description">
               <TextInput
                 style={[INP, { minHeight: 90, textAlignVertical: 'top', paddingTop: 13 }]}
-                placeholder="Describe your product..."
+                placeholder={isRestaurant ? 'Ingredients, portion size, spice level...' : 'Describe your product...'}
                 placeholderTextColor="#C7C7CC"
                 value={description}
                 onChangeText={setDesc}
@@ -427,6 +450,8 @@ export default function EditProductScreen() {
             )}
           </View>
 
+          {!isRestaurant && (
+            <>
           {/* Inventory */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
             <SectionLabel>Inventory</SectionLabel>
@@ -453,6 +478,17 @@ export default function EditProductScreen() {
               </Field>
             </View>
           </View>
+
+            </>
+          )}
+
+          {isRestaurant && (
+            <RestaurantItemFields
+              prepTime={prepTime} onPrepTime={setPrepTime}
+              dietaryTags={dietaryTags} onDietaryTags={setDietaryTags}
+              modifierGroups={modifierGroups} onModifierGroups={setModifierGroups}
+            />
+          )}
 
           {/* Category */}
           {categories.length > 0 && (
@@ -490,7 +526,7 @@ export default function EditProductScreen() {
             }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Live (Visible in store)</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Customers can see and buy this product</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{isRestaurant ? 'Customers can see and order this item' : 'Customers can see and buy this product'}</Text>
               </View>
               <Switch
                 value={isActive}
@@ -499,10 +535,28 @@ export default function EditProductScreen() {
                 thumbColor="#fff"
               />
             </View>
+            {isRestaurant && (
+              <View style={{
+                flexDirection: 'row', alignItems: 'center',
+                paddingHorizontal: 16, paddingVertical: 14,
+                borderBottomWidth: 1, borderBottomColor: '#F2F2F7',
+              }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Sold out today</Text>
+                  <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Stays on the menu but can't be ordered</Text>
+                </View>
+                <Switch
+                  value={isSoldOut}
+                  onValueChange={setSoldOut}
+                  trackColor={{ false: '#E5E5EA', true: '#EF4444' }}
+                  thumbColor="#fff"
+                />
+              </View>
+            )}
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>Featured</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Show in your store's featured section</Text>
+                <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>{isRestaurant ? 'Popular item' : 'Featured'}</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{isRestaurant ? 'Show under Popular Items on your menu' : "Show in your store's featured section"}</Text>
               </View>
               <Switch
                 value={isFeatured}
@@ -513,6 +567,8 @@ export default function EditProductScreen() {
             </View>
           </View>
 
+          {!isRestaurant && (
+            <>
           {/* Variants */}
           <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 14 }}>
             <View>
@@ -631,6 +687,9 @@ export default function EditProductScreen() {
             </View>
           )}
 
+            </>
+          )}
+
           {/* Save button */}
           <TouchableOpacity
             onPress={handleSave}
@@ -667,7 +726,7 @@ export default function EditProductScreen() {
               : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Ionicons name="trash-outline" size={16} color="#EF4444" />
-                  <Text style={{ color: '#EF4444', fontSize: 15, fontWeight: '700' }}>Delete Product</Text>
+                  <Text style={{ color: '#EF4444', fontSize: 15, fontWeight: '700' }}>Delete {noun}</Text>
                 </View>
               )
             }

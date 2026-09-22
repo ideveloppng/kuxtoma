@@ -16,9 +16,9 @@ import toast from 'react-hot-toast';
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, 'quantity'>) => void;
-  removeItem: (productId: string, variantId?: string) => void;
-  updateQuantity: (productId: string, qty: number, variantId?: string) => void;
+  addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void;
+  removeItem: (productId: string, variantId?: string, lineKey?: string) => void;
+  updateQuantity: (productId: string, qty: number, variantId?: string, lineKey?: string) => void;
   clearCart: () => void;
   total: number;
   count: number;
@@ -131,34 +131,38 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     localStorage.setItem(`cart-${slug}`, JSON.stringify(items));
   }, [items, slug]);
 
-  function addItem(item: Omit<CartItem, 'quantity'>) {
+  // A cart line is product + variant + (restaurant) add-on combination.
+  const sameLine = (a: CartItem, productId: string, variantId?: string, lineKey?: string) =>
+    a.productId === productId && a.variantId === variantId && (a.lineKey ?? '') === (lineKey ?? '');
+
+  function addItem({ quantity: addQty = 1, ...item }: Omit<CartItem, 'quantity'> & { quantity?: number }) {
     setItems((prev) => {
-      const existing = prev.find((i) => i.productId === item.productId && i.variantId === item.variantId);
+      const existing = prev.find((i) => sameLine(i, item.productId, item.variantId, item.lineKey));
       if (existing) {
-        if (existing.quantity >= item.stock) {
+        if (existing.quantity + addQty > item.stock) {
           toast.error('Not enough stock');
           return prev;
         }
         return prev.map((i) =>
-          i.productId === item.productId && i.variantId === item.variantId
-            ? { ...i, quantity: i.quantity + 1 }
+          sameLine(i, item.productId, item.variantId, item.lineKey)
+            ? { ...i, quantity: i.quantity + addQty }
             : i
         );
       }
-      return [...prev, { ...item, quantity: 1 }];
+      return [...prev, { ...item, quantity: addQty }];
     });
     if (store) trackEvent(store.id, 'cart_add', { id: item.productId, name: item.name }).catch(() => {});
     setCartOpen(true);
   }
 
-  function removeItem(productId: string, variantId?: string) {
-    setItems((prev) => prev.filter((i) => !(i.productId === productId && i.variantId === variantId)));
+  function removeItem(productId: string, variantId?: string, lineKey?: string) {
+    setItems((prev) => prev.filter((i) => !sameLine(i, productId, variantId, lineKey)));
   }
 
-  function updateQuantity(productId: string, qty: number, variantId?: string) {
-    if (qty <= 0) { removeItem(productId, variantId); return; }
+  function updateQuantity(productId: string, qty: number, variantId?: string, lineKey?: string) {
+    if (qty <= 0) { removeItem(productId, variantId, lineKey); return; }
     setItems((prev) => prev.map((i) =>
-      i.productId === productId && i.variantId === variantId ? { ...i, quantity: qty } : i
+      sameLine(i, productId, variantId, lineKey) ? { ...i, quantity: qty } : i
     ));
   }
 
@@ -304,32 +308,36 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                         onClick={() => { setCartOpen(false); router.push(`/${slug}/shop`); }}
                         className="bg-black text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
                       >
-                        Continue Shopping
+                        {store?.storeType === 'restaurant' ? 'Back to Menu' : 'Continue Shopping'}
                       </button>
                     </div>
                   ) : (
                     items.map((item) => (
-                      <div key={`${item.productId}:${item.variantId ?? ''}`} className="px-6 py-4 flex items-center gap-4">
+                      <div key={`${item.productId}:${item.variantId ?? ''}:${item.lineKey ?? ''}`} className="px-6 py-4 flex items-center gap-4">
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.name}</p>
                           {item.variantLabel && (
                             <p className="text-[10px] text-[#737373]">{item.variantLabel}</p>
                           )}
+                          {item.modifiers && item.modifiers.length > 0 && (
+                            <p className="text-[10px] text-[#737373] leading-snug">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
+                          )}
+                          {item.note && <p className="text-[10px] text-[#737373] italic truncate">&ldquo;{item.note}&rdquo;</p>}
                           <p className="text-[11px] text-[#737373]">{formatCurrency(item.price)}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
+                            onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId, item.lineKey)}
                             className="w-7 h-7 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
                           >−</button>
                           <span className="text-sm font-bold w-4 text-center">{item.quantity}</span>
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
+                            onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId, item.lineKey)}
                             className="w-7 h-7 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
                           >+</button>
                         </div>
                         <button
-                          onClick={() => removeItem(item.productId, item.variantId)}
+                          onClick={() => removeItem(item.productId, item.variantId, item.lineKey)}
                           className="text-[#737373] hover:text-red-600 text-sm ml-1"
                         >✕</button>
                       </div>
@@ -353,7 +361,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       onClick={() => setCartOpen(false)}
                       className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors py-1"
                     >
-                      Continue Shopping
+                      {store?.storeType === 'restaurant' ? 'Back to Menu' : 'Continue Shopping'}
                     </button>
                   </div>
                 )}

@@ -1,5 +1,7 @@
 'use client';
 
+import PasswordInput from '../../../components/PasswordInput';
+import AuthShell from '../../../components/AuthShell';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
@@ -11,7 +13,6 @@ import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { z } from 'zod';
-import Image from 'next/image';
 
 function GoogleIcon() {
   return (
@@ -32,65 +33,6 @@ const registerSchema = z.object({
 });
 
 type Tab = 'register' | 'login';
-
-const FEATURES = [
-  { label: 'Instant setup',     desc: 'Create your account and go live in minutes.' },
-  { label: 'Zero commission',   desc: 'Keep every naira you earn. No platform cut.' },
-  { label: 'Payments built-in', desc: 'Bank transfer and online payments from day one.' },
-];
-
-function EyeOn() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  );
-}
-
-function EyeOff() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-      <line x1="1" y1="1" x2="23" y2="23"/>
-    </svg>
-  );
-}
-
-function PasswordInput({
-  label, placeholder, value, onChange, error,
-}: {
-  label: string; placeholder: string; value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; error?: string;
-}) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{label}</label>
-      <div className="relative">
-        <input
-          type={show ? 'text' : 'password'}
-          placeholder={placeholder}
-          value={value}
-          onChange={onChange}
-          className={`w-full border px-4 py-3 pr-11 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors ${
-            error ? 'border-red-400' : 'border-[#E5E5E5]'
-          }`}
-        />
-        <button
-          type="button"
-          onClick={() => setShow((v) => !v)}
-          tabIndex={-1}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#0A0A0A] transition-colors p-1"
-          aria-label={show ? 'Hide password' : 'Show password'}
-        >
-          {show ? <EyeOff /> : <EyeOn />}
-        </button>
-      </div>
-      {error && <p className="text-[11px] text-red-600">{error}</p>}
-    </div>
-  );
-}
 
 function VendorRegisterPageInner() {
   const {
@@ -345,364 +287,237 @@ function VendorRegisterPageInner() {
 
   if (verifyStep) {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center px-5">
-        <div className="w-full max-w-md">
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-6 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Verify your email</p>
-            </div>
-            <form onSubmit={handleVerify}>
-              <div className="px-6 py-8 space-y-5">
-                <div className="w-12 h-12 bg-accent flex items-center justify-center">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                    <polyline points="22,6 12,13 2,6"/>
-                  </svg>
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">
-                    {isRecovery ? 'Complete your registration' : 'Check your inbox'}
-                  </h2>
-                  <p className="text-sm text-[#737373] leading-relaxed">
-                    {isRecovery
-                      ? <>Your account was created but never fully activated. We sent a new 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it to complete your registration.</>
-                      : <>We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.</>
-                    }
-                  </p>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Verification Code</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="000000"
-                    value={verifyCode}
-                    onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors"
-                    autoFocus
-                  />
-                </div>
-              </div>
-              <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-3">
-                <button
-                  type="submit"
-                  disabled={verifyLoading || verifyCode.length !== 6}
-                  className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
-                >
-                  {verifyLoading && <span className="w-3 h-3 border-2 border-white border-t-transparent animate-spin" />}
-                  Verify & Continue
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResendCode}
-                  disabled={resendLoading}
-                  className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors disabled:opacity-40"
-                >
-                  {resendLoading ? 'Sending…' : 'Resend code'}
-                </button>
-                {!isRecovery && (
-                  <div className="border-t border-[#E5E5E5] pt-3">
-                    <p className="text-[11px] text-[#737373] text-center">
-                      Wrong email address?{' '}
-                      <button
-                        type="button"
-                        onClick={handleGoBack}
-                        className="font-bold text-[#0A0A0A] hover:underline"
-                      >
-                        Go back and correct it
-                      </button>
-                    </p>
-                  </div>
-                )}
-              </div>
-            </form>
+      <AuthShell
+        headline="Almost there."
+        sub="Confirm your email to activate your store."
+        bannerHeadline="Verify your email"
+      >
+        <p className="field-label mb-3">Vendor Portal</p>
+        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+          {isRecovery ? 'Complete your registration' : 'Check your inbox'}
+        </h1>
+        <form onSubmit={handleVerify} className="space-y-6">
+          <p className="text-[0.9375rem] leading-relaxed text-muted">
+            {isRecovery
+              ? <>Your account was created but never fully activated. We sent a new 6-digit code to <strong className="text-ink">{verifyEmail}</strong>. Enter it to complete your registration.</>
+              : <>We sent a 6-digit code to <strong className="text-ink">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.</>
+            }
+          </p>
+          <div className="flex flex-col gap-1.5">
+            <label className="field-label" htmlFor="verify-code">Verification code</label>
+            <input
+              id="verify-code"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="000000"
+              value={verifyCode}
+              onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="ui-round w-full rounded-ui border border-field bg-page px-4 py-4 text-center text-3xl font-medium tracking-[0.5em] text-ink tnum placeholder:text-muted focus:border-ink focus:outline-none"
+              autoFocus
+            />
           </div>
-        </div>
-      </div>
+          <Button type="submit" size="lg" loading={verifyLoading} disabled={verifyCode.length !== 6} className="w-full">
+            Verify and Continue
+          </Button>
+          <button
+            type="button"
+            onClick={handleResendCode}
+            disabled={resendLoading}
+            className="w-full text-center text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-muted transition-colors hover:text-ink disabled:opacity-40"
+          >
+            {resendLoading ? 'Sending…' : 'Resend code'}
+          </button>
+          {!isRecovery && (
+            <p className="border-t border-hairline pt-4 text-center text-[0.8125rem] text-muted">
+              Wrong email address?{' '}
+              <button type="button" onClick={handleGoBack} className="font-medium text-ink hover:underline">
+                Go back and correct it
+              </button>
+            </p>
+          )}
+        </form>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <>
+      <AuthShell
+        headline="The platform for ambitious vendors."
+        sub="Join thousands of vendors already selling across Nigeria. Set up your store, accept payments, and manage orders from one dashboard."
+        trust="Zero commission. Payments built in from day one."
+        bannerHeadline={tab === 'register' ? 'Open your store' : 'Welcome back'}
+      >
+        <p className="field-label mb-3">Vendor Portal</p>
+        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+          {tab === 'register' ? 'Open your store' : 'Welcome back'}
+        </h1>
 
-      {/* ── Left panel ─────────────────────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-[44%] xl:w-1/2 flex-shrink-0 sticky top-0 h-screen flex-col overflow-hidden">
-        <Image
-          src="/vendor-hero.jpg"
-          alt=""
-          fill
-          className="object-cover grayscale object-top"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-
-        <div className="relative z-10 flex flex-col justify-between h-full px-10 xl:px-14 py-10">
-          <Link href="/" className="w-fit">
-            <Image src="/logo-white.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" />
-          </Link>
-
-          <div className="max-w-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-5">Vendor Portal</p>
-            <h2 className="text-3xl xl:text-4xl font-bold tracking-tighter text-white leading-tight mb-5">
-              The platform for<br />ambitious vendors.
-            </h2>
-            <p className="text-sm text-white/50 leading-relaxed">
-              Join thousands of vendors already selling across Nigeria. Set up your store, accept payments, and manage orders — all from one dashboard.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            <div className="space-y-4">
-              {FEATURES.map((f) => (
-                <div key={f.label} className="flex items-start gap-3">
-                  <div className="w-5 h-5 bg-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <svg width="10" height="10" viewBox="0 0 12 10" fill="none">
-                      <path d="M1 5l3.5 3.5L11 1" stroke="#000" strokeWidth="1.8" strokeLinecap="square"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-white">{f.label}</p>
-                    <p className="text-[11px] text-white/40 mt-0.5">{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-white/10 pt-5">
-              <p className="text-sm text-white/60 italic leading-relaxed mb-3">
-                &ldquo;I went from zero to accepting orders in the same afternoon I registered.&rdquo;
-              </p>
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 bg-gradient-to-br from-orange-400 to-amber-300 flex items-center justify-center flex-shrink-0">
-                  <span className="text-[9px] font-bold text-white">AO</span>
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white">Adaeze O.</p>
-                  <p className="text-[10px] text-white/40">Fashion Retailer, Lagos</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Right panel ─────────────────────────────────────────────── */}
-      <div className="flex-1 min-h-screen bg-[#F5F5F5] flex flex-col">
-
-        {/* Mobile header */}
-        <header className="lg:hidden h-14 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-5 flex-shrink-0">
-          <Link href="/"><Image src="/logo.png" alt="Kuxtoma" width={100} height={28} className="h-6 w-auto object-contain" /></Link>
-          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
-            ← Home
-          </Link>
-        </header>
-
-        <div className="flex-1 flex flex-col items-center justify-start px-5 sm:px-8 py-8 lg:py-12">
-          <div className="w-full max-w-md">
-
-            <Link href="/" className="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
-              ← Back to Homepage
-            </Link>
-
-            <div className="mb-7">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-2">Vendor Portal</p>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tighter text-[#0A0A0A]">
-                {tab === 'register' ? 'Open your store' : 'Welcome back'}
-              </h1>
-            </div>
-
-            {/* Tab switcher */}
-            <div className="flex border border-[#E5E5E5] bg-white mb-6 w-fit">
-              {(['register', 'login'] as Tab[]).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                    tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
-                  }`}
-                >
-                  {t === 'register' ? 'Register' : 'Sign In'}
-                </button>
-              ))}
-            </div>
-
-            {/* Google sign-in */}
+        {/* Tab switcher */}
+        <div role="tablist" aria-label="Vendor portal" className="ui-round mb-6 inline-flex rounded-full bg-soft p-1">
+          {(['register', 'login'] as Tab[]).map((t) => (
             <button
+              key={t}
               type="button"
-              onClick={handleGoogleSignIn}
-              disabled={googleLoading}
-              className="w-full flex items-center justify-center gap-2.5 border border-[#E5E5E5] bg-white py-3 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:border-black transition-colors disabled:opacity-50 mb-4"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={`min-h-[2.25rem] rounded-full px-5 text-[0.8125rem] font-medium transition-colors duration-200 ${
+                tab === t ? 'bg-ink text-page' : 'text-muted hover:text-ink'
+              }`}
             >
-              {googleLoading
-                ? <span className="w-3.5 h-3.5 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin" />
-                : <GoogleIcon />}
-              Continue with Google
+              {t === 'register' ? 'Register' : 'Sign In'}
             </button>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="flex-1 h-px bg-[#E5E5E5]" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">or</span>
-              <div className="flex-1 h-px bg-[#E5E5E5]" />
-            </div>
+          ))}
+        </div>
 
-            {/* ── Register form ── */}
-            {tab === 'register' ? (
-              <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white">
-                <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Account Details</p>
-                </div>
-                <div className="px-6 py-5 space-y-4">
-                  <Input
-                    label="Full Name" placeholder="Jane Doe"
-                    value={form.displayName} onChange={(e) => set('displayName', e.target.value)}
-                    error={errors.displayName}
-                  />
-                  <Input
-                    label="Email Address" type="email" placeholder="you@example.com"
-                    value={form.email} onChange={(e) => set('email', e.target.value)}
-                    error={errors.email}
-                  />
-                  <PasswordInput
-                    label="Password" placeholder="Min. 8 characters"
-                    value={form.password} onChange={(e) => set('password', e.target.value)}
-                    error={errors.password}
-                  />
-                  <Input
-                    label="Phone Number" type="tel" placeholder="+234..."
-                    value={form.phone} onChange={(e) => set('phone', e.target.value)}
-                    error={errors.phone}
-                  />
-                </div>
+        {/* Google sign-in */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+          className="btn ui-round btn-secondary btn-lg w-full"
+        >
+          <span className="btn-label">
+            {googleLoading ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <GoogleIcon />}
+            Continue with Google
+          </span>
+        </button>
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-hairline" />
+          <span className="field-label">or</span>
+          <div className="h-px flex-1 bg-hairline" />
+        </div>
 
-                <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                  <label className="flex items-start gap-3 cursor-pointer group">
-                    <div className="relative flex-shrink-0 mt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={agreedToTerms}
-                        onChange={(e) => setAgreedToTerms(e.target.checked)}
-                        className="sr-only"
-                      />
-                      <div className={`w-4 h-4 border flex items-center justify-center transition-colors ${
-                        agreedToTerms ? 'bg-black border-black' : 'bg-[#F5F5F5] border-[#E5E5E5] group-hover:border-black'
-                      }`}>
-                        {agreedToTerms && (
-                          <svg width="9" height="7" viewBox="0 0 12 10" fill="none">
-                            <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="1.8" strokeLinecap="square"/>
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-[11px] text-[#737373] leading-relaxed">
-                      I am an independent seller and take full responsibility for my store and transactions. I have read and agree to the{' '}
-                      <Link href="/legal/terms" target="_blank" className="text-[#0A0A0A] font-bold underline underline-offset-2 hover:text-accent transition-colors">
-                        Vendor Terms of Service
-                      </Link>.
-                    </span>
-                  </label>
+        {/* ── Register form ── */}
+        {tab === 'register' ? (
+          <form onSubmit={handleRegister} className="space-y-6">
+            <Input
+              label="Full name" placeholder="Jane Doe"
+              value={form.displayName} onChange={(e) => set('displayName', e.target.value)}
+              error={errors.displayName}
+            />
+            <Input
+              label="Email address" type="email" placeholder="you@example.com"
+              value={form.email} onChange={(e) => set('email', e.target.value)}
+              error={errors.email}
+            />
+            <PasswordInput
+              label="Password" placeholder="Min. 8 characters"
+              value={form.password} onChange={(e) => set('password', e.target.value)}
+              error={errors.password}
+            />
+            <Input
+              label="Phone number" type="tel" placeholder="+234..."
+              value={form.phone} onChange={(e) => set('phone', e.target.value)}
+              error={errors.phone}
+            />
 
-                  <Button type="submit" loading={loading} disabled={!agreedToTerms} className="w-full justify-center">
-                    Create Account
-                  </Button>
-                  <p className="text-[11px] text-[#737373] leading-relaxed">
-                    After creating your account, you will set up your store details to go live.
-                  </p>
-                </div>
-              </form>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-ink"
+              />
+              <span className="text-[0.8125rem] leading-relaxed text-muted">
+                I am an independent seller and take full responsibility for my store and transactions. I have read and agree to the{' '}
+                <Link href="/legal/terms" target="_blank" className="link-draw font-medium text-ink">
+                  Vendor Terms of Service
+                </Link>.
+              </span>
+            </label>
 
-            ) : (
+            <Button type="submit" size="lg" loading={loading} disabled={!agreedToTerms} className="w-full">
+              Create Account
+            </Button>
+            <p className="text-[0.8125rem] leading-relaxed text-muted">
+              After creating your account, you will set up your store details to go live.
+            </p>
+          </form>
+        ) : (
 
-              /* ── Login form ── */
-              <div className="border border-[#E5E5E5] bg-white">
-                <form onSubmit={handleLogin}>
-                  <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Vendor Sign In</p>
-                  </div>
-                  <div className="px-6 py-5 space-y-4">
-                    <Input
-                      label="Email Address" type="email" placeholder="you@example.com"
-                      value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
-                    />
-                    <div className="space-y-1.5">
-                      <PasswordInput
-                        label="Password" placeholder="Your password"
-                        value={loginPw} onChange={(e) => setLoginPw(e.target.value)}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
-                        className="text-sm text-[#737373] hover:text-[#0A0A0A] underline underline-offset-2 transition-colors"
-                      >
-                        Forgot password?
-                      </button>
-                    </div>
-                  </div>
-                  <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-4">
-                    <Button type="submit" loading={loading} className="w-full justify-center">Sign In</Button>
-                    <p className="text-[11px] text-[#737373]">
-                      Don&apos;t have a store yet?{' '}
-                      <button type="button" onClick={() => setTab('register')} className="font-bold text-[#0A0A0A] hover:underline">
-                        Register here
-                      </button>
+          /* ── Login form ── */
+          <div className="space-y-6">
+            <form onSubmit={handleLogin} className="space-y-6">
+              <Input
+                label="Email address" type="email" placeholder="you@example.com"
+                value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
+              />
+              <div className="space-y-2">
+                <PasswordInput
+                  label="Password" placeholder="Your password"
+                  value={loginPw} onChange={(e) => setLoginPw(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
+                  className="link-draw text-[0.8125rem] text-muted"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
+              <p className="text-[0.8125rem] text-muted">
+                Don&apos;t have a store yet?{' '}
+                <button type="button" onClick={() => setTab('register')} className="font-medium text-ink hover:underline">
+                  Register here
+                </button>
+              </p>
+            </form>
+
+            {showForgot && (
+              <div className="ui-round rounded-ui border border-hairline bg-soft p-5">
+                {resetSent ? (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-ink">Check your inbox</p>
+                    <p className="text-[0.8125rem] text-muted">
+                      A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
                     </p>
+                    <button
+                      onClick={() => { setShowForgot(false); setResetSent(false); }}
+                      className="link-draw text-[0.8125rem] font-medium text-muted"
+                    >
+                      ← Back to sign in
+                    </button>
                   </div>
-                </form>
-
-                {showForgot && (
-                  <div className="border-t border-[#E5E5E5] px-6 py-5 bg-[#F9F9F9]">
-                    {resetSent ? (
-                      <div className="space-y-2">
-                        <p className="text-sm font-bold text-[#0A0A0A]">Check your inbox</p>
-                        <p className="text-[11px] text-[#737373]">
-                          A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
-                        </p>
-                        <button
-                          onClick={() => { setShowForgot(false); setResetSent(false); }}
-                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-                        >
-                          ← Back to sign in
-                        </button>
-                      </div>
-                    ) : (
-                      <form onSubmit={handlePasswordReset} className="space-y-3">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reset Password</p>
-                        <Input
-                          type="email" required
-                          placeholder="Enter your email address"
-                          value={resetEmail}
-                          onChange={(e) => setResetEmail(e.target.value)}
-                        />
-                        <Button type="submit" loading={resetLoading} size="sm" className="w-full justify-center">
-                          Send Reset Link
-                        </Button>
-                      </form>
-                    )}
-                  </div>
+                ) : (
+                  <form onSubmit={handlePasswordReset} className="space-y-3">
+                    <p className="field-label">Reset password</p>
+                    <Input
+                      type="email" required
+                      placeholder="Enter your email address"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                    />
+                    <Button type="submit" loading={resetLoading} size="sm" className="w-full">
+                      Send Reset Link
+                    </Button>
+                  </form>
                 )}
               </div>
             )}
-
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Link href="/legal/terms"   className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Terms</Link>
-              <Link href="/legal/privacy" className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Privacy</Link>
-              <Link href="/contact"       className="text-[10px] text-[#AAAAAA] hover:text-[#737373] transition-colors">Help</Link>
-            </div>
           </div>
+        )}
+
+        <div className="mt-8 flex flex-wrap items-center gap-5">
+          <Link href="/legal/terms" className="link-draw text-[0.8125rem] text-muted">Terms</Link>
+          <Link href="/legal/privacy" className="link-draw text-[0.8125rem] text-muted">Privacy</Link>
+          <Link href="/contact" className="link-draw text-[0.8125rem] text-muted">Help</Link>
         </div>
-      </div>
+      </AuthShell>
 
       {/* Google account-linking prompt */}
       {linkPrompt && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-5">
-          <div className="w-full max-w-sm bg-white border border-[#E5E5E5]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center px-5">
+          <div className="modal-scrim absolute inset-0 bg-deep/50" onClick={() => { setLinkPrompt(null); setLinkPassword(''); }} />
+          <div className="modal-panel ui-round relative w-full max-w-sm rounded-ui border border-hairline bg-page" role="dialog" aria-modal="true" aria-labelledby="link-title">
             <form onSubmit={handleLinkSubmit}>
-              <div className="px-6 py-4 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Account Already Exists</p>
-              </div>
-              <div className="px-6 py-5 space-y-4">
-                <p className="text-sm text-[#737373] leading-relaxed">
-                  An account already exists for <strong className="text-[#0A0A0A]">{linkPrompt.email}</strong> with a password.
+              <div className="px-6 py-5">
+                <p id="link-title" className="mb-2 text-lg font-medium tracking-tight text-ink">Account Already Exists</p>
+                <p className="mb-4 text-sm leading-relaxed text-muted">
+                  An account already exists for <strong className="text-ink">{linkPrompt.email}</strong> with a password.
                   Enter your password to sign in and link your Google account for next time.
                 </p>
                 <PasswordInput
@@ -710,23 +525,19 @@ function VendorRegisterPageInner() {
                   value={linkPassword} onChange={(e) => setLinkPassword(e.target.value)}
                 />
               </div>
-              <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => { setLinkPrompt(null); setLinkPassword(''); }}
-                  className="flex-1 border border-[#E5E5E5] py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors"
-                >
+              <div className="flex items-center gap-3 px-6 py-5">
+                <Button type="button" variant="secondary" onClick={() => { setLinkPrompt(null); setLinkPassword(''); }} className="flex-1">
                   Cancel
-                </button>
-                <Button type="submit" loading={linkLoading} className="flex-1 justify-center">
-                  Sign In & Link
+                </Button>
+                <Button type="submit" loading={linkLoading} className="flex-1">
+                  Sign In and Link
                 </Button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

@@ -40,8 +40,8 @@ export function FadeUp({
       className={className}
       style={{
         transitionProperty: 'opacity, transform',
-        transitionDuration: '0.65s',
-        transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)',
+        transitionDuration: '0.7s',
+        transitionTimingFunction: 'cubic-bezier(0.2,0.7,0.2,1)',
         transitionDelay: `${delay}s`,
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(28px)',
@@ -73,11 +73,11 @@ export function StaggerItem({ children, index = 0 }: { children: ReactNode; inde
     <div
       style={{
         transitionProperty: 'opacity, transform',
-        transitionDuration: '0.55s',
-        transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)',
-        transitionDelay: `${index * 0.07}s`,
+        transitionDuration: '0.7s',
+        transitionTimingFunction: 'cubic-bezier(0.2,0.7,0.2,1)',
+        transitionDelay: `${index * 0.09}s`,
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(20px)',
+        transform: visible ? 'translateY(0)' : 'translateY(28px)',
       }}
     >
       {children}

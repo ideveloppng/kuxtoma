@@ -11,6 +11,7 @@ import {
 } from '../../../lib/firestore';
 import type { Store, Category } from '../../../lib/types';
 import Button from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
 
@@ -88,7 +89,7 @@ export default function VendorCategoriesPage() {
 
   async function handleDelete(cat: Category) {
     if (!store) return;
-    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? Products using this category will keep their existing value.`, confirmLabel: 'Delete', destructive: true });
+    const ok = await confirmDialog({ title: 'Delete Category', message: `Delete "${cat.name}"? ${store?.storeType === 'restaurant' ? 'Items' : 'Products'} using this category will keep their existing value.`, confirmLabel: 'Delete', destructive: true });
     if (!ok) return;
     setDeletingId(cat.id);
     try {
@@ -103,33 +104,34 @@ export default function VendorCategoriesPage() {
   }
 
   if (loading) {
-    return <div className="text-sm text-[#737373]">Loading...</div>;
+    return <div className="text-sm text-muted">Loading...</div>;
   }
 
   return (
-    <div className="space-y-6 w-full max-w-2xl">
+    <div className="w-full max-w-2xl space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Product Categories</h2>
-        <p className="text-sm text-[#737373] mt-1">
-          Categories you create here appear in the product form dropdown.
+        <p className="field-label mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h2>
+        <p className="mt-1 text-sm text-muted">
+          Categories you create here appear in the {store?.storeType === 'restaurant' ? 'menu item' : 'product'} form dropdown.
         </p>
       </div>
 
       {/* Add category */}
-      <form onSubmit={handleAdd} className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Add Category</p>
+      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Add Category</p>
         </div>
-        <div className="px-5 py-4 flex items-center gap-3">
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder="e.g. Dresses, Electronics, Skincare..."
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            className="flex-1 border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black"
-          />
+        <div className="flex items-end gap-3 px-5 py-4">
+          <div className="flex-1">
+            <Input
+              ref={inputRef}
+              type="text"
+              placeholder={store?.storeType === 'restaurant' ? 'e.g. Starters, Rice Dishes, Grills, Drinks' : 'e.g. Dresses, Electronics, Skincare'}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+          </div>
           <Button type="submit" loading={adding} disabled={!newName.trim()}>
             Add
           </Button>
@@ -137,36 +139,37 @@ export default function VendorCategoriesPage() {
       </form>
 
       {/* Category list */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Your Categories</p>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Your Categories</p>
+          <span className="field-label">
             {categories.length} total
           </span>
         </div>
 
         {categories.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-sm text-[#737373]">No categories yet. Add your first one above.</p>
+            <p className="text-sm text-muted">No categories yet. Add your first one above.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E5E5]">
+          <div className="divide-y divide-hairline">
             {categories.map((cat) => (
               <div key={cat.id} className="px-5 py-3 flex items-center gap-2">
                 {editingId === cat.id ? (
                   <>
-                    <input
-                      autoFocus
-                      type="text"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') saveEdit(cat);
-                        if (e.key === 'Escape') setEditingId(null);
-                      }}
-                      className="flex-1 min-w-0 border border-black px-3 py-2 text-sm bg-white text-[#0A0A0A] focus:outline-none"
-                    />
-                    <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
+                    <div className="min-w-0 flex-1">
+                      <Input
+                        autoFocus
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') saveEdit(cat);
+                          if (e.key === 'Escape') setEditingId(null);
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-shrink-0 flex-wrap items-center gap-1.5">
                       <Button size="sm" onClick={() => saveEdit(cat)} loading={savingEditId === cat.id}>Save</Button>
                       <Button size="sm" variant="secondary" onClick={() => setEditingId(null)} disabled={savingEditId === cat.id}>Cancel</Button>
                     </div>
@@ -174,8 +177,8 @@ export default function VendorCategoriesPage() {
                 ) : (
                   <>
                     {/* Drag handle placeholder */}
-                    <span className="text-[#CCCCCC] select-none cursor-grab text-lg leading-none">⠿</span>
-                    <p className="flex-1 min-w-0 text-sm text-[#0A0A0A] font-medium truncate">{cat.name}</p>
+                    <span className="cursor-grab select-none text-lg leading-none text-muted">⠿</span>
+                    <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{cat.name}</p>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       {/* Desktop text buttons */}
                       <Button size="sm" variant="secondary" onClick={() => startEdit(cat)} className="hidden sm:inline-flex">
@@ -194,7 +197,7 @@ export default function VendorCategoriesPage() {
                       <button
                         type="button"
                         onClick={() => startEdit(cat)}
-                        className="sm:hidden w-7 h-7 flex items-center justify-center border border-[#E5E5E5] hover:border-black transition-colors"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline transition-colors hover:border-ink sm:hidden"
                         aria-label="Rename"
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -205,7 +208,7 @@ export default function VendorCategoriesPage() {
                         type="button"
                         onClick={() => handleDelete(cat)}
                         disabled={deletingId === cat.id}
-                        className="sm:hidden w-7 h-7 flex items-center justify-center border border-[#E5E5E5] hover:border-red-500 hover:text-red-500 transition-colors disabled:opacity-40"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline transition-colors hover:border-danger hover:text-danger-strong disabled:opacity-40 sm:hidden"
                         aria-label="Delete"
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -221,10 +224,10 @@ export default function VendorCategoriesPage() {
         )}
       </div>
 
-      <div className="border border-[#E5E5E5] bg-white px-5 py-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Note</p>
-        <p className="text-[11px] text-[#737373] leading-relaxed">
-          Deleting a category does not remove it from existing products — those products keep their saved category value until manually edited.
+      <div className="rounded-ui border border-hairline bg-page px-5 py-4">
+        <p className="field-label mb-1">Note</p>
+        <p className="text-[0.8125rem] leading-relaxed text-muted">
+          Deleting a category does not remove it from existing products, those products keep their saved category value until manually edited.
         </p>
       </div>
     </div>

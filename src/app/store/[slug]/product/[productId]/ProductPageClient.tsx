@@ -97,6 +97,11 @@ export default function ProductPage() {
   const { isWishlisted, toggle: toggleWishlist, isPending: isWishlistPending } = useWishlist();
   const { user, profile } = useAuth();
 
+  // Restaurants sell from the menu page so required add-ons can't be skipped.
+  useEffect(() => {
+    if (store?.storeType === 'restaurant') router.replace(`/${slug}`);
+  }, [store?.storeType, slug, router]);
+
   const [product, setProduct]       = useState<Product | null>(null);
   const [related, setRelated]       = useState<Product[]>([]);
   const [loading, setLoading]       = useState(true);

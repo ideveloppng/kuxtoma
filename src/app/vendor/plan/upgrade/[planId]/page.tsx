@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { sendEmail } from '../../../../../lib/sendEmail';
 import BackButton from '../../../../../components/vendor/BackButton';
+import Button from '../../../../../components/Button';
 
 // Paystack inline popup global type
 declare global {
@@ -47,7 +48,7 @@ function CopyButton({ value }: { value: string }) {
       type="button"
       onClick={copy}
       aria-label="Copy"
-      className="flex items-center gap-1 px-2 py-1 border border-[#E5E5E5] hover:border-black text-[#737373] hover:text-[#0A0A0A] transition-colors"
+      className="flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-muted transition-colors hover:border-ink hover:text-ink"
     >
       {copied ? (
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -58,7 +59,7 @@ function CopyButton({ value }: { value: string }) {
           <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
         </svg>
       )}
-      <span className="text-[9px] font-bold uppercase tracking-widest">{copied ? 'Copied' : 'Copy'}</span>
+      <span className="field-label">{copied ? 'Copied' : 'Copy'}</span>
     </button>
   );
 }
@@ -315,41 +316,38 @@ export default function VendorUpgradePage() {
   if (!plan) {
     return (
       <div className="max-w-lg space-y-4">
-        <p className="text-sm text-[#737373]">Invalid plan.</p>
+        <p className="text-sm text-muted">Invalid plan.</p>
         <BackButton label="Back to Plans" href="/vendor/plan" />
       </div>
     );
   }
 
   if (loading) {
-    return <div className="text-sm text-[#737373]">Loading...</div>;
+    return <div className="text-sm text-muted">Loading...</div>;
   }
 
   if (submitted) {
     const isPaysack = method === 'paystack' || redeemingCredit === false;
     return (
       <div className="max-w-lg space-y-6">
-        <div className="border border-[#E5E5E5] bg-white px-8 py-10 text-center space-y-4">
-          <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto">
+        <div className="space-y-4 rounded-ui border border-hairline bg-page px-8 py-10 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
           <div>
-            <p className="text-lg font-bold tracking-tight text-[#0A0A0A]">
+            <p className="text-lg font-medium tracking-tight text-ink">
               {isPaysack ? 'Plan Activated' : 'Request Submitted'}
             </p>
-            <p className="text-sm text-[#737373] mt-1 leading-relaxed">
+            <p className="mt-1 text-sm leading-relaxed text-muted">
               {isPaysack
                 ? `Your ${plan.name} plan is now active. Enjoy your new features!`
                 : `Your upgrade request to the ${plan.name} plan is under review. We will activate your plan within 24 hours of confirming payment.`}
             </p>
           </div>
-          <Link
-            href="/vendor/plan"
-            className="inline-block bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
-          >
-            Back to Plans
+          <Link href="/vendor/plan" className="btn btn-primary btn-md">
+            <span className="btn-label">Back to Plans</span>
           </Link>
         </div>
       </div>
@@ -361,30 +359,27 @@ export default function VendorUpgradePage() {
   return (
     <div className="space-y-6 max-w-lg">
       <div className="flex items-center gap-3">
-        <Link
-          href="/vendor/plan"
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
-        >
-          ← Plans
+        <Link href="/vendor/plan" className="link-draw text-[0.8125rem] text-muted">
+          Plans
         </Link>
-        <span className="text-[#E5E5E5]">/</span>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Upgrade to {plan.name}</p>
+        <span className="text-muted">/</span>
+        <p className="field-label">Upgrade to {plan.name}</p>
       </div>
 
       {/* Plan summary */}
-      <div className="border border-[#E5E5E5] bg-white px-6 py-5 flex items-center justify-between">
+      <div className="flex items-center justify-between rounded-ui border border-hairline bg-page px-6 py-5">
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373] mb-1">Upgrading to</p>
-          <p className="text-xl font-bold tracking-tight text-[#0A0A0A]">{plan.name} Plan</p>
-          <p className="text-[10px] text-[#737373] mt-0.5">{periodDisplayName(billingPeriodId)}</p>
+          <p className="field-label mb-1">Upgrading to</p>
+          <p className="text-xl font-medium tracking-tight text-ink">{plan.name} Plan</p>
+          <p className="mt-0.5 text-[0.75rem] text-muted">{periodDisplayName(billingPeriodId)}</p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+          <p className="text-2xl font-medium tracking-tight tnum text-ink">
             {pricing ? formatNaira(pricing.perMonth) : ''}
           </p>
-          <p className="text-sm text-[#737373]">{pricing?.period.billedSuffix}</p>
+          <p className="text-sm text-muted">{pricing?.period.billedSuffix}</p>
           {pricing && billingPeriodId !== 'monthly' && (
-            <p className="text-[11px] text-[#737373] mt-0.5">
+            <p className="mt-0.5 text-[0.8125rem] tnum text-muted">
               {formatNaira(pricing.total)} {totalBilledLabel(billingPeriodId)}
             </p>
           )}
@@ -393,11 +388,11 @@ export default function VendorUpgradePage() {
 
       {/* Commission balance option */}
       {baseAmountNGN > 0 && referralBalance > 0 && (
-        <div className={`border px-5 py-5 space-y-3 ${referralBalance >= baseAmountNGN ? 'border-green-400 bg-green-50' : 'border-[#E5E5E5] bg-white'}`}>
+        <div className={`space-y-3 rounded-ui border px-5 py-5 ${referralBalance >= baseAmountNGN ? 'border-success/60 bg-success/10' : 'border-hairline bg-page'}`}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Referral Commission Balance</p>
-              <p className="text-sm font-bold text-green-700 mt-0.5">
+              <p className="field-label text-ink">Referral Commission Balance</p>
+              <p className="mt-0.5 text-sm font-medium tnum text-success-strong">
                 {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(referralBalance)}
               </p>
             </div>
@@ -406,20 +401,20 @@ export default function VendorUpgradePage() {
                 type="button"
                 onClick={handleRedeemCredit}
                 disabled={redeemingCredit}
-                className="flex items-center gap-2 bg-green-700 text-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] hover:bg-green-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 rounded-full bg-success-strong px-4 py-2.5 text-[0.8125rem] font-medium text-page transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {redeemingCredit && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                {redeemingCredit && <span className="h-3 w-3 animate-spin rounded-full border-2 border-page border-t-transparent" />}
                 Use Commission
               </button>
             ) : (
-              <p className="text-[11px] text-[#737373] text-right">
+              <p className="text-right text-[0.8125rem] text-muted">
                 Need {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(baseAmountNGN - referralBalance)} more
               </p>
             )}
           </div>
           {referralBalance >= baseAmountNGN && (
-            <p className="text-[11px] text-green-700 leading-relaxed">
-              Your commission balance covers this plan. Click <strong>Use Commission</strong> to upgrade instantly with no payment needed.
+            <p className="text-[0.8125rem] leading-relaxed text-success-strong">
+              Your commission balance covers this plan. Click <strong className="font-medium">Use Commission</strong> to upgrade instantly with no payment needed.
             </p>
           )}
         </div>
@@ -427,16 +422,18 @@ export default function VendorUpgradePage() {
 
       {/* Payment method tabs — only show if both options exist */}
       {paystackAvailable && hasBankConfig && (
-        <div className="flex border border-[#E5E5E5] bg-white">
+        <div role="tablist" aria-label="Payment method" className="ui-round inline-flex w-full gap-1 rounded-full bg-soft p-1">
           {(['paystack', 'bank_transfer'] as PaymentMethod[]).map((m) => (
             <button
               key={m}
               type="button"
+              role="tab"
+              aria-selected={method === m}
               onClick={() => setMethod(m)}
-              className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+              className={`flex-1 rounded-full py-2.5 text-[0.8125rem] font-medium transition-colors ${
                 method === m
-                  ? 'bg-accent text-white'
-                  : 'text-[#737373] hover:text-[#0A0A0A]'
+                  ? 'bg-ink text-page'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {m === 'paystack' ? 'Pay with Card' : 'Bank Transfer'}
@@ -447,9 +444,9 @@ export default function VendorUpgradePage() {
 
       {/* No payment configured */}
       {!paystackAvailable && !hasBankConfig && (
-        <div className="border border-amber-400 bg-amber-50 px-5 py-4">
-          <p className="text-sm font-bold text-amber-700 mb-1">Payment not yet configured</p>
-          <p className="text-[11px] text-amber-700">
+        <div className="rounded-ui border border-warning/60 bg-warning/10 px-5 py-4">
+          <p className="mb-1 text-sm font-medium text-warning-strong">Payment not yet configured</p>
+          <p className="text-[0.8125rem] text-warning-strong">
             The platform admin hasn&apos;t set up payment methods yet. Please contact support to proceed.
           </p>
         </div>
@@ -457,10 +454,10 @@ export default function VendorUpgradePage() {
 
       {/* Paystack */}
       {method === 'paystack' && paystackAvailable && (
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-6 py-5 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Online Payment</p>
-            <p className="text-[11px] text-[#737373] mt-0.5">
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-6 py-5">
+            <p className="field-label text-ink">Online Payment</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">
               Pay securely with your debit card, credit card, or bank account via Paystack.
               Your plan activates instantly after payment.
             </p>
@@ -469,20 +466,20 @@ export default function VendorUpgradePage() {
             {/* Price row */}
             <div className="flex items-center justify-between text-sm">
               <div>
-                <span className="text-[#737373]">{plan.name} Plan</span>
-                <p className="text-[10px] text-[#AAAAAA]">{periodDisplayName(billingPeriodId)}</p>
+                <span className="text-muted">{plan.name} Plan</span>
+                <p className="text-[0.75rem] text-muted">{periodDisplayName(billingPeriodId)}</p>
               </div>
               <div className="text-right">
                 {appliedPromo && finalAmountNGN < baseAmountNGN ? (
                   <div>
-                    <span className="line-through text-[#AAAAAA] mr-2">{formatNaira(baseAmountNGN)}</span>
-                    <span className="font-bold text-[#0A0A0A]">{formatNaira(finalAmountNGN)}</span>
+                    <span className="mr-2 text-muted line-through tnum">{formatNaira(baseAmountNGN)}</span>
+                    <span className="font-medium tnum text-ink">{formatNaira(finalAmountNGN)}</span>
                   </div>
                 ) : (
                   <div>
-                    <span className="font-bold text-[#0A0A0A]">{formatNaira(baseAmountNGN)}</span>
+                    <span className="font-medium tnum text-ink">{formatNaira(baseAmountNGN)}</span>
                     {billingPeriodId !== 'monthly' && pricing && (
-                      <p className="text-[11px] text-[#AAAAAA]">{formatNaira(pricing.perMonth)} / mo</p>
+                      <p className="text-[0.8125rem] tnum text-muted">{formatNaira(pricing.perMonth)} / mo</p>
                     )}
                   </div>
                 )}
@@ -497,44 +494,38 @@ export default function VendorUpgradePage() {
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder="Promo code (optional)"
-                  className="flex-1 border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black font-mono"
+                  className="flex-1 rounded-ui border border-hairline bg-soft px-3 py-2.5 font-mono text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleApplyPromo}
                   disabled={promoApplying || !promoInput.trim()}
-                  className="px-4 py-2.5 border border-[#E5E5E5] text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-[#0A0A0A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="rounded-ui border border-hairline px-4 py-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {promoApplying ? '...' : 'Apply'}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between bg-green-50 border border-green-200 px-4 py-2.5">
+              <div className="flex items-center justify-between rounded-ui border border-success/30 bg-success/10 px-4 py-2.5">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-green-700">{appliedPromo.code}</p>
-                  {appliedPromo.description && <p className="text-[11px] text-green-600">{appliedPromo.description}</p>}
+                  <p className="field-label text-success-strong">{appliedPromo.code}</p>
+                  {appliedPromo.description && <p className="text-[0.8125rem] text-success-strong">{appliedPromo.description}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => { setAppliedPromo(null); setPromoInput(''); }}
-                  className="text-[10px] font-bold uppercase tracking-widest text-green-700 hover:text-red-600 transition-colors"
+                  className="field-label text-success-strong transition-colors hover:text-danger-strong"
                 >
                   Remove
                 </button>
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handlePaystack}
-              disabled={submitting}
-              className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {submitting && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-              {submitting ? 'Processing...' : `Pay ₦${finalAmountNGN.toLocaleString('en-NG')}`}
-            </button>
-            <p className="text-[10px] text-center text-[#AAAAAA]">
-              Secured by Paystack · Your plan activates immediately
+            <Button type="button" onClick={handlePaystack} loading={submitting} className="w-full">
+              {submitting ? 'Processing' : `Pay ₦${finalAmountNGN.toLocaleString('en-NG')}`}
+            </Button>
+            <p className="text-center text-[0.75rem] text-muted">
+              Secured by Paystack, your plan activates immediately
             </p>
           </div>
         </div>
@@ -543,10 +534,10 @@ export default function VendorUpgradePage() {
       {/* Bank transfer */}
       {method === 'bank_transfer' && hasBankConfig && (
         <form onSubmit={handleBankSubmit} className="space-y-5">
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-6 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Bank Transfer</p>
-              <p className="text-[11px] text-[#737373] mt-0.5">Transfer the exact amount to the account below, then upload your proof of payment.</p>
+          <div className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-6 py-4">
+              <p className="field-label text-ink">Bank Transfer</p>
+              <p className="mt-0.5 text-[0.8125rem] text-muted">Transfer the exact amount to the account below, then upload your proof of payment.</p>
             </div>
             <div className="px-6 py-5 space-y-3">
               {[
@@ -557,9 +548,9 @@ export default function VendorUpgradePage() {
                 { label: 'Reference',      value: `${store?.slug}-${planId}-${billingPeriodId}`,                              copy: true  },
               ].map(({ label, value, copy }) => (
                 <div key={label} className="flex items-center justify-between gap-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] flex-shrink-0 w-32">{label}</p>
+                  <p className="field-label w-32 flex-shrink-0">{label}</p>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-[#0A0A0A] font-mono">{value}</p>
+                    <p className="font-mono text-sm font-medium text-ink">{value}</p>
                     {copy && <CopyButton value={value} />}
                   </div>
                 </div>
@@ -567,43 +558,38 @@ export default function VendorUpgradePage() {
             </div>
           </div>
 
-          <div className="border border-[#E5E5E5] bg-white">
-            <div className="px-6 py-4 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Proof</p>
-              <p className="text-[11px] text-[#737373] mt-0.5">Upload a screenshot or photo of your transfer receipt.</p>
+          <div className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-6 py-4">
+              <p className="field-label text-ink">Payment Proof</p>
+              <p className="mt-0.5 text-[0.8125rem] text-muted">Upload a screenshot or photo of your transfer receipt.</p>
             </div>
             <div className="px-6 py-5 space-y-4">
               {proofPreview && (
-                <div className="relative w-full max-w-xs border border-[#E5E5E5] overflow-hidden" style={{ aspectRatio: '4/3' }}>
+                <div className="relative w-full max-w-xs overflow-hidden rounded-ui border border-hairline" style={{ aspectRatio: '4/3' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={proofPreview} alt="Proof preview" className="w-full h-full object-cover" />
+                  <img src={proofPreview} alt="Proof preview" className="h-full w-full object-cover" />
                 </div>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex items-center gap-2 border border-dashed border-[#CCCCCC] hover:border-black bg-[#F9F9F9] hover:bg-white px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-all"
+                className="flex items-center gap-2 rounded-ui border border-dashed border-field bg-soft px-5 py-3 text-[0.8125rem] font-medium text-muted transition-all hover:border-ink hover:bg-page hover:text-ink"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
                 {proofFile ? 'Change File' : 'Upload Receipt'}
               </button>
-              {proofFile && <p className="text-[11px] text-[#737373]">{proofFile.name}</p>}
+              {proofFile && <p className="text-[0.8125rem] text-muted">{proofFile.name}</p>}
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={!proofFile || submitting}
-            className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            {submitting && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+          <Button type="submit" disabled={!proofFile} loading={submitting} className="w-full">
             Submit Upgrade Request
-          </button>
+          </Button>
 
-          <p className="text-[10px] text-center text-[#AAAAAA] leading-relaxed">
+          <p className="text-center text-[0.75rem] leading-relaxed text-muted">
             Your plan will be activated within 24 hours after payment is confirmed by our team.
           </p>
         </form>

@@ -31,14 +31,14 @@ export default function VendorHelpPage() {
     ? `https://wa.me/${config.supportWhatsapp.replace(/\D/g, '')}`
     : null;
 
-  if (loading) return <p className="text-sm text-[#737373]">Loading…</p>;
+  if (loading) return <p className="text-sm text-muted">Loading…</p>;
 
   return (
     <div className="max-w-2xl space-y-8">
 
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-[#0A0A0A]">Help Center</h1>
-        <p className="text-[12px] text-[#737373] mt-1">Answers to common questions about running your store.</p>
+        <h1 className="text-lg font-bold tracking-tight text-ink">Help Center</h1>
+        <p className="text-[12px] text-muted mt-1">Answers to common questions about running your store.</p>
       </div>
 
       {/* ── WhatsApp CTA ── */}
@@ -66,25 +66,25 @@ export default function VendorHelpPage() {
 
       {/* ── Articles ── */}
       {articles.length === 0 ? (
-        <div className="border border-[#E5E5E5] bg-white px-8 py-12 text-center">
-          <p className="text-sm font-bold text-[#0A0A0A] mb-1">No articles yet</p>
-          <p className="text-[12px] text-[#737373]">Help content is being prepared. Check back soon.</p>
+        <div className="border border-hairline bg-page px-8 py-12 text-center">
+          <p className="text-sm font-bold text-ink mb-1">No articles yet</p>
+          <p className="text-[12px] text-muted">Help content is being prepared. Check back soon.</p>
         </div>
       ) : (
         categories.map((cat) => (
           <div key={cat}>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">{cat}</p>
-            <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">{cat}</p>
+            <div className="border border-hairline bg-page divide-y divide-hairline">
               {articles
                 .filter((a) => a.category === cat)
                 .map((article) => (
                   <div key={article.id}>
                     <button
                       onClick={() => setExpanded((prev) => (prev === article.id ? null : article.id))}
-                      className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#FAFAFA] transition-colors"
+                      className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-soft transition-colors"
                     >
-                      <span className="text-sm font-semibold text-[#0A0A0A]">{article.title}</span>
-                      <span className="text-[#AAAAAA] ml-4 flex-shrink-0">
+                      <span className="text-sm font-semibold text-ink">{article.title}</span>
+                      <span className="text-muted ml-4 flex-shrink-0">
                         <svg
                           width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                           className={`transition-transform ${expanded === article.id ? 'rotate-180' : ''}`}
@@ -94,8 +94,8 @@ export default function VendorHelpPage() {
                       </span>
                     </button>
                     {expanded === article.id && (
-                      <div className="px-5 pb-5 bg-[#FAFAFA] border-t border-[#F0F0F0]">
-                        <p className="text-sm text-[#737373] leading-relaxed whitespace-pre-line pt-3">{article.body}</p>
+                      <div className="px-5 pb-5 bg-soft border-t border-hairline">
+                        <p className="text-sm text-muted leading-relaxed whitespace-pre-line pt-3">{article.body}</p>
                       </div>
                     )}
                   </div>
@@ -108,19 +108,19 @@ export default function VendorHelpPage() {
       {/* ── Contact info ── */}
       {(config?.contactEmail || config?.contactPhone || config?.contactAddress) && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Contact</p>
-          <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Contact</p>
+          <div className="border border-hairline bg-page divide-y divide-hairline">
             {config.contactEmail && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="w-7 h-7 bg-[#F5F5F5] flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 bg-soft flex items-center justify-center flex-shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                     <polyline points="22,6 12,13 2,6"/>
                   </svg>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Email</p>
-                  <a href={`mailto:${config.contactEmail}`} className="text-sm font-semibold text-[#0A0A0A] hover:underline">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Email</p>
+                  <a href={`mailto:${config.contactEmail}`} className="text-sm font-semibold text-ink hover:underline">
                     {config.contactEmail}
                   </a>
                 </div>
@@ -128,14 +128,14 @@ export default function VendorHelpPage() {
             )}
             {config.contactPhone && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="w-7 h-7 bg-[#F5F5F5] flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 bg-soft flex items-center justify-center flex-shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
                     <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 0114 2.18 2 2 0 0116 4v3a2 2 0 01-1.44 1.93l-.17.06A16 16 0 0110 8c-.98 0-1.93.1-2.83.28L7 9a2 2 0 001.22 1.63l1.41.57A2 2 0 0111 13v1"/>
                   </svg>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Phone</p>
-                  <a href={`tel:${config.contactPhone}`} className="text-sm font-semibold text-[#0A0A0A] hover:underline">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Phone</p>
+                  <a href={`tel:${config.contactPhone}`} className="text-sm font-semibold text-ink hover:underline">
                     {config.contactPhone}
                   </a>
                 </div>
@@ -143,15 +143,15 @@ export default function VendorHelpPage() {
             )}
             {config.contactAddress && (
               <div className="flex items-center gap-4 px-5 py-4">
-                <div className="w-7 h-7 bg-[#F5F5F5] flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 bg-soft flex items-center justify-center flex-shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Address</p>
-                  <p className="text-sm font-semibold text-[#0A0A0A]">{config.contactAddress}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Address</p>
+                  <p className="text-sm font-semibold text-ink">{config.contactAddress}</p>
                 </div>
               </div>
             )}
@@ -162,7 +162,7 @@ export default function VendorHelpPage() {
       {/* ── Social links ── */}
       {activeSocials.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-3">Follow Us</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Follow Us</p>
           <div className="flex flex-wrap gap-2">
             {activeSocials.map((s) => {
               const value = config![s.key] as string;
@@ -172,7 +172,7 @@ export default function VendorHelpPage() {
                   href={s.url(value)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-[#E5E5E5] bg-white px-4 py-2.5 text-[11px] font-bold tracking-widest text-[#0A0A0A] hover:bg-[#F5F5F5] transition-colors uppercase"
+                  className="border border-hairline bg-page px-4 py-2.5 text-[11px] font-bold tracking-widest text-ink hover:bg-soft transition-colors uppercase"
                 >
                   {s.label}
                 </a>

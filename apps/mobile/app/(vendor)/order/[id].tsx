@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getOrder, updateOrderStatus } from '../../../lib/firestore';
-import { formatCurrency } from '@kuxtoma/core';
+import { formatCurrency, restaurantStatusLabel, restaurantStatusFlow, formatScheduledTime } from '@kuxtoma/core';
 import type { Order, OrderStatus } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
@@ -30,6 +30,7 @@ const STATUS_COLOR: Record<string, string> = {
   pending_payment: '#F59E0B',
   paid:            '#6B6CF4',
   processing:      '#6B6CF4',
+  ready:           '#10B981',
   shipped:         '#6B6CF4',
   delivered:       '#10B981',
   cancelled:       '#EF4444',
@@ -72,7 +73,10 @@ export default function OrderDetailScreen() {
     try {
       await updateOrderStatus(storeId, order.id, next);
       setOrder(prev => prev ? { ...prev, status: next } : null);
-      Toast.show({ type: 'success', text1: `Order marked as ${next.replace(/_/g, ' ')}` });
+      Toast.show({
+        type: 'success',
+        text1: `Order marked as ${order.fulfillmentType ? restaurantStatusLabel(next, order.fulfillmentType) : next.replace(/_/g, ' ')}`,
+      });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to update status' });
     } finally { setUpdating(false); }
@@ -106,9 +110,26 @@ export default function OrderDetailScreen() {
   );
 
   const statusColor = STATUS_COLOR[order.status] ?? '#8E8E93';
-  const statusLabel = order.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  const nextAction  = NEXT_ACTION[order.status];
-  const stepIndex   = STEPS.findIndex(s => s.key === order.status);
+  const isFood      = !!order.fulfillmentType;
+  const isPickup    = order.fulfillmentType === 'pickup';
+  // Food orders use their own flow (Preparing -> Ready/Out for delivery -> Collected/Delivered).
+  const steps: { key: OrderStatus; label: string }[] = isFood
+    ? (['pending_payment', ...restaurantStatusFlow(order.fulfillmentType)] as OrderStatus[])
+        .map(k => ({ key: k, label: k === 'pending_payment' ? 'Pending' : restaurantStatusLabel(k, order.fulfillmentType) }))
+    : STEPS;
+  const flowStatus: OrderStatus = isFood && !isPickup && order.status === 'ready' ? 'processing' : order.status;
+  const statusLabel = isFood
+    ? restaurantStatusLabel(order.status, order.fulfillmentType)
+    : order.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const foodFlow    = isFood ? restaurantStatusFlow(order.fulfillmentType) : [];
+  const foodNext    = isFood ? foodFlow[foodFlow.indexOf(flowStatus) + 1] : undefined;
+  const nextAction  = isFood
+    ? (foodNext && foodFlow.includes(flowStatus)
+        ? { label: `Mark as ${restaurantStatusLabel(foodNext, order.fulfillmentType)}`, next: foodNext }
+        : undefined)
+    : NEXT_ACTION[order.status];
+  const stepIndex   = steps.findIndex(s => s.key === flowStatus);
+  const scheduledText = order.scheduledFor ? formatScheduledTime((order.scheduledFor as any).toDate()) : null;
   const isCancelled = order.status === 'cancelled';
 
   return (
@@ -182,7 +203,7 @@ export default function OrderDetailScreen() {
             <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 20 }}>
               <SectionLabel>Order Progress</SectionLabel>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {STEPS.map((step, i) => {
+                {steps.map((step, i) => {
                   const done    = i <= stepIndex;
                   const current = i === stepIndex;
                   const color   = done ? statusColor : '#E5E5E5';
@@ -212,7 +233,7 @@ export default function OrderDetailScreen() {
                           elevation: current ? 4 : 0,
                         }} />
                         {/* Right line */}
-                        {i < STEPS.length - 1 && (
+                        {i < steps.length - 1 && (
                           <View style={{
                             flex: 1, height: 2,
                             backgroundColor: i < stepIndex ? statusColor : '#E5E5E5',
@@ -350,6 +371,14 @@ export default function OrderDetailScreen() {
                   {item.variantLabel && (
                     <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>{item.variantLabel}</Text>
                   )}
+                  {item.modifiers?.map((m, mi) => (
+                    <Text key={mi} style={{ color: '#8E8E93', fontSize: 11, marginTop: 1 }}>
+                      + {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}
+                    </Text>
+                  ))}
+                  {item.note ? (
+                    <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 1, fontStyle: 'italic' }}>“{item.note}”</Text>
+                  ) : null}
                   <Text style={{ color: '#8E8E93', fontSize: 11, marginTop: 2 }}>
                     {item.quantity} × {formatCurrency(item.price)}
                   </Text>
@@ -408,10 +437,26 @@ export default function OrderDetailScreen() {
             </View>
           </View>
 
+          {/* ── Restaurant: type, schedule, customer note ── */}
+          {isFood && (
+            <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 8 }}>
+              <SectionLabel>Order Details</SectionLabel>
+              <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>{isPickup ? 'Pickup' : 'Delivery'}</Text>
+              {scheduledText ? (
+                <Text style={{ color: '#D97706', fontSize: 13, fontWeight: '700' }}>Scheduled for {scheduledText}</Text>
+              ) : (
+                <Text style={{ color: '#8E8E93', fontSize: 13 }}>As soon as possible</Text>
+              )}
+              {order.orderNote ? (
+                <Text style={{ color: '#3C3C43', fontSize: 13, lineHeight: 19 }}>Note: {order.orderNote}</Text>
+              ) : null}
+            </View>
+          )}
+
           {/* ── Delivery address ── */}
           {order.shippingAddress && (
             <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 16 }}>
-              <SectionLabel>Delivery Address</SectionLabel>
+              <SectionLabel>{isPickup ? 'Pickup Customer' : 'Delivery Address'}</SectionLabel>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
                 <View style={{
                   width: 42, height: 42, borderRadius: 21,
@@ -425,12 +470,16 @@ export default function OrderDetailScreen() {
                   <Text style={{ color: '#0D0D0D', fontSize: 14, fontWeight: '600' }}>
                     {order.shippingAddress.fullName}
                   </Text>
-                  <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 3, lineHeight: 18 }}>
-                    {order.shippingAddress.address}
-                  </Text>
-                  <Text style={{ color: '#8E8E93', fontSize: 12 }}>
-                    {order.shippingAddress.city}, {order.shippingAddress.state}
-                  </Text>
+                  {!isPickup && (
+                    <>
+                      <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 3, lineHeight: 18 }}>
+                        {order.shippingAddress.address}
+                      </Text>
+                      <Text style={{ color: '#8E8E93', fontSize: 12 }}>
+                        {order.shippingAddress.city}, {order.shippingAddress.state}
+                      </Text>
+                    </>
+                  )}
                   {order.shippingAddress.phone && (
                     <TouchableOpacity
                       onPress={() => Linking.openURL(`tel:${order.shippingAddress!.phone}`)}

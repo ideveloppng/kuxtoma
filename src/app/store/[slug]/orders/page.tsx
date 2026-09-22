@@ -10,6 +10,7 @@ import Badge, { orderStatusBadge } from '../../../../components/Badge';
 import { formatDate, formatCurrency } from '../../../../lib/firestore';
 import StarRating from '../../../../components/StarRating';
 import Link from 'next/link';
+import { orderStatusText, formatScheduledTime } from '../../../../lib/restaurant';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import PageLoader from '../../../../components/PageLoader';
@@ -134,9 +135,15 @@ function OrderDetail({
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order</p>
           <h2 className="text-lg font-bold tracking-tighter text-[#0A0A0A] truncate">#{order.id.slice(0, 14)}</h2>
           <p className="text-sm text-[#737373] mt-0.5">{formatDate(order.createdAt)}</p>
+          {order.fulfillmentType && (
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#737373] mt-1">
+              {order.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}
+              {order.scheduledFor ? ` · Scheduled ${formatScheduledTime(order.scheduledFor.toDate())}` : ''}
+            </p>
+          )}
         </div>
         <Badge variant={orderStatusBadge(order.status)} className="flex-shrink-0">
-          {order.status.replace(/_/g, ' ')}
+          {orderStatusText(order)}
         </Badge>
       </div>
 
@@ -157,8 +164,8 @@ function OrderDetail({
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
         </div>
         <div className="divide-y divide-[#E5E5E5]">
-          {order.items.map((item) => (
-            <div key={item.productId} className="px-4 sm:px-5 py-3 flex items-center gap-3">
+          {order.items.map((item, idx) => (
+            <div key={`${item.productId}-${idx}`} className="px-4 sm:px-5 py-3 flex items-center gap-3">
               {item.imageUrl ? (
                 <div className="relative w-11 h-11 border border-[#E5E5E5] flex-shrink-0">
                   <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
@@ -169,6 +176,10 @@ function OrderDetail({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.productName}</p>
                 <p className="text-[11px] text-[#737373]">Qty {item.quantity} × {formatCurrency(item.price)}</p>
+                {item.modifiers?.length ? (
+                  <p className="text-[11px] text-[#737373] truncate">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
+                ) : null}
+                {item.note && <p className="text-[11px] text-[#737373] italic truncate">&ldquo;{item.note}&rdquo;</p>}
               </div>
               <p className="text-sm font-bold flex-shrink-0">{formatCurrency(item.price * item.quantity)}</p>
             </div>
@@ -183,7 +194,9 @@ function OrderDetail({
       {/* Shipping address */}
       <div className="border border-[#E5E5E5] bg-white">
         <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Delivery Address</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+            {order.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery Address'}
+          </p>
         </div>
         <div className="px-4 sm:px-5 py-4 space-y-1">
           {addressLines.map((line, i) => (
@@ -206,7 +219,7 @@ function OrderDetail({
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Status</p>
-            <Badge variant={orderStatusBadge(order.status)}>{order.status.replace(/_/g, ' ')}</Badge>
+            <Badge variant={orderStatusBadge(order.status)}>{orderStatusText(order)}</Badge>
           </div>
           {order.receiptUrl && (
             <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer"
@@ -419,7 +432,7 @@ export default function CustomerOrdersPage() {
               <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                 <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(order.total)}</p>
                 <Badge variant={orderStatusBadge(order.status)}>
-                  {order.status.replace(/_/g, ' ')}
+                  {orderStatusText(order)}
                 </Badge>
               </div>
             </div>

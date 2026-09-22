@@ -43,8 +43,8 @@ export default function VendorCustomersPage() {
       header: 'Customer',
       render: (c: UserProfile) => (
         <div>
-          <p className="font-bold text-[#0A0A0A]">{c.displayName}</p>
-          <p className="text-[11px] text-[#737373] hidden sm:block">{c.email}</p>
+          <p className="font-bold text-ink">{c.displayName}</p>
+          <p className="text-[11px] text-muted hidden sm:block">{c.email}</p>
         </div>
       ),
     },
@@ -53,14 +53,14 @@ export default function VendorCustomersPage() {
       header: 'Phone',
       hideOnMobile: true,
       render: (c: UserProfile) => (
-        <span className="text-sm text-[#737373]">{(c as UserProfile & { phone?: string }).phone ?? '—'}</span>
+        <span className="text-sm text-muted">{(c as UserProfile & { phone?: string }).phone ?? '—'}</span>
       ),
     },
     {
       key: 'joined',
       header: 'Joined',
       hideOnMobile: true,
-      render: (c: UserProfile) => <span className="text-[#737373]">{formatDate(c.createdAt)}</span>,
+      render: (c: UserProfile) => <span className="text-muted">{formatDate(c.createdAt)}</span>,
     },
     {
       key: 'actions',
@@ -68,7 +68,7 @@ export default function VendorCustomersPage() {
       render: (c: UserProfile) => (
         <button
           onClick={() => setSelected(c)}
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors border border-[#E5E5E5] px-3 py-1.5 hover:border-black"
+          className="field-label rounded-full border border-hairline px-3.5 py-1.5 transition-colors hover:border-ink hover:text-ink"
         >
           View
         </button>
@@ -87,22 +87,22 @@ export default function VendorCustomersPage() {
   }
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Customers</h2>
+        <p className="field-label mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Customers</h2>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <input
           type="text"
-          placeholder="Search by name or email..."
+          placeholder="Search by name or email"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-[#E5E5E5] px-4 py-3 text-sm bg-white text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black w-full sm:max-w-sm"
+          className="w-full rounded-ui border border-hairline bg-page px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none sm:max-w-sm"
         />
-        <div className="border border-[#E5E5E5] bg-white px-4 py-3">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">
+        <div className="rounded-ui border border-hairline bg-page px-4 py-3">
+          <p className="field-label">
             {loading ? '—' : `${customers.length} total`}
           </p>
         </div>
@@ -146,54 +146,54 @@ function CustomerDetail({
   const c = customer as UserProfile & { phone?: string; address?: string };
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="max-w-3xl space-y-6">
       <BackButton label="Back to Customers" onClick={onBack} />
 
       {/* Header */}
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-accent flex items-center justify-center flex-shrink-0">
-          <span className="text-[13px] font-bold text-white">
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-accent">
+          <span className="text-[0.8125rem] font-medium text-white">
             {(customer.displayName ?? customer.email ?? 'U')
               .split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
           </span>
         </div>
         <div>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">{customer.displayName}</h2>
-          <p className="text-sm text-[#737373]">{customer.email}</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">{customer.displayName}</h2>
+          <p className="text-sm text-muted">{customer.email}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
         {/* Contact info */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Contact Details</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Contact Details</p>
           </div>
           <div className="px-5 py-4 space-y-3">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Email</p>
-              <p className="text-sm text-[#0A0A0A]">{customer.email}</p>
+              <p className="field-label mb-0.5">Email</p>
+              <p className="text-sm text-ink">{customer.email}</p>
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Phone</p>
-              <p className="text-sm text-[#0A0A0A]">{c.phone ?? '—'}</p>
+              <p className="field-label mb-0.5">Phone</p>
+              <p className="text-sm text-ink">{c.phone ?? '—'}</p>
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Address</p>
-              <p className="text-sm text-[#0A0A0A]">{c.address ?? '—'}</p>
+              <p className="field-label mb-0.5">Address</p>
+              <p className="text-sm text-ink">{c.address ?? '—'}</p>
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Customer Since</p>
-              <p className="text-sm text-[#0A0A0A]">{formatDate(customer.createdAt)}</p>
+              <p className="field-label mb-0.5">Customer Since</p>
+              <p className="text-sm text-ink">{formatDate(customer.createdAt)}</p>
             </div>
           </div>
         </div>
 
         {/* Order stats */}
-        <div className="border border-[#E5E5E5] bg-white">
-          <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Order Summary</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Order Summary</p>
           </div>
           <div className="px-5 py-4 space-y-3">
             {[
@@ -203,8 +203,8 @@ function CustomerDetail({
               { label: 'Last Order',    value: loadingOrders ? '—' : (orders[0] ? formatDate(orders[0].createdAt) : '—') },
             ].map((s) => (
               <div key={s.label} className="flex items-center justify-between">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA]">{s.label}</p>
-                <p className="text-sm font-bold text-[#0A0A0A]">{s.value}</p>
+                <p className="field-label">{s.label}</p>
+                <p className="text-sm font-medium tnum text-ink">{s.value}</p>
               </div>
             ))}
           </div>
@@ -212,30 +212,30 @@ function CustomerDetail({
       </div>
 
       {/* Order history */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Order History</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Order History</p>
         </div>
         {loadingOrders ? (
-          <div className="px-5 py-8 flex items-center justify-center">
-            <span className="w-4 h-4 border-2 border-[#0A0A0A] border-t-transparent animate-spin" />
+          <div className="flex items-center justify-center px-5 py-8">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent" />
           </div>
         ) : orders.length === 0 ? (
           <div className="px-5 py-8 text-center">
-            <p className="text-sm text-[#737373]">No orders yet.</p>
+            <p className="text-sm text-muted">No orders yet.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E5E5]">
+          <div className="divide-y divide-hairline">
             {orders.map((o) => (
-              <div key={o.id} className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <div key={o.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#0A0A0A]">#{o.id.slice(0, 12)}</p>
-                  <p className="text-[11px] text-[#737373]">
+                  <p className="text-sm font-medium text-ink">#{o.id.slice(0, 12)}</p>
+                  <p className="text-[0.8125rem] text-muted">
                     {formatDate(o.createdAt)} · {o.items.length} item{o.items.length !== 1 ? 's' : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(o.total)}</p>
+                <div className="flex flex-shrink-0 items-center gap-3">
+                  <p className="text-sm font-medium tnum text-ink">{formatCurrency(o.total)}</p>
                   <Badge variant={orderStatusBadge(o.status)}>
                     {o.status.replace('_', ' ')}
                   </Badge>

@@ -32,7 +32,7 @@ interface ProductStat {
 
 // Orders are counted as "completed" when they reach paid/processing/shipped/delivered.
 // pending_payment and cancelled are excluded.
-const COMPLETED_STATUSES = new Set(['paid', 'processing', 'shipped', 'delivered']);
+const COMPLETED_STATUSES = new Set(['paid', 'processing', 'ready', 'shipped', 'delivered']);
 
 function aggregateProducts(days: DailyAnalytics[], orders: Order[]): ProductStat[] {
   const views:  Record<string, { name: string; count: number }> = {};
@@ -96,13 +96,13 @@ function shortDate(dateStr: string) {
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="border border-[#E5E5E5] bg-white">
-      <div className="px-5 py-3 border-b border-[#E5E5E5]">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">{label}</p>
+    <div className="rounded-ui border border-hairline bg-page">
+      <div className="border-b border-hairline px-5 py-3">
+        <p className="field-label">{label}</p>
       </div>
       <div className="px-5 py-4">
-        <p className="text-3xl font-bold tracking-tighter text-[#0A0A0A]">{value}</p>
-        {sub && <p className="text-[10px] text-[#AAAAAA] mt-1">{sub}</p>}
+        <p className="text-3xl font-medium tracking-tight text-ink tnum">{value}</p>
+        {sub && <p className="mt-1 text-[0.75rem] text-muted">{sub}</p>}
       </div>
     </div>
   );
@@ -114,10 +114,10 @@ function BarChart({ data, label }: { data: { date: string; value: number }[]; la
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (
-    <div className="border border-[#E5E5E5] bg-white">
-      <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{label}</p>
-        <p className="text-[10px] text-[#AAAAAA]">Last 14 days</p>
+    <div className="rounded-ui border border-hairline bg-page">
+      <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+        <p className="field-label text-ink">{label}</p>
+        <p className="text-[0.75rem] text-muted">Last 14 days</p>
       </div>
       <div className="px-5 py-5">
         <div className="flex items-end gap-1 h-32">
@@ -125,7 +125,7 @@ function BarChart({ data, label }: { data: { date: string; value: number }[]; la
             <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group">
               <div className="relative w-full flex justify-center">
                 {d.value > 0 && (
-                  <span className="absolute -top-5 text-[9px] font-bold text-[#0A0A0A] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                  <span className="absolute -top-5 whitespace-nowrap text-[0.6875rem] font-medium text-ink opacity-0 transition-opacity group-hover:opacity-100">
                     {d.value}
                   </span>
                 )}
@@ -141,7 +141,7 @@ function BarChart({ data, label }: { data: { date: string; value: number }[]; la
           {data.map((d, i) => (
             <div key={d.date} className="flex-1 text-center">
               {(i === 0 || i === Math.floor(data.length / 2) || i === data.length - 1) && (
-                <p className="text-[8px] text-[#AAAAAA] leading-tight">{shortDate(d.date)}</p>
+                <p className="text-[8px] text-muted leading-tight">{shortDate(d.date)}</p>
               )}
             </div>
           ))}
@@ -209,17 +209,19 @@ export default function VendorAnalyticsPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Analytics</h2>
+          <p className="field-label mb-1">Vendor Portal</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
         </div>
         {/* Period toggle */}
-        <div className="flex border border-[#E5E5E5] bg-white">
+        <div role="tablist" aria-label="Time period" className="ui-round inline-flex gap-1 rounded-full bg-soft p-1">
           {(['7', '30'] as Period[]).map((p) => (
             <button
               key={p}
+              role="tab"
+              aria-selected={period === p}
               onClick={() => setPeriod(p)}
-              className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-                period === p ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+              className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium transition-colors ${
+                period === p ? 'bg-ink text-page' : 'text-muted hover:text-ink'
               }`}
             >
               {p}d
@@ -231,7 +233,7 @@ export default function VendorAnalyticsPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Store Visits"     value={totalVisits}   sub={`Last ${days} days`} />
-        <StatCard label="Product Views"    value={totalViews}    sub={`Last ${days} days`} />
+        <StatCard label={store?.storeType === 'restaurant' ? 'Menu Views' : 'Product Views'}    value={totalViews}    sub={`Last ${days} days`} />
         <StatCard label="Add to Cart"      value={totalCartAdds} sub={`Last ${days} days`} />
         <StatCard label="Conversion Rate"  value={`${conversionRate}%`} sub="Store visits → Completed orders" />
       </div>
@@ -243,45 +245,45 @@ export default function VendorAnalyticsPage() {
       />
 
       {/* Top products table */}
-      <div className="border border-[#E5E5E5] bg-white">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Product Performance</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">{store?.storeType === 'restaurant' ? 'Menu Performance' : 'Product Performance'}</p>
         </div>
 
         {products.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm text-[#737373]">No product data yet. Data will appear as customers browse your store.</p>
+            <p className="text-sm text-muted">No {store?.storeType === 'restaurant' ? 'menu' : 'product'} data yet. Data will appear as customers browse your store.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#E5E5E5]">
-                  {['Product', 'Views', 'Cart Adds', 'Units Sold', 'Conversion'].map((h) => (
-                    <th key={h} className="px-5 py-3 text-left text-[9px] font-bold uppercase tracking-widest text-[#737373]">
+                <tr className="border-b border-hairline">
+                  {[store?.storeType === 'restaurant' ? 'Item' : 'Product', 'Views', 'Cart Adds', store?.storeType === 'restaurant' ? 'Portions Sold' : 'Units Sold', 'Conversion'].map((h) => (
+                    <th key={h} className="field-label px-5 py-3 text-left">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E5E5]">
+              <tbody className="divide-y divide-hairline">
                 {products.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F9F9F9] transition-colors">
-                    <td className="px-5 py-3 text-sm font-bold text-[#0A0A0A] max-w-[200px] truncate">
+                  <tr key={p.id} className="hover:bg-soft transition-colors">
+                    <td className="max-w-[200px] truncate px-5 py-3 text-sm font-medium text-ink">
                       {p.name}
                     </td>
-                    <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.views}</td>
-                    <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.cartAdds}</td>
-                    <td className="px-5 py-3 text-sm text-[#0A0A0A]">{p.unitsSold}</td>
+                    <td className="px-5 py-3 text-sm text-ink">{p.views}</td>
+                    <td className="px-5 py-3 text-sm text-ink">{p.cartAdds}</td>
+                    <td className="px-5 py-3 text-sm text-ink">{p.unitsSold}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 max-w-[80px] h-1.5 bg-[#F0F0F0]">
+                        <div className="flex-1 max-w-[80px] h-1.5 bg-soft">
                           <div
                             className="h-full bg-accent"
                             style={{ width: `${Math.min(p.conversion, 100)}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-bold text-[#0A0A0A] w-8 text-right">
+                        <span className="w-8 text-right text-[0.8125rem] font-medium tnum text-ink">
                           {p.conversion}%
                         </span>
                       </div>
@@ -295,10 +297,10 @@ export default function VendorAnalyticsPage() {
       </div>
 
       {data.length === 0 && (
-        <div className="border border-[#E5E5E5] bg-[#F9F9F9] px-5 py-4">
-          <p className="text-[11px] text-[#737373]">
+        <div className="rounded-ui border border-hairline bg-soft px-5 py-4">
+          <p className="text-[0.8125rem] text-muted">
             Tracking is active. Data will start appearing here as soon as customers visit{' '}
-            <span className="font-bold text-[#0A0A0A]">{store?.name ?? 'your store'}</span>.
+            <span className="font-medium text-ink">{store?.name ?? 'your store'}</span>.
           </p>
         </div>
       )}

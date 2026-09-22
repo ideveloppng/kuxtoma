@@ -11,45 +11,33 @@ const TESTIMONIALS = [
     name: 'Adaeze O.',
     role: 'Fashion Retailer, Lagos',
     initials: 'AO',
-    from: '#F97316',
-    to: '#FB923C',
   },
   {
     quote: 'Running three separate stores under one admin account is a game-changer. I finally have visibility across all my product lines.',
     name: 'Emeka T.',
     role: 'Electronics Distributor, Abuja',
     initials: 'ET',
-    from: '#6366F1',
-    to: '#818CF8',
   },
   {
-    quote: 'My customers trust the receipts upload flow. No more chasing payments on WhatsApp — it is all in the dashboard now.',
+    quote: 'My customers trust the receipts upload flow. No more chasing payments on WhatsApp. It is all in the dashboard now.',
     name: 'Fatima M.',
     role: 'Home Goods Vendor, Kano',
     initials: 'FM',
-    from: '#10B981',
-    to: '#34D399',
   },
 ];
 
 function Card({ t }: { t: (typeof TESTIMONIALS)[0] }) {
   return (
-    <div className="bg-white px-6 sm:px-8 py-8 flex flex-col h-full">
-      <p className="text-[42px] font-bold tracking-tighter text-[#E5E5E5] leading-none mb-4">&ldquo;</p>
-      <p className="text-sm text-[#0A0A0A] leading-relaxed flex-1 mb-8">{t.quote}</p>
-      <div className="border-t border-[#E5E5E5] pt-5 flex items-center gap-3">
-        <div
-          className="w-9 h-9 flex items-center justify-center flex-shrink-0"
-          style={{ background: `linear-gradient(135deg,${t.from},${t.to})` }}
-        >
-          <span className="text-[10px] font-bold text-white">{t.initials}</span>
-        </div>
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">{t.name}</p>
-          <p className="text-[11px] text-[#737373] mt-0.5">{t.role}</p>
-        </div>
-      </div>
-    </div>
+    <figure className="flex h-full flex-col border-t border-ink py-8 md:pr-6">
+      <blockquote className="mb-8 flex-1 text-[1.0625rem] leading-[1.6] tracking-[-0.005em] text-ink">&ldquo;{t.quote}&rdquo;</blockquote>
+      <figcaption className="flex items-center gap-3">
+        <span aria-hidden="true" className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-[0.8rem] font-medium text-accent-strong">{t.initials}</span>
+        <span>
+          <span className="block text-[0.9375rem] font-medium text-ink">{t.name}</span>
+          <span className="block text-[0.875rem] text-muted">{t.role}</span>
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -64,19 +52,17 @@ export default function Testimonials() {
 
   return (
     <>
-      {/* Desktop: grid */}
-      <StaggerGrid className="hidden md:grid md:grid-cols-3 gap-px bg-[#E5E5E5]">
+      {/* Tablet and up: three columns */}
+      <StaggerGrid className="hidden gap-x-10 md:grid md:grid-cols-3">
         {TESTIMONIALS.map((t, i) => (
           <StaggerItem key={t.name} index={i}>
-            <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
-              <Card t={t} />
-            </motion.div>
+            <Card t={t} />
           </StaggerItem>
         ))}
       </StaggerGrid>
 
-      {/* Mobile: swipable */}
-      <div className="md:hidden border border-[#E5E5E5]">
+      {/* Phones: swipe or use the arrows */}
+      <div className="md:hidden" role="group" aria-roledescription="carousel" aria-label="Testimonials">
         <div className="overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -89,36 +75,35 @@ export default function Testimonials() {
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.15}
               onDragEnd={onDragEnd}
-              className="cursor-grab active:cursor-grabbing select-none"
+              className="cursor-grab select-none active:cursor-grabbing"
+              aria-live="polite"
             >
               <Card t={TESTIMONIALS[active]} />
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="border-t border-[#E5E5E5] px-6 py-4 flex items-center justify-between bg-[#F5F5F5]">
+        <div className="mt-2 flex items-center justify-between">
           <button
+            type="button"
             onClick={() => setActive((a) => Math.max(0, a - 1))}
             disabled={active === 0}
-            className="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-[#737373] disabled:opacity-30 hover:border-black hover:text-black transition-colors"
+            aria-label="Previous testimonial"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-field text-ink transition-colors hover:bg-soft disabled:opacity-30"
           >←</button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" aria-hidden="true">
             {TESTIMONIALS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setActive(i)}
-                className={`w-1.5 h-1.5 transition-colors ${i === active ? 'bg-accent' : 'bg-[#CCCCCC]'}`}
-              />
+              <span key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-ink' : 'w-1.5 bg-hairline'}`} />
             ))}
           </div>
           <button
+            type="button"
             onClick={() => setActive((a) => Math.min(total - 1, a + 1))}
             disabled={active === total - 1}
-            className="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-[#737373] disabled:opacity-30 hover:border-black hover:text-black transition-colors"
+            aria-label="Next testimonial"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-field text-ink transition-colors hover:bg-soft disabled:opacity-30"
           >→</button>
         </div>
-        <p className="text-[10px] text-[#AAAAAA] text-center py-2 uppercase tracking-widest border-t border-[#E5E5E5]">
-          Swipe to navigate
-        </p>
+        <p className="mt-3 text-center text-[0.78rem] uppercase tracking-[0.14em] text-muted">Swipe to navigate</p>
       </div>
     </>
   );

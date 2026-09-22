@@ -1,4 +1,6 @@
 import { ReactNode } from 'react';
+import { TableSkeleton } from './Skeleton';
+import EmptyState from './EmptyState';
 
 interface Column<T> {
   key: string;
@@ -20,49 +22,48 @@ export default function Table<T>({ columns, data, emptyMessage = 'No records fou
   const cellPad = size === 'relaxed'
     ? 'px-2 py-4 sm:px-4 sm:py-5'
     : 'px-2 py-3 sm:px-4 sm:py-4';
-  const headPad = size === 'relaxed'
-    ? 'px-2 py-3 sm:px-4 sm:py-4'
-    : 'px-2 py-3 sm:px-4 sm:py-4';
+  const headPad = 'px-2 py-3 sm:px-4 sm:py-4';
+
+  if (loading) return <TableSkeleton rows={5} />;
+  if (data.length === 0) {
+    return (
+      <div className="table-wrap ui-round">
+        <EmptyState title={emptyMessage} />
+      </div>
+    );
+  }
 
   return (
-    <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
-      <table className="w-full">
+    <div className="table-wrap ui-round">
+      {/* Below 640px each row stacks and every cell is labelled by its column header (see .table-stack). */}
+      <table className="table-stack w-full">
         <thead>
-          <tr className="border-b border-[#E5E5E5]">
+          <tr className="border-b border-hairline">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`${headPad} text-left text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-[#737373] whitespace-nowrap ${col.width ?? ''} ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}
+                scope="col"
+                className={`${headPad} text-left text-[0.72rem] font-medium uppercase tracking-[0.12em] text-muted whitespace-nowrap ${col.width ?? ''} ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}
               >
                 {col.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E5E5E5]">
-          {loading ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-[#737373]">
-                Loading...
-              </td>
+        <tbody>
+          {data.map((row, i) => (
+            <tr key={i} className="table-row border-b border-hairline last:border-b-0">
+              {columns.map((col, ci) => (
+                <td
+                  key={col.key}
+                  data-label={col.header || undefined}
+                  className={`${cellPad} tnum text-sm text-ink ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}
+                >
+                  {ci === 0 ? <div className="table-cell-lead">{col.render(row)}</div> : col.render(row)}
+                </td>
+              ))}
             </tr>
-          ) : data.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-[#737373]">
-                {emptyMessage}
-              </td>
-            </tr>
-          ) : (
-            data.map((row, i) => (
-              <tr key={i} className="hover:bg-[#F5F5F5] transition-colors duration-100">
-                {columns.map((col) => (
-                  <td key={col.key} className={`${cellPad} text-xs sm:text-sm text-[#0A0A0A] ${col.hideOnMobile ? 'hidden sm:table-cell' : ''}`}>
-                    {col.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>

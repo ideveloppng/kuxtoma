@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import Button from './Button';
 
 type ConfirmOptions = {
   title: string;
@@ -22,60 +22,79 @@ export function useConfirm() {
   return useContext(ConfirmContext);
 }
 
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function ConfirmProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [state, setState] = useState<ConfirmState | null>(null);
-  const vendorStyled = !!pathname?.startsWith('/vendor') && pathname !== '/vendor/register';
+  const panelRef = useRef<HTMLDivElement>(null);
+  const returnFocusTo = useRef<HTMLElement | null>(null);
 
   const confirm = useCallback((options: ConfirmOptions) => {
     return new Promise<boolean>((resolve) => {
+      returnFocusTo.current = document.activeElement as HTMLElement | null;
       setState({ ...options, resolve });
     });
   }, []);
 
-  function close(result: boolean) {
-    state?.resolve(result);
-    setState(null);
-  }
+  const close = useCallback((result: boolean) => {
+    setState((current) => {
+      current?.resolve(result);
+      return null;
+    });
+    // Hand focus back to whatever opened the dialog.
+    const target = returnFocusTo.current;
+    if (target && typeof target.focus === 'function') requestAnimationFrame(() => target.focus());
+  }, []);
+
+  // Escape closes; Tab stays inside the dialog; focus moves in on open.
+  useEffect(() => {
+    if (!state) return;
+    const panel = panelRef.current;
+    const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') { e.preventDefault(); close(false); return; }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+      const firstEl = items[0], lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [state, close]);
 
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
       {state && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => close(false)} />
+          <div className="modal-scrim absolute inset-0 bg-deep/50" onClick={() => close(false)} />
           <div
-            className={`relative w-full max-w-sm bg-white shadow-2xl ${vendorStyled ? 'rounded-2xl' : ''}`}
+            ref={panelRef}
+            className="modal-panel ui-round relative w-full max-w-sm rounded-ui border border-hairline bg-page"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
+            aria-describedby="confirm-message"
           >
             <div className="px-6 pt-6 pb-2">
-              <p id="confirm-title" className={`text-base font-bold mb-2 ${vendorStyled ? 'text-ink' : 'text-[#0A0A0A]'}`}>
-                {state.title}
-              </p>
-              <p className={`text-sm leading-relaxed ${vendorStyled ? 'text-muted' : 'text-[#737373]'}`}>
-                {state.message}
-              </p>
+              <p id="confirm-title" className="mb-2 text-lg font-medium tracking-tight text-ink">{state.title}</p>
+              <p id="confirm-message" className="text-sm leading-relaxed text-muted">{state.message}</p>
             </div>
-            <div className="px-6 py-5 flex items-center gap-3">
-              <button
-                autoFocus
+            <div className="flex items-center gap-3 px-6 py-5">
+              <Button
                 onClick={() => close(true)}
-                className={`flex-1 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white transition-colors ${
-                  vendorStyled ? 'rounded-xl' : ''
-                } ${state.destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-black hover:bg-black/80'}`}
+                variant={state.destructive ? 'destructive' : 'primary'}
+                className="flex-1"
               >
                 {state.confirmLabel ?? 'Confirm'}
-              </button>
-              <button
-                onClick={() => close(false)}
-                className={`flex-1 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border border-[#E5E5E5] text-[#737373] hover:text-[#0A0A0A] transition-colors ${
-                  vendorStyled ? 'rounded-xl' : ''
-                }`}
-              >
+              </Button>
+              <Button onClick={() => close(false)} variant="secondary" className="flex-1">
                 {state.cancelLabel ?? 'Cancel'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

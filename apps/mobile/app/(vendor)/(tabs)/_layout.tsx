@@ -12,6 +12,7 @@ type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const MIDDLE_TAB: Record<StoreType, { label: string; icon: IoniconName }> = {
   storefront: { label: 'Products',     icon: 'cube-outline' },
+  restaurant: { label: 'Menu',         icon: 'restaurant-outline' },
   fashion:    { label: 'Styles',       icon: 'color-palette-outline' },
   salon:      { label: 'Services',     icon: 'cut-outline' },
 };

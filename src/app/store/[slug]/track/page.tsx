@@ -11,6 +11,7 @@ import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import Image from 'next/image';
 import Link from 'next/link';
+import { orderStatusText, formatScheduledTime } from '../../../../lib/restaurant';
 
 // ─── Status timeline ──────────────────────────────────────────────────────────
 
@@ -21,7 +22,19 @@ const STATUS_STEPS = [
   { key: 'delivered',       label: 'Delivered' },
 ];
 
-function StatusTimeline({ status }: { status: string }) {
+function foodSteps(fulfillment: 'delivery' | 'pickup') {
+  return [
+    { key: 'pending_payment', label: 'Order Placed' },
+    { key: 'processing',      label: 'Preparing' },
+    fulfillment === 'pickup' ? { key: 'ready', label: 'Ready for Pickup' } : { key: 'shipped', label: 'Out for Delivery' },
+    { key: 'delivered',       label: fulfillment === 'pickup' ? 'Collected' : 'Delivered' },
+  ];
+}
+
+function StatusTimeline({ status, fulfillmentType }: { status: string; fulfillmentType?: 'delivery' | 'pickup' }) {
+  const steps = fulfillmentType ? foodSteps(fulfillmentType) : STATUS_STEPS;
+  // Delivery orders skip 'ready'; show it as still preparing.
+  const effective = fulfillmentType === 'delivery' && status === 'ready' ? 'processing' : status;
   if (status === 'cancelled') {
     return (
       <div className="border border-red-200 bg-red-50 px-4 py-3">
@@ -30,12 +43,12 @@ function StatusTimeline({ status }: { status: string }) {
     );
   }
 
-  const currentIndex = STATUS_STEPS.findIndex((s) => s.key === status);
+  const currentIndex = steps.findIndex((s) => s.key === effective);
   const activeIndex = currentIndex === -1 ? 0 : currentIndex;
 
   return (
     <div className="flex items-start gap-0">
-      {STATUS_STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const done    = i < activeIndex;
         const current = i === activeIndex;
         return (
@@ -51,7 +64,7 @@ function StatusTimeline({ status }: { status: string }) {
                           'bg-white border-[#E5E5E5]'
               }`} />
               {/* Right connector */}
-              <div className={`flex-1 h-0.5 ${i === STATUS_STEPS.length - 1 ? 'invisible' : done ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
+              <div className={`flex-1 h-0.5 ${i === steps.length - 1 ? 'invisible' : done ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
             </div>
             <p className={`text-[9px] font-bold uppercase tracking-wider text-center leading-tight ${
               done || current ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
@@ -143,16 +156,21 @@ function OrderDetail({
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order</p>
           <h2 className="text-lg font-bold tracking-tighter text-[#0A0A0A]">#{order.id.slice(0, 14)}</h2>
           <p className="text-sm text-[#737373] mt-0.5">{formatDate(order.createdAt)}</p>
+          {order.scheduledFor && (
+            <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mt-1">
+              Scheduled · {formatScheduledTime(order.scheduledFor.toDate())}
+            </p>
+          )}
         </div>
         <Badge variant={orderStatusBadge(order.status)} className="flex-shrink-0">
-          {order.status.replace(/_/g, ' ')}
+          {orderStatusText(order)}
         </Badge>
       </div>
 
       {/* Status timeline */}
       <div className="border border-[#E5E5E5] bg-white px-4 py-5">
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">Order Status</p>
-        <StatusTimeline status={order.status} />
+        <StatusTimeline status={order.status} fulfillmentType={order.fulfillmentType} />
       </div>
 
       {/* Pending payment notice */}
@@ -183,6 +201,9 @@ function OrderDetail({
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.productName}</p>
+                {item.modifiers?.length ? (
+                  <p className="text-[11px] text-[#737373] truncate">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
+                ) : null}
                 <p className="text-[11px] text-[#737373]">Qty {item.quantity} × {formatCurrency(item.price)}</p>
               </div>
               <p className="text-sm font-bold flex-shrink-0">{formatCurrency(item.price * item.quantity)}</p>
@@ -228,7 +249,7 @@ function OrderDetail({
           </div>
           <div className="flex justify-between">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Status</p>
-            <Badge variant={orderStatusBadge(order.status)}>{order.status.replace(/_/g, ' ')}</Badge>
+            <Badge variant={orderStatusBadge(order.status)}>{orderStatusText(order)}</Badge>
           </div>
           {order.receiptUrl && (
             <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer"
@@ -294,7 +315,7 @@ function OrderDetail({
         href={`/${slug}`}
         className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
       >
-        ← Continue Shopping
+        {order.fulfillmentType ? '← Back to Menu' : '← Continue Shopping'}
       </Link>
     </div>
   );

@@ -28,6 +28,7 @@ export default function CategoriesScreen() {
   const [editingName, setEditName]  = useState('');
   const [savingEditId, setSavingEditId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState('');
+  const [isRestaurant, setIsRestaurant] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -35,6 +36,7 @@ export default function CategoriesScreen() {
       const s = await getStoreByVendorId(user.uid);
       if (!s) { setLoading(false); return; }
       setStoreId(s.id);
+      setIsRestaurant(s.storeType === 'restaurant');
       setCategories(await getCategories(s.id));
       setLoading(false);
     }
@@ -70,7 +72,7 @@ export default function CategoriesScreen() {
   }
 
   async function handleDelete(cat: Category) {
-    Alert.alert('Delete Category', `Delete "${cat.name}"? Products in this category won't be affected.`, [
+    Alert.alert('Delete Category', `Delete "${cat.name}"? ${isRestaurant ? 'Items' : 'Products'} in this category won't be affected.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
@@ -108,7 +110,7 @@ export default function CategoriesScreen() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }}>Categories</Text>
-                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>Organise your product catalog</Text>
+                <Text style={{ color: '#8E8E93', fontSize: 12, marginTop: 2 }}>{isRestaurant ? 'Organise your menu' : 'Organise your product catalog'}</Text>
               </View>
               <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, backgroundColor: '#1C1C1E' }}>
                 <Text style={{ color: '#8E8E93', fontSize: 12, fontWeight: '700' }}>{categories.length}</Text>
@@ -119,7 +121,7 @@ export default function CategoriesScreen() {
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TextInput
                 style={[INP, { backgroundColor: '#1C1C1E', borderColor: '#2C2C2E', color: '#fff' }]}
-                placeholder="New category name..."
+                placeholder={isRestaurant ? 'e.g. Starters, Rice Dishes, Drinks...' : 'New category name...'}
                 placeholderTextColor="#555"
                 value={newName}
                 onChangeText={setNewName}

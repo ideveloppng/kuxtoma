@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '../../../../components/PasswordInput';
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../../context/AuthContext';
@@ -222,7 +223,7 @@ export default function StoreAuthPage() {
             <div className="px-6 py-5 space-y-4">
               <Input label="Email" type="email" required placeholder="you@example.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
               <div className="space-y-1.5">
-                <Input label="Password" type="password" required placeholder="Your password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+                <PasswordInput label="Password" required placeholder="Your password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
                 <button
                   type="button"
                   onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
@@ -274,7 +275,7 @@ export default function StoreAuthPage() {
           <div className="px-6 py-5 space-y-4">
             <Input label="Full Name" required placeholder="Jane Doe" value={regName} onChange={(e) => setRegName(e.target.value)} />
             <Input label="Email" type="email" required placeholder="you@example.com" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} />
-            <Input label="Password" type="password" required placeholder="Min. 8 characters" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} />
+            <PasswordInput label="Password" required placeholder="Min. 8 characters" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} />
           </div>
           <div className="px-6 py-5 border-t border-[#E5E5E5]">
             <Button type="submit" loading={loading} className="w-full justify-center">Create Account</Button>

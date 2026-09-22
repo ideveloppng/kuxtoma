@@ -53,20 +53,20 @@ export default function BroadcastsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Marketing</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Vendor Email System</h2>
-        <p className="text-sm text-[#737373] mt-1">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Marketing</p>
+        <h2 className="text-2xl font-bold tracking-tighter text-ink">Vendor Email System</h2>
+        <p className="text-sm text-muted mt-1">
           Select a pre-written template, preview it personalised for any vendor, then broadcast to a segment or individuals.
         </p>
       </div>
 
-      <div className="flex items-center border border-[#E5E5E5] bg-white w-fit">
+      <div className="flex items-center border border-hairline bg-page w-fit">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              tab === key ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
+              tab === key ? 'bg-accent text-white' : 'text-muted hover:text-ink'
             }`}
           >
             {label}
@@ -75,7 +75,7 @@ export default function BroadcastsPage() {
       </div>
 
       {loading ? (
-        <div className="border border-[#E5E5E5] bg-white px-5 py-12 text-sm text-center text-[#737373]">
+        <div className="border border-hairline bg-page px-5 py-12 text-sm text-center text-muted">
           Loading templates…
         </div>
       ) : (

@@ -1,5 +1,7 @@
 // Types
 export * from './types';
+export * from './storeTypes';
+export * from './restaurant';
 
 // Pure utilities (no Firebase dependency)
 export * from './emailSegments';

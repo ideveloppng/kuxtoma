@@ -76,7 +76,7 @@ export default function CustomerDetailScreen() {
         .filter(Boolean).join(', ')
     : null;
 
-  const PAID_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];
+  const PAID_STATUSES = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
   const totalSpend    = orders.filter(o => PAID_STATUSES.includes(o.status)).reduce((s, o) => s + (o.total ?? 0), 0);
   const completedCount = orders.filter(o => o.status === 'delivered').length;
   const firstOrder    = orders[orders.length - 1];

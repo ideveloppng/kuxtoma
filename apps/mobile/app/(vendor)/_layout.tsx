@@ -57,6 +57,7 @@ export default function VendorLayout() {
       <Stack.Screen name="salon/appointments" />
       <Stack.Screen name="salon/availability" />
       <Stack.Screen name="salon/blocked" />
+      <Stack.Screen name="restaurant/settings" />
       <Stack.Screen name="legal/privacy" />
       <Stack.Screen name="legal/terms" />
       <Stack.Screen name="help" />

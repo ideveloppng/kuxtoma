@@ -82,7 +82,7 @@ export default function DashboardScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [user]));
 
-  const PAID = ['paid', 'processing', 'shipped', 'delivered'];
+  const PAID = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
   const now = new Date();
   const startThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -127,7 +127,7 @@ export default function DashboardScreen() {
 
   const chips = [
     { label: 'Orders',     value: String(orders.length),    icon: 'receipt-outline' as const },
-    { label: 'Products',   value: String(products.length),  icon: 'cube-outline' as const },
+    { label: store?.storeType === 'restaurant' ? 'Menu Items' : 'Products', value: String(products.length),  icon: 'cube-outline' as const },
     { label: 'Pending',    value: String(orders.filter(o => o.status === 'pending_payment').length), icon: 'time-outline' as const },
     { label: 'Conversion', value: `${conversionRate}%`,     icon: 'trending-up-outline' as const },
   ];
@@ -136,6 +136,8 @@ export default function DashboardScreen() {
     ? { label: 'Add Style',   icon: 'add' as const, onPress: () => router.push('/(vendor)/fashion/styles') }
     : store?.storeType === 'salon'
     ? { label: 'Add Service', icon: 'add' as const, onPress: () => router.push('/(vendor)/salon/services') }
+    : store?.storeType === 'restaurant'
+    ? { label: 'Add Menu Item', icon: 'add' as const, onPress: () => router.push('/(vendor)/product/new') }
     : { label: 'New Product', icon: 'add' as const, onPress: () => router.push('/(vendor)/product/new') };
 
   const quickActions = [
@@ -179,7 +181,7 @@ export default function DashboardScreen() {
                 <Text style={{ color: '#555560', fontSize: 11, marginTop: 2 }}>
                   {orders.length > 0
                     ? `${orders.length} orders · ${(store?.plan ?? 'starter').charAt(0).toUpperCase() + (store?.plan ?? 'starter').slice(1)} plan`
-                    : 'Start adding products to receive orders'}
+                    : store?.storeType === 'restaurant' ? 'Add your menu to start receiving orders' : 'Start adding products to receive orders'}
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

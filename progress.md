@@ -4,6 +4,61 @@ Dated log of notable work sessions on this repo. Newest entries at the top.
 
 ---
 
+## 2026-09-21
+
+- **Added a fourth business type: Restaurant** (`storeType: 'restaurant'`), on web and
+  in `apps/mobile`. Deliberately built on the existing `products` / `orders` /
+  checkout path (like Online Store) instead of a separate data model like fashion
+  and salon, so cart, Paystack, discounts, reviews and customers all work unchanged.
+  - **Registry:** new `src/lib/storeTypes.ts` (mirrored in `packages/core/`) is now
+    the single source for type labels/descriptions and `buildDefaultSections`, which
+    used to be copy-pasted in four files (web + mobile `settings/profile` and
+    `settings/sections`). The web app does **not** import `@kuxtoma/core`, so shared
+    logic is duplicated by convention: `storeTypes.ts` and `restaurant.ts` exist in
+    both `src/lib/` and `packages/core/` and must be kept in sync by hand.
+  - **Data model** (`types.ts`, both copies): `Store.restaurant` (`RestaurantSettings`:
+    per-day hours, timezone, pause switch, delivery/pickup, min order, prep times,
+    scheduling rules); `Product` gained `trackStock`, `isSoldOut`, `prepTimeMins`,
+    `dietaryTags`, `modifierGroups`; `Order` gained `fulfillmentType`, `scheduledFor`,
+    `orderNote`; `OrderItem` gained `modifiers`/`note`; new `ready` order status;
+    `CartItem` gained `lineKey`/`modifiers`/`note`. **No `firestore.rules` change
+    needed.**
+  - **`restaurant.ts`** holds the pure logic: open/closed status (incl. overnight
+    hours), scheduled-order slot generation and validation (timezone-aware, default
+    `Africa/Lagos`), modifier validation/pricing, food status wording/flow.
+  - **Stock:** `createOrderAtomic` skips the stock check/decrement when
+    `trackStock === false`, and now rejects any product with `isActive === false` or
+    `isSoldOut` (this also applies to non-restaurant stores). Menu items are saved
+    with `stock: 9999` as a placeholder so legacy screens reading `stock` don't show
+    "out of stock".
+  - **Vendor web:** nav group + mobile-web More hub, `/vendor/products` becomes the
+    menu editor (dietary tags, prep time, add-on groups via
+    `ModifierGroupsEditor`, per-item "sold out today"), new `/vendor/restaurant`
+    (Hours & Ordering), orders page with Preparing / Ready / Out for delivery
+    wording, pickup vs delivery, scheduled time, customer note and add-ons.
+  - **Storefront:** `RestaurantStorefront` (menu by category, search, open/closed
+    banner, add-on modal). `/shop` and `/product/[id]` redirect to the menu for
+    restaurants so required add-ons can't be skipped. Checkout gained
+    pickup/delivery (no fee/address for pickup), ASAP vs scheduled slot picker,
+    order note, min-order check, and a submit-time re-check of hours against fresh
+    store data. Customer orders/track pages show food statuses.
+  - **Revenue:** `ready` added to every "counts as revenue" status list (web +
+    mobile). Easy to miss when adding a status.
+  - **Mobile:** same nav/tab/home changes, shared `RestaurantItemFields` in both
+    product screens, `restaurant/settings.tsx` (Hours & Ordering), food-aware order
+    list/detail.
+  - **Not done / known gaps:** (1) scheduled-time and hours rules are enforced
+    client-side only, like the rest of checkout (orders are created straight from
+    the browser). (2) Order emails (`order_confirmation`, `vendor_new_order`) don't
+    mention pickup/scheduled time yet; only `order_status_update` is food-aware.
+    (3) Wishlist "add to cart" in the customer account page bypasses add-on
+    selection. (4) Variant products carried over from an Online Store keep their
+    variants until re-saved as menu items. (5) Mobile changes are typechecked only
+    (the app has ~15 unrelated pre-existing TS errors) and have not been run on a
+    device.
+
+---
+
 ## 2026-08-22
 
 - **Restyled the vendor dashboard's mobile web view to match `apps/mobile`**,

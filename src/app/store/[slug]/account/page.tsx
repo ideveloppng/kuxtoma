@@ -464,6 +464,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
 function WishlistTab({ storeId, slug, isFashion }: { storeId: string; slug: string; isFashion?: boolean }) {
   const { wishlist, toggle } = useWishlist();
   const { addItem } = useCart();
+  const { store } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [fashionStyles, setFashionStyles] = useState<FashionStyle[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -510,7 +511,7 @@ function WishlistTab({ storeId, slug, isFashion }: { storeId: string; slug: stri
         <p className="text-sm text-[#737373] mb-5">Your wishlist is empty.</p>
         <Link href={isFashion ? `/${slug}/styles` : `/${slug}`}
           className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
-          {isFashion ? 'Browse Styles' : 'Browse Products'}
+          {isFashion ? 'Browse Styles' : store?.storeType === 'restaurant' ? 'Browse Menu' : 'Browse Products'}
         </Link>
       </div>
     );
