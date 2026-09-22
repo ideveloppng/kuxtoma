@@ -45,21 +45,21 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Overview</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Platform Dashboard</h2>
+        <p className="field-label mb-1">Overview</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Platform Dashboard</h2>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (
-          <div key={s.label} className="border border-hairline bg-page">
-            <div className="px-5 py-4 border-b border-hairline">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{s.label}</p>
+          <div key={s.label} className="rounded-ui border border-hairline bg-page">
+            <div className="border-b border-hairline px-5 py-4">
+              <p className="field-label">{s.label}</p>
             </div>
             <div className="px-5 py-5">
-              <p className="text-2xl font-bold tracking-tighter text-ink">{s.value}</p>
+              <p className="text-2xl font-medium tracking-tight text-ink tnum">{s.value}</p>
             </div>
           </div>
         ))}
@@ -67,27 +67,24 @@ export default function AdminDashboard() {
 
       {/* Pending Approvals */}
       {pendingVendors.length > 0 && (
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">
               Pending Approvals
             </p>
             <Badge variant="warning">{pendingVendors.length} pending</Badge>
           </div>
           <div className="divide-y divide-hairline">
             {pendingVendors.slice(0, 5).map((store) => (
-              <div key={store.id} className="px-5 py-4 flex items-center justify-between">
+              <div key={store.id} className="flex items-center justify-between px-5 py-4">
                 <div>
-                  <p className="text-sm font-bold text-ink">{store.name}</p>
-                  <p className="text-[11px] text-muted mt-0.5">{store.vendorEmail} · {store.category}</p>
+                  <p className="text-sm font-medium text-ink">{store.name}</p>
+                  <p className="mt-0.5 text-[0.8125rem] text-muted">{store.vendorEmail} · {store.category}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="warning">Pending</Badge>
-                  <Link
-                    href="/admin/vendors"
-                    className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
-                  >
-                    Review →
+                  <Link href="/admin/vendors" className="link-draw text-[0.8125rem] text-muted">
+                    Review
                   </Link>
                 </div>
               </div>
@@ -97,14 +94,11 @@ export default function AdminDashboard() {
       )}
 
       {/* Recent Plan Payments */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Recent Plan Payments</p>
-          <Link
-            href="/admin/subscriptions"
-            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
-          >
-            View All →
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Recent Plan Payments</p>
+          <Link href="/admin/subscriptions" className="link-draw text-[0.8125rem] text-muted">
+            View all
           </Link>
         </div>
         {loading ? (
@@ -114,12 +108,12 @@ export default function AdminDashboard() {
         ) : (
           <div className="divide-y divide-hairline">
             {recentPlanPayments.map((r) => (
-              <div key={r.id} className="px-5 py-3 flex items-center justify-between hover:bg-soft">
+              <div key={r.id} className="flex items-center justify-between px-5 py-3 hover:bg-soft">
                 <div>
-                  <p className="text-sm font-bold text-ink">{r.storeName}</p>
-                  <p className="text-[11px] text-muted">{r.vendorEmail} · {r.requestedPlan} plan · {formatDate(r.createdAt)}</p>
+                  <p className="text-sm font-medium text-ink">{r.storeName}</p>
+                  <p className="text-[0.8125rem] text-muted">{r.vendorEmail} · {r.requestedPlan} plan · {formatDate(r.createdAt)}</p>
                 </div>
-                <p className="text-sm font-bold text-ink">{r.amount}</p>
+                <p className="text-sm font-medium tnum text-ink">{r.amount}</p>
               </div>
             ))}
           </div>
