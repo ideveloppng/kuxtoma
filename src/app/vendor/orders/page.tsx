@@ -367,20 +367,22 @@ function VendorOrdersContent() {
         <h2 className="text-2xl font-medium tracking-tight text-ink">Orders</h2>
       </div>
 
-      <div role="tablist" aria-label="Order status" className="ui-round inline-flex w-full flex-shrink-0 gap-1 overflow-x-auto rounded-full bg-soft p-1 sm:w-fit">
-        {filterLabels.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={filter === f}
-            onClick={() => setFilter(f)}
-            className={`flex-shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
-              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}
-          </button>
-        ))}
+      <div className="ui-round -mx-4 w-[calc(100%+2rem)] overflow-x-auto scrollbar-hide px-4 sm:mx-0 sm:w-fit sm:px-0">
+        <div role="tablist" aria-label="Order status" className="flex w-max gap-2">
+          {filterLabels.map((f) => (
+            <button
+              key={f}
+              role="tab"
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.75rem] font-medium capitalize transition-colors ${
+                filter === f ? 'border-ink bg-ink text-page' : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
+              }`}
+            >
+              {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
       </div>
 
       <Table columns={columns} data={filtered} loading={loading} emptyMessage="No orders found." size="relaxed" />

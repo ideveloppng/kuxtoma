@@ -16,22 +16,24 @@ const SETTINGS_TABS = [
 export default function SettingsNav() {
   const pathname = usePathname();
   return (
-    <div role="tablist" aria-label="Settings" className="ui-round mb-6 inline-flex flex-wrap gap-1 rounded-full bg-soft p-1">
-      {SETTINGS_TABS.map((t) => (
-        <Link
-          key={t.href}
-          href={t.href}
-          role="tab"
-          aria-selected={pathname === t.href}
-          className={`rounded-full px-4 py-1.5 text-[0.8125rem] font-medium transition-colors ${
-            pathname === t.href
-              ? 'bg-ink text-page'
-              : 'text-muted hover:text-ink'
-          }`}
-        >
-          {t.label}
-        </Link>
-      ))}
+    <div className="ui-round -mx-4 mb-6 overflow-x-auto scrollbar-hide px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Settings" className="flex w-max gap-2">
+        {SETTINGS_TABS.map((t) => (
+          <Link
+            key={t.href}
+            href={t.href}
+            role="tab"
+            aria-selected={pathname === t.href}
+            className={`flex-shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[0.8125rem] font-medium transition-colors ${
+              pathname === t.href
+                ? 'border-ink bg-ink text-page'
+                : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

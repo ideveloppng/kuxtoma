@@ -213,15 +213,15 @@ export default function VendorAnalyticsPage() {
           <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
         </div>
         {/* Period toggle */}
-        <div role="tablist" aria-label="Time period" className="ui-round inline-flex gap-1 rounded-full bg-soft p-1">
+        <div role="tablist" aria-label="Time period" className="ui-round inline-flex gap-2">
           {(['7', '30'] as Period[]).map((p) => (
             <button
               key={p}
               role="tab"
               aria-selected={period === p}
               onClick={() => setPeriod(p)}
-              className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium transition-colors ${
-                period === p ? 'bg-ink text-page' : 'text-muted hover:text-ink'
+              className={`rounded-full border px-4 py-2 text-[0.75rem] font-medium transition-colors ${
+                period === p ? 'border-ink bg-ink text-page' : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
               }`}
             >
               {p}d

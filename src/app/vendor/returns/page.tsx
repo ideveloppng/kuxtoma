@@ -189,15 +189,15 @@ export default function VendorReturnsPage() {
       </div>
 
       {/* Filter tabs */}
-      <div role="tablist" aria-label="Return status" className="ui-round inline-flex w-fit gap-1 rounded-full bg-soft p-1">
+      <div role="tablist" aria-label="Return status" className="ui-round inline-flex w-fit gap-2">
         {(['all', 'open', 'resolved'] as Filter[]).map((f) => (
           <button
             key={f}
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
-              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
+            className={`rounded-full border px-4 py-2 text-[0.75rem] font-medium capitalize transition-colors ${
+              filter === f ? 'border-ink bg-ink text-page' : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
             }`}
           >
             {f}

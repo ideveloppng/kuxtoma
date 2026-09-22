@@ -422,7 +422,7 @@ export default function VendorUpgradePage() {
 
       {/* Payment method tabs — only show if both options exist */}
       {paystackAvailable && hasBankConfig && (
-        <div role="tablist" aria-label="Payment method" className="ui-round inline-flex w-full gap-1 rounded-full bg-soft p-1">
+        <div role="tablist" aria-label="Payment method" className="ui-round flex w-full gap-2">
           {(['paystack', 'bank_transfer'] as PaymentMethod[]).map((m) => (
             <button
               key={m}
@@ -430,10 +430,10 @@ export default function VendorUpgradePage() {
               role="tab"
               aria-selected={method === m}
               onClick={() => setMethod(m)}
-              className={`flex-1 rounded-full py-2.5 text-[0.8125rem] font-medium transition-colors ${
+              className={`flex-1 rounded-full border py-2.5 text-[0.8125rem] font-medium transition-colors ${
                 method === m
-                  ? 'bg-ink text-page'
-                  : 'text-muted hover:text-ink'
+                  ? 'border-ink bg-ink text-page'
+                  : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
               }`}
             >
               {m === 'paystack' ? 'Pay with Card' : 'Bank Transfer'}
