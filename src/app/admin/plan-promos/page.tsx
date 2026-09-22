@@ -77,12 +77,12 @@ function PromoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-hairline bg-page">
-      <div className="px-6 py-5 border-b border-hairline">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-ink">New Promo Code</p>
+    <form onSubmit={handleSubmit} className="rounded-ui border border-hairline bg-page">
+      <div className="border-b border-hairline px-6 py-5">
+        <p className="field-label text-ink">New Promo Code</p>
       </div>
-      <div className="px-6 py-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="space-y-4 px-6 py-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             label="Code"
             placeholder="e.g. LAUNCH50"
@@ -100,11 +100,11 @@ function PromoForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5 block">Discount Type</label>
+            <label className="field-label mb-1.5 block">Discount Type</label>
             <select
               value={form.type}
               onChange={(e) => set('type', e.target.value)}
-              className="w-full border border-hairline px-3 py-2.5 text-sm bg-page text-ink focus:outline-none focus:border-ink"
+              className="w-full rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
             >
               <option value="percentage">Percentage (%)</option>
               <option value="fixed">Fixed Amount (₦)</option>
@@ -140,17 +140,17 @@ function PromoForm({
         </div>
 
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Applicable Plans (none selected = all plans)</p>
-          <div className="flex gap-2 flex-wrap">
+          <p className="field-label mb-2">Applicable Plans (none selected = all plans)</p>
+          <div className="flex flex-wrap gap-2">
             {PLANS.map((plan) => (
               <button
                 key={plan}
                 type="button"
                 onClick={() => togglePlan(plan)}
-                className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`rounded-full border px-4 py-2 text-[0.75rem] font-medium capitalize transition-colors ${
                   form.applicablePlans.includes(plan)
-                    ? 'bg-accent text-white border-accent'
-                    : 'bg-white text-muted border-hairline hover:border-accent hover:text-deep'
+                    ? 'border-accent bg-accent text-white'
+                    : 'border-hairline bg-page text-muted hover:border-accent hover:text-ink'
                 }`}
               >
                 {plan}
@@ -160,10 +160,10 @@ function PromoForm({
         </div>
       </div>
 
-      <div className="px-6 py-5 border-t border-hairline flex items-center gap-3">
+      <div className="flex items-center gap-3 border-t border-hairline px-6 py-5">
         <Button type="submit" loading={saving}>Create Code</Button>
         <button type="button" onClick={onCancel}
-          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
+          className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink">
           Cancel
         </button>
       </div>
@@ -222,17 +222,12 @@ export default function AdminPlanPromosPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-ink">Plan Promo Codes</h2>
-          <p className="text-sm text-muted mt-1">Create discount codes vendors can apply when upgrading their plan.</p>
+          <p className="field-label mb-1">Admin</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">Plan Promo Codes</h2>
+          <p className="mt-1 text-sm text-muted">Create discount codes vendors can apply when upgrading their plan.</p>
         </div>
         {!showForm && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="bg-accent text-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors flex-shrink-0"
-          >
-            + New Code
-          </button>
+          <Button onClick={() => setShowForm(true)} className="flex-shrink-0">New Code</Button>
         )}
       </div>
 
@@ -244,26 +239,26 @@ export default function AdminPlanPromosPage() {
       )}
 
       {loading ? (
-        <div className="border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">Loading...</div>
+        <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">Loading...</div>
       ) : promos.length === 0 ? (
-        <div className="border border-hairline bg-page px-5 py-12 text-center">
+        <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center">
           <p className="text-sm text-muted">No promo codes yet. Create one to offer discounts on plan upgrades.</p>
         </div>
       ) : (
-        <div className="border border-hairline bg-page divide-y divide-hairline">
+        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {promos.map((promo) => (
-            <div key={promo.id} className="px-5 py-4 flex items-start justify-between gap-4">
+            <div key={promo.id} className="flex items-start justify-between gap-4 px-5 py-4">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <p className="text-sm font-bold font-mono text-ink">{promo.code}</p>
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <p className="font-mono text-sm font-medium text-ink">{promo.code}</p>
                   <Badge variant={promo.isActive ? 'active' : 'neutral'}>
                     {promo.isActive ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
                 {promo.description && (
-                  <p className="text-[11px] text-muted mb-1">{promo.description}</p>
+                  <p className="mb-1 text-[0.8125rem] text-muted">{promo.description}</p>
                 )}
-                <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-muted font-bold uppercase tracking-widest">
+                <div className="field-label flex flex-wrap gap-x-4 gap-y-0.5">
                   <span>
                     {promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`}
                   </span>
@@ -279,18 +274,18 @@ export default function AdminPlanPromosPage() {
                   <span className="text-muted">Created {formatDate(promo.createdAt)}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex flex-shrink-0 items-center gap-3">
                 <button
                   onClick={() => handleToggle(promo)}
                   disabled={togglingId === promo.id}
-                  className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors disabled:opacity-40"
+                  className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink disabled:opacity-40"
                 >
                   {promo.isActive ? 'Deactivate' : 'Activate'}
                 </button>
                 <button
                   onClick={() => handleDelete(promo)}
                   disabled={deletingId === promo.id}
-                  className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong transition-colors disabled:opacity-40"
+                  className="text-[0.8125rem] font-medium text-danger-strong transition-colors hover:opacity-80 disabled:opacity-40"
                 >
                   Delete
                 </button>
