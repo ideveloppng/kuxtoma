@@ -278,7 +278,7 @@ body {
 .hero-scene svg * { transform-box: fill-box; }
 /* The progress ring is rotated with an SVG attribute that names its centre in user space, so it must not use fill-box. */
 .hero-scene svg .scene-ring-arc { transform-box: view-box; }
-.hero-scene .scene-flytile { transform: translate(139px, -6px); } /* finished picture: the product is in the bag */
+.hero-scene .scene-flytile { transform: translate(138px, 174px); } /* finished picture: the product is in the bag */
 @media (prefers-reduced-motion: no-preference) {
   .hero-scene .scene-art        { animation: scene-cycle 10s linear infinite; }
   .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning 10s var(--ease) infinite; }
@@ -302,8 +302,8 @@ body {
 @keyframes scene-fly {
   0%, 16%  { opacity: 0; transform: translate(0, 0) scale(.6); }
   23%, 30% { opacity: 1; transform: translate(0, 0) scale(1); }
-  37%      { transform: translate(70px, -34px) scale(1); }
-  44%, 100%{ opacity: 1; transform: translate(139px, -6px) scale(1); }
+  37%      { transform: translate(78px, -22px) scale(1); }
+  44%, 100%{ opacity: 1; transform: translate(138px, 174px) scale(1); }
 }
 @keyframes scene-bag     { 0%, 28% { opacity: 0; transform: scale(.85); } 36% { opacity: 1; transform: scale(1); } 44% { transform: scaleY(.95); } 48%, 100% { opacity: 1; transform: scale(1); } }
 @keyframes scene-ring-in { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
