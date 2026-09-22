@@ -33,12 +33,12 @@ function Row({ item, last }: { item: MenuItem; last: boolean }) {
   return (
     <Link
       href={item.href}
-      className={`flex items-center px-4 py-3.5 ${last ? '' : 'border-b border-surface'}`}
+      className={`flex items-center px-4 py-3.5 ${last ? '' : 'border-b border-hairline'}`}
     >
-      <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center text-ink mr-3.5 flex-shrink-0">
+      <span className="mr-3.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">
         {item.icon}
       </span>
-      <span className="flex-1 text-[14px] font-semibold text-ink">{item.label}</span>
+      <span className="flex-1 text-[0.875rem] font-medium text-ink">{item.label}</span>
       <IconChevronRight size={14} className="text-muted" />
     </Link>
   );
@@ -173,34 +173,34 @@ export default function VendorSettingsIndex() {
       destructive: true,
     });
     if (!step2) return;
-    toast.error('Account deletion isn’t available yet — contact support to delete your account.');
+    toast.error('Account deletion isn’t available yet, contact support to delete your account.');
   }
 
   return (
     <div className="lg:hidden -mx-4 -mt-6">
-      <div className="bg-panel-dark px-5 pt-6 pb-8">
+      <div className="border-b border-hairline bg-page px-5 pb-6 pt-6">
         <div className="flex items-center gap-3.5">
-          <span className="w-[58px] h-[58px] rounded-full bg-accent flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0">
+          <span className="flex h-[58px] w-[58px] flex-shrink-0 items-center justify-center rounded-full bg-accent text-lg font-medium text-white">
             {getInitials(displayName)}
           </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-white text-xl font-extrabold truncate">{displayName}</p>
-            <p className="text-white/50 text-[13px] mt-0.5 truncate">{store?.name ?? 'Your Store'}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xl font-medium tracking-tight text-ink">{displayName}</p>
+            <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{store?.name ?? 'Your Store'}</p>
           </div>
           <span
-            className="px-3 py-1.5 rounded-full text-[11px] font-bold flex-shrink-0"
-            style={{ backgroundColor: `${planColor}22`, border: `1px solid ${planColor}44`, color: planColor }}
+            className="flex-shrink-0 rounded-full px-3 py-1.5 text-[0.6875rem] font-medium"
+            style={{ backgroundColor: `${planColor}1a`, border: `1px solid ${planColor}44`, color: planColor }}
           >
             {planLabel}
           </span>
         </div>
       </div>
 
-      <div className="bg-surface rounded-t-[28px] -mt-0 pt-5 px-4 pb-6 flex flex-col gap-5">
+      <div className="flex flex-col gap-5 bg-soft px-4 pb-6 pt-5">
         {SECTIONS.map((section) => (
           <div key={section.title}>
-            <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">{section.title}</p>
-            <div className="bg-page rounded-xl overflow-hidden">
+            <p className="field-label mb-2 ml-1">{section.title}</p>
+            <div className="overflow-hidden rounded-ui border border-hairline bg-page">
               {section.items.map((item, i) => (
                 <Row key={item.label} item={item} last={i === section.items.length - 1} />
               ))}
@@ -209,37 +209,37 @@ export default function VendorSettingsIndex() {
         ))}
 
         <div>
-          <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">Appearance</p>
-          <div className="bg-page rounded-xl overflow-hidden flex items-center px-4 py-1.5">
-            <span className="flex-1 text-[14px] font-semibold text-ink">Light or dark theme</span>
+          <p className="field-label mb-2 ml-1">Appearance</p>
+          <div className="flex items-center overflow-hidden rounded-ui border border-hairline bg-page px-4 py-1.5">
+            <span className="flex-1 text-[0.875rem] font-medium text-ink">Light or dark theme</span>
             <ThemeToggle />
           </div>
         </div>
 
         <div>
-          <p className="text-muted text-[11px] font-bold uppercase tracking-wide mb-2 ml-1">Account</p>
-          <div className="bg-page rounded-xl overflow-hidden">
-            <button onClick={handleSignOut} disabled={signingOut} className="w-full flex items-center px-4 py-3.5 border-b border-surface disabled:opacity-50">
-              <span className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center text-danger mr-3.5 flex-shrink-0">
+          <p className="field-label mb-2 ml-1">Account</p>
+          <div className="overflow-hidden rounded-ui border border-hairline bg-page">
+            <button onClick={handleSignOut} disabled={signingOut} className="flex w-full items-center border-b border-hairline px-4 py-3.5 disabled:opacity-50">
+              <span className="mr-3.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
                 <IconLogOut size={18} />
               </span>
-              <span className="flex-1 text-[14px] font-semibold text-danger text-left">{signingOut ? 'Signing Out…' : 'Sign Out'}</span>
+              <span className="flex-1 text-left text-[0.875rem] font-medium text-danger">{signingOut ? 'Signing Out…' : 'Sign Out'}</span>
               <IconChevronRight size={14} className="text-muted" />
             </button>
-            <button onClick={handleDeleteAccount} className="w-full flex items-center px-4 py-3.5">
-              <span className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center text-danger mr-3.5 flex-shrink-0">
+            <button onClick={handleDeleteAccount} className="flex w-full items-center px-4 py-3.5">
+              <span className="mr-3.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
                 <IconUserX size={18} />
               </span>
               <span className="flex-1 text-left">
-                <span className="block text-[14px] font-semibold text-danger">Delete Account</span>
-                <span className="block text-[11px] text-muted mt-0.5">Permanently erase your account and all data</span>
+                <span className="block text-[0.875rem] font-medium text-danger">Delete Account</span>
+                <span className="mt-0.5 block text-[0.75rem] text-muted">Permanently erase your account and all data</span>
               </span>
               <IconChevronRight size={14} className="text-muted" />
             </button>
           </div>
         </div>
 
-        <p className="text-center text-muted text-[11px] mt-1">Kuxtoma v1.0.0</p>
+        <p className="mt-1 text-center text-[0.75rem] text-muted">Kuxtoma v1.0.0</p>
       </div>
     </div>
   );

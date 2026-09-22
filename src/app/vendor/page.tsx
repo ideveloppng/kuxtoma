@@ -361,67 +361,65 @@ export default function VendorDashboard() {
         </Card>
       </div>
 
-      {/* ── Mobile — exact replica of the Expo app's Home tab ──────────────── */}
+      {/* ── Mobile ── */}
       <div className="lg:hidden -mx-4 -mt-6">
-        <div className="bg-panel-dark px-5 pt-6 pb-10">
+        <div className="border-b border-hairline bg-page px-5 pb-6 pt-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-white/50 text-xs font-medium mb-1">{greeting},</p>
-              <h1 className="text-white text-2xl font-extrabold mb-2 truncate">{firstName}!</h1>
+              <p className="mb-1 text-xs text-muted">{greeting},</p>
+              <h1 className="mb-2 truncate text-2xl font-medium tracking-tight text-ink">{firstName}</h1>
               <div className="flex items-center gap-1.5">
-                <span className="text-white/70 text-[13px] font-semibold truncate">{loading ? 'Loading…' : store?.name}</span>
+                <span className="truncate text-[0.8125rem] font-medium text-muted">{loading ? 'Loading…' : store?.name}</span>
                 {store?.status === 'approved' && (
-                  <span className="w-3.5 h-3.5 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
+                  <span className="flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full bg-accent">
                     <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
                   </span>
                 )}
               </div>
-              <p className="text-white/40 text-xs mt-0.5">
+              <p className="mt-0.5 text-xs text-muted">
                 {loading ? '—' : `${orders.length} orders`} · <span className="capitalize">{store?.plan ?? 'starter'}</span> plan
               </p>
             </div>
-            <div className="flex items-center gap-2.5 flex-shrink-0">
-              <NotificationBell hasNew={pendingOrders > 0 || pendingBankTransfers > 0} variant="dark" />
-              <span className="w-[46px] h-[46px] rounded-full bg-accent flex items-center justify-center text-white font-bold text-[15px] flex-shrink-0">
+            <div className="flex flex-shrink-0 items-center gap-2.5">
+              <NotificationBell hasNew={pendingOrders > 0 || pendingBankTransfers > 0} variant="light" />
+              <span className="flex h-[46px] w-[46px] flex-shrink-0 items-center justify-center rounded-full bg-accent text-[0.9375rem] font-medium text-white">
                 {getInitials(profile?.displayName ?? firstName)}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="px-5 -mt-6">
-          <div className="bg-[#1C1C36] border border-white/10 rounded-2xl px-5 pt-5 pb-8">
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-white/50 text-xs font-semibold">This Month</p>
-              <span className="w-9 h-9 rounded-full bg-accent flex items-center justify-center text-white flex-shrink-0">
+        <div className="bg-soft px-5 pb-6 pt-5">
+          <div className="rounded-ui border border-hairline bg-page px-5 pb-6 pt-5">
+            <div className="mb-2.5 flex items-center justify-between">
+              <p className="field-label">This Month</p>
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-strong">
                 <IconTrendingUp size={16} />
               </span>
             </div>
-            <p className="text-white/40 text-[11px] font-semibold uppercase tracking-wide mb-1">Total Revenue</p>
-            <p className="text-white text-[28px] font-extrabold tracking-tight mb-3.5">
+            <p className="mb-1 text-[0.75rem] text-muted">Total Revenue</p>
+            <p className="mb-3.5 text-[28px] font-medium tracking-tight text-ink tnum">
               {loading ? '—' : formatCurrency(thisMonthRevenue || revenue)}
             </p>
             {growthPct !== null && (
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${growthPct >= 0 ? 'bg-success/20 text-success' : 'bg-danger/20 text-danger'}`}>
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${growthPct >= 0 ? 'bg-success/15 text-success-strong' : 'bg-danger/15 text-danger-strong'}`}>
                   {growthPct >= 0 ? '↑' : '↓'} {Math.abs(growthPct).toFixed(1)}%
                 </span>
-                <span className="text-white/40 text-xs">vs last month</span>
+                <span className="text-xs text-muted">vs last month</span>
               </div>
             )}
-            <div className="flex items-center gap-1.5 text-white/40 text-[11px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+            <div className="flex items-center gap-1.5 text-[0.75rem] text-muted">
+              <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent" />
               {growthPct !== null && growthPct >= 0
                 ? 'Revenue is growing steadily'
                 : orders.length === 0 ? 'Add products to start selling' : 'Keep driving sales this month'}
             </div>
           </div>
-        </div>
 
-        <div className="bg-surface rounded-t-[28px] -mt-6 pt-7 px-5 pb-6 relative">
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-5 px-5 pb-1">
+          <div className="-mx-5 mt-6 flex gap-3 overflow-x-auto scrollbar-hide px-5 pb-1">
             <StatCard icon={<IconOrders size={16} />} value={loading ? '—' : orders.length} label="Orders" />
             <StatCard icon={<IconBox size={16} />} value={loading ? '—' : products.filter((p) => p.isActive).length} label="Products" />
             <StatCard icon={<IconClock size={16} />} value={loading ? '—' : pendingOrders} label="Pending" />
@@ -430,21 +428,21 @@ export default function VendorDashboard() {
           {pendingBankTransfers > 0 && (
             <Link
               href="/vendor/orders"
-              className="mt-4 flex items-center gap-3 bg-accent rounded-2xl px-4 py-3.5"
+              className="mt-4 flex items-center gap-3 rounded-ui bg-accent px-4 py-3.5"
             >
-              <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white flex-shrink-0">
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
                 <IconCreditCard size={18} />
               </span>
               <div className="min-w-0">
-                <p className="text-white text-[13px] font-bold leading-tight">
+                <p className="text-[0.8125rem] font-medium leading-tight text-white">
                   {pendingBankTransfers} Bank Transfer{pendingBankTransfers > 1 ? 's' : ''} Need Verification
                 </p>
-                <p className="text-white/70 text-[11px] mt-0.5">Review and verify these payments to avoid delays.</p>
+                <p className="mt-0.5 text-[0.75rem] text-white/70">Review and verify these payments to avoid delays.</p>
               </div>
             </Link>
           )}
 
-          <p className="mt-6 mb-3 text-ink text-[15px] font-bold">Quick Actions</p>
+          <p className="mb-3 mt-6 text-sm font-medium text-ink">Quick Actions</p>
           <div className="grid grid-cols-4 gap-2.5">
             {[
               store?.storeType === 'fashion'
@@ -457,43 +455,43 @@ export default function VendorDashboard() {
               { href: '/vendor/orders', icon: <IconList size={18} />, label: 'View Orders' },
               { href: '/vendor/plan', icon: <IconTrendingUp size={18} />, label: 'Upgrade Plan' },
             ].map((action) => (
-              <Link key={action.label} href={action.href} className="flex flex-col items-center gap-2 bg-page border border-hairline rounded-2xl py-4">
-                <span className="w-11 h-11 rounded-xl bg-ink flex items-center justify-center text-page">
+              <Link key={action.label} href={action.href} className="flex flex-col items-center gap-2 rounded-ui border border-hairline bg-page py-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-page">
                   {action.icon}
                 </span>
-                <span className="text-[10px] font-bold text-ink text-center">{action.label}</span>
+                <span className="text-center text-[0.6875rem] font-medium text-ink">{action.label}</span>
               </Link>
             ))}
-            <button onClick={shareUrl} className="flex flex-col items-center gap-2 bg-page border border-hairline rounded-2xl py-4">
-              <span className="w-11 h-11 rounded-xl bg-ink flex items-center justify-center text-page">
+            <button onClick={shareUrl} className="flex flex-col items-center gap-2 rounded-ui border border-hairline bg-page py-4">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-page">
                 <IconLink size={18} />
               </span>
-              <span className="text-[10px] font-bold text-ink text-center">Share Store</span>
+              <span className="text-center text-[0.6875rem] font-medium text-ink">Share Store</span>
             </button>
           </div>
 
-          <div className="mt-6 flex items-center justify-between mb-3">
-            <p className="text-ink text-[15px] font-bold">Recent Orders</p>
-            <Link href="/vendor/orders" className="text-accent text-[12px] font-semibold">View All</Link>
+          <div className="mb-3 mt-6 flex items-center justify-between">
+            <p className="text-sm font-medium text-ink">Recent Orders</p>
+            <Link href="/vendor/orders" className="link-draw text-[0.75rem] text-accent">View all</Link>
           </div>
-          <div className="bg-page rounded-2xl border border-hairline overflow-hidden">
+          <div className="overflow-hidden rounded-ui border border-hairline bg-page">
             {loading ? (
-              <div className="px-4 py-8 text-sm text-center text-muted">Loading…</div>
+              <div className="px-4 py-8 text-center text-sm text-muted">Loading…</div>
             ) : orders.length === 0 ? (
-              <div className="px-4 py-8 text-sm text-center text-muted">No orders yet.</div>
+              <div className="px-4 py-8 text-center text-sm text-muted">No orders yet.</div>
             ) : (
               <div className="divide-y divide-hairline">
                 {recentOrders.map((order) => (
                   <Link key={order.id} href={`/vendor/orders?id=${order.id}`} className="flex items-stretch gap-3 px-4 py-3">
-                    <span className={`w-1 rounded-full flex-shrink-0 ${statusBarColor(order.status)}`} />
-                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                    <span className={`w-1 flex-shrink-0 rounded-full ${statusBarColor(order.status)}`} />
+                    <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-ink truncate">{order.customerName}</p>
-                        <p className="text-[11px] text-muted">
+                        <p className="truncate text-[0.8125rem] font-medium text-ink">{order.customerName}</p>
+                        <p className="text-[0.75rem] text-muted">
                           {order.items.length} item{order.items.length > 1 ? 's' : ''} · {formatDate(order.createdAt)}
                         </p>
                       </div>
-                      <p className="text-[13px] font-bold text-ink flex-shrink-0">{formatCurrency(order.total)}</p>
+                      <p className="flex-shrink-0 text-[0.8125rem] font-medium tnum text-ink">{formatCurrency(order.total)}</p>
                     </div>
                   </Link>
                 ))}
@@ -503,14 +501,14 @@ export default function VendorDashboard() {
 
           <Link
             href="/vendor/plan"
-            className="mt-6 flex items-center bg-ink rounded-2xl px-5 py-5"
+            className="mt-6 flex items-center rounded-ui bg-ink px-5 py-5"
           >
-            <span className="w-[50px] h-[50px] rounded-full bg-accent flex items-center justify-center text-white flex-shrink-0 mr-3.5">
+            <span className="mr-3.5 flex h-[50px] w-[50px] flex-shrink-0 items-center justify-center rounded-full bg-accent text-white">
               <IconTrendingUp size={22} />
             </span>
-            <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-bold mb-1">Grow your business with Kuxtoma</p>
-              <p className="text-white/50 text-[11px] leading-relaxed">Upgrade to Pro and unlock advanced analytics, custom domain, and more.</p>
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 text-sm font-medium text-page">Grow your business with Kuxtoma</p>
+              <p className="text-[0.75rem] leading-relaxed text-page/60">Upgrade to Pro and unlock advanced analytics, custom domain, and more.</p>
             </div>
           </Link>
         </div>

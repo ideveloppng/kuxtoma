@@ -210,8 +210,8 @@ export default function SettingsUrlPage() {
 
   const domainStatusBadge = (s: Store['customDomainStatus']) => {
     if (s === 'active')  return <span className="field-label rounded-full bg-success-strong px-2.5 py-0.5 text-page">Active</span>;
-    if (s === 'pending') return <span className="field-label rounded-full bg-warning px-2.5 py-0.5 text-white">Pending DNS</span>;
-    if (s === 'failed')  return <span className="field-label rounded-full bg-danger px-2.5 py-0.5 text-white">Failed</span>;
+    if (s === 'pending') return <span className="field-label rounded-full bg-warning-strong px-2.5 py-0.5 text-page">Pending DNS</span>;
+    if (s === 'failed')  return <span className="field-label rounded-full bg-danger-strong px-2.5 py-0.5 text-page">Failed</span>;
     return null;
   };
 

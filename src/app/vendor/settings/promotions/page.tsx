@@ -198,33 +198,38 @@ export default function SettingsPromotionsPage() {
             />
             <div className="flex flex-wrap items-center gap-2">
               <p className="field-label mr-1">Colour</p>
+              {/* Fixed literal colours, not design tokens: this previews the public storefront's
+                  announcement bar, which is unaffected by the vendor's own dashboard theme. */}
               {([
-                { key: 'black', bg: 'bg-ink', label: 'Black' },
-                { key: 'red',   bg: 'bg-danger-strong',   label: 'Red' },
-                { key: 'green', bg: 'bg-success-strong',  label: 'Green' },
-                { key: 'amber', bg: 'bg-warning',  label: 'Amber' },
-                { key: 'blue',  bg: 'bg-accent-strong',   label: 'Blue' },
-              ] as { key: Store['announcementColor']; bg: string; label: string }[]).map(({ key, bg, label }) => (
+                { key: 'black', hex: '#0B0C0E', text: '#FFFFFF', label: 'Black' },
+                { key: 'red',   hex: '#DC2626', text: '#FFFFFF', label: 'Red' },
+                { key: 'green', hex: '#16A34A', text: '#FFFFFF', label: 'Green' },
+                { key: 'amber', hex: '#F59E0B', text: '#1A1200', label: 'Amber' },
+                { key: 'blue',  hex: '#6B6CF4', text: '#FFFFFF', label: 'Blue' },
+              ] as { key: Store['announcementColor']; hex: string; text: string; label: string }[]).map(({ key, hex, label }) => (
                 <button
                   key={key}
                   type="button"
                   title={label}
                   onClick={() => setAnnouncementColor(key)}
-                  className={`h-7 w-7 rounded-full ${bg} transition-all ${announcementColor === key ? 'ring-2 ring-offset-2 ring-ink' : 'opacity-60 hover:opacity-100'}`}
+                  style={{ backgroundColor: hex }}
+                  className={`h-7 w-7 rounded-full transition-all ${announcementColor === key ? 'ring-2 ring-offset-2 ring-ink' : 'opacity-60 hover:opacity-100'}`}
                 />
               ))}
             </div>
-            {announcementText.trim() && (
-              <div className={`rounded-ui px-4 py-2.5 text-center text-[0.75rem] font-medium ${
-                announcementColor === 'black' ? 'bg-deep text-white' :
-                announcementColor === 'red'   ? 'bg-danger-strong text-page' :
-                announcementColor === 'green' ? 'bg-success-strong text-page' :
-                announcementColor === 'amber' ? 'bg-warning text-ink' :
-                'bg-accent-strong text-white'
-              }`}>
-                {announcementText}
-              </div>
-            )}
+            {announcementText.trim() && (() => {
+              const swatch = { black: '#0B0C0E', red: '#DC2626', green: '#16A34A', amber: '#F59E0B', blue: '#6B6CF4' } as const;
+              const textColor = { black: '#FFFFFF', red: '#FFFFFF', green: '#FFFFFF', amber: '#1A1200', blue: '#FFFFFF' } as const;
+              const c = (announcementColor ?? 'black') as keyof typeof swatch;
+              return (
+                <div
+                  className="rounded-ui px-4 py-2.5 text-center text-[0.75rem] font-medium"
+                  style={{ backgroundColor: swatch[c], color: textColor[c] }}
+                >
+                  {announcementText}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Promo banners */}
