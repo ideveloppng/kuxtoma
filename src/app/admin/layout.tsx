@@ -3,6 +3,9 @@
 import PasswordInput from '../../components/PasswordInput';
 import ThemedLogo from '../../components/ThemedLogo';
 import ThemeToggle from '../../components/ThemeToggle';
+import AuthShell from '../../components/AuthShell';
+import { Input } from '../../components/Input';
+import Button from '../../components/Button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -74,37 +77,26 @@ function AdminLogin() {
   }
 
   return (
-    <div className="staff-ui min-h-screen bg-soft flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8">
-          <Link href="/"><ThemedLogo className="h-6 w-auto object-contain" /></Link>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mt-6 mb-2">Admin Portal</p>
-          <h1 className="text-2xl font-bold tracking-tighter text-ink">Sign in to continue</h1>
-        </div>
+    <AuthShell
+      headline="Run the platform from one place."
+      sub="Review vendor applications, monitor transactions, and keep Kuxtoma running smoothly."
+      bannerHeadline="Admin sign in"
+    >
+      <div className="staff-ui">
+        <p className="field-label mb-3">Admin Portal</p>
+        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">Sign in to continue</h1>
 
-        <form onSubmit={handleSubmit} className="border border-hairline bg-page">
-          <div className="px-6 py-5 space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Email Address</label>
-              <input type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink" />
-            </div>
-            <PasswordInput label="Password" required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          <div className="px-6 py-5 border-t border-hairline">
-            <button type="submit" disabled={loading}
-              className="w-full bg-accent text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2">
-              {loading && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
-              Sign In
-            </button>
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Input label="Email address" type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <PasswordInput label="Password" required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
         </form>
 
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-muted transition-colors">← Back to Homepage</Link>
+        <div className="mt-8">
+          <Link href="/" className="link-draw text-[0.8125rem] text-muted">← Back to homepage</Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
