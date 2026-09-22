@@ -205,19 +205,19 @@ export default function SettingsSectionsPage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Settings</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">
+        <p className="field-label mb-1">Settings</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">
           {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
         </h2>
       </div>
       <SettingsNav />
 
-      <div className="border border-hairline bg-page">
-        <div className="px-6 py-5 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">
             {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
           </p>
-          <p className="text-[11px] text-muted mt-1">
+          <p className="mt-1 text-[0.8125rem] text-muted">
             {isFashion
               ? 'Curated style groups shown on your fashion storefront homepage.'
               : isSalon
@@ -231,23 +231,23 @@ export default function SettingsSectionsPage() {
         <div className="px-6 py-5 space-y-5">
           {/* ── Section list ────────────────────────────────────────── */}
           {sections.length > 0 ? (
-            <div className="divide-y divide-hairline border border-hairline">
+            <div className="divide-y divide-hairline rounded-ui border border-hairline">
               {sections.map((s, i) => (
                 <div key={s.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="flex flex-col gap-0.5 flex-shrink-0">
+                  <div className="flex flex-shrink-0 flex-col gap-0.5">
                     <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0}
-                      className="text-muted hover:text-ink disabled:opacity-20 leading-none text-[10px]">▲</button>
+                      className="text-[0.625rem] leading-none text-muted hover:text-ink disabled:opacity-20">▲</button>
                     <button type="button" onClick={() => moveSection(i, 1)} disabled={i === sections.length - 1}
-                      className="text-muted hover:text-ink disabled:opacity-20 leading-none text-[10px]">▼</button>
+                      className="text-[0.625rem] leading-none text-muted hover:text-ink disabled:opacity-20">▼</button>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-ink truncate">{s.title}</p>
-                    <p className="text-[10px] text-muted">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-ink">{s.title}</p>
+                    <p className="text-[0.75rem] text-muted">
                       {sectionTypeLabel(s)} · {s.limit} {isFashion ? 'styles' : isSalon ? 'services' : isRestaurant ? 'items' : 'products'}
                     </p>
                   </div>
                   <button type="button" onClick={() => removeSection(s.id)}
-                    className="text-muted hover:text-danger-strong transition-colors flex-shrink-0">
+                    className="flex-shrink-0 text-muted transition-colors hover:text-danger-strong">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
                       <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
@@ -261,15 +261,15 @@ export default function SettingsSectionsPage() {
           )}
 
           {/* ── Add section form ─────────────────────────────────── */}
-          <div className="border border-hairline bg-soft px-4 py-4 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Add Section</p>
+          <div className="space-y-3 rounded-ui border border-hairline bg-soft px-4 py-4">
+            <p className="field-label text-ink">Add Section</p>
 
             {isFashion ? (
               /* ── Fashion add form ─── */
               <>
                 <div className="space-y-3">
                   {FASHION_TYPES.map((t) => (
-                    <label key={t.value} className={`flex items-start gap-3 p-3 border cursor-pointer transition-colors ${
+                    <label key={t.value} className={`flex cursor-pointer items-start gap-3 rounded-ui border p-3 transition-colors ${
                       newFashion.type === t.value ? 'border-ink bg-page' : 'border-hairline bg-page hover:border-ink'
                     }`}>
                       <input
@@ -286,51 +286,51 @@ export default function SettingsSectionsPage() {
                         className="mt-0.5 flex-shrink-0"
                       />
                       <div>
-                        <p className="text-[12px] font-bold text-ink">{t.label}</p>
-                        <p className="text-[10px] text-muted">{t.desc}</p>
+                        <p className="text-[0.8125rem] font-medium text-ink">{t.label}</p>
+                        <p className="text-[0.75rem] text-muted">{t.desc}</p>
                       </div>
                     </label>
                   ))}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Section Title</label>
+                    <label className="field-label">Section Title</label>
                     <input
                       type="text"
                       value={newFashion.title}
                       onChange={(e) => setNewFashion((p) => ({ ...p, title: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Max styles shown</label>
+                    <label className="field-label">Max styles shown</label>
                     <input
                       type="number" min="2" max="20"
                       value={newFashion.limit}
                       onChange={(e) => setNewFashion((p) => ({ ...p, limit: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                   {newFashion.type === 'category_styles' && (
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Category</label>
+                      <label className="field-label">Category</label>
                       <select
                         value={newFashion.category}
                         onChange={(e) => setNewFashion((p) => ({ ...p, category: e.target.value, title: e.target.value || p.title }))}
-                        className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                        className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                       >
                         <option value="">Select category</option>
                         {fashionCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
                       </select>
                       {fashionCategories.length === 0 && (
-                        <p className="text-[10px] text-muted">No categories yet — add them in Fashion → Categories.</p>
+                        <p className="text-[0.75rem] text-muted">No categories yet, add them in Fashion → Categories.</p>
                       )}
                     </div>
                   )}
                 </div>
                 <button type="button" onClick={addFashionSection}
-                  className="border border-ink text-ink px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
-                  + Add Section
+                  className="rounded-full border border-ink px-5 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-accent hover:bg-accent hover:text-white">
+                  Add Section
                 </button>
               </>
             ) : isSalon ? (
@@ -338,7 +338,7 @@ export default function SettingsSectionsPage() {
               <>
                 <div className="space-y-3">
                   {SALON_TYPES.map((t) => (
-                    <label key={t.value} className={`flex items-start gap-3 p-3 border cursor-pointer transition-colors ${
+                    <label key={t.value} className={`flex cursor-pointer items-start gap-3 rounded-ui border p-3 transition-colors ${
                       newSalon.type === t.value ? 'border-ink bg-page' : 'border-hairline bg-page hover:border-ink'
                     }`}>
                       <input
@@ -355,51 +355,51 @@ export default function SettingsSectionsPage() {
                         className="mt-0.5 flex-shrink-0"
                       />
                       <div>
-                        <p className="text-[12px] font-bold text-ink">{t.label}</p>
-                        <p className="text-[10px] text-muted">{t.desc}</p>
+                        <p className="text-[0.8125rem] font-medium text-ink">{t.label}</p>
+                        <p className="text-[0.75rem] text-muted">{t.desc}</p>
                       </div>
                     </label>
                   ))}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Section Title</label>
+                    <label className="field-label">Section Title</label>
                     <input
                       type="text"
                       value={newSalon.title}
                       onChange={(e) => setNewSalon((p) => ({ ...p, title: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Max services shown</label>
+                    <label className="field-label">Max services shown</label>
                     <input
                       type="number" min="2" max="20"
                       value={newSalon.limit}
                       onChange={(e) => setNewSalon((p) => ({ ...p, limit: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                   {newSalon.type === 'category_services' && (
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Category</label>
+                      <label className="field-label">Category</label>
                       <select
                         value={newSalon.category}
                         onChange={(e) => setNewSalon((p) => ({ ...p, category: e.target.value, title: e.target.value || p.title }))}
-                        className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                        className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                       >
                         <option value="">Select category</option>
                         {salonCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
                       </select>
                       {salonCategories.length === 0 && (
-                        <p className="text-[10px] text-muted">No categories yet — add them in Salon → Categories.</p>
+                        <p className="text-[0.75rem] text-muted">No categories yet, add them in Salon → Categories.</p>
                       )}
                     </div>
                   )}
                 </div>
                 <button type="button" onClick={addSalonSection}
-                  className="border border-ink text-ink px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
-                  + Add Section
+                  className="rounded-full border border-ink px-5 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-accent hover:bg-accent hover:text-white">
+                  Add Section
                 </button>
               </>
             ) : (
@@ -407,14 +407,14 @@ export default function SettingsSectionsPage() {
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Type</label>
+                    <label className="field-label">Type</label>
                     <select
                       value={newProduct.type}
                       onChange={(e) => {
                         const t = e.target.value as ProductSectionType;
                         setNewProduct((p) => ({ ...p, type: t, title: (isRestaurant ? RESTAURANT_TYPE_LABEL[t] : PRODUCT_AUTO_TITLE[t]) ?? p.title }));
                       }}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     >
                       {PRODUCT_TYPES.map((t) => (
                         <option key={t.value} value={t.value}>{isRestaurant ? RESTAURANT_TYPE_LABEL[t.value] ?? t.label : t.label}</option>
@@ -422,24 +422,24 @@ export default function SettingsSectionsPage() {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Section Title</label>
+                    <label className="field-label">Section Title</label>
                     <input
                       type="text"
                       placeholder="e.g. New Arrivals"
                       value={newProduct.title}
                       onChange={(e) => setNewProduct((p) => ({ ...p, title: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {newProduct.type === 'category' && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Category</label>
+                      <label className="field-label">Category</label>
                       <select
                         value={newProduct.category}
                         onChange={(e) => setNewProduct((p) => ({ ...p, category: e.target.value }))}
-                        className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                        className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                       >
                         <option value="">Select category</option>
                         {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
@@ -447,25 +447,25 @@ export default function SettingsSectionsPage() {
                     </div>
                   )}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted">{isRestaurant ? 'Max items' : 'Max products'}</label>
+                    <label className="field-label">{isRestaurant ? 'Max items' : 'Max products'}</label>
                     <input
                       type="number" min="2" max="20"
                       value={newProduct.limit}
                       onChange={(e) => setNewProduct((p) => ({ ...p, limit: e.target.value }))}
-                      className="border border-hairline px-3 py-2.5 text-sm bg-page focus:outline-none focus:border-ink"
+                      className="rounded-ui border border-hairline bg-page px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                     />
                   </div>
                 </div>
                 <button type="button" onClick={addProductSection}
-                  className="border border-ink text-ink px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent hover:border-accent hover:text-white transition-colors">
-                  + Add Section
+                  className="rounded-full border border-ink px-5 py-2 text-[0.8125rem] font-medium text-ink transition-colors hover:border-accent hover:bg-accent hover:text-white">
+                  Add Section
                 </button>
               </>
             )}
           </div>
         </div>
 
-        <div className="px-6 py-5 border-t border-hairline">
+        <div className="border-t border-hairline px-6 py-5">
           <Button type="button" onClick={saveSectionsConfig} loading={savingSections}>Save Sections</Button>
         </div>
       </div>
