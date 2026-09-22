@@ -91,13 +91,13 @@ export default function SalonCategoriesPage() {
   return (
     <div className="space-y-6 w-full max-w-xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Service Categories</h2>
-        <p className="text-[11px] text-muted mt-1">Organise your services and power category sections on your storefront.</p>
+        <p className="field-label mb-1">Salon</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Service Categories</h2>
+        <p className="mt-1 text-[0.8125rem] text-muted">Organise your services and power category sections on your storefront.</p>
       </div>
 
-      <form onSubmit={handleAdd} className="border border-hairline bg-page px-6 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">Add Category</p>
+      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page px-6 py-5">
+        <p className="field-label mb-4 text-ink">Add Category</p>
         <div className="flex gap-3">
           <Input
             label=""
@@ -110,7 +110,7 @@ export default function SalonCategoriesPage() {
         </div>
       </form>
 
-      <div className="border border-hairline bg-page divide-y divide-hairline">
+      <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
         {categories.length === 0 ? (
           <div className="px-6 py-8 text-center">
             <p className="text-sm text-muted">No categories yet. Add your first one above.</p>
@@ -125,32 +125,32 @@ export default function SalonCategoriesPage() {
                     onChange={(e) => setEditName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(cat.id)}
                     autoFocus
-                    className="flex-1 border border-hairline px-3 py-2 text-sm focus:outline-none focus:border-ink"
+                    className="flex-1 rounded-ui border border-hairline px-3 py-2 text-sm focus:border-ink focus:outline-none"
                   />
                   <button
                     onClick={() => handleSaveEdit(cat.id)}
                     disabled={saving === cat.id}
-                    className="text-[10px] font-bold uppercase tracking-widest text-ink hover:text-muted disabled:opacity-40"
+                    className="text-[0.8125rem] font-medium text-ink hover:text-muted disabled:opacity-40"
                   >
                     {saving === cat.id ? '…' : 'Save'}
                   </button>
-                  <button onClick={() => setEditingId(null)} className="text-[10px] font-bold uppercase tracking-widest text-muted">
+                  <button onClick={() => setEditingId(null)} className="text-[0.8125rem] font-medium text-muted">
                     Cancel
                   </button>
                 </>
               ) : (
                 <>
-                  <p className="flex-1 text-sm font-bold text-ink">{cat.name}</p>
+                  <p className="flex-1 text-sm font-medium text-ink">{cat.name}</p>
                   <button
                     onClick={() => { setEditingId(cat.id); setEditName(cat.name); }}
-                    className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
+                    className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(cat)}
                     disabled={deleting === cat.id}
-                    className="text-[10px] font-bold uppercase tracking-widest text-danger-strong hover:text-danger-strong transition-colors disabled:opacity-40"
+                    className="text-[0.8125rem] font-medium text-danger-strong transition-colors hover:opacity-80 disabled:opacity-40"
                   >
                     {deleting === cat.id ? '…' : 'Delete'}
                   </button>

@@ -72,47 +72,47 @@ export default function SalonAvailabilityPage() {
   return (
     <div className="space-y-6 w-full max-w-2xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Availability</h2>
+        <p className="field-label mb-1">Salon</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Availability</h2>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
 
         {/* Working hours per day */}
-        <div className="border border-hairline bg-page">
-          <div className="px-6 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Working Hours</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-6 py-4">
+            <p className="field-label text-ink">Working Hours</p>
           </div>
           <div className="divide-y divide-hairline">
             {DAYS.map((day) => {
               const d = avail[day];
               return (
-                <div key={day} className="px-6 py-3 flex items-center gap-4">
+                <div key={day} className="flex items-center gap-4 px-6 py-3">
                   <div className="w-24 flex-shrink-0">
-                    <label className="flex items-center gap-2.5 cursor-pointer">
+                    <label className="flex cursor-pointer items-center gap-2.5">
                       <div
-                        className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${d.open ? 'bg-ink' : 'bg-hairline'}`}
+                        className={`relative h-5 w-9 flex-shrink-0 rounded-full transition-colors ${d.open ? 'bg-ink' : 'bg-hairline'}`}
                         onClick={() => updateDay(day, { open: !d.open })}
                       >
-                        <div className={`absolute top-0.5 w-4 h-4 bg-page rounded-full transition-transform ${d.open ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                        <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-page transition-transform ${d.open ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </div>
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-ink capitalize">{day.slice(0, 3)}</span>
+                      <span className="text-[0.8125rem] font-medium capitalize text-ink">{day.slice(0, 3)}</span>
                     </label>
                   </div>
                   {d.open ? (
-                    <div className="flex items-center gap-3 flex-1">
+                    <div className="flex flex-1 items-center gap-3">
                       <input
                         type="time"
                         value={d.from}
                         onChange={(e) => updateDay(day, { from: e.target.value })}
-                        className="border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink"
+                        className="rounded-ui border border-hairline bg-soft px-3 py-2 text-sm focus:border-ink focus:outline-none"
                       />
                       <span className="text-xs text-muted">to</span>
                       <input
                         type="time"
                         value={d.to}
                         onChange={(e) => updateDay(day, { to: e.target.value })}
-                        className="border border-hairline px-3 py-2 text-sm bg-soft focus:outline-none focus:border-ink"
+                        className="rounded-ui border border-hairline bg-soft px-3 py-2 text-sm focus:border-ink focus:outline-none"
                       />
                     </div>
                   ) : (
@@ -125,18 +125,18 @@ export default function SalonAvailabilityPage() {
         </div>
 
         {/* Slot settings */}
-        <div className="border border-hairline bg-page">
-          <div className="px-6 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Booking Settings</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-6 py-4">
+            <p className="field-label text-ink">Booking Settings</p>
           </div>
           <div className="px-6 py-5 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Slot Interval (minutes)</label>
+                <label className="field-label text-ink">Slot Interval (minutes)</label>
                 <select
                   value={avail.slotIntervalMinutes}
                   onChange={(e) => setAvail(p => ({ ...p, slotIntervalMinutes: Number(e.target.value) }))}
-                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft focus:outline-none focus:border-ink"
+                  className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm focus:border-ink focus:outline-none"
                 >
                   {[15, 30, 45, 60].map((v) => <option key={v} value={v}>{v} min</option>)}
                 </select>

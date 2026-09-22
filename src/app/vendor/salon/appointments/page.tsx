@@ -85,39 +85,39 @@ export default function SalonAppointmentsPage() {
   return (
     <div className="space-y-6 w-full max-w-3xl">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Salon</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Appointments</h2>
+        <p className="field-label mb-1">Salon</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Appointments</h2>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-end">
+      <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Date</label>
+          <label className="field-label">Date</label>
           <input
             type="date"
             value={filterDate}
             onChange={(e) => setFilterDate(e.target.value)}
-            className="border border-hairline px-3 py-2 text-sm bg-page focus:outline-none focus:border-ink"
+            className="rounded-ui border border-hairline bg-page px-3 py-2 text-sm focus:border-ink focus:outline-none"
           />
         </div>
         <button
           onClick={() => setFilterDate(today)}
-          className="text-[10px] font-bold uppercase tracking-widest border border-hairline px-3 py-2 text-muted hover:border-ink hover:text-ink transition-colors self-end"
+          className="self-end rounded-full border border-hairline px-3.5 py-2 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
         >
           Today
         </button>
         <button
           onClick={() => setFilterDate('')}
-          className="text-[10px] font-bold uppercase tracking-widest border border-hairline px-3 py-2 text-muted hover:border-ink hover:text-ink transition-colors self-end"
+          className="self-end rounded-full border border-hairline px-3.5 py-2 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
         >
           All Dates
         </button>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Status</label>
+          <label className="field-label">Status</label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as AppointmentStatus | 'all')}
-            className="border border-hairline px-3 py-2 text-sm bg-page focus:outline-none focus:border-ink"
+            className="rounded-ui border border-hairline bg-page px-3 py-2 text-sm focus:border-ink focus:outline-none"
           >
             <option value="all">All Statuses</option>
             {(Object.keys(STATUS_LABELS) as AppointmentStatus[]).map((s) => (
@@ -128,29 +128,29 @@ export default function SalonAppointmentsPage() {
       </div>
 
       {sortedDates.length === 0 ? (
-        <div className="border border-dashed border-hairline px-6 py-10 text-center">
-          <p className="text-sm font-bold text-ink mb-1">No appointments</p>
+        <div className="rounded-ui border border-dashed border-hairline px-6 py-10 text-center">
+          <p className="mb-1 text-sm font-medium text-ink">No appointments</p>
           <p className="text-xs text-muted">Appointments booked through your storefront will appear here.</p>
         </div>
       ) : (
         <div className="space-y-6">
           {sortedDates.map((date) => (
             <div key={date}>
-              <div className="flex items-center gap-3 mb-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">{formatDate(date)}</p>
-                {date === today && <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-ink text-page">Today</span>}
+              <div className="mb-3 flex items-center gap-3">
+                <p className="field-label text-ink">{formatDate(date)}</p>
+                {date === today && <span className="rounded-full bg-ink px-2.5 py-0.5 text-[0.6875rem] font-medium text-page">Today</span>}
               </div>
               <div className="space-y-2">
                 {grouped[date].sort((a, b) => a.startTime.localeCompare(b.startTime)).map((apt) => (
-                  <div key={apt.id} className="border border-hairline bg-page px-4 py-4 flex items-start gap-4">
-                    <div className="flex-shrink-0 text-center min-w-[52px]">
-                      <p className="text-lg font-bold text-ink leading-none">{apt.startTime}</p>
-                      <p className="text-[10px] text-muted">{apt.endTime}</p>
+                  <div key={apt.id} className="flex items-start gap-4 rounded-ui border border-hairline bg-page px-4 py-4">
+                    <div className="min-w-[52px] flex-shrink-0 text-center">
+                      <p className="text-lg font-medium leading-none text-ink tnum">{apt.startTime}</p>
+                      <p className="text-[0.75rem] tnum text-muted">{apt.endTime}</p>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <p className="text-sm font-bold text-ink">{apt.serviceName}</p>
-                        <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUS_COLORS[apt.status]}`}>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium text-ink">{apt.serviceName}</p>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[apt.status]}`}>
                           {STATUS_LABELS[apt.status]}
                         </span>
                       </div>
@@ -160,22 +160,22 @@ export default function SalonAppointmentsPage() {
                         ₦{apt.servicePrice.toLocaleString()}
                         <span className="mx-1.5">·</span>
                         {apt.serviceDurationMinutes} min
-                        {apt.depositPaid && <span className="ml-1.5 text-success-strong font-bold">· Deposit paid</span>}
+                        {apt.depositPaid && <span className="ml-1.5 font-medium text-success-strong">· Deposit paid</span>}
                       </p>
-                      {apt.customerNote && <p className="text-xs text-muted italic mt-0.5">&ldquo;{apt.customerNote}&rdquo;</p>}
-                      <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-                        <a href={`mailto:${apt.customerEmail}`} className="text-[10px] font-bold text-muted hover:text-ink">{apt.customerEmail}</a>
-                        {apt.customerPhone && <a href={`tel:${apt.customerPhone}`} className="text-[10px] text-muted hover:text-ink">{apt.customerPhone}</a>}
+                      {apt.customerNote && <p className="mt-0.5 text-xs italic text-muted">&ldquo;{apt.customerNote}&rdquo;</p>}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                        <a href={`mailto:${apt.customerEmail}`} className="text-[0.75rem] font-medium text-muted hover:text-ink">{apt.customerEmail}</a>
+                        {apt.customerPhone && <a href={`tel:${apt.customerPhone}`} className="text-[0.75rem] text-muted hover:text-ink">{apt.customerPhone}</a>}
                       </div>
                     </div>
                     {STATUS_NEXT[apt.status].length > 0 && (
-                      <div className="flex flex-col gap-1.5 flex-shrink-0">
+                      <div className="flex flex-shrink-0 flex-col gap-1.5">
                         {STATUS_NEXT[apt.status].map((nextStatus) => (
                           <button
                             key={nextStatus}
                             onClick={() => handleStatusUpdate(apt, nextStatus)}
                             disabled={updating === apt.id}
-                            className={`px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                            className={`rounded-full border px-3 py-1.5 text-[0.6875rem] font-medium transition-colors disabled:opacity-40 ${
                               nextStatus === 'cancelled' || nextStatus === 'no_show'
                                 ? 'border-danger/30 text-danger-strong hover:bg-danger/10'
                                 : 'border-hairline text-muted hover:border-ink hover:text-ink'
