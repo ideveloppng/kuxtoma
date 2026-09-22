@@ -283,15 +283,20 @@ body {
 /* The progress ring is rotated with an SVG attribute that names its centre in user space, so it must not use fill-box. */
 .hero-scene svg .scene-ring-arc { transform-box: view-box; }
 .hero-scene .scene-flytile { transform: translate(187px, 90px); } /* finished picture: the order is in the bag */
+/* FeatureScene's compact "order" card: the item only has to drop a short distance into the
+   bag directly below it, not travel across a tall panel, so it gets its own shorter motion. */
+.hero-scene .scene-order-item-mini { transform: translate(0, 46px); }
 @media (prefers-reduced-motion: no-preference) {
   /* 1. Storefront: unrolls once on load, then a small "live" badge pulses forever. */
   .hero-scene .scene-awning     { transform-origin: 50% 0; animation: scene-awning-in 900ms var(--ease) both; }
   .hero-scene .scene-shop-body  { animation: scene-fade-in 700ms var(--ease) both; }
   .hero-scene .scene-live-ring  { transform-origin: 50% 50%; animation: scene-live-pulse 2.4s var(--ease) infinite; }
 
-  /* 2. Order: an item leaves the shelf, lands in the bag, and a count badge appears — its own slower loop. */
-  .hero-scene .scene-flytile    { transform-origin: 50% 50%; animation: scene-order-item 6s var(--ease) infinite; }
-  .hero-scene .scene-order-badge{ transform-origin: 50% 50%; animation: scene-order-badge 6s var(--ease) infinite; }
+  /* 2. Order: an item leaves the shelf (or, in the compact card, the shelf above it), lands
+     in the bag, and a count badge appears — its own slower loop. */
+  .hero-scene .scene-flytile      { transform-origin: 50% 50%; animation: scene-order-item 6s var(--ease) infinite; }
+  .hero-scene .scene-order-item-mini { transform-origin: 50% 50%; animation: mini-order-item 6s var(--ease) infinite; }
+  .hero-scene .scene-order-badge  { transform-origin: 50% 50%; animation: scene-order-badge 6s var(--ease) infinite; }
 
   /* 3. Payment: the ring fills, resolves to a check, one pulse — a third, independent loop. */
   .hero-scene .scene-ring-arc   { animation: scene-pay-arc 6s var(--ease) infinite; }
@@ -322,6 +327,14 @@ body {
   0%, 36%  { opacity: 0; transform: scale(.5); }
   44%, 78% { opacity: 1; transform: scale(1); }
   86%, 100%{ opacity: 0; transform: scale(.5); }
+}
+@keyframes mini-order-item {
+  0%, 14%  { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20%      { opacity: 1; transform: translate(0, 0) scale(1); }
+  30%      { opacity: 1; transform: translate(4px, -6px) scale(1); }
+  38%, 78% { opacity: 1; transform: translate(0, 46px) scale(1); }
+  86%      { opacity: 0; transform: translate(0, 46px) scale(1); }
+  100%     { opacity: 0; transform: translate(0, 0) scale(.6); }
 }
 
 @keyframes scene-pay-arc {

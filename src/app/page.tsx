@@ -6,7 +6,7 @@ import type { PlatformPaymentConfig } from '../lib/types';
 import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel } from '../lib/billingPeriods';
 import Link from 'next/link';
 import SiteHeader from '../components/SiteHeader';
-import HeroScene from '../components/HeroScene';
+import FeatureScene from '../components/FeatureScene';
 import ThemedLogo from '../components/ThemedLogo';
 import { FadeUp, StaggerGrid, StaggerItem } from '../components/landing/ScrollReveal';
 import Marquee from '../components/landing/Marquee';
@@ -168,7 +168,9 @@ export default function LandingPage() {
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <section className="bg-deep text-[#F3F3EF]">
-          <div className="grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr]">
+          {/* No forced viewport-height min-height: the section is only as tall as its content
+              (previously it matched the full viewport, which made the animation loom too large). */}
+          <div className="grid lg:grid-cols-[1.05fr_1fr] lg:items-center">
             {/* No `order` utility here: DOM order alone puts this first on the mobile stack (text
                 before the animation) and, from `lg` up, first in the grid's row (the left column). */}
             <div className="flex flex-col justify-center px-[var(--gutter)] py-14 sm:py-20 lg:py-24 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
@@ -199,8 +201,19 @@ export default function LandingPage() {
                 ))}
               </dl>
             </div>
-            <div>
-              <HeroScene fit="auto" />
+            {/* Three small, independent animations instead of one tall panel — each one idea:
+                your storefront, an order coming in, a payment confirming. */}
+            <div className="grid grid-cols-1 gap-3 px-[var(--gutter)] py-10 lg:pr-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]">
+              {([
+                ['store', 'Custom Storefronts'],
+                ['order', 'Order Processing'],
+                ['pay', 'Instant Payments'],
+              ] as const).map(([kind, label]) => (
+                <div key={kind} className="rounded-ui border border-[#25272C] bg-[#101216] p-2">
+                  <FeatureScene kind={kind} className="h-36 sm:h-40" />
+                  <p className="px-2 pb-1 pt-2 text-[0.78rem] font-medium uppercase tracking-[0.12em] text-[#A0A0A8]">{label}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
