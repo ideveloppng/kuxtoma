@@ -16,15 +16,17 @@ const SETTINGS_TABS = [
 export default function SettingsNav() {
   const pathname = usePathname();
   return (
-    <div className="flex flex-wrap gap-1 border-b border-hairline mb-6 pb-0">
+    <div role="tablist" aria-label="Settings" className="ui-round mb-6 inline-flex flex-wrap gap-1 rounded-full bg-soft p-1">
       {SETTINGS_TABS.map((t) => (
         <Link
           key={t.href}
           href={t.href}
-          className={`px-4 py-2.5 text-[10px] font-bold tracking-widest border-b-2 transition-colors ${
+          role="tab"
+          aria-selected={pathname === t.href}
+          className={`rounded-full px-4 py-1.5 text-[0.8125rem] font-medium transition-colors ${
             pathname === t.href
-              ? 'border-ink text-ink'
-              : 'border-transparent text-muted hover:text-ink'
+              ? 'bg-ink text-page'
+              : 'text-muted hover:text-ink'
           }`}
         >
           {t.label}

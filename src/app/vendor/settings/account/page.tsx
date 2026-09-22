@@ -8,6 +8,7 @@ import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 
 import { auth } from '../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import SettingsNav from '../_components/SettingsNav';
+import Button from '../../../../components/Button';
 
 export default function AccountSettingsPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -71,55 +72,48 @@ export default function AccountSettingsPage() {
 
         {/* ── Personal info ── */}
         <section>
-          <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">Personal Info</h2>
-          <form onSubmit={handleSaveProfile} className="border border-hairline bg-page">
+          <h2 className="field-label mb-4">Personal Info</h2>
+          <form onSubmit={handleSaveProfile} className="rounded-ui border border-hairline bg-page">
             <div className="divide-y divide-hairline">
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Display Name</label>
+              <div className="flex flex-col gap-1.5 px-6 py-4">
+                <label className="field-label text-ink">Display Name</label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                  className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                 />
               </div>
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Email Address</label>
-                <p className="text-sm text-muted py-2">{profile?.email}</p>
+              <div className="flex flex-col gap-1.5 px-6 py-4">
+                <label className="field-label">Email Address</label>
+                <p className="py-2 text-sm text-muted">{profile?.email}</p>
               </div>
 
-              <div className="px-6 py-4 flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Phone Number</label>
+              <div className="flex flex-col gap-1.5 px-6 py-4">
+                <label className="field-label text-ink">Phone Number</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+234 800 000 0000"
-                  className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                  className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                 />
               </div>
 
             </div>
-            <div className="px-6 py-4 border-t border-hairline">
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2"
-              >
-                {savingProfile && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
-                Save Profile
-              </button>
+            <div className="border-t border-hairline px-6 py-4">
+              <Button type="submit" loading={savingProfile}>Save Profile</Button>
             </div>
           </form>
         </section>
 
         {/* ── Change password ── */}
         <section>
-          <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">Change Password</h2>
-          <form onSubmit={handleChangePassword} className="border border-hairline bg-page">
+          <h2 className="field-label mb-4">Change Password</h2>
+          <form onSubmit={handleChangePassword} className="rounded-ui border border-hairline bg-page">
             <div className="divide-y divide-hairline">
 
               <div className="px-6 py-4">
@@ -135,15 +129,8 @@ export default function AccountSettingsPage() {
               </div>
 
             </div>
-            <div className="px-6 py-4 border-t border-hairline flex items-center gap-4">
-              <button
-                type="submit"
-                disabled={savingPw}
-                className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2"
-              >
-                {savingPw && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
-                Change Password
-              </button>
+            <div className="flex items-center gap-4 border-t border-hairline px-6 py-4">
+              <Button type="submit" loading={savingPw}>Change Password</Button>
             </div>
           </form>
         </section>
