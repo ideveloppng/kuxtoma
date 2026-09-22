@@ -11,6 +11,7 @@ import {
 } from '../../../lib/firestore';
 import type { Store, DiscountCode } from '../../../lib/types';
 import Button from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import Badge from '../../../components/Badge';
 import { formatCurrency, formatDate } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
@@ -114,109 +115,84 @@ export default function VendorDiscountsPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full max-w-3xl">
+    <div className="w-full max-w-3xl space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Discount Codes</h2>
-        <p className="text-sm text-muted mt-1">
+        <p className="field-label mb-1">Vendor Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Discount Codes</h2>
+        <p className="mt-1 text-sm text-muted">
           Active codes appear on your storefront and can be applied at checkout.
         </p>
       </div>
 
       {/* Add code form */}
-      <form onSubmit={handleAdd} className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Create Code</p>
+      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Create Code</p>
         </div>
-        <div className="px-5 py-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="space-y-4 px-5 py-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Input
+              label="Code"
+              type="text"
+              required
+              placeholder="e.g. SUMMER20"
+              value={form.code}
+              onChange={(e) => setF('code', e.target.value.toUpperCase())}
+              className="font-mono uppercase"
+            />
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Code <span className="text-danger-strong">*</span></label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. SUMMER20"
-                value={form.code}
-                onChange={(e) => setF('code', e.target.value.toUpperCase())}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft font-mono uppercase focus:outline-none focus:border-ink"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Type <span className="text-danger-strong">*</span></label>
+              <label className="field-label text-ink">Type</label>
               <select
                 value={form.type}
                 onChange={(e) => setF('type', e.target.value)}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
+                className="rounded-ui border border-hairline bg-soft px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
               >
                 <option value="percentage">Percentage (%)</option>
                 <option value="fixed">Fixed amount (₦)</option>
               </select>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Value <span className="text-danger-strong">*</span>
-                <span className="text-muted normal-case font-normal tracking-normal ml-1">
-                  {form.type === 'percentage' ? '(%)' : '(₦)'}
-                </span>
-              </label>
-              <input
-                type="number"
-                required
-                min="1"
-                max={form.type === 'percentage' ? 100 : undefined}
-                step={form.type === 'percentage' ? 1 : 0.01}
-                placeholder={form.type === 'percentage' ? '20' : '500'}
-                value={form.value}
-                onChange={(e) => setF('value', e.target.value)}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
-              />
-            </div>
+            <Input
+              label={`Value ${form.type === 'percentage' ? '(%)' : '(₦)'}`}
+              type="number"
+              required
+              min="1"
+              max={form.type === 'percentage' ? 100 : undefined}
+              step={form.type === 'percentage' ? 1 : 0.01}
+              placeholder={form.type === 'percentage' ? '20' : '500'}
+              value={form.value}
+              onChange={(e) => setF('value', e.target.value)}
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Min Order (₦) <span className="text-muted normal-case font-normal tracking-normal">(opt)</span>
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="e.g. 5000"
-                value={form.minOrderAmount}
-                onChange={(e) => setF('minOrderAmount', e.target.value)}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Max Uses <span className="text-muted normal-case font-normal tracking-normal">(opt)</span>
-              </label>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                placeholder="Unlimited"
-                value={form.maxUses}
-                onChange={(e) => setF('maxUses', e.target.value)}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
-                Expires <span className="text-muted normal-case font-normal tracking-normal">(opt)</span>
-              </label>
-              <input
-                type="date"
-                min={new Date().toISOString().split('T')[0]}
-                value={form.expiresAt}
-                onChange={(e) => setF('expiresAt', e.target.value)}
-                className="border border-hairline px-3 py-2.5 text-sm bg-soft focus:outline-none focus:border-ink"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Input
+              label="Min Order (₦), optional"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 5000"
+              value={form.minOrderAmount}
+              onChange={(e) => setF('minOrderAmount', e.target.value)}
+            />
+            <Input
+              label="Max Uses, optional"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Unlimited"
+              value={form.maxUses}
+              onChange={(e) => setF('maxUses', e.target.value)}
+            />
+            <Input
+              label="Expires, optional"
+              type="date"
+              min={new Date().toISOString().split('T')[0]}
+              value={form.expiresAt}
+              onChange={(e) => setF('expiresAt', e.target.value)}
+            />
           </div>
         </div>
-        <div className="px-5 py-4 border-t border-hairline">
+        <div className="border-t border-hairline px-5 py-4">
           <Button type="submit" loading={adding} disabled={!form.code.trim() || !form.value}>
             Create Code
           </Button>
@@ -224,10 +200,10 @@ export default function VendorDiscountsPage() {
       </form>
 
       {/* Code list */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Your Codes</p>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Your Codes</p>
+          <span className="field-label">
             {codes.length} total
           </span>
         </div>
@@ -243,20 +219,20 @@ export default function VendorDiscountsPage() {
               const exhausted = c.maxUses !== undefined && c.usedCount >= c.maxUses;
               const effectivelyInactive = !c.isActive || expired || exhausted;
               return (
-                <div key={c.id} className="px-5 py-4 flex items-start justify-between gap-4">
+                <div key={c.id} className="flex items-start justify-between gap-4 px-5 py-4">
                   {/* Left: code + details */}
                   <div className="min-w-0">
-                    <p className="font-mono font-bold text-sm text-ink tracking-wider">{c.code}</p>
-                    <p className="text-sm text-ink mt-0.5">{discountLabel(c)}</p>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
+                    <p className="font-mono text-sm font-medium tracking-wider text-ink">{c.code}</p>
+                    <p className="mt-0.5 text-sm text-ink">{discountLabel(c)}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
                       {c.minOrderAmount && (
-                        <span className="text-[11px] text-muted">min {formatCurrency(c.minOrderAmount)}</span>
+                        <span className="text-[0.8125rem] text-muted">min {formatCurrency(c.minOrderAmount)}</span>
                       )}
-                      <span className="text-[11px] text-muted">
+                      <span className="text-[0.8125rem] text-muted">
                         {c.usedCount} / {c.maxUses !== undefined ? c.maxUses : '∞'} uses
                       </span>
                       {c.expiresAt && (
-                        <span className="text-[11px] text-muted">
+                        <span className="text-[0.8125rem] text-muted">
                           {expired ? 'expired' : `expires ${formatDate(c.expiresAt)}`}
                         </span>
                       )}
@@ -264,7 +240,7 @@ export default function VendorDiscountsPage() {
                   </div>
 
                   {/* Right: status + delete */}
-                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                  <div className="flex flex-shrink-0 flex-col items-end gap-2">
                     <button
                       onClick={() => toggleActive(c)}
                       disabled={!!togglingId || expired || exhausted}
