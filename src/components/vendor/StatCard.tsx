@@ -6,12 +6,12 @@ type StatCardProps = {
 
 export default function StatCard({ icon, value, label }: StatCardProps) {
   return (
-    <div className="flex-shrink-0 w-[104px] rounded-xl bg-page border border-hairline px-3 py-3 flex flex-col items-center gap-1.5 text-center">
-      <div className="w-8 h-8 rounded-full bg-surface flex items-center justify-center text-ink">
+    <div className="flex flex-col items-center gap-1.5 rounded-ui border border-hairline bg-page px-3 py-4 text-center">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-soft text-ink">
         {icon}
       </div>
-      <p className="text-base font-extrabold text-ink leading-none">{value}</p>
-      <p className="text-[11px] font-medium text-muted leading-none">{label}</p>
+      <p className="text-base font-medium leading-none text-ink tnum">{value}</p>
+      <p className="text-[0.6875rem] font-medium leading-none text-muted">{label}</p>
     </div>
   );
 }

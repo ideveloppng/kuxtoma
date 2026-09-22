@@ -291,9 +291,22 @@ export default function VendorDashboard() {
           <PromoBanner promo={promo} nextPlan={nextPlan} storeId={store.id} />
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card rounded={false} className="rounded-ui overflow-hidden">
+          <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
+            <p className="field-label">Total Revenue</p>
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-strong">
+              <IconTrendingUp size={16} />
+            </span>
+          </div>
+          <div className="px-6 py-7">
+            <p className="text-4xl font-medium tracking-tight text-ink tnum sm:text-5xl">
+              {loading ? '—' : formatCurrency(revenue)}
+            </p>
+          </div>
+        </Card>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { label: 'Total Revenue',   value: loading ? '—' : formatCurrency(revenue) },
             { label: 'Total Orders',    value: loading ? '—' : orders.length },
             { label: 'Pending Payment', value: loading ? '—' : pendingOrders },
             { label: 'Active Products', value: loading ? '—' : products.filter((p) => p.isActive).length },
@@ -419,7 +432,7 @@ export default function VendorDashboard() {
             </div>
           </div>
 
-          <div className="-mx-5 mt-6 flex gap-3 overflow-x-auto scrollbar-hide px-5 pb-1">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard icon={<IconOrders size={16} />} value={loading ? '—' : orders.length} label="Orders" />
             <StatCard icon={<IconBox size={16} />} value={loading ? '—' : products.filter((p) => p.isActive).length} label="Products" />
             <StatCard icon={<IconClock size={16} />} value={loading ? '—' : pendingOrders} label="Pending" />
