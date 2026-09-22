@@ -67,10 +67,10 @@ export default function AdminReferralsPage() {
   const FILTERS: Filter[] = ['all', 'pending', 'paid', 'rejected'];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Referral Withdrawals</h2>
+        <p className="field-label mb-1">Admin</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Referral Withdrawals</h2>
       </div>
 
       {/* Stats strip */}
@@ -80,21 +80,23 @@ export default function AdminReferralsPage() {
           { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)), color: 'text-success-strong' },
           { label: 'Total Requests', value: withdrawals.length, color: 'text-ink' },
         ].map((s) => (
-          <div key={s.label} className="border border-hairline bg-page px-5 py-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1">{s.label}</p>
-            <p className={`text-xl font-bold tracking-tighter ${s.color}`}>{s.value}</p>
+          <div key={s.label} className="rounded-ui border border-hairline bg-page px-5 py-4">
+            <p className="field-label mb-1">{s.label}</p>
+            <p className={`text-xl font-medium tracking-tight tnum ${s.color}`}>{s.value}</p>
           </div>
         ))}
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center border border-hairline bg-page w-fit flex-wrap">
+      <div role="tablist" aria-label="Withdrawal status" className="ui-round inline-flex w-fit flex-wrap gap-1 rounded-full bg-soft p-1">
         {FILTERS.map((f) => (
           <button
             key={f}
+            role="tab"
+            aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+            className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
+              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
             }`}
           >
             {f}
@@ -111,49 +113,49 @@ export default function AdminReferralsPage() {
       {loading ? (
         <div className="text-sm text-muted">Loading...</div>
       ) : filtered.length === 0 ? (
-        <div className="border border-hairline bg-page px-5 py-10 text-center text-sm text-muted">
+        <div className="rounded-ui border border-hairline bg-page px-5 py-10 text-center text-sm text-muted">
           No {filter === 'all' ? '' : filter} withdrawal requests.
         </div>
       ) : (
         <div className="space-y-4">
           {filtered.map((w) => (
-            <div key={w.id} className="border border-hairline bg-page">
-              <div className="px-5 py-4 border-b border-hairline flex items-start justify-between gap-4">
+            <div key={w.id} className="rounded-ui border border-hairline bg-page">
+              <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
                 <div>
-                  <div className="flex items-center gap-3 mb-1">
-                    <p className="text-sm font-bold text-ink">{w.storeName}</p>
-                    <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUS_STYLES[w.status] ?? 'bg-soft text-muted'}`}>
+                  <div className="mb-1 flex items-center gap-3">
+                    <p className="text-sm font-medium text-ink">{w.storeName}</p>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_STYLES[w.status] ?? 'bg-soft text-muted'}`}>
                       {w.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted">{w.vendorEmail} · Requested {formatDate(w.createdAt)}</p>
+                  <p className="text-[0.8125rem] text-muted">{w.vendorEmail} · Requested {formatDate(w.createdAt)}</p>
                 </div>
-                <p className="text-lg font-bold text-ink flex-shrink-0">{formatCurrency(w.amount)}</p>
+                <p className="flex-shrink-0 text-lg font-medium tnum text-ink">{formatCurrency(w.amount)}</p>
               </div>
 
-              <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-hairline">
+              <div className="grid grid-cols-1 gap-3 border-b border-hairline px-5 py-4 sm:grid-cols-3">
                 {[
                   { label: 'Bank',           value: w.bankName },
                   { label: 'Account Number', value: w.bankAccountNumber },
                   { label: 'Account Name',   value: w.bankAccountName },
                 ].map(({ label, value }) => (
                   <div key={label}>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-0.5">{label}</p>
-                    <p className="text-sm font-bold text-ink font-mono">{value}</p>
+                    <p className="field-label mb-0.5">{label}</p>
+                    <p className="font-mono text-sm font-medium text-ink">{value}</p>
                   </div>
                 ))}
               </div>
 
               {w.status === 'pending' && (
-                <div className="px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div className="flex flex-col items-start gap-3 px-5 py-4 sm:flex-row sm:items-center">
                   <input
                     type="text"
                     placeholder="Optional note (e.g. transfer reference)"
                     value={noteMap[w.id] ?? ''}
                     onChange={(e) => setNoteMap((p) => ({ ...p, [w.id]: e.target.value }))}
-                    className="flex-1 border border-hairline px-3 py-2 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                    className="flex-1 rounded-ui border border-hairline bg-soft px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                   />
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className="flex flex-shrink-0 gap-2">
                     <Button
                       size="sm"
                       onClick={() => markPaid(w)}
@@ -174,8 +176,8 @@ export default function AdminReferralsPage() {
               )}
 
               {w.notes && w.status !== 'pending' && (
-                <div className="px-5 py-3 border-t border-hairline">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">Note</p>
+                <div className="border-t border-hairline px-5 py-3">
+                  <p className="field-label mb-0.5">Note</p>
                   <p className="text-sm text-ink">{w.notes}</p>
                 </div>
               )}
