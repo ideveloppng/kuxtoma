@@ -24,7 +24,7 @@ export default function CategoryNav() {
           {/* Home */}
           <Link
             href={`/${slug}`}
-            className={`flex-none px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.15em] whitespace-nowrap border-b-2 transition-colors ${
+            className={`flex-none px-4 py-3.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] whitespace-nowrap border-b-2 transition-colors ${
               isHome
                 ? 'border-[#0A0A0A] text-[#0A0A0A]'
                 : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
@@ -40,7 +40,7 @@ export default function CategoryNav() {
               <Link
                 key={cat}
                 href={`/${slug}/shop?category=${encodeURIComponent(cat)}`}
-                className={`flex-none px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.15em] whitespace-nowrap border-b-2 transition-colors ${
+                className={`flex-none px-4 py-3.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] whitespace-nowrap border-b-2 transition-colors ${
                   active
                     ? 'border-[#0A0A0A] text-[#0A0A0A]'
                     : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
@@ -51,10 +51,10 @@ export default function CategoryNav() {
             );
           })}
 
-          {/* Shop All — always last */}
+          {/* Shop All, always last */}
           <Link
             href={`/${slug}/shop`}
-            className={`flex-none px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.15em] whitespace-nowrap border-b-2 transition-colors ${
+            className={`flex-none px-4 py-3.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] whitespace-nowrap border-b-2 transition-colors ${
               isShop && !currentCategory
                 ? 'border-[#0A0A0A] text-[#0A0A0A]'
                 : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
