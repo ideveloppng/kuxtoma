@@ -48,8 +48,8 @@ export default function InfluencerCommissionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Commissions</h2>
+        <p className="field-label mb-1">Partner Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Commissions</h2>
       </div>
 
       {/* Summary stats */}
@@ -60,23 +60,25 @@ export default function InfluencerCommissionsPage() {
             { label: 'Confirmed', value: fmt(confirmed), note: 'Awaiting payout' },
             { label: 'Paid',      value: fmt(paid),      note: 'Lifetime earned' },
           ].map((s) => (
-            <div key={s.label} className="border border-hairline bg-page px-4 py-4">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-2">{s.label}</p>
-              <p className="text-xl font-bold tracking-tighter text-ink">{s.value}</p>
-              <p className="text-[10px] text-muted mt-0.5">{s.note}</p>
+            <div key={s.label} className="rounded-ui border border-hairline bg-page px-4 py-4">
+              <p className="field-label mb-2">{s.label}</p>
+              <p className="text-xl font-medium tracking-tight tnum text-ink">{s.value}</p>
+              <p className="mt-0.5 text-[0.75rem] text-muted">{s.note}</p>
             </div>
           ))}
         </div>
       )}
 
       {/* Filter tabs */}
-      <div className="flex gap-0 border border-hairline bg-page w-fit overflow-x-auto">
+      <div role="tablist" aria-label="Filter commissions" className="ui-round inline-flex w-full gap-1 overflow-x-auto rounded-full bg-soft p-1 sm:w-fit">
         {(['all', 'pending', 'confirmed', 'paid', 'voided'] as Filter[]).map((f) => (
           <button
             key={f}
+            role="tab"
+            aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 whitespace-nowrap transition-colors ${
-              filter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
+              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
             }`}
           >
             {f === 'all' ? `All (${commissions.length})` : f}
@@ -86,49 +88,49 @@ export default function InfluencerCommissionsPage() {
 
       {/* Commission list */}
       {loading ? (
-        <div className="border border-hairline bg-page px-6 py-10 flex items-center justify-center">
+        <div className="flex items-center justify-center rounded-ui border border-hairline bg-page px-6 py-10">
           <PageLoader />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="border border-hairline bg-page px-6 py-10 text-center">
+        <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center">
           <p className="text-sm text-muted">No {filter === 'all' ? '' : filter + ' '}commissions found.</p>
         </div>
       ) : (
-        <div className="border border-hairline bg-page divide-y divide-hairline">
+        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {filtered.map((c) => (
             <div key={c.id} className="px-5 py-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <p className="text-sm font-bold text-ink">{c.storeName}</p>
-                    <span className={`inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest border ${STATUS_COLORS[c.status] ?? ''}`}>
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-medium text-ink">{c.storeName}</p>
+                    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[c.status] ?? ''}`}>
                       {c.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-[0.75rem] text-muted">
                     {c.planId.charAt(0).toUpperCase() + c.planId.slice(1)} plan
                     {' · '}{formatDate(c.createdAt)}
                   </p>
-                  <p className="text-[11px] text-muted mt-0.5">
+                  <p className="mt-0.5 text-[0.75rem] text-muted">
                     List price: {fmt(c.planListPrice)}
                     {c.discountAmount > 0 && ` · Discount: −${fmt(c.discountAmount)}`}
                     {' · '}Net paid: {fmt(c.netAmountPaid)}
                   </p>
                   {c.status === 'pending' && (
-                    <p className="text-[10px] text-muted mt-1">
+                    <p className="mt-1 text-[0.75rem] text-muted">
                       Hold until: {c.holdUntil ? formatDate(c.holdUntil) : '—'}
                     </p>
                   )}
                   {c.paidAt && (
-                    <p className="text-[10px] text-muted mt-1">
+                    <p className="mt-1 text-[0.75rem] text-muted">
                       Paid: {formatDate(c.paidAt)}
                     </p>
                   )}
                 </div>
 
-                <div className="text-right flex-shrink-0">
-                  <p className="text-lg font-bold tracking-tighter text-ink">{fmt(c.commissionAmount)}</p>
-                  <p className="text-[10px] text-muted">{Math.round(c.commissionRate * 100)}% rate</p>
+                <div className="flex-shrink-0 text-right">
+                  <p className="text-lg font-medium tracking-tight tnum text-ink">{fmt(c.commissionAmount)}</p>
+                  <p className="text-[0.75rem] tnum text-muted">{Math.round(c.commissionRate * 100)}% rate</p>
                 </div>
               </div>
             </div>
@@ -136,27 +138,27 @@ export default function InfluencerCommissionsPage() {
 
           {/* Footer total */}
           {filtered.length > 0 && (
-            <div className="px-5 py-3 bg-soft flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <div className="flex items-center justify-between bg-soft px-5 py-3">
+              <p className="field-label">
                 {filtered.length} record{filtered.length !== 1 ? 's' : ''} · {filter === 'all' ? 'All statuses' : filter}
               </p>
-              <p className="text-sm font-bold text-ink">Total: {fmt(total)}</p>
+              <p className="text-sm font-medium tnum text-ink">Total: {fmt(total)}</p>
             </div>
           )}
         </div>
       )}
 
       {/* Payout info */}
-      <div className="border border-hairline bg-page px-5 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Payout Info</p>
-        <div className="space-y-2 text-sm text-muted leading-relaxed">
-          <p><strong className="text-ink">Pending</strong> — Commission is in a hold period. No refund has occurred yet.</p>
-          <p><strong className="text-ink">Confirmed</strong> — Hold period has elapsed. Your commission is approved and awaiting payment.</p>
-          <p><strong className="text-ink">Paid</strong> — Commission has been sent to your bank account.</p>
+      <div className="rounded-ui border border-hairline bg-page px-5 py-5">
+        <p className="field-label mb-3">Payout Info</p>
+        <div className="space-y-2 text-sm leading-relaxed text-muted">
+          <p><strong className="font-medium text-ink">Pending:</strong> Commission is in a hold period. No refund has occurred yet.</p>
+          <p><strong className="font-medium text-ink">Confirmed:</strong> Hold period has elapsed. Your commission is approved and awaiting payment.</p>
+          <p><strong className="font-medium text-ink">Paid:</strong> Commission has been sent to your bank account.</p>
         </div>
-        <p className="text-[11px] text-muted mt-3">
+        <p className="mt-3 text-[0.75rem] text-muted">
           To update your bank details for payout, go to{' '}
-          <a href="/influencer/settings" className="text-muted underline">Settings</a>.
+          <a href="/influencer/settings" className="link-draw text-muted">Settings</a>.
         </p>
       </div>
     </div>
