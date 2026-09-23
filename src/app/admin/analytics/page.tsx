@@ -25,10 +25,10 @@ function pct(part: number, total: number) {
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="border border-hairline bg-page px-5 py-5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">{label}</p>
-      <p className="text-2xl font-bold tracking-tighter text-ink">{value}</p>
-      {sub && <p className="text-[11px] text-muted mt-1">{sub}</p>}
+    <div className="rounded-ui border border-hairline bg-page px-5 py-5">
+      <p className="field-label mb-2">{label}</p>
+      <p className="text-2xl font-medium tracking-tight tnum text-ink">{value}</p>
+      {sub && <p className="mt-1 text-[0.8125rem] text-muted">{sub}</p>}
     </div>
   );
 }
@@ -36,8 +36,8 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 function SectionHeader({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">{title}</p>
-      {sub && <p className="text-[11px] text-muted">{sub}</p>}
+      <p className="field-label mb-0.5">{title}</p>
+      {sub && <p className="text-[0.8125rem] text-muted">{sub}</p>}
     </div>
   );
 }
@@ -46,12 +46,12 @@ function BarRow({ label, count, total, color = 'bg-ink' }: { label: string; coun
   const p = pct(count, total);
   return (
     <div className="flex items-center gap-3 py-2">
-      <span className="text-[12px] text-ink w-28 shrink-0 font-medium">{label}</span>
-      <div className="flex-1 h-1.5 bg-soft overflow-hidden">
+      <span className="w-28 shrink-0 text-[0.8125rem] font-medium capitalize text-ink">{label}</span>
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft">
         <div className={`h-full ${color} transition-all`} style={{ width: `${p}%` }} />
       </div>
-      <span className="text-[12px] font-bold text-ink w-8 text-right">{count}</span>
-      <span className="text-[11px] text-muted w-8 text-right">{p}%</span>
+      <span className="w-8 text-right text-[0.8125rem] font-medium tnum text-ink">{count}</span>
+      <span className="w-8 text-right text-[0.75rem] tnum text-muted">{p}%</span>
     </div>
   );
 }
@@ -90,14 +90,14 @@ export default function AdminAnalyticsPage() {
     return (
       <div className="space-y-6 max-w-6xl">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Overview</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-ink">Analytics</h2>
+          <p className="field-label mb-1">Overview</p>
+          <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="border border-hairline bg-page px-5 py-5 animate-pulse">
-              <div className="h-2 bg-hairline w-24 mb-3" />
-              <div className="h-7 bg-hairline w-16" />
+            <div key={i} className="animate-pulse rounded-ui border border-hairline bg-page px-5 py-5">
+              <div className="mb-3 h-2 w-24 rounded bg-hairline" />
+              <div className="h-7 w-16 rounded bg-hairline" />
             </div>
           ))}
         </div>
@@ -211,7 +211,7 @@ export default function AdminAnalyticsPage() {
 
   function Badge({ status }: { status: string }) {
     return (
-      <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border inline-block ${STATUS_COLOR[status] ?? 'bg-soft text-muted border-hairline'}`}>
+      <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLOR[status] ?? 'bg-soft text-muted border-hairline'}`}>
         {status.replace(/_/g, ' ')}
       </span>
     );
@@ -222,15 +222,15 @@ export default function AdminAnalyticsPage() {
 
       {/* Header */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Overview</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Analytics</h2>
-        <p className="text-[11px] text-muted mt-1">Platform-wide data across all vendors, orders, and activity.</p>
+        <p className="field-label mb-1">Overview</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
+        <p className="mt-1 text-[0.8125rem] text-muted">Platform-wide data across all vendors, orders, and activity.</p>
       </div>
 
       {/* ── KPI Cards ── */}
       <div>
         <SectionHeader title="Platform Overview" />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatCard label="Total Vendors"    value={totalVendors}          sub={`${newVendorsThisMonth} new this month`} />
           <StatCard label="Active Vendors"   value={approvedVendors}       sub={`${pendingVendors} pending review`} />
           <StatCard label="Total Orders"     value={totalOrders.toLocaleString()} sub={`${newOrdersThisMonth} this month`} />
@@ -246,9 +246,9 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Vendor status */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Vendor Status</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Vendor Status</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Approved"  count={approvedVendors}  total={totalVendors} color="bg-success" />
@@ -259,9 +259,9 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Plan distribution */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Plan Distribution</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Plan Distribution</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Starter"  count={planCounts['starter'] ?? 0}  total={totalVendors} color="bg-muted" />
@@ -278,10 +278,10 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Orders by status */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Orders by Status</p>
-            <p className="text-[11px] text-muted mt-0.5">{totalOrders.toLocaleString()} total orders</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Orders by Status</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">{totalOrders.toLocaleString()} total orders</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Delivered"       count={deliveredOrders}      total={totalOrders} color="bg-success" />
@@ -294,36 +294,36 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Payment methods */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Payment Methods</p>
-            <p className="text-[11px] text-muted mt-0.5">Revenue split by payment type</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Payment Methods</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">Revenue split by payment type</p>
           </div>
           <div className="px-5 py-4 space-y-6">
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-[12px] font-bold text-ink">Online Payment</span>
+                <span className="text-[0.8125rem] font-medium text-ink">Online Payment</span>
                 <span className="text-[12px] text-muted">{onlineOrders} orders</span>
               </div>
               <div className="h-2 bg-soft overflow-hidden mb-1">
                 <div className="h-full bg-accent" style={{ width: `${pct(onlineOrders, totalOrders)}%` }} />
               </div>
-              <p className="text-[13px] font-bold text-ink">{fmt(onlineRevenue)}</p>
+              <p className="text-[0.875rem] font-medium tnum text-ink">{fmt(onlineRevenue)}</p>
             </div>
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-[12px] font-bold text-ink">Bank Transfer</span>
+                <span className="text-[0.8125rem] font-medium text-ink">Bank Transfer</span>
                 <span className="text-[12px] text-muted">{bankTransferOrders} orders</span>
               </div>
               <div className="h-2 bg-soft overflow-hidden mb-1">
                 <div className="h-full bg-ink" style={{ width: `${pct(bankTransferOrders, totalOrders)}%` }} />
               </div>
-              <p className="text-[13px] font-bold text-ink">{fmt(bankRevenue)}</p>
+              <p className="text-[0.875rem] font-medium tnum text-ink">{fmt(bankRevenue)}</p>
             </div>
             <div className="border-t border-hairline pt-4">
               <div className="flex justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-muted">Total GMV</span>
-                <span className="text-[15px] font-bold text-ink">{fmt(totalGMV)}</span>
+                <span className="field-label">Total GMV</span>
+                <span className="text-[0.9375rem] font-medium tnum text-ink">{fmt(totalGMV)}</span>
               </div>
             </div>
           </div>
@@ -331,9 +331,9 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* ── Top Stores by Revenue ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Top Stores by Revenue</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Top Stores by Revenue</p>
         </div>
         {topStores.length === 0 ? (
           <p className="px-5 py-8 text-[11px] text-muted">No order data yet.</p>
@@ -342,22 +342,22 @@ export default function AdminAnalyticsPage() {
             {/* Table header */}
             <div className="grid grid-cols-[1fr_100px_110px_80px] gap-4 px-5 py-3">
               {['Store', 'Plan', 'Revenue', 'Orders'].map((h) => (
-                <p key={h} className="text-[10px] font-bold uppercase tracking-widest text-muted">{h}</p>
+                <p key={h} className="field-label">{h}</p>
               ))}
             </div>
             {topStores.map(({ storeId, store, total, count }) => (
               <div key={storeId} className="grid grid-cols-[1fr_100px_110px_80px] gap-4 px-5 py-3 items-center">
                 <div>
-                  <p className="text-[13px] font-bold text-ink">{store?.name ?? storeId.slice(0, 10)}</p>
+                  <p className="text-[0.8125rem] font-medium text-ink">{store?.name ?? storeId.slice(0, 10)}</p>
                   <p className="text-[11px] text-muted">{store?.vendorEmail ?? ''}</p>
                 </div>
-                <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border inline-block
+                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium capitalize
                   ${store?.plan === 'premium' ? 'bg-accent/10 text-accent-strong border-accent/30' :
                     store?.plan === 'growth'  ? 'bg-accent/10 text-accent-strong border-accent/30' :
                     'bg-soft text-muted border-hairline'}`}>
                   {store?.plan ?? 'starter'}
                 </span>
-                <p className="text-[13px] font-bold text-ink">{fmt(total)}</p>
+                <p className="text-[0.8125rem] font-medium tnum text-ink">{fmt(total)}</p>
                 <p className="text-[13px] text-muted">{count}</p>
               </div>
             ))}
@@ -369,10 +369,10 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Categories */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Vendors by Category</p>
-            <p className="text-[11px] text-muted mt-0.5">Approved stores only</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Vendors by Category</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">Approved stores only</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             {topCategories.length === 0
@@ -385,10 +385,10 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Subscription requests */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Plan Upgrade Requests</p>
-            <p className="text-[11px] text-muted mt-0.5">{subRequests.length} total requests</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Plan Upgrade Requests</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">{subRequests.length} total requests</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Pending"  count={pendingSubs}  total={subRequests.length} color="bg-warning/60" />
@@ -398,7 +398,7 @@ export default function AdminAnalyticsPage() {
           <div className="px-5 py-4 border-t border-hairline bg-soft">
             <p className="text-[11px] text-muted">
               {pendingSubs > 0
-                ? <span className="text-warning-strong font-bold">{pendingSubs} request{pendingSubs !== 1 ? 's' : ''} awaiting review</span>
+                ? <span className="font-medium text-warning-strong">{pendingSubs} request{pendingSubs !== 1 ? 's' : ''} awaiting review</span>
                 : 'No pending requests'}
             </p>
           </div>
@@ -409,10 +409,10 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Custom domains */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Custom Domains</p>
-            <p className="text-[11px] text-muted mt-0.5">{domainStores.length} total requests</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Custom Domains</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">{domainStores.length} total requests</p>
           </div>
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Active"      count={domainActive}      total={domainStores.length} color="bg-success" />
@@ -422,7 +422,7 @@ export default function AdminAnalyticsPage() {
           </div>
           {domainPending > 0 && (
             <div className="px-5 py-3 border-t border-hairline bg-warning/10">
-              <p className="text-[11px] text-warning-strong font-bold">
+              <p className="text-[0.8125rem] font-medium text-warning-strong">
                 {domainPending} domain{domainPending !== 1 ? 's' : ''} waiting for activation
               </p>
             </div>
@@ -430,10 +430,10 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Influencer commissions */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Influencer Programme</p>
-            <p className="text-[11px] text-muted mt-0.5">{totalInfluencers} influencers · {commissions.length} commission events</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Influencer Programme</p>
+            <p className="mt-0.5 text-[0.8125rem] text-muted">{totalInfluencers} influencers · {commissions.length} commission events</p>
           </div>
           <div className="px-5 py-4 space-y-3">
             {[
@@ -443,10 +443,10 @@ export default function AdminAnalyticsPage() {
             ].map(({ label, value, sub }) => (
               <div key={label} className="flex items-start justify-between py-2 border-b border-hairline last:border-0">
                 <div>
-                  <p className="text-[12px] font-bold text-ink">{label}</p>
+                  <p className="text-[0.8125rem] font-medium text-ink">{label}</p>
                   <p className="text-[11px] text-muted">{sub}</p>
                 </div>
-                <p className="text-[14px] font-bold text-ink">{value}</p>
+                <p className="text-[0.875rem] font-medium tnum text-ink">{value}</p>
               </div>
             ))}
           </div>
@@ -457,9 +457,9 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Recent vendor registrations */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Recent Vendor Registrations</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Recent Vendor Registrations</p>
           </div>
           {recentVendors.length === 0
             ? <p className="px-5 py-8 text-[11px] text-muted">No vendors yet.</p>
@@ -468,7 +468,7 @@ export default function AdminAnalyticsPage() {
                 {recentVendors.map((s) => (
                   <div key={s.id} className="px-5 py-3 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-bold text-ink truncate">{s.name}</p>
+                      <p className="text-[0.8125rem] font-medium text-ink truncate">{s.name}</p>
                       <p className="text-[11px] text-muted truncate">{s.vendorEmail}</p>
                       <p className="text-[10px] text-muted">{formatDate(s.createdAt)}</p>
                     </div>
@@ -481,9 +481,9 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Recent orders */}
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Recent Orders</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label text-ink">Recent Orders</p>
           </div>
           {recentOrders.length === 0
             ? <p className="px-5 py-8 text-[11px] text-muted">No orders yet.</p>
@@ -494,12 +494,12 @@ export default function AdminAnalyticsPage() {
                   return (
                     <div key={o.id} className="px-5 py-3 flex items-center justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-ink truncate">{o.customerName}</p>
+                        <p className="text-[0.8125rem] font-medium text-ink truncate">{o.customerName}</p>
                         <p className="text-[11px] text-muted truncate">{store?.name ?? o.storeId.slice(0, 10)}</p>
                         <p className="text-[10px] text-muted">{formatDate(o.createdAt)}</p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <p className="text-[13px] font-bold text-ink">{fmt(o.total)}</p>
+                        <p className="text-[0.8125rem] font-medium tnum text-ink">{fmt(o.total)}</p>
                         <Badge status={o.status} />
                       </div>
                     </div>
