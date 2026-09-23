@@ -51,16 +51,16 @@ export default function ProductCard({ product, onAdd, href }: {
           </div>
         )}
 
-        {/* SALE badge — top left */}
+        {/* SALE badge, top left */}
         {product.salePrice !== undefined && product.stock > 0 && (
-          <span className="absolute top-2 left-2 bg-red-600 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest">
+          <span className="absolute top-2 left-2 rounded-full bg-red-600 text-white px-2.5 py-0.5 text-[0.625rem] font-medium uppercase tracking-[0.1em]">
             Sale
           </span>
         )}
 
-        {/* Low-stock badge — top left (only if not on sale) */}
+        {/* Low-stock badge, top left (only if not on sale) */}
         {product.salePrice === undefined && product.stock > 0 && product.stock <= 5 && (
-          <span className="absolute top-2 left-2 bg-amber-500 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest">
+          <span className="absolute top-2 left-2 rounded-full bg-amber-500 text-white px-2.5 py-0.5 text-[0.625rem] font-medium uppercase tracking-[0.1em]">
             {product.stock} left
           </span>
         )}
@@ -68,7 +68,7 @@ export default function ProductCard({ product, onAdd, href }: {
         {/* Sold out overlay */}
         {product.stock === 0 && (
           <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/80">Sold Out</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/80">Sold Out</p>
           </div>
         )}
       </div>
@@ -93,11 +93,11 @@ export default function ProductCard({ product, onAdd, href }: {
         {/* Price */}
         {product.salePrice !== undefined ? (
           <div className="flex items-baseline gap-2">
-            <p className="text-sm font-bold text-red-600">{formatCurrency(product.salePrice)}</p>
-            <p className="text-xs text-[#AAAAAA] line-through">{formatCurrency(product.price)}</p>
+            <p className="text-sm font-medium tnum text-red-600">{formatCurrency(product.salePrice)}</p>
+            <p className="text-xs tnum text-[#AAAAAA] line-through">{formatCurrency(product.price)}</p>
           </div>
         ) : (
-          <p className="text-sm font-bold text-[#0A0A0A]">{formatCurrency(product.price)}</p>
+          <p className="text-sm font-medium tnum text-[#0A0A0A]">{formatCurrency(product.price)}</p>
         )}
       </div>
 
@@ -105,7 +105,7 @@ export default function ProductCard({ product, onAdd, href }: {
       {product.stock > 0 && (
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAdd(); }}
-          className="mt-2.5 w-full border border-[#0A0A0A] py-2 text-[9px] font-bold uppercase tracking-[0.15em] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white transition-colors duration-200"
+          className="mt-2.5 w-full rounded-full border border-[#0A0A0A] py-2 text-[0.75rem] font-medium text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white transition-colors duration-200"
         >
           {(product.variants?.length ?? 0) > 0 ? 'Select Options' : 'Add to Cart'}
         </button>
