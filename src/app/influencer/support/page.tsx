@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: 'How do I request a payout?',
-    a: 'Make sure your bank details are saved in Settings, then click "Request Payout" on your Dashboard when you have a confirmed balance. Admin will process it within 3–5 business days.',
+    a: 'Make sure your bank details are saved in Settings, then click "Request Payout" on your Dashboard when you have a confirmed balance. Admin will process it within 3 to 5 business days.',
   },
   {
     q: 'What counts as a valid referral?',
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: 'How do I update my bank account for payouts?',
-    a: 'Go to Settings → Payout Bank Details and enter your bank name, account number, and account name, then save.',
+    a: 'Go to Settings, open Payout Bank Details, and enter your bank name, account number, and account name, then save.',
   },
 ];
 
@@ -46,17 +46,17 @@ export default function InfluencerSupportPage() {
   );
 
   return (
-    <div className="space-y-6 w-full max-w-lg">
+    <div className="w-full max-w-lg space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Support</h2>
+        <p className="field-label mb-1">Partner Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Support</h2>
       </div>
 
       {/* ── Contact options ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Get in Touch</p>
-          <p className="text-[11px] text-muted mt-0.5">Our team is available Monday – Friday, 9 AM – 6 PM WAT.</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Get in Touch</p>
+          <p className="mt-0.5 text-[0.75rem] text-muted">Our team is available Monday to Friday, 9 AM to 6 PM WAT.</p>
         </div>
         <div className="divide-y divide-hairline">
 
@@ -66,31 +66,31 @@ export default function InfluencerSupportPage() {
               href={`https://wa.me/${whatsapp}?text=${waMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-4 px-5 py-4 hover:bg-soft transition-colors group"
+              className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft"
             >
-              <div className="w-10 h-10 bg-[#25D366] flex items-center justify-center flex-shrink-0">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#25D366]">
                 <svg viewBox="0 0 24 24" fill="white" width="20" height="20">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-ink">Chat on WhatsApp</p>
-                <p className="text-[11px] text-muted">Fastest way to reach us — usually responds within minutes</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-ink">Chat on WhatsApp</p>
+                <p className="text-[0.75rem] text-muted">Fastest way to reach us, usually responds within minutes</p>
               </div>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AAAAAA" strokeWidth="2" className="flex-shrink-0 group-hover:stroke-ink transition-colors">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted transition-colors group-hover:text-ink">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
             </a>
           ) : (
             <div className="flex items-center gap-4 px-5 py-4 opacity-40">
-              <div className="w-10 h-10 bg-hairline flex items-center justify-center flex-shrink-0">
-                <svg viewBox="0 0 24 24" fill="#AAAAAA" width="18" height="18">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-hairline">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="text-muted" width="18" height="18">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-bold text-muted">WhatsApp</p>
-                <p className="text-[11px] text-muted">Not configured yet</p>
+                <p className="text-sm font-medium text-muted">WhatsApp</p>
+                <p className="text-[0.75rem] text-muted">Not configured yet</p>
               </div>
             </div>
           )}
@@ -98,19 +98,19 @@ export default function InfluencerSupportPage() {
           {/* Email */}
           <a
             href="mailto:support@kuxtoma.com"
-            className="flex items-center gap-4 px-5 py-4 hover:bg-soft transition-colors group"
+            className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft"
           >
-            <div className="w-10 h-10 bg-accent flex items-center justify-center flex-shrink-0">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-accent">
               <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" width="18" height="18">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                 <polyline points="22,6 12,13 2,6"/>
               </svg>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-ink">Email Support</p>
-              <p className="text-[11px] text-muted">support@kuxtoma.com — we respond within 24 hours</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-ink">Email Support</p>
+              <p className="text-[0.75rem] text-muted">support@kuxtoma.com, we respond within 24 hours</p>
             </div>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AAAAAA" strokeWidth="2" className="flex-shrink-0 group-hover:stroke-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted transition-colors group-hover:text-ink">
               <polyline points="9 18 15 12 9 6"/>
             </svg>
           </a>
@@ -118,9 +118,9 @@ export default function InfluencerSupportPage() {
       </div>
 
       {/* ── Quick links ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Quick Links</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Quick Links</p>
         </div>
         <div className="divide-y divide-hairline">
           {[
@@ -129,12 +129,12 @@ export default function InfluencerSupportPage() {
             { href: '/influencer/settings',    label: 'Settings',           desc: 'Update bank details for payout' },
             { href: '/influencer/profile',     label: 'Profile',            desc: 'Edit your name and phone number' },
           ].map(({ href, label, desc }) => (
-            <Link key={href} href={href} className="flex items-center justify-between px-5 py-3.5 hover:bg-soft transition-colors group">
+            <Link key={href} href={href} className="group flex items-center justify-between px-5 py-3.5 transition-colors hover:bg-soft">
               <div>
-                <p className="text-sm font-bold text-ink">{label}</p>
-                <p className="text-[10px] text-muted">{desc}</p>
+                <p className="text-sm font-medium text-ink">{label}</p>
+                <p className="text-[0.75rem] text-muted">{desc}</p>
               </div>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AAAAAA" strokeWidth="2" className="flex-shrink-0 group-hover:stroke-ink transition-colors">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted transition-colors group-hover:text-ink">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
             </Link>
@@ -143,28 +143,28 @@ export default function InfluencerSupportPage() {
       </div>
 
       {/* ── FAQs ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Frequently Asked Questions</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Frequently Asked Questions</p>
         </div>
         <div className="divide-y divide-hairline">
           {FAQS.map(({ q, a }, i) => (
             <div key={i}>
               <button
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-soft transition-colors"
+                className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-soft"
               >
-                <p className="text-sm font-bold text-ink pr-4">{q}</p>
+                <p className="pr-4 text-sm font-medium text-ink">{q}</p>
                 <svg
-                  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AAAAAA" strokeWidth="2"
-                  className={`flex-shrink-0 transition-transform ${openFaq === i ? 'rotate-180' : ''}`}
+                  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                  className={`flex-shrink-0 text-muted transition-transform ${openFaq === i ? 'rotate-180' : ''}`}
                 >
                   <polyline points="6 9 12 15 18 9"/>
                 </svg>
               </button>
               {openFaq === i && (
                 <div className="px-5 pb-4">
-                  <p className="text-sm text-muted leading-relaxed">{a}</p>
+                  <p className="text-sm leading-relaxed text-muted">{a}</p>
                 </div>
               )}
             </div>
