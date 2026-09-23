@@ -38,10 +38,10 @@ export async function generateMetadata(
   if (!data) return { title: 'Product not found' };
 
   const { store, product } = data;
-  const title       = `${product.name} — ${store.name}`;
+  const title       = `${product.name}, ${store.name}`;
   const rawDesc     = product.description || '';
   const description = rawDesc
-    ? `${rawDesc.slice(0, 120)} — ${formatCurrency(product.price)}`
+    ? `${rawDesc.slice(0, 120)}, ${formatCurrency(product.price)}`
     : `Buy ${product.name} from ${store.name} for ${formatCurrency(product.price)}.`;
   const image = product.imageUrls?.[0] || store.logoUrl || null;
   const url   = `${BASE_URL}/store/${params.slug}/product/${params.productId}`;

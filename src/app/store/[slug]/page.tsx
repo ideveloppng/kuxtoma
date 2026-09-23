@@ -17,7 +17,7 @@ export async function generateMetadata(
     if (snap.empty) return { title: 'Store not found' };
 
     const store = snap.docs[0].data();
-    const title       = `${store.name} — Shop Online`;
+    const title       = `${store.name}, Shop Online`;
     const description = store.description
       ? store.description.slice(0, 155)
       : `Discover products at ${store.name}. Shop online and get fast delivery.`;

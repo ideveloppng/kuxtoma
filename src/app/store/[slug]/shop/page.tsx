@@ -12,7 +12,7 @@ export async function generateMetadata(
     const snap = await db.collection('stores').where('slug', '==', params.slug).limit(1).get();
     if (snap.empty) return { title: 'Shop' };
     const store = snap.docs[0].data();
-    const title = `Shop — ${store.name}`;
+    const title = `Shop, ${store.name}`;
     const description = `Browse all products from ${store.name}.`;
     return {
       title,
