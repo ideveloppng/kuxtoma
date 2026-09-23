@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
+import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
 
 const PLANS = ['starter', 'growth', 'premium', 'enterprise'];
@@ -148,29 +149,29 @@ export default function AdminPushNotificationsPage() {
   }
 
   return (
-    <div className="space-y-10 max-w-3xl">
+    <div className="max-w-3xl space-y-10">
 
       <div>
-        <h1 className="text-lg font-bold tracking-tight text-ink">Push Notifications</h1>
-        <p className="text-[11px] text-muted mt-0.5">Send notifications to vendor mobile apps</p>
+        <h1 className="text-lg font-medium tracking-tight text-ink">Push Notifications</h1>
+        <p className="mt-0.5 text-[0.8125rem] text-muted">Send notifications to vendor mobile apps</p>
       </div>
 
       {/* ── Compose form ── */}
       <section>
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">Compose</h2>
-        <form onSubmit={handleSend} className="border border-hairline bg-page">
+        <h2 className="field-label mb-4">Compose</h2>
+        <form onSubmit={handleSend} className="rounded-ui border border-hairline bg-page">
           <div className="divide-y divide-hairline">
 
             {/* Target */}
             <div className="px-6 py-4 flex flex-col gap-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Target Audience</label>
-              <div className="flex gap-2 flex-wrap">
+              <label className="field-label text-ink">Target Audience</label>
+              <div className="flex flex-wrap gap-2">
                 {(['all', 'plan', 'vendor'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTarget(t)}
-                    className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                    className={`rounded-full border px-4 py-2 text-[0.75rem] font-medium transition-colors ${
                       target === t ? 'bg-ink text-page border-ink' : 'border-hairline text-muted hover:border-ink hover:text-ink'
                     }`}
                   >
@@ -180,13 +181,13 @@ export default function AdminPushNotificationsPage() {
               </div>
 
               {target === 'plan' && (
-                <div className="flex gap-2 flex-wrap mt-1">
+                <div className="mt-1 flex flex-wrap gap-2">
                   {PLANS.map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => setTargetPlan(p)}
-                      className={`px-3 py-1.5 text-[9px] font-bold uppercase tracking-widest border transition-colors ${
+                      className={`rounded-full border px-3.5 py-1.5 text-[0.6875rem] font-medium capitalize transition-colors ${
                         targetPlan === p ? 'bg-ink text-page border-ink' : 'border-hairline text-muted hover:border-ink'
                       }`}
                     >
@@ -202,11 +203,11 @@ export default function AdminPushNotificationsPage() {
                     type="text"
                     value={selectedVendor ? `${selectedVendor.displayName} (${selectedVendor.email})` : vendorSearch}
                     onChange={(e) => { setSelectedVendor(null); setVendorSearch(e.target.value); }}
-                    placeholder="Search vendor name or email…"
-                    className="w-full border border-hairline px-3 py-2 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                    placeholder="Search vendor name or email"
+                    className="w-full rounded-ui border border-hairline bg-soft px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                   />
                   {vendors.length > 0 && !selectedVendor && (
-                    <div className="absolute top-full left-0 right-0 bg-page border border-hairline shadow-lg z-10 max-h-48 overflow-y-auto">
+                    <div className="absolute left-0 right-0 top-full z-10 max-h-48 overflow-y-auto rounded-ui border border-hairline bg-page shadow-lg">
                       {loadingVendors ? (
                         <p className="px-3 py-2 text-xs text-muted">Searching…</p>
                       ) : vendors.map((v) => (
@@ -214,10 +215,10 @@ export default function AdminPushNotificationsPage() {
                           key={v.uid}
                           type="button"
                           onClick={() => { setSelectedVendor(v); setVendorSearch(''); setVendors([]); }}
-                          className="w-full text-left px-3 py-2.5 text-sm hover:bg-soft border-b border-hairline last:border-0"
+                          className="w-full border-b border-hairline px-3 py-2.5 text-left text-sm last:border-0 hover:bg-soft"
                         >
-                          <p className="font-semibold text-ink text-xs">{v.displayName}</p>
-                          <p className="text-[11px] text-muted">{v.email}</p>
+                          <p className="text-xs font-medium text-ink">{v.displayName}</p>
+                          <p className="text-[0.8125rem] text-muted">{v.email}</p>
                         </button>
                       ))}
                     </div>
@@ -227,60 +228,53 @@ export default function AdminPushNotificationsPage() {
             </div>
 
             {/* Title */}
-            <div className="px-6 py-4 flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Title *</label>
+            <div className="flex flex-col gap-1.5 px-6 py-4">
+              <label className="field-label text-ink">Title *</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={65}
                 placeholder="e.g. New feature available!"
-                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
               />
-              <p className="text-[10px] text-muted text-right">{title.length}/65</p>
+              <p className="text-right text-[0.75rem] text-muted">{title.length}/65</p>
             </div>
 
             {/* Body */}
-            <div className="px-6 py-4 flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Message *</label>
+            <div className="flex flex-col gap-1.5 px-6 py-4">
+              <label className="field-label text-ink">Message *</label>
               <textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={200}
                 rows={3}
-                placeholder="Write your notification message…"
-                className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-none"
+                placeholder="Write your notification message"
+                className="w-full resize-none rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
               />
-              <p className="text-[10px] text-muted text-right">{body.length}/200</p>
+              <p className="text-right text-[0.75rem] text-muted">{body.length}/200</p>
             </div>
 
           </div>
 
           {/* Preview */}
           {(title || body) && (
-            <div className="px-6 py-4 border-t border-hairline bg-soft">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-2">Preview</p>
-              <div className="bg-page border border-hairline rounded-xl px-4 py-3 max-w-xs shadow-sm">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-5 h-5 bg-ink rounded-md flex-shrink-0" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-muted">Kuxtoma</span>
+            <div className="border-t border-hairline bg-soft px-6 py-4">
+              <p className="field-label mb-2">Preview</p>
+              <div className="max-w-xs rounded-ui border border-hairline bg-page px-4 py-3 shadow-sm">
+                <div className="mb-1.5 flex items-center gap-2">
+                  <div className="h-5 w-5 flex-shrink-0 rounded-md bg-ink" />
+                  <span className="field-label">Kuxtoma</span>
                 </div>
-                <p className="text-sm font-bold text-ink leading-tight">{title || 'Title'}</p>
-                <p className="text-xs text-muted mt-0.5 leading-snug">{body || 'Message body'}</p>
+                <p className="text-sm font-medium leading-tight text-ink">{title || 'Title'}</p>
+                <p className="mt-0.5 text-xs leading-snug text-muted">{body || 'Message body'}</p>
               </div>
             </div>
           )}
 
-          <div className="px-6 py-4 border-t border-hairline flex items-center gap-4">
-            <button
-              type="submit"
-              disabled={sending}
-              className="bg-ink text-page px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-40 flex items-center gap-2"
-            >
-              {sending && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
-              {sending ? 'Sending…' : 'Send Notification'}
-            </button>
-            <p className="text-[10px] text-muted">
+          <div className="flex items-center gap-4 border-t border-hairline px-6 py-4">
+            <Button type="submit" loading={sending}>Send Notification</Button>
+            <p className="text-[0.8125rem] text-muted">
               {target === 'all' ? 'All vendors with the app installed' :
                target === 'plan' ? `Vendors on the ${targetPlan} plan` :
                selectedVendor ? selectedVendor.displayName : 'Select a vendor above'}
@@ -291,43 +285,43 @@ export default function AdminPushNotificationsPage() {
 
       {/* ── History ── */}
       <section>
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">History</h2>
+        <h2 className="field-label mb-4">History</h2>
         {loadingLogs ? (
           <p className="text-sm text-muted">Loading…</p>
         ) : logs.length === 0 ? (
-          <div className="border border-hairline bg-page px-6 py-8 text-center">
+          <div className="rounded-ui border border-hairline bg-page px-6 py-8 text-center">
             <p className="text-sm text-muted">No notifications sent yet.</p>
           </div>
         ) : (
-          <div className="border border-hairline bg-page overflow-hidden">
+          <div className="overflow-hidden rounded-ui border border-hairline bg-page">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-hairline bg-soft">
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Notification</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hidden sm:table-cell">Target</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted">Delivered</th>
-                  <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hidden md:table-cell">Sent</th>
+                  <th className="field-label px-5 py-3 text-left">Notification</th>
+                  <th className="field-label hidden px-5 py-3 text-left sm:table-cell">Target</th>
+                  <th className="field-label px-5 py-3 text-left">Delivered</th>
+                  <th className="field-label hidden px-5 py-3 text-left md:table-cell">Sent</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
                 {logs.map((log) => (
                   <tr key={log.id} className="hover:bg-soft">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-ink text-xs">{log.title}</p>
-                      <p className="text-[11px] text-muted mt-0.5 line-clamp-1">{log.body}</p>
+                      <p className="text-xs font-medium text-ink">{log.title}</p>
+                      <p className="mt-0.5 line-clamp-1 text-[0.8125rem] text-muted">{log.body}</p>
                     </td>
-                    <td className="px-5 py-3 hidden sm:table-cell">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted bg-soft px-2 py-1">
+                    <td className="hidden px-5 py-3 sm:table-cell">
+                      <span className="rounded-full bg-soft px-2.5 py-1 text-[0.6875rem] font-medium text-muted">
                         {targetLabel(log)}
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      <span className="text-xs font-bold text-ink">{log.sentCount}</span>
+                      <span className="text-xs font-medium tnum text-ink">{log.sentCount}</span>
                       {log.failedCount > 0 && (
-                        <span className="text-[10px] text-danger-strong ml-1">({log.failedCount} failed)</span>
+                        <span className="ml-1 text-[0.75rem] text-danger-strong">({log.failedCount} failed)</span>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-[11px] text-muted hidden md:table-cell">{formatDate(log.sentAt)}</td>
+                    <td className="hidden px-5 py-3 text-[0.8125rem] text-muted md:table-cell">{formatDate(log.sentAt)}</td>
                   </tr>
                 ))}
               </tbody>
