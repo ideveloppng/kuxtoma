@@ -186,13 +186,13 @@ function CheckIcon() {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="border border-hairline bg-page">
-      <div className="px-4 py-3 border-b border-hairline">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{label}</p>
+    <div className="rounded-ui border border-hairline bg-page">
+      <div className="border-b border-hairline px-4 py-3">
+        <p className="field-label">{label}</p>
       </div>
       <div className="px-4 py-4">
-        <p className="text-2xl font-bold tracking-tighter text-ink">{value}</p>
-        {sub && <p className="text-[10px] text-muted mt-1">{sub}</p>}
+        <p className="text-2xl font-medium tracking-tight tnum text-ink">{value}</p>
+        {sub && <p className="mt-1 text-[0.75rem] text-muted">{sub}</p>}
       </div>
     </div>
   );
@@ -304,19 +304,19 @@ export default function InfluencerDashboardPage() {
 
       {/* ── Header ── */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Dashboard</h2>
+        <p className="field-label mb-1">Partner Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Dashboard</h2>
       </div>
 
       {/* ── Email verification banner ── */}
       {influencer && !influencer.emailVerified && (
-        <div className="flex items-start gap-3 bg-warning/10 border border-warning/30 px-4 py-3">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400e" strokeWidth="2" className="flex-shrink-0 mt-0.5">
+        <div className="flex items-start gap-3 rounded-ui border border-warning/30 bg-warning/10 px-4 py-3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-0.5 flex-shrink-0 text-warning-strong">
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-bold text-warning-strong">Your email is not verified.</p>
-            <p className="text-[11px] text-warning-strong mt-0.5">
+            <p className="text-[0.75rem] font-medium text-warning-strong">Your email is not verified.</p>
+            <p className="mt-0.5 text-[0.75rem] text-warning-strong">
               Verify your email to secure your account.{' '}
               <button
                 onClick={async () => {
@@ -334,7 +334,7 @@ export default function InfluencerDashboardPage() {
                   }
                 }}
                 disabled={resendingVerification}
-                className="font-bold underline underline-offset-2 hover:text-warning-strong transition-colors disabled:opacity-50"
+                className="font-medium underline underline-offset-2 transition-colors hover:text-warning-strong disabled:opacity-50"
               >
                 {resendingVerification ? 'Sending…' : 'Resend verification code'}
               </button>
@@ -344,19 +344,19 @@ export default function InfluencerDashboardPage() {
       )}
 
       {/* ── Tier badge ── */}
-      <div className={`border ${tier.border} ${tier.bg} px-5 py-4 flex items-center gap-4`}>
+      <div className={`rounded-ui border ${tier.border} ${tier.bg} flex items-center gap-4 px-5 py-4`}>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`text-[9px] font-bold uppercase tracking-widest ${tier.fg}`}>{tier.label} Partner</span>
-            <span className={`inline-block w-2 h-2 rounded-full ${tier.bg} border-2 ${tier.border}`}/>
+          <div className="mb-1 flex items-center gap-2">
+            <span className={`field-label ${tier.fg}`}>{tier.label} Partner</span>
+            <span className={`inline-block h-2 w-2 rounded-full ${tier.bg} border-2 ${tier.border}`}/>
           </div>
-          <p className="text-[11px] text-muted">
+          <p className="text-[0.75rem] text-muted">
             {tier.nextLabel
-              ? `${fmt(paid)} earned · ${fmt(tier.nextAt - paid)} to ${tier.nextLabel}`
-              : `${fmt(paid)} total earned · Top tier reached`}
+              ? `${fmt(paid)} earned, ${fmt(tier.nextAt - paid)} to ${tier.nextLabel}`
+              : `${fmt(paid)} total earned, top tier reached`}
           </p>
           {tier.nextLabel && (
-            <div className="mt-2 h-1.5 bg-white/60 border border-white/40 rounded-full overflow-hidden">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full border border-white/40 bg-white/60">
               <div
                 className={`h-full ${tier.fg.replace('text-', 'bg-')} rounded-full transition-all`}
                 style={{ width: `${Math.max(2, tierProgress)}%` }}
@@ -364,7 +364,7 @@ export default function InfluencerDashboardPage() {
             </div>
           )}
         </div>
-        <div className={`text-2xl font-bold tracking-tighter ${tier.fg}`}>
+        <div className={`text-2xl font-medium tracking-tight ${tier.fg}`}>
           {tier.label === 'Platinum' ? '★' : tier.label === 'Gold' ? '◆' : tier.label === 'Silver' ? '●' : '○'}
         </div>
       </div>
@@ -379,14 +379,14 @@ export default function InfluencerDashboardPage() {
 
       {/* ── Payout CTA ── */}
       {confirmed > 0 && (
-        <div className="border border-hairline bg-page px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex flex-col gap-3 rounded-ui border border-hairline bg-page px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-0.5">Ready for payout</p>
-            <p className="text-xl font-bold tracking-tighter text-ink">{fmt(confirmed)}</p>
+            <p className="field-label mb-0.5">Ready for payout</p>
+            <p className="text-xl font-medium tracking-tight tnum text-ink">{fmt(confirmed)}</p>
             {!hasBankDetails && (
-              <p className="text-[11px] text-warning-strong mt-0.5">
+              <p className="mt-0.5 text-[0.75rem] text-warning-strong">
                 Add your bank details in{' '}
-                <Link href="/influencer/settings" className="underline font-bold">Settings</Link>{' '}
+                <Link href="/influencer/settings" className="link-draw font-medium">Settings</Link>{' '}
                 to request a payout.
               </p>
             )}
@@ -397,37 +397,31 @@ export default function InfluencerDashboardPage() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
-                <span className="text-[10px] font-bold uppercase tracking-widest">Request sent</span>
+                <span className="field-label">Request sent</span>
               </div>
             ) : (
-              <button
-                onClick={() => setPayoutOpen(true)}
-                className="flex-shrink-0 bg-accent text-white px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] hover:bg-accent/80 transition-colors"
-              >
-                Request Payout
+              <button onClick={() => setPayoutOpen(true)} className="btn btn-primary btn-md flex-shrink-0">
+                <span className="btn-label">Request Payout</span>
               </button>
             )
           ) : (
-            <Link
-              href="/influencer/settings"
-              className="flex-shrink-0 border border-hairline px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-muted hover:text-ink hover:border-ink transition-colors"
-            >
-              Add Bank Details →
+            <Link href="/influencer/settings" className="btn btn-secondary btn-md flex-shrink-0">
+              <span className="btn-label">Add Bank Details</span>
             </Link>
           )}
         </div>
       )}
 
       {/* ── Referral tools ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Your Referral Link</p>
-            <p className="text-[11px] text-muted mt-0.5">Share this link — earn a commission when referred vendors subscribe.</p>
+            <p className="field-label">Your Referral Link</p>
+            <p className="mt-0.5 text-[0.75rem] text-muted">Share this link, earn a commission when referred vendors subscribe.</p>
           </div>
           <button
             onClick={() => setShowShare(true)}
-            className="flex-shrink-0 bg-accent text-white px-4 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-accent/80 transition-colors flex items-center gap-1.5"
+            className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -436,31 +430,31 @@ export default function InfluencerDashboardPage() {
             Share
           </button>
         </div>
-        <div className="px-5 py-4 space-y-3">
+        <div className="space-y-3 px-5 py-4">
           {/* Code */}
           <div className="flex items-center gap-3">
-            <div className="flex-1 bg-soft border border-hairline px-4 py-3">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1">Referral Code</p>
-              <p className="font-mono text-lg font-bold text-ink tracking-widest">{referralCode || '—'}</p>
+            <div className="flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
+              <p className="field-label mb-1">Referral Code</p>
+              <p className="font-mono text-lg font-medium tracking-widest text-ink">{referralCode || '—'}</p>
             </div>
             <button
               onClick={() => copyToClipboard(referralCode, 'code')}
               disabled={!referralCode}
-              className="flex-shrink-0 border border-hairline px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hover:border-ink hover:text-ink transition-colors disabled:opacity-40 flex items-center gap-1.5"
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
             >
               {copied === 'code' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
             </button>
           </div>
           {/* Link */}
           <div className="flex items-center gap-3">
-            <div className="flex-1 bg-soft border border-hairline px-4 py-3 min-w-0">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1">Vendor Sign-Up Link</p>
-              <p className="text-[11px] text-ink font-mono truncate">{referralLink}</p>
+            <div className="min-w-0 flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
+              <p className="field-label mb-1">Vendor Sign-Up Link</p>
+              <p className="truncate font-mono text-[0.75rem] text-ink">{referralLink}</p>
             </div>
             <button
               onClick={() => copyToClipboard(referralLink, 'link')}
               disabled={!referralCode}
-              className="flex-shrink-0 border border-hairline px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted hover:border-ink hover:text-ink transition-colors disabled:opacity-40 flex items-center gap-1.5"
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
             >
               {copied === 'link' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
             </button>
@@ -470,62 +464,62 @@ export default function InfluencerDashboardPage() {
 
       {/* ── Monthly earnings chart ── */}
       {commissions.length > 0 && (
-        <div className="border border-hairline bg-page">
-          <div className="px-5 py-4 border-b border-hairline">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Monthly Earnings</p>
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="border-b border-hairline px-5 py-4">
+            <p className="field-label">Monthly Earnings</p>
           </div>
           <div className="px-5 py-5">
-            <div className="flex items-end gap-2 h-28">
+            <div className="flex h-28 items-end gap-2">
               {chartData.map(({ m, amt }) => (
-                <div key={m} className="flex-1 flex flex-col items-center gap-1.5 group relative">
+                <div key={m} className="group relative flex flex-1 flex-col items-center gap-1.5">
                   {amt > 0 && (
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-accent text-white text-[9px] font-bold px-2 py-1 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                    <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-ui bg-ink px-2 py-1 text-[0.6875rem] font-medium text-page opacity-0 transition-opacity group-hover:opacity-100">
                       {fmt(amt)}
                     </div>
                   )}
-                  <div className="w-full flex items-end justify-center" style={{ height: '88px' }}>
+                  <div className="flex w-full items-end justify-center" style={{ height: '88px' }}>
                     <div
-                      className="w-full bg-accent/70 transition-all hover:bg-accent rounded-sm"
+                      className="w-full rounded-sm bg-accent/70 transition-all hover:bg-accent"
                       style={{ height: `${Math.max(amt > 0 ? 4 : 0, (amt / maxAmt) * 88)}px` }}
                     />
                   </div>
-                  <p className="text-[9px] font-bold text-muted">{shortMonth(m)}</p>
+                  <p className="text-[0.6875rem] font-medium text-muted">{shortMonth(m)}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted mt-3">Hover over a bar to see exact earnings. All commission statuses included.</p>
+            <p className="mt-3 text-[0.75rem] text-muted">Hover over a bar to see exact earnings. All commission statuses included.</p>
           </div>
         </div>
       )}
 
       {/* ── Recent commissions ── */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Recent Commissions</p>
-          <Link href="/influencer/commissions" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
-            View All →
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+          <p className="field-label">Recent Commissions</p>
+          <Link href="/influencer/commissions" className="link-draw text-[0.75rem] text-muted">
+            View all
           </Link>
         </div>
         {recent.length === 0 ? (
           <div className="px-5 py-10 text-center">
             <p className="text-sm text-muted">No commissions yet.</p>
-            <p className="text-[11px] text-muted mt-1">Share your referral link with vendors to get started.</p>
+            <p className="mt-1 text-[0.75rem] text-muted">Share your referral link with vendors to get started.</p>
           </div>
         ) : (
           <div className="divide-y divide-hairline">
             {recent.map((c) => (
-              <div key={c.id} className="px-5 py-3 flex items-center justify-between gap-4">
+              <div key={c.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-ink truncate">{c.storeName}</p>
-                  <p className="text-[11px] text-muted mt-0.5">
+                  <p className="truncate text-sm font-medium text-ink">{c.storeName}</p>
+                  <p className="mt-0.5 text-[0.75rem] text-muted">
                     {c.planId.charAt(0).toUpperCase() + c.planId.slice(1)} plan · {formatDate(c.createdAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className={`inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest border ${STATUS_COLORS[c.status] ?? ''}`}>
+                <div className="flex flex-shrink-0 items-center gap-3">
+                  <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[c.status] ?? ''}`}>
                     {c.status}
                   </span>
-                  <p className="text-sm font-bold text-ink">{fmt(c.commissionAmount)}</p>
+                  <p className="text-sm font-medium tnum text-ink">{fmt(c.commissionAmount)}</p>
                 </div>
               </div>
             ))}
@@ -535,8 +529,8 @@ export default function InfluencerDashboardPage() {
 
       {/* ── How it works (empty state) ── */}
       {commissions.length === 0 && (
-        <div className="border border-hairline bg-page px-5 py-6">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-4">How It Works</p>
+        <div className="rounded-ui border border-hairline bg-page px-5 py-6">
+          <p className="field-label mb-4">How It Works</p>
           <div className="space-y-3">
             {[
               { step: '01', text: 'Share your referral code or link with potential vendors.' },
@@ -544,8 +538,8 @@ export default function InfluencerDashboardPage() {
               { step: '03', text: 'Commissions are held for a short period, then confirmed and paid out to your bank account.' },
             ].map(({ step, text }) => (
               <div key={step} className="flex items-start gap-4">
-                <span className="text-[11px] font-bold text-muted flex-shrink-0 w-6">{step}</span>
-                <p className="text-sm text-muted leading-relaxed">{text}</p>
+                <span className="w-6 flex-shrink-0 text-[0.75rem] font-medium tnum text-muted">{step}</span>
+                <p className="text-sm leading-relaxed text-muted">{text}</p>
               </div>
             ))}
           </div>
@@ -555,16 +549,16 @@ export default function InfluencerDashboardPage() {
       {/* ── Share modal ── */}
       {showShare && (
         <div
-          className="fixed inset-0 z-50 bg-deep/60 flex items-end sm:items-center justify-center p-4"
+          className="modal-scrim fixed inset-0 z-50 flex items-end justify-center bg-deep/60 p-4 sm:items-center"
           onClick={() => setShowShare(false)}
         >
           <div
-            className="w-full max-w-sm bg-page border border-hairline"
+            className="modal-panel w-full max-w-sm rounded-ui bg-page"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Share Your Referral Link</p>
-              <button onClick={() => setShowShare(false)} className="text-muted hover:text-ink transition-colors p-1">
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+              <p className="field-label text-ink">Share Your Referral Link</p>
+              <button onClick={() => setShowShare(false)} className="p-1 text-muted transition-colors hover:text-ink">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -576,17 +570,17 @@ export default function InfluencerDashboardPage() {
                   p.copyOnly ? (
                     <button
                       key={p.name}
-                      onClick={() => { copyToClipboard(referralLink, 'share'); toast.success(`Link copied — paste into ${p.name}`); }}
-                      className="flex flex-col items-center gap-1.5 group"
+                      onClick={() => { copyToClipboard(referralLink, 'share'); toast.success(`Link copied, paste into ${p.name}`); }}
+                      className="group flex flex-col items-center gap-1.5"
                       title={`Share on ${p.name}`}
                     >
                       <div
-                        className="w-11 h-11 flex items-center justify-center rounded-full transition-opacity group-hover:opacity-80"
+                        className="flex h-11 w-11 items-center justify-center rounded-full transition-opacity group-hover:opacity-80"
                         style={{ backgroundColor: p.bg }}
                       >
                         {p.icon}
                       </div>
-                      <p className="text-[8px] font-bold uppercase tracking-wide text-muted text-center leading-tight">{p.name}</p>
+                      <p className="text-center text-[0.6875rem] font-medium leading-tight text-muted">{p.name}</p>
                     </button>
                   ) : (
                     <a
@@ -594,27 +588,27 @@ export default function InfluencerDashboardPage() {
                       href={p.action}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex flex-col items-center gap-1.5 group"
+                      className="group flex flex-col items-center gap-1.5"
                       title={`Share on ${p.name}`}
                       onClick={() => setShowShare(false)}
                     >
                       <div
-                        className="w-11 h-11 flex items-center justify-center rounded-full transition-opacity group-hover:opacity-80"
+                        className="flex h-11 w-11 items-center justify-center rounded-full transition-opacity group-hover:opacity-80"
                         style={{ backgroundColor: p.bg }}
                       >
                         {p.icon}
                       </div>
-                      <p className="text-[8px] font-bold uppercase tracking-wide text-muted text-center leading-tight">{p.name}</p>
+                      <p className="text-center text-[0.6875rem] font-medium leading-tight text-muted">{p.name}</p>
                     </a>
                   )
                 ))}
               </div>
-              <div className="mt-4 pt-4 border-t border-hairline">
-                <div className="flex items-center gap-2 bg-soft border border-hairline px-3 py-2">
-                  <p className="flex-1 text-[10px] font-mono text-muted truncate">{referralLink}</p>
+              <div className="mt-4 border-t border-hairline pt-4">
+                <div className="flex items-center gap-2 rounded-ui border border-hairline bg-soft px-3 py-2">
+                  <p className="flex-1 truncate font-mono text-[0.75rem] text-muted">{referralLink}</p>
                   <button
                     onClick={() => copyToClipboard(referralLink, 'share')}
-                    className="flex-shrink-0 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
+                    className="flex flex-shrink-0 items-center gap-1 text-[0.75rem] font-medium text-muted transition-colors hover:text-ink"
                   >
                     {copied === 'share' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
                   </button>
@@ -628,48 +622,48 @@ export default function InfluencerDashboardPage() {
       {/* ── Payout request modal ── */}
       {payoutOpen && (
         <div
-          className="fixed inset-0 z-50 bg-deep/60 flex items-end sm:items-center justify-center p-4"
+          className="modal-scrim fixed inset-0 z-50 flex items-end justify-center bg-deep/60 p-4 sm:items-center"
           onClick={() => setPayoutOpen(false)}
         >
           <div
-            className="w-full max-w-sm bg-page border border-hairline"
+            className="modal-panel w-full max-w-sm rounded-ui bg-page"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Request Payout</p>
-              <button onClick={() => setPayoutOpen(false)} className="text-muted hover:text-ink p-1">
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+              <p className="field-label text-ink">Request Payout</p>
+              <button onClick={() => setPayoutOpen(false)} className="p-1 text-muted hover:text-ink">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
               </button>
             </div>
-            <div className="px-5 py-5 space-y-4">
+            <div className="space-y-4 px-5 py-5">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1">Amount to be paid out</p>
-                <p className="text-2xl font-bold tracking-tighter text-ink">{fmt(confirmed)}</p>
+                <p className="field-label mb-1">Amount to be paid out</p>
+                <p className="text-2xl font-medium tracking-tight tnum text-ink">{fmt(confirmed)}</p>
               </div>
-              <div className="bg-soft border border-hairline px-4 py-3 space-y-2">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Bank Details</p>
-                <p className="text-sm font-bold text-ink">{influencer?.bankAccountName}</p>
-                <p className="text-[11px] text-muted">{influencer?.bankAccountNumber} · {influencer?.bankName}</p>
+              <div className="space-y-2 rounded-ui border border-hairline bg-soft px-4 py-3">
+                <p className="field-label">Bank Details</p>
+                <p className="text-sm font-medium text-ink">{influencer?.bankAccountName}</p>
+                <p className="text-[0.75rem] text-muted">{influencer?.bankAccountNumber} · {influencer?.bankName}</p>
               </div>
-              <p className="text-[11px] text-muted leading-relaxed">
-                This request will be sent to admin. Payouts are processed within 3–5 business days.
+              <p className="text-[0.75rem] leading-relaxed text-muted">
+                This request will be sent to admin. Payouts are processed within 3 to 5 business days.
               </p>
             </div>
-            <div className="px-5 py-4 border-t border-hairline flex gap-3">
+            <div className="flex gap-3 border-t border-hairline px-5 py-4">
               <button
                 onClick={() => setPayoutOpen(false)}
-                className="flex-1 border border-hairline py-2.5 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink hover:border-ink transition-colors"
+                className="flex-1 rounded-full border border-hairline py-2.5 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 onClick={async () => { await handlePayoutRequest(); setPayoutOpen(false); }}
                 disabled={payoutLoading}
-                className="flex-1 bg-accent text-white py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90 disabled:opacity-40"
               >
-                {payoutLoading && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
+                {payoutLoading && <span className="h-3 w-3 animate-spin border-2 border-page border-t-transparent" />}
                 Confirm Request
               </button>
             </div>
