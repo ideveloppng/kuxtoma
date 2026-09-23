@@ -66,33 +66,33 @@ export default function InfluencerSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 w-full max-w-lg">
+    <div className="w-full max-w-lg space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Settings</h2>
+        <p className="field-label mb-1">Partner Portal</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Settings</h2>
       </div>
 
       {/* Account info (read-only) */}
-      <div className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Account</p>
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Account</p>
         </div>
-        <div className="px-5 py-4 space-y-3">
+        <div className="space-y-3 px-5 py-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Name</p>
+            <p className="field-label mb-1">Name</p>
             <p className="text-sm text-ink">{profile?.displayName ?? '—'}</p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Email</p>
+            <p className="field-label mb-1">Email</p>
             <p className="text-sm text-ink">{profile?.email ?? '—'}</p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Referral Code</p>
-            <p className="font-mono text-sm font-bold text-ink">{influencer?.referralCode ?? '—'}</p>
+            <p className="field-label mb-1">Referral Code</p>
+            <p className="font-mono text-sm font-medium text-ink">{influencer?.referralCode ?? '—'}</p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Status</p>
-            <span className={`inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest border ${
+            <p className="field-label mb-1">Status</p>
+            <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${
               influencer?.status === 'active'
                 ? 'bg-success/10 text-success-strong border-success/30'
                 : 'bg-soft text-muted border-hairline'
@@ -104,26 +104,26 @@ export default function InfluencerSettingsPage() {
       </div>
 
       {/* Bank details form */}
-      <form onSubmit={handleSave} className="border border-hairline bg-page">
-        <div className="px-5 py-4 border-b border-hairline">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Payout Bank Details</p>
-          <p className="text-[11px] text-muted mt-0.5">These details are used to process commission payouts.</p>
+      <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Payout Bank Details</p>
+          <p className="mt-0.5 text-[0.75rem] text-muted">These details are used to process commission payouts.</p>
         </div>
 
-        <div className="px-5 py-5 space-y-4">
+        <div className="space-y-4 px-5 py-5">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Bank Name</label>
+            <label className="field-label text-ink">Bank Name</label>
             <input
               type="text"
               placeholder="e.g. Access Bank, GTBank"
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
-              className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+              className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Account Number</label>
+            <label className="field-label text-ink">Account Number</label>
             <input
               type="text"
               placeholder="10-digit account number"
@@ -131,38 +131,38 @@ export default function InfluencerSettingsPage() {
               onChange={(e) => setBankAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
               inputMode="numeric"
               maxLength={10}
-              className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink font-mono"
+              className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 font-mono text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Account Name</label>
+            <label className="field-label text-ink">Account Name</label>
             <input
               type="text"
               placeholder="Name on the bank account"
               value={bankAccountName}
               onChange={(e) => setBankAccountName(e.target.value)}
-              className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+              className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="px-5 py-4 border-t border-hairline">
+        <div className="border-t border-hairline px-5 py-4">
           <button
             type="submit"
             disabled={saving}
-            className="bg-accent text-white px-8 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-accent/80 transition-colors disabled:opacity-40 flex items-center gap-2"
+            className="flex items-center gap-2 rounded-full bg-ink px-8 py-3 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90 disabled:opacity-40"
           >
-            {saving && <span className="w-3 h-3 border-2 border-page border-t-transparent animate-spin" />}
+            {saving && <span className="h-3 w-3 animate-spin border-2 border-page border-t-transparent" />}
             Save Settings
           </button>
         </div>
       </form>
 
       {/* Help */}
-      <div className="border border-hairline bg-soft px-5 py-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-2">Need Help?</p>
-        <p className="text-sm text-muted leading-relaxed">
+      <div className="rounded-ui border border-hairline bg-soft px-5 py-4">
+        <p className="field-label mb-2">Need Help?</p>
+        <p className="text-sm leading-relaxed text-muted">
           Contact us if you have questions about your commissions or payout process.
         </p>
       </div>
