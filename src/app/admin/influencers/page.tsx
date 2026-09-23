@@ -59,15 +59,15 @@ function InfluencerForm({
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); onSave(form); }}
-      className="border border-hairline bg-soft p-5 space-y-4"
+      className="space-y-4 rounded-ui border border-hairline bg-soft p-5"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Input label="Full Name"      required value={form.name}  onChange={(e) => set('name',  e.target.value)} placeholder="Jane Doe" />
         <Input label="Email Address"  required type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="jane@example.com" />
-        <Input label="Phone Number"   type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+234..." />
+        <Input label="Phone Number"   type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+234" />
       </div>
       <div className="border-t border-hairline pt-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Payout Bank Details (optional)</p>
+        <p className="field-label mb-3">Payout Bank Details (optional)</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input label="Bank Name"       value={form.bankName}          onChange={(e) => set('bankName',          e.target.value)} placeholder="First Bank" />
           <Input label="Account Number"  value={form.bankAccountNumber} onChange={(e) => set('bankAccountNumber', e.target.value)} placeholder="0123456789" />
@@ -253,15 +253,15 @@ export default function AdminInfluencersPage() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Admin</p>
-        <h2 className="text-2xl font-bold tracking-tighter text-ink">Influencer Partner Programme</h2>
+        <p className="field-label mb-1">Admin</p>
+        <h2 className="text-2xl font-medium tracking-tight text-ink">Influencer Partner Programme</h2>
       </div>
 
       {/* Stats */}
       {!infLoading && !commLoading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {[
             { label: 'Influencers',   value: `${stats.activeInfluencers} / ${stats.totalInfluencers}`, sub: 'active / total' },
             { label: 'Pending',       value: fmt(stats.pendingTotal),   sub: 'awaiting hold period' },
@@ -269,13 +269,13 @@ export default function AdminInfluencersPage() {
             { label: 'Paid Out',      value: fmt(stats.paidTotal),      sub: 'lifetime paid' },
             { label: 'Comm. Rate',    value: pct(settings.commissionRate), sub: `${settings.holdPeriodDays}d hold` },
           ].map((s) => (
-            <div key={s.label} className="border border-hairline bg-page">
-              <div className="px-4 py-3 border-b border-hairline">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{s.label}</p>
+            <div key={s.label} className="rounded-ui border border-hairline bg-page">
+              <div className="border-b border-hairline px-4 py-3">
+                <p className="field-label">{s.label}</p>
               </div>
               <div className="px-4 py-4">
-                <p className="text-lg font-bold tracking-tighter text-ink truncate">{s.value}</p>
-                <p className="text-[10px] text-muted mt-0.5">{s.sub}</p>
+                <p className="truncate text-lg font-medium tracking-tight tnum text-ink">{s.value}</p>
+                <p className="mt-0.5 text-[0.75rem] text-muted">{s.sub}</p>
               </div>
             </div>
           ))}
@@ -292,7 +292,7 @@ export default function AdminInfluencersPage() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`px-5 py-3 text-[10px] font-bold uppercase tracking-widest border-b-2 transition-colors -mb-px ${
+            className={`-mb-px border-b-2 px-5 py-3 text-[0.8125rem] font-medium transition-colors ${
               tab === id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
@@ -306,7 +306,7 @@ export default function AdminInfluencersPage() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <Button size="sm" onClick={() => { setShowAddForm((v) => !v); setEditId(null); }}>
-              {showAddForm ? 'Cancel' : '+ Add Influencer'}
+              {showAddForm ? 'Cancel' : 'Add Influencer'}
             </Button>
           </div>
 
@@ -336,32 +336,32 @@ export default function AdminInfluencersPage() {
                       saving={editSaving}
                     />
                   ) : (
-                    <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-bold text-ink">{inf.name}</p>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-medium text-ink">{inf.name}</p>
                           <Badge variant={inf.status === 'active' ? 'active' : 'neutral'}>{inf.status}</Badge>
                         </div>
-                        <p className="text-[11px] text-muted">{inf.email}{inf.phone ? ` · ${inf.phone}` : ''}</p>
+                        <p className="text-[0.8125rem] text-muted">{inf.email}{inf.phone ? ` · ${inf.phone}` : ''}</p>
 
                         {/* Referral code + link */}
-                        <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Code:</span>
-                          <code className="text-[11px] font-mono bg-soft border border-hairline px-2 py-0.5">{inf.referralCode}</code>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <span className="field-label">Code:</span>
+                          <code className="rounded-full border border-hairline bg-soft px-2.5 py-0.5 font-mono text-[0.75rem]">{inf.referralCode}</code>
                           <a
                             href={`${BASE_URL}/vendor/register?ref=${inf.referralCode}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink underline transition-colors"
+                            className="link-draw text-[0.75rem] text-muted"
                           >
-                            ↗ Link
+                            Link
                           </a>
                           <button
                             onClick={() => {
                               navigator.clipboard.writeText(`${BASE_URL}/vendor/register?ref=${inf.referralCode}`);
                               toast.success('Link copied');
                             }}
-                            className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors border border-hairline px-2 py-0.5 hover:border-ink"
+                            className="rounded-full border border-hairline px-2.5 py-0.5 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
                           >
                             Copy Link
                           </button>
@@ -369,7 +369,7 @@ export default function AdminInfluencersPage() {
 
                         {/* Bank details */}
                         {inf.bankName && (
-                          <p className="text-[10px] text-muted">
+                          <p className="text-[0.75rem] text-muted">
                             Payout: {inf.bankName} · {inf.bankAccountNumber} · {inf.bankAccountName}
                           </p>
                         )}
@@ -382,26 +382,26 @@ export default function AdminInfluencersPage() {
                           const paid      = infComms.filter((c) => c.status === 'paid').reduce((s, c) => s + c.commissionAmount, 0);
                           if (infComms.length === 0) return null;
                           return (
-                            <p className="text-[10px] text-muted">
-                              Commissions — pending: {fmt(pending)} · confirmed: {fmt(confirmed)} · paid: {fmt(paid)}
+                            <p className="text-[0.75rem] text-muted">
+                              Commissions, pending: {fmt(pending)} · confirmed: {fmt(confirmed)} · paid: {fmt(paid)}
                             </p>
                           );
                         })()}
 
-                        <p className="text-[10px] text-muted">Joined {formatDate(inf.createdAt)}</p>
+                        <p className="text-[0.75rem] text-muted">Joined {formatDate(inf.createdAt)}</p>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-shrink-0 items-center gap-2">
                         <button
                           onClick={() => { setEditId(inf.id); setShowAddForm(false); }}
-                          className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink border border-hairline hover:border-ink px-3 py-1.5 transition-colors"
+                          className="rounded-full border border-hairline px-3.5 py-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleToggleStatus(inf)}
                           disabled={!!togglingId}
-                          className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-colors disabled:opacity-40 ${
+                          className={`rounded-full border px-3.5 py-1.5 text-[0.75rem] font-medium transition-colors disabled:opacity-40 ${
                             inf.status === 'active'
                               ? 'border-danger/45 text-danger-strong hover:border-danger'
                               : 'border-success/45 text-success-strong hover:border-success'
@@ -423,13 +423,15 @@ export default function AdminInfluencersPage() {
       {tab === 'commissions' && (
         <div className="space-y-4">
           {/* Filter */}
-          <div className="flex gap-0 border border-hairline bg-page w-fit overflow-x-auto">
+          <div role="tablist" aria-label="Commission status" className="ui-round inline-flex w-fit gap-1 overflow-x-auto rounded-full bg-soft p-1">
             {(['all', 'pending', 'confirmed', 'paid', 'voided'] as CommissionFilter[]).map((f) => (
               <button
                 key={f}
+                role="tab"
+                aria-selected={commFilter === f}
                 onClick={() => setCommFilter(f)}
-                className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border-r border-hairline last:border-r-0 whitespace-nowrap transition-colors ${
-                  commFilter === f ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+                className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
+                  commFilter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
                 }`}
               >
                 {f === 'all' ? `All (${commissions.length})` : `${f} (${commissions.filter((c) => c.status === f).length})`}
@@ -438,47 +440,47 @@ export default function AdminInfluencersPage() {
           </div>
 
           {commLoading ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">Loading…</div>
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">Loading…</div>
           ) : filteredComms.length === 0 ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">No commissions found.</div>
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">No commissions found.</div>
           ) : (
-            <div className="border border-hairline bg-page divide-y divide-hairline">
+            <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {filteredComms.map((comm) => {
                 const inf = influencers.find((i) => i.id === comm.influencerId);
                 return (
-                  <div key={comm.id} className="px-5 py-4 space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div key={comm.id} className="space-y-2 px-5 py-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-bold text-ink">{comm.storeName}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-medium text-ink">{comm.storeName}</p>
                           <Badge variant={STATUS_BADGE[comm.status]}>{comm.status}</Badge>
                         </div>
-                        <p className="text-[11px] text-muted">
-                          Influencer: <strong>{inf?.name ?? comm.influencerEmail}</strong> · Vendor: {comm.vendorEmail}
+                        <p className="text-[0.8125rem] text-muted">
+                          Influencer: <strong className="font-medium">{inf?.name ?? comm.influencerEmail}</strong> · Vendor: {comm.vendorEmail}
                         </p>
-                        <p className="text-[11px] text-muted capitalize">
+                        <p className="text-[0.8125rem] capitalize text-muted">
                           Plan: {comm.planId} · List: {fmt(comm.planListPrice)}
                           {comm.discountAmount > 0 && ` · Discount: −${fmt(comm.discountAmount)}`}
                           {' · '}Net paid: {fmt(comm.netAmountPaid)}
                         </p>
-                        <p className="text-[11px] font-bold text-ink">
+                        <p className="text-[0.8125rem] font-medium text-ink">
                           Commission: {fmt(comm.commissionAmount)} ({pct(comm.commissionRate)} of net)
                         </p>
-                        <p className="text-[10px] text-muted">
+                        <p className="text-[0.75rem] text-muted">
                           Created {formatDate(comm.createdAt)}
                           {comm.status === 'pending' && ` · Hold until ${comm.holdUntil?.toDate ? comm.holdUntil.toDate().toLocaleDateString('en-NG') : '—'}`}
                           {comm.confirmedAt && ` · Confirmed ${formatDate(comm.confirmedAt)}`}
                           {comm.paidAt && ` · Paid ${formatDate(comm.paidAt)}`}
                         </p>
                         {comm.paystackReference && (
-                          <p className="text-[10px] text-muted font-mono">Ref: {comm.paystackReference}</p>
+                          <p className="font-mono text-[0.75rem] text-muted">Ref: {comm.paystackReference}</p>
                         )}
                         {comm.subscriptionRequestId && (
-                          <p className="text-[10px] text-muted font-mono">Bank transfer req: {comm.subscriptionRequestId.slice(0, 12)}</p>
+                          <p className="font-mono text-[0.75rem] text-muted">Bank transfer req: {comm.subscriptionRequestId.slice(0, 12)}</p>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+                      <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
                         {comm.status === 'confirmed' && (
                           <Button
                             size="sm"
@@ -514,17 +516,17 @@ export default function AdminInfluencersPage() {
           {settingsLoading ? (
             <div className="text-sm text-muted">Loading…</div>
           ) : (
-            <form onSubmit={handleSaveSettings} className="border border-hairline bg-page">
-              <div className="px-6 py-5 border-b border-hairline">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Commission Settings</p>
-                <p className="text-[11px] text-muted mt-1">
+            <form onSubmit={handleSaveSettings} className="rounded-ui border border-hairline bg-page">
+              <div className="border-b border-hairline px-6 py-5">
+                <p className="field-label text-ink">Commission Settings</p>
+                <p className="mt-1 text-[0.8125rem] text-muted">
                   These values apply to all new commissions from the moment they are saved.
                   Existing commission records keep the rate that was active when they were created.
                 </p>
               </div>
-              <div className="px-6 py-5 space-y-5">
+              <div className="space-y-5 px-6 py-5">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                  <label className="field-label text-ink">
                     Commission Rate (%)
                   </label>
                   <div className="flex items-center gap-2">
@@ -535,24 +537,24 @@ export default function AdminInfluencersPage() {
                       step="0.1"
                       value={rateInput}
                       onChange={(e) => setRateInput(e.target.value)}
-                      className="w-28 border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                      className="w-28 rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
                       required
                     />
                     <span className="text-sm text-muted">%</span>
                   </div>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-[0.8125rem] text-muted">
                     Applied to the net amount the vendor actually pays (after any promo discount).
-                    Current effective rate: <strong>{pct(settings.commissionRate)}</strong>
+                    Current effective rate: <strong className="font-medium">{pct(settings.commissionRate)}</strong>
                   </p>
-                  <div className="bg-soft border border-hairline px-4 py-3 text-[11px] text-muted space-y-1">
-                    <p className="font-bold text-ink">Example with current rate ({pct(parseFloat(rateInput) / 100 || settings.commissionRate)})</p>
-                    <p>Growth plan (₦8,999), no discount → commission = {fmt(8999 * (parseFloat(rateInput) / 100 || settings.commissionRate))}</p>
-                    <p>Growth plan with 30%-off voucher → vendor pays ₦6,299.30 → commission = {fmt(6299.30 * (parseFloat(rateInput) / 100 || settings.commissionRate))}</p>
+                  <div className="space-y-1 rounded-ui border border-hairline bg-soft px-4 py-3 text-[0.8125rem] text-muted">
+                    <p className="font-medium text-ink">Example with current rate ({pct(parseFloat(rateInput) / 100 || settings.commissionRate)})</p>
+                    <p>Growth plan (₦8,999), no discount, commission = {fmt(8999 * (parseFloat(rateInput) / 100 || settings.commissionRate))}</p>
+                    <p>Growth plan with 30%-off voucher, vendor pays ₦6,299.30, commission = {fmt(6299.30 * (parseFloat(rateInput) / 100 || settings.commissionRate))}</p>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-ink">
+                  <label className="field-label text-ink">
                     Hold Period (days)
                   </label>
                   <div className="flex items-center gap-2">
@@ -562,20 +564,20 @@ export default function AdminInfluencersPage() {
                       max="365"
                       value={holdInput}
                       onChange={(e) => setHoldInput(e.target.value)}
-                      className="w-28 border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
+                      className="w-28 rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
                       required
                     />
                     <span className="text-sm text-muted">days</span>
                   </div>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-[0.8125rem] text-muted">
                     A commission stays &ldquo;pending&rdquo; for this many days after the payment.
                     If no refund occurs, it automatically moves to &ldquo;confirmed&rdquo; and becomes eligible for payout.
                     Void a pending commission manually if a refund or chargeback is issued within the hold period.
-                    Current: <strong>{settings.holdPeriodDays} days</strong>
+                    Current: <strong className="font-medium">{settings.holdPeriodDays} days</strong>
                   </p>
                 </div>
               </div>
-              <div className="px-6 py-5 border-t border-hairline">
+              <div className="border-t border-hairline px-6 py-5">
                 <Button type="submit" loading={settingsSaving}>Save Settings</Button>
               </div>
             </form>
