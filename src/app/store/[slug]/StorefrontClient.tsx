@@ -101,7 +101,7 @@ function HeroSlider({ products, storeName, slug }: {
       </div>
 
       <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-        <p className="text-[0.6875rem] font-medium text-white/50 tabular-nums tracking-[0.14em]">
+        <p className="text-[0.6875rem] font-medium text-white/75 tabular-nums tracking-[0.14em]">
           {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
         </p>
       </div>
@@ -110,13 +110,13 @@ function HeroSlider({ products, storeName, slug }: {
         <div className="flex items-end justify-between gap-4 max-w-7xl mx-auto">
           <div>
             {slide.category && (
-              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/50 mb-2">{slide.category}</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/75 mb-2">{slide.category}</p>
             )}
             <h2 className="text-2xl sm:text-4xl font-medium text-white leading-tight mb-2 max-w-lg">{slide.name}</h2>
             {slide.salePrice !== undefined ? (
               <div className="flex items-baseline gap-3">
                 <p className="text-lg sm:text-2xl font-medium text-white tnum">{formatCurrency(slide.salePrice)}</p>
-                <p className="text-sm sm:text-base text-white/50 line-through tnum">{formatCurrency(slide.price)}</p>
+                <p className="text-sm sm:text-base text-white/75 line-through tnum">{formatCurrency(slide.price)}</p>
               </div>
             ) : (
               <p className="text-lg sm:text-2xl font-medium text-white/90 tnum">{formatCurrency(slide.price)}</p>
@@ -339,12 +339,12 @@ export default function StorefrontPage() {
         <div className="bg-[#0A0A0A] mt-6">
           <div className={`${CONTAINER} py-3`}>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 flex-shrink-0">Use a code at checkout</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/70 flex-shrink-0">Use a code at checkout</p>
               <div className="flex flex-wrap gap-2">
                 {promoCodes.map((c) => (
                   <div key={c.id} className="flex items-center gap-2 border border-white/10 bg-white/5 px-3 py-1.5 rounded-lg">
                     <span className="font-mono font-medium text-[12px] text-white tracking-wider">{c.code}</span>
-                    <span className="text-white/30 text-[0.6875rem]">·</span>
+                    <span className="text-white/65 text-[0.6875rem]">·</span>
                     <span className="text-[0.75rem] text-white/60">
                       {c.type === 'percentage' ? `${c.value}% off` : `₦${c.value.toLocaleString('en-NG')} off`}
                       {c.minOrderAmount ? ` orders above ₦${c.minOrderAmount.toLocaleString('en-NG')}` : ''}
@@ -354,7 +354,7 @@ export default function StorefrontPage() {
                       className={`rounded-full ml-1 text-[0.75rem] font-medium px-2 py-0.5 border transition-all flex-shrink-0 ${
                         copiedCode === c.code
                           ? 'bg-white text-black border-white'
-                          : 'border-white/20 text-white/50 hover:border-white/60 hover:text-white'
+                          : 'border-white/20 text-white/75 hover:border-white/60 hover:text-white'
                       }`}
                     >
                       {copiedCode === c.code ? '✓ Copied' : 'Copy'}
@@ -413,7 +413,7 @@ export default function StorefrontPage() {
         <section className="bg-[#0A0A0A] mt-14">
           <div className={`${CONTAINER} py-16 sm:py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8`}>
             <div>
-              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-3">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/70 mb-3">
                 {products.length} product{products.length !== 1 ? 's' : ''} available
               </p>
               <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white leading-none">
@@ -442,12 +442,12 @@ export default function StorefrontPage() {
             <div className="px-6 pt-6 pb-4 border-b border-[#E5E5E5]">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Exclusive Offers</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Exclusive Offers</p>
                   <h3 className="text-xl font-medium tracking-tight text-[#0A0A0A]">Promo Codes</h3>
                   <p className="text-[0.75rem] text-[#737373] mt-1 leading-relaxed">Copy a code and paste it at checkout to save.</p>
                 </div>
-                <button onClick={() => setShowPromoPopup(false)}
-                  className="text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors text-2xl leading-none ml-4 mt-0.5">×</button>
+                <button onClick={() => setShowPromoPopup(false)} aria-label="Close promo codes"
+                  className="text-[#737373] hover:text-[#0A0A0A] transition-colors text-2xl leading-none ml-4 mt-0.5">×</button>
               </div>
             </div>
             <div className="px-6 py-4 space-y-2">
@@ -472,7 +472,7 @@ export default function StorefrontPage() {
               ))}
             </div>
             <div className="px-6 py-4 border-t border-[#E5E5E5]">
-              <button onClick={() => setShowPromoPopup(false)}
+              <button onClick={() => setShowPromoPopup(false)} aria-label="Close promo codes"
                 className="w-full bg-black text-white py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:bg-black/80 transition-colors rounded-full">
                 Start Shopping
               </button>
@@ -497,13 +497,13 @@ export default function StorefrontPage() {
                   )}
                 </div>
                 {store.description && (
-                  <p className="text-[0.75rem] text-white/40 leading-relaxed mb-5">{store.description}</p>
+                  <p className="text-[0.75rem] text-white/70 leading-relaxed mb-5">{store.description}</p>
                 )}
                 {store.socialLinks && (
                   <div className="flex items-center gap-3 flex-wrap">
                     {store.socialLinks.instagram && (
                       <a href={store.socialLinks.instagram} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="Instagram">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="Instagram">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                           <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
                         </svg>
@@ -511,7 +511,7 @@ export default function StorefrontPage() {
                     )}
                     {store.socialLinks.tiktok && (
                       <a href={store.socialLinks.tiktok} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="TikTok">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="TikTok">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.78a4.85 4.85 0 01-1.01-.09z"/>
                         </svg>
@@ -519,7 +519,7 @@ export default function StorefrontPage() {
                     )}
                     {store.socialLinks.facebook && (
                       <a href={store.socialLinks.facebook} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="Facebook">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="Facebook">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
                         </svg>
@@ -527,7 +527,7 @@ export default function StorefrontPage() {
                     )}
                     {store.socialLinks.twitter && (
                       <a href={store.socialLinks.twitter} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="X / Twitter">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="X / Twitter">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                         </svg>
@@ -535,7 +535,7 @@ export default function StorefrontPage() {
                     )}
                     {store.socialLinks.youtube && (
                       <a href={store.socialLinks.youtube} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="YouTube">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="YouTube">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/>
                         </svg>
@@ -546,21 +546,21 @@ export default function StorefrontPage() {
               </div>
               {(store.contactEmail || store.contactPhone) && (
                 <div>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Contact</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/65 mb-4">Contact</p>
                   {store.contactEmail && <p className="text-sm text-white/70 mb-1">{store.contactEmail}</p>}
                   {store.contactPhone && <p className="text-sm text-white/70">{store.contactPhone}</p>}
                 </div>
               )}
               {store.address && (
                 <div>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Location</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/65 mb-4">Location</p>
                   <p className="text-sm text-white/70">{store.address}</p>
                 </div>
               )}
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[0.6875rem] text-white/25 uppercase tracking-[0.14em] hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/60 uppercase tracking-[0.14em] hover:text-white/75 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

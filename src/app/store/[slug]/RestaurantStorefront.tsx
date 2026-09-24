@@ -313,7 +313,7 @@ export default function RestaurantStorefront() {
                         <TagBadges product={p} />
                         <p className="text-sm mt-2">
                           <span className="font-medium text-[#0A0A0A] tnum">{hasOptions ? 'From ' : ''}{formatCurrency(price)}</span>
-                          {price < p.price && <span className="ml-2 text-[0.75rem] text-[#AAAAAA] line-through tnum">{formatCurrency(p.price)}</span>}
+                          {price < p.price && <span className="ml-2 text-[0.75rem] text-[#737373] line-through tnum">{formatCurrency(p.price)}</span>}
                         </p>
                       </button>
                       <div className="relative w-24 h-24 flex-shrink-0">

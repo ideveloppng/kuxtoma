@@ -121,6 +121,14 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
     });
   }, [slug]);
 
+  // Escape closes the cart drawer
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setCartOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cartOpen]);
+
   // Persist cart to localStorage (keyed by slug)
   useEffect(() => {
     const stored = localStorage.getItem(`cart-${slug}`);
@@ -289,11 +297,12 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           {cartOpen && (
             <div className="fixed inset-0 z-50 flex justify-end">
               <div className="modal-scrim absolute inset-0 bg-black/40" onClick={() => setCartOpen(false)} />
-              <div className="modal-panel relative bg-white w-full xs:max-w-sm sm:max-w-sm flex flex-col border-l border-[#E5E5E5]">
+              <div role="dialog" aria-modal="true" aria-label="Shopping cart" className="modal-panel relative bg-white w-full xs:max-w-sm sm:max-w-sm flex flex-col border-l border-[#E5E5E5]">
                 <div className="h-16 flex items-center justify-between px-6 border-b border-[#E5E5E5]">
                   <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Cart ({count})</p>
                   <button
                     onClick={() => setCartOpen(false)}
+                    aria-label="Close cart"
                     className="text-[#737373] hover:text-[#0A0A0A] text-xl leading-none"
                   >
                     ×
@@ -338,6 +347,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                         </div>
                         <button
                           onClick={() => removeItem(item.productId, item.variantId, item.lineKey)}
+                          aria-label={`Remove ${item.name} from cart`}
                           className="text-[#737373] hover:text-red-600 text-sm ml-1"
                         >✕</button>
                       </div>

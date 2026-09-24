@@ -83,7 +83,7 @@ export default function AllStylesPage() {
       {/* Header */}
       <div className="border-b border-[#E5E5E5]">
         <div className={`${CONTAINER} py-10`}>
-          <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">
+          <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-4">
             <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
             <span>/</span>
             <span className="text-[#0A0A0A]">All Styles</span>
@@ -100,7 +100,7 @@ export default function AllStylesPage() {
         <div className="flex flex-col sm:flex-row gap-3 mb-8">
           {/* Search */}
           <div className="relative flex-1 max-w-sm">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#AAAAAA]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <input
@@ -205,17 +205,17 @@ export default function AllStylesPage() {
                 </div>
                 <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{style.name}</p>
                 {style.category && (
-                  <p className="text-[0.6875rem] text-[#AAAAAA] mb-0.5 uppercase tracking-wide">{style.category}</p>
+                  <p className="text-[0.6875rem] text-[#737373] mb-0.5 uppercase tracking-wide">{style.category}</p>
                 )}
                 {style.salePrice ? (
                   <p className="text-[0.75rem]">
                     <span className="font-medium text-red-600 tnum">{formatCurrency(style.salePrice)}</span>
-                    <span className="text-[#AAAAAA] line-through ml-1.5 tnum">{formatCurrency(style.basePrice)}</span>
+                    <span className="text-[#737373] line-through ml-1.5 tnum">{formatCurrency(style.basePrice)}</span>
                   </p>
                 ) : (
                   <p className="text-[0.75rem] text-[#737373] tnum">From {formatCurrency(style.basePrice)}</p>
                 )}
-                <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround</p>
+                <p className="text-[0.6875rem] text-[#737373] mt-0.5">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround</p>
               </Link>
             ))}
           </div>

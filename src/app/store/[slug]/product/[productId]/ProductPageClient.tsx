@@ -296,7 +296,7 @@ export default function ProductPage() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-10">
 
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-8">
+        <nav className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-8">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">
             {store?.name ?? 'Store'}
           </Link>
@@ -365,7 +365,7 @@ export default function ProductPage() {
 
             {/* Category */}
             {product.category && (
-              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">
                 {product.category}
               </p>
             )}
@@ -381,7 +381,7 @@ export default function ProductPage() {
                 <p className="text-3xl font-medium tracking-tight text-red-600">
                   {formatCurrency(product.salePrice)}
                 </p>
-                <p className="text-xl font-medium tracking-tight text-[#AAAAAA] line-through">
+                <p className="text-xl font-medium tracking-tight text-[#737373] line-through">
                   {formatCurrency(product.price)}
                 </p>
               </div>
@@ -414,7 +414,7 @@ export default function ProductPage() {
                 ) : (
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-green-400" />
-                    <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">In Stock</p>
+                    <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#737373]">In Stock</p>
                   </div>
                 )}
               </div>
@@ -483,7 +483,7 @@ export default function ProductPage() {
                   </div>
                 )}
                 {hasVariants && !allOptionsSelected && (
-                  <p className="text-[0.75rem] text-[#AAAAAA]">Select all options to see availability</p>
+                  <p className="text-[0.75rem] text-[#737373]">Select all options to see availability</p>
                 )}
               </div>
             )}
@@ -554,7 +554,7 @@ export default function ProductPage() {
             {!inStock && (
               <div className="flex gap-2 mb-6">
                 <button disabled
-                  className="flex-1 rounded-full py-4 text-[0.8125rem] font-medium bg-[#F0F0F0] text-[#AAAAAA] cursor-not-allowed">
+                  className="flex-1 rounded-full py-4 text-[0.8125rem] font-medium bg-[#F0F0F0] text-[#737373] cursor-not-allowed">
                   Out of Stock
                 </button>
                 <button
@@ -592,7 +592,7 @@ export default function ProductPage() {
 
             {/* Share */}
             <div className="border-t border-[#F0F0F0] pt-5 pb-1 flex items-center gap-2">
-              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mr-1">Share</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mr-1">Share</p>
               <button
                 onClick={copyLink}
                 className="rounded-full flex items-center gap-1.5 px-3 py-2 border border-[#E5E5E5] hover:border-black transition-colors text-[0.75rem] font-medium text-[#737373] hover:text-[#0A0A0A]"
@@ -622,13 +622,13 @@ export default function ProductPage() {
             <div className="border-t border-[#F0F0F0] pt-5 space-y-2">
               {product.sku && (
                 <div className="flex items-center gap-3">
-                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] w-20">SKU</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] w-20">SKU</p>
                   <p className="text-sm font-mono text-[#737373]">{product.sku}</p>
                 </div>
               )}
               {product.category && (
                 <div className="flex items-center gap-3">
-                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] w-20">Category</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] w-20">Category</p>
                   <Link
                     href={`/store/${slug}?category=${encodeURIComponent(product.category)}`}
                     className="text-sm text-[#737373] hover:text-[#0A0A0A] transition-colors hover:underline underline-offset-2"
@@ -693,7 +693,7 @@ export default function ProductPage() {
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Share your experience with this product (optional)..."
                   rows={3}
-                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
                 />
                 <button
                   onClick={submitReview}
@@ -745,7 +745,7 @@ export default function ProductPage() {
                       <StarRating rating={r.rating} size="sm" />
                       <p className="text-[0.75rem] font-medium text-[#0A0A0A]">{r.customerName}</p>
                     </div>
-                    <p className="text-[0.6875rem] text-[#AAAAAA]">{formatDate(r.createdAt)}</p>
+                    <p className="text-[0.6875rem] text-[#737373]">{formatDate(r.createdAt)}</p>
                   </div>
                   {r.comment && <p className="text-sm text-[#737373] leading-relaxed">{r.comment}</p>}
                 </div>
@@ -763,7 +763,7 @@ export default function ProductPage() {
               </p>
               <Link
                 href={`/${slug}`}
-                className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors"
+                className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
               >
                 View all
               </Link>

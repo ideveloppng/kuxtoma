@@ -82,7 +82,7 @@ export default function AllServicesPage() {
     <div className="min-h-screen bg-white">
       <div className="border-b border-[#E5E5E5]">
         <div className={`${CONTAINER} py-10`}>
-          <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">
+          <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-4">
             <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
             <span>/</span>
             <span className="text-[#0A0A0A]">All Services</span>
@@ -97,7 +97,7 @@ export default function AllServicesPage() {
       <div className={`${CONTAINER} py-10`}>
         <div className="flex flex-col sm:flex-row gap-3 mb-8">
           <div className="relative flex-1 max-w-sm">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#AAAAAA]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <input
@@ -201,17 +201,17 @@ export default function AllServicesPage() {
                   </div>
                   <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{service.name}</p>
                   {service.category && (
-                    <p className="text-[0.6875rem] text-[#AAAAAA] mb-0.5 uppercase tracking-wide">{service.category}</p>
+                    <p className="text-[0.6875rem] text-[#737373] mb-0.5 uppercase tracking-wide">{service.category}</p>
                   )}
                   {service.salePrice && service.salePrice > 0 ? (
                     <p className="text-[0.75rem]">
                       <span className="font-medium text-red-600 tnum">{formatCurrency(service.salePrice)}</span>
-                      <span className="text-[#AAAAAA] line-through ml-1.5 tnum">{formatCurrency(service.price)}</span>
+                      <span className="text-[#737373] line-through ml-1.5 tnum">{formatCurrency(service.price)}</span>
                     </p>
                   ) : (
                     <p className="text-[0.75rem] text-[#737373] tnum">{formatCurrency(service.price)}</p>
                   )}
-                  <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{service.durationMinutes} min</p>
+                  <p className="text-[0.6875rem] text-[#737373] mt-0.5">{service.durationMinutes} min</p>
                 </Link>
               );
             })}

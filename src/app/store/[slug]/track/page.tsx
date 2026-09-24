@@ -67,7 +67,7 @@ function StatusTimeline({ status, fulfillmentType }: { status: string; fulfillme
               <div className={`flex-1 h-0.5 ${i === steps.length - 1 ? 'invisible' : done ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
             </div>
             <p className={`text-[0.625rem] font-medium uppercase tracking-[0.14em]r text-center leading-tight ${
-              done || current ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
+              done || current ? 'text-[#0A0A0A]' : 'text-[#737373]'
             }`}>
               {step.label}
             </p>
@@ -286,7 +286,7 @@ function OrderDetail({
                 onChange={(e) => setReturnReason(e.target.value)}
                 placeholder="Describe the reason for your return (e.g. wrong item, damaged, not as described)..."
                 rows={3}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
               />
               <div>
                 <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional, so the vendor can reach you directly)</span></p>
@@ -295,7 +295,7 @@ function OrderDetail({
                   value={returnWhatsapp}
                   onChange={(e) => setReturnWhatsapp(e.target.value.replace(/[^\d+\s()-]/g, ''))}
                   placeholder="e.g. +2348012345678"
-                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black rounded-lg"
+                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black rounded-lg"
                 />
               </div>
               <button

@@ -79,7 +79,7 @@ function OverviewTab({ orders, storeId, onTabChange }: { orders: Order[]; storeI
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="bg-[#F9F9F9] border border-[#EFEFEF] px-4 py-4 rounded-lg">
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">{s.label}</p>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">{s.label}</p>
             <p className="text-xl font-medium tracking-tight text-[#0A0A0A]">{s.value}</p>
           </div>
         ))}
@@ -351,7 +351,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
                     onChange={(e) => setRatingComment(e.target.value)}
                     placeholder="Tell the vendor about your experience (optional)..."
                     rows={2}
-                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
                   />
                   <button
                     onClick={() => submitOrderRating(selected)}
@@ -393,7 +393,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
                   onChange={(e) => setReturnReason(e.target.value)}
                   placeholder="e.g. wrong item received, damaged, not as described..."
                   rows={3}
-                  className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+                  className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
                 />
                 <div>
                   <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional, so the vendor can reach you directly)</span></p>
@@ -402,7 +402,7 @@ function OrdersTab({ orders, storeId, vendorEmail, storeName }: {
                     value={returnWhatsapp}
                     onChange={(e) => setReturnWhatsapp(e.target.value.replace(/[^\d+\s()-]/g, ''))}
                     placeholder="e.g. +2348012345678"
-                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black rounded-lg"
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black rounded-lg"
                   />
                 </div>
                 <button
@@ -542,7 +542,7 @@ function WishlistTab({ storeId, slug, isFashion }: { storeId: string; slug: stri
               {s.salePrice ? (
                 <p className="text-base font-medium tracking-tight mb-4">
                   <span className="text-red-600 tnum">{formatCurrency(s.salePrice)}</span>
-                  <span className="text-[#AAAAAA] line-through text-sm ml-2 tnum">{formatCurrency(s.basePrice)}</span>
+                  <span className="text-[#737373] line-through text-sm ml-2 tnum">{formatCurrency(s.basePrice)}</span>
                 </p>
               ) : (
                 <p className="text-base font-medium tracking-tight text-[#0A0A0A] mb-4 tnum">From {formatCurrency(s.basePrice)}</p>
@@ -671,7 +671,7 @@ function ProfileTab({ profile, userId, storeId }: { profile: UserProfile | null;
     }
   }
 
-  const ic = 'w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors';
+  const ic = 'w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors';
   const lc = 'text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5 block';
 
   return (
@@ -690,7 +690,7 @@ function ProfileTab({ profile, userId, storeId }: { profile: UserProfile | null;
           <div>
             <label className={lc}>Email Address</label>
             <input value={profile?.email ?? ''} disabled className={`${ic} opacity-50 cursor-not-allowed`} />
-            <p className="text-[0.6875rem] text-[#AAAAAA] mt-1.5">Email cannot be changed here.</p>
+            <p className="text-[0.6875rem] text-[#737373] mt-1.5">Email cannot be changed here.</p>
           </div>
           <div>
             <label className={lc}>Phone Number</label>
@@ -730,7 +730,7 @@ function ProfileTab({ profile, userId, storeId }: { profile: UserProfile | null;
         </div>
         <div className="px-5 py-4">
           <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Customer ID</p>
-          <p className="text-[0.75rem] font-mono text-[#AAAAAA]">{userId}</p>
+          <p className="text-[0.75rem] font-mono text-[#737373]">{userId}</p>
         </div>
       </div>
     </div>
@@ -762,7 +762,7 @@ function PaymentsTab({
           { label: 'Confirmed',    value: history.length },
         ].map((s) => (
           <div key={s.label} className="bg-[#F9F9F9] border border-[#EFEFEF] px-3 sm:px-4 py-3 sm:py-4 overflow-hidden rounded-lg">
-            <p className="text-[0.5rem] sm:text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1 truncate">{s.label}</p>
+            <p className="text-[0.5rem] sm:text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1 truncate">{s.label}</p>
             <p className="text-base sm:text-xl font-medium tracking-tight text-[#0A0A0A] truncate">{s.value}</p>
           </div>
         ))}
@@ -801,13 +801,13 @@ function PaymentsTab({
                     <div className="space-y-3 divide-y divide-[#E5E5E5]">
                       {/* Bank */}
                       <div className="pt-0">
-                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Bank</p>
+                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Bank</p>
                         <p className="text-sm font-medium text-[#0A0A0A]">{store.bankName}</p>
                       </div>
 
                       {/* Account number */}
                       <div className="pt-3">
-                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Account No.</p>
+                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">Account No.</p>
                         <div className="flex items-center gap-2 min-w-0">
                           <p className="text-base font-mono font-medium text-[#0A0A0A] tracking-wider min-w-0 truncate flex-1">
                             {store.bankAccountNumber}
@@ -818,13 +818,13 @@ function PaymentsTab({
 
                       {/* Account name */}
                       <div className="pt-3">
-                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Account Name</p>
+                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Account Name</p>
                         <p className="text-sm text-[#0A0A0A]">{store.bankAccountName}</p>
                       </div>
 
                       {/* Amount */}
                       <div className="pt-3">
-                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Amount to Transfer</p>
+                        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">Amount to Transfer</p>
                         <div className="flex items-center gap-2">
                           <p className="text-lg font-medium text-amber-700 tracking-tight tnum">{formatCurrency(o.total)}</p>
                           <CopyButton text={String(o.total)} />
@@ -940,7 +940,7 @@ function AppointmentsTab({ appointments, slug }: { appointments: Appointment[]; 
             <span className="font-medium text-[#0A0A0A] tnum">{formatCurrency(appt.servicePrice)}</span>
           </div>
           {appt.customerNote && (
-            <p className="mt-2 text-[0.75rem] text-[#AAAAAA] italic">&ldquo;{appt.customerNote}&rdquo;</p>
+            <p className="mt-2 text-[0.75rem] text-[#737373] italic">&ldquo;{appt.customerNote}&rdquo;</p>
           )}
           <p className="mt-2 text-[0.6875rem] text-[#CCCCCC]">Ref: {appt.id.slice(0, 8).toUpperCase()}</p>
         </div>
@@ -1031,7 +1031,7 @@ function SupportTab({ store }: { store: ReturnType<typeof useStore>['store'] }) 
               <p className="text-sm font-medium text-[#0A0A0A]">{faq.q}</p>
               <motion.span
                 animate={{ rotate: openFaq === i ? 45 : 0 }} transition={{ duration: 0.18 }}
-                className="text-xl text-[#AAAAAA] font-light flex-shrink-0 leading-none">
+                className="text-xl text-[#737373] font-light flex-shrink-0 leading-none">
                 +
               </motion.span>
             </button>

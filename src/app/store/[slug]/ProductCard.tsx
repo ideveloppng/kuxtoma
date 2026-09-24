@@ -15,7 +15,7 @@ export function HeartButton({ productId }: { productId: string }) {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!pending) toggle(productId); }}
       disabled={pending}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-      className="w-7 h-7 flex items-center justify-center flex-shrink-0 disabled:opacity-50"
+      className="w-7 h-7 flex items-center justify-center flex-shrink-0 rounded-full disabled:opacity-50"
     >
       <svg width="15" height="15" viewBox="0 0 24 24"
         fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">
@@ -33,7 +33,7 @@ export default function ProductCard({ product, onAdd, href }: {
   return (
     <a href={href} className="group block cursor-pointer">
       {/* ── Image ────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden bg-[#F5F5F5] aspect-square">
+      <div className="relative overflow-hidden rounded-lg bg-[#F5F5F5] aspect-square">
         {product.imageUrls[0] ? (
           <Image
             src={product.imageUrls[0]}
@@ -60,7 +60,7 @@ export default function ProductCard({ product, onAdd, href }: {
 
         {/* Low-stock badge, top left (only if not on sale) */}
         {product.salePrice === undefined && product.stock > 0 && product.stock <= 5 && (
-          <span className="absolute top-2 left-2 rounded-full bg-amber-500 text-white px-2.5 py-0.5 text-[0.625rem] font-medium uppercase tracking-[0.1em]">
+          <span className="absolute top-2 left-2 rounded-full bg-amber-700 text-white px-2.5 py-0.5 text-[0.625rem] font-medium uppercase tracking-[0.1em]">
             {product.stock} left
           </span>
         )}
@@ -94,7 +94,7 @@ export default function ProductCard({ product, onAdd, href }: {
         {product.salePrice !== undefined ? (
           <div className="flex items-baseline gap-2">
             <p className="text-sm font-medium tnum text-red-600">{formatCurrency(product.salePrice)}</p>
-            <p className="text-xs tnum text-[#AAAAAA] line-through">{formatCurrency(product.price)}</p>
+            <p className="text-xs tnum text-[#737373] line-through">{formatCurrency(product.price)}</p>
           </div>
         ) : (
           <p className="text-sm font-medium tnum text-[#0A0A0A]">{formatCurrency(product.price)}</p>

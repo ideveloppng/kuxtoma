@@ -258,7 +258,7 @@ function OrderDetail({
               onChange={(e) => setRatingComment(e.target.value)}
               placeholder="Share any comments about your order (optional)..."
               rows={3}
-              className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+              className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
             />
             <button
               onClick={submitRating}
@@ -315,7 +315,7 @@ function OrderDetail({
                 onChange={(e) => setReturnReason(e.target.value)}
                 placeholder="Describe the reason for your return (e.g. wrong item, damaged, not as described)..."
                 rows={3}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
+                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black resize-none rounded-lg"
               />
               <button
                 onClick={submitReturn}

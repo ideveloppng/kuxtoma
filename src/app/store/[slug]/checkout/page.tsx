@@ -780,13 +780,13 @@ export default function CheckoutPage() {
 
                               {/* Bank */}
                               <div className="px-4 py-3">
-                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Bank</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Bank</p>
                                 <p className="text-sm font-medium text-[#0A0A0A]">{store.bankName}</p>
                               </div>
 
                               {/* Account number + copy */}
                               <div className="px-4 py-3">
-                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Account Number</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">Account Number</p>
                                 <div className="flex items-center gap-2 min-w-0">
                                   <p className="text-base font-mono font-medium text-[#0A0A0A] tracking-wider flex-1 min-w-0 truncate">
                                     {store.bankAccountNumber}
@@ -797,13 +797,13 @@ export default function CheckoutPage() {
 
                               {/* Account name */}
                               <div className="px-4 py-3">
-                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Account Name</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Account Name</p>
                                 <p className="text-sm text-[#0A0A0A]">{store.bankAccountName}</p>
                               </div>
 
                               {/* Amount */}
                               <div className="px-4 py-3 bg-white">
-                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Amount to Transfer</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">Amount to Transfer</p>
                                 <div className="flex items-center gap-2">
                                   <p className="text-lg font-medium tracking-tight text-[#0A0A0A] tnum">{formatCurrency(orderTotal)}</p>
                                   <CopyButton text={String(orderTotal)} />
@@ -912,7 +912,7 @@ export default function CheckoutPage() {
             <div className="flex justify-between">
               <div>
                 <p className="text-[0.75rem] text-[#737373]">{isPickup ? 'Pickup' : 'Delivery'}</p>
-                {!isPickup && selectedState && <p className="text-[0.6875rem] text-[#AAAAAA]">to {selectedState}</p>}
+                {!isPickup && selectedState && <p className="text-[0.6875rem] text-[#737373]">to {selectedState}</p>}
               </div>
               {deliveryFee === null ? (
                 <p className="text-[0.75rem] text-[#737373]">TBD</p>

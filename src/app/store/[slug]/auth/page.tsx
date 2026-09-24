@@ -169,7 +169,7 @@ export default function StoreAuthPage() {
                   placeholder="000000"
                   value={verifyCode}
                   onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-medium text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors rounded-lg"
+                  className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-medium text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors rounded-lg"
                   autoFocus
                 />
               </div>

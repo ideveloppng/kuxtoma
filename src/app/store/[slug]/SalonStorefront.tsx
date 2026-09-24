@@ -79,17 +79,17 @@ function ServiceCard({ service, slug }: { service: SalonService; slug: string })
       </div>
       <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{service.name}</p>
       {service.category && (
-        <p className="text-[0.6875rem] text-[#AAAAAA] mb-0.5 uppercase tracking-wide">{service.category}</p>
+        <p className="text-[0.6875rem] text-[#737373] mb-0.5 uppercase tracking-wide">{service.category}</p>
       )}
       {service.salePrice ? (
         <p className="text-[0.75rem]">
           <span className="font-medium text-red-600 tnum">{formatCurrency(service.salePrice)}</span>
-          <span className="text-[#AAAAAA] line-through ml-1.5 tnum">{formatCurrency(service.price)}</span>
+          <span className="text-[#737373] line-through ml-1.5 tnum">{formatCurrency(service.price)}</span>
         </p>
       ) : (
         <p className="text-[0.75rem] text-[#737373] tnum">{formatCurrency(service.price)}</p>
       )}
-      <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{service.durationMinutes} min</p>
+      <p className="text-[0.6875rem] text-[#737373] mt-0.5">{service.durationMinutes} min</p>
     </Link>
   );
 }
@@ -195,12 +195,12 @@ export default function SalonStorefront() {
         )}
 
         <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-10">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/50">{store?.name}</p>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/75">{store?.name}</p>
         </div>
 
         {slides.length > 1 && (
           <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-[0.14em]">
+            <p className="text-[0.6875rem] font-medium text-white/70 tabular-nums tracking-[0.14em]">
               {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </p>
           </div>
@@ -211,7 +211,7 @@ export default function SalonStorefront() {
             <div>
               {slides.length > 0 ? (
                 <>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-2">Professional Services</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/70 mb-2">Professional Services</p>
                   <h2 className="text-2xl sm:text-4xl font-medium text-white leading-tight mb-2 max-w-lg tracking-tight">
                     {slides[current]?.name}
                   </h2>
@@ -221,7 +221,7 @@ export default function SalonStorefront() {
                 </>
               ) : (
                 <>
-                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-4">Professional Services</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/70 mb-4">Professional Services</p>
                   <h1 className="text-4xl sm:text-6xl font-medium tracking-tight text-white leading-none mb-4 max-w-2xl">
                     Look your best,<br />feel your best
                   </h1>
@@ -281,7 +281,7 @@ export default function SalonStorefront() {
       <section id="services" className={`${CONTAINER} py-16 sm:py-20`}>
         <div className="flex items-baseline justify-between mb-10">
           <div>
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Menu</p>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Menu</p>
             <h2 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">Our Services</h2>
           </div>
           {!loading && services.length > 0 && (
@@ -307,7 +307,7 @@ export default function SalonStorefront() {
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
               <circle cx="12" cy="9" r="2.5"/>
             </svg>
-            <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-2">No services available yet</p>
+            <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#737373] mb-2">No services available yet</p>
             <p className="text-sm text-[#737373] mb-6">We&apos;re setting up. Check back soon or contact us.</p>
             {store?.contactEmail && (
               <a href={`mailto:${store.contactEmail}`}
@@ -368,13 +368,13 @@ export default function SalonStorefront() {
           <Link href={`/${slug}/services`}
             className="flex items-center justify-between w-full border border-[#E5E5E5] px-6 sm:px-8 py-5 hover:border-[#0A0A0A] group transition-colors rounded-lg">
             <div>
-              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-0.5">Full Menu</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-0.5">Full Menu</p>
               <p className="text-sm font-medium text-[#0A0A0A]">
                 Browse all {services.length} service{services.length !== 1 ? 's' : ''}
               </p>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              className="text-[#AAAAAA] group-hover:text-[#0A0A0A] group-hover:translate-x-1 transition-all">
+              className="text-[#737373] group-hover:text-[#0A0A0A] group-hover:translate-x-1 transition-all">
               <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
             </svg>
           </Link>
@@ -387,11 +387,11 @@ export default function SalonStorefront() {
           <div className={CONTAINER}>
             <div className="flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left">
               <div>
-                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-2">Custom Requests</p>
+                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/70 mb-2">Custom Requests</p>
                 <h2 className="text-2xl font-medium tracking-tight text-white mb-2">
                   Don&apos;t see your service?
                 </h2>
-                <p className="text-sm text-white/50 max-w-md">
+                <p className="text-sm text-white/75 max-w-md">
                   Contact us directly and we&apos;ll do our best to accommodate your needs.
                 </p>
               </div>
@@ -412,7 +412,7 @@ export default function SalonStorefront() {
       {/* ── How it works ──────────────────────────────────────────────── */}
       <section className="bg-[#F5F5F5] py-16 sm:py-20">
         <div className={CONTAINER}>
-          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-2 text-center">Process</p>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-2 text-center">Process</p>
           <h2 className="text-2xl font-medium tracking-tight text-[#0A0A0A] text-center mb-12">How it works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-3xl mx-auto">
             {[
@@ -446,13 +446,13 @@ export default function SalonStorefront() {
                   )}
                 </div>
                 {store.description && (
-                  <p className="text-[0.75rem] text-white/40 leading-relaxed mb-5">{store.description}</p>
+                  <p className="text-[0.75rem] text-white/70 leading-relaxed mb-5">{store.description}</p>
                 )}
                 {store.socialLinks && (
                   <div className="flex items-center gap-3 flex-wrap">
                     {store.socialLinks.instagram && (
                       <a href={store.socialLinks.instagram} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="Instagram">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="Instagram">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
                           <circle cx="12" cy="12" r="4"/>
@@ -462,7 +462,7 @@ export default function SalonStorefront() {
                     )}
                     {store.socialLinks.tiktok && (
                       <a href={store.socialLinks.tiktok} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="TikTok">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="TikTok">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.78a4.85 4.85 0 01-1.01-.09z"/>
                         </svg>
@@ -470,7 +470,7 @@ export default function SalonStorefront() {
                     )}
                     {store.socialLinks.facebook && (
                       <a href={store.socialLinks.facebook} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="Facebook">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="Facebook">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
                         </svg>
@@ -478,7 +478,7 @@ export default function SalonStorefront() {
                     )}
                     {store.socialLinks.twitter && (
                       <a href={store.socialLinks.twitter} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="Twitter / X">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="Twitter / X">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                         </svg>
@@ -486,7 +486,7 @@ export default function SalonStorefront() {
                     )}
                     {store.socialLinks.youtube && (
                       <a href={store.socialLinks.youtube} target="_blank" rel="noopener noreferrer"
-                        className="text-white/40 hover:text-white transition-colors" aria-label="YouTube">
+                        className="text-white/70 hover:text-white transition-colors" aria-label="YouTube">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/>
                           <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/>
@@ -498,21 +498,21 @@ export default function SalonStorefront() {
               </div>
               {(store.contactEmail || store.contactPhone) && (
                 <div>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Contact</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/65 mb-4">Contact</p>
                   {store.contactEmail && <p className="text-sm text-white/70 mb-1">{store.contactEmail}</p>}
                   {store.contactPhone && <p className="text-sm text-white/70">{store.contactPhone}</p>}
                 </div>
               )}
               {store.address && (
                 <div>
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Location</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/65 mb-4">Location</p>
                   <p className="text-sm text-white/70">{store.address}</p>
                 </div>
               )}
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[0.6875rem] text-white/25 uppercase tracking-[0.14em] hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/60 uppercase tracking-[0.14em] hover:text-white/75 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

@@ -81,7 +81,7 @@ function FilterPanel({
       {/* Categories */}
       {categories.length > 0 && (
         <div>
-          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Category</p>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">Category</p>
           <ul className="space-y-0.5">
             <li>
               <button
@@ -117,10 +117,10 @@ function FilterPanel({
       {priceMax > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">Price</p>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Price</p>
             {(priceRange[0] > 0 || priceRange[1] < priceMax) && (
               <button onClick={() => setPriceRange([0, priceMax])}
-                className="text-[0.625rem] font-medium uppercase tracking-[0.14em]r text-[#AAAAAA] hover:text-black transition-colors">
+                className="text-[0.625rem] font-medium uppercase tracking-[0.14em]r text-[#737373] hover:text-black transition-colors">
                 Reset
               </button>
             )}
@@ -131,7 +131,7 @@ function FilterPanel({
 
       {/* In-stock toggle */}
       <div className="flex items-center justify-between">
-        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">In Stock Only</p>
+        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373]">In Stock Only</p>
         <button
           role="switch"
           aria-checked={inStock}
@@ -268,7 +268,7 @@ export default function ShopClient() {
               {category || 'All Products'}
             </h1>
             {!loading && (
-              <p className="text-[0.75rem] text-[#AAAAAA] font-medium uppercase tracking-[0.14em] mt-0.5">
+              <p className="text-[0.75rem] text-[#737373] font-medium uppercase tracking-[0.14em] mt-0.5">
                 {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
               </p>
             )}
@@ -299,7 +299,7 @@ export default function ShopClient() {
 
         {/* ── Search bar (full width) ───────────────────────────────────────────── */}
         <div className="relative mb-8">
-          <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#AAAAAA] pointer-events-none"
+          <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
             width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
@@ -308,11 +308,11 @@ export default function ShopClient() {
             placeholder="Search products…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors rounded-lg"
+            className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors rounded-lg"
           />
           {search && (
             <button onClick={() => setSearch('')}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#AAAAAA] hover:text-black transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-black transition-colors"
               aria-label="Clear search">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -371,7 +371,7 @@ export default function ShopClient() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5]">
               <h2 className="text-sm font-medium tracking-tight text-[#0A0A0A]">Filters</h2>
               <button onClick={() => setMobileFiltersOpen(false)}
-                className="text-[#AAAAAA] hover:text-black transition-colors" aria-label="Close filters">
+                className="text-[#737373] hover:text-black transition-colors" aria-label="Close filters">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>

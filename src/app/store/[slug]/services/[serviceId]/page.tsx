@@ -94,7 +94,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Service not found</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#737373] mb-4">Service not found</p>
           <Link href={`/${slug}/services`} className="link-draw text-sm font-medium text-[#0A0A0A]">
             Back to services
           </Link>
@@ -108,7 +108,7 @@ export default function ServiceDetailPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="border-b border-[#E5E5E5]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
           <span>/</span>
           <Link href={`/${slug}/services`} className="hover:text-[#0A0A0A] transition-colors">Services</Link>
@@ -160,7 +160,7 @@ export default function ServiceDetailPage() {
 
           {/* ── Service Info ──────────────────────────────────────────── */}
           <div className="lg:py-2">
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">
               {service.category || 'Service'}
             </p>
             <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#0A0A0A] leading-tight mb-4">
@@ -171,7 +171,7 @@ export default function ServiceDetailPage() {
               {service.salePrice && service.salePrice > 0 ? (
                 <>
                   <p className="text-2xl font-medium text-red-600 tnum">{formatCurrency(service.salePrice)}</p>
-                  <p className="text-lg text-[#AAAAAA] line-through tnum">{formatCurrency(service.price)}</p>
+                  <p className="text-lg text-[#737373] line-through tnum">{formatCurrency(service.price)}</p>
                 </>
               ) : (
                 <p className="text-2xl font-medium text-[#0A0A0A] tnum">{formatCurrency(service.price)}</p>
@@ -196,7 +196,7 @@ export default function ServiceDetailPage() {
 
             {openDays.length > 0 && (
               <div className="mb-8 p-4 border border-[#E5E5E5] rounded-lg">
-                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-2">Availability</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-2">Availability</p>
                 <p className="text-[12px] text-[#737373]">
                   {openDays.join(', ')}
                   {hoursLabel && ` · ${hoursLabel}`}
@@ -259,7 +259,7 @@ export default function ServiceDetailPage() {
                     </div>
                     <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{sv.name}</p>
                     <p className="text-[0.75rem] text-[#737373] tnum">{formatCurrency(sv.salePrice ?? sv.price)}</p>
-                    <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{sv.durationMinutes} min</p>
+                    <p className="text-[0.6875rem] text-[#737373] mt-0.5">{sv.durationMinutes} min</p>
                   </Link>
                 );
               })}

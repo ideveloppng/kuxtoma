@@ -217,7 +217,7 @@ export default function BookingPage() {
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA]">Loading…</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#737373]">Loading…</p>
         </div>
       </div>
     );
@@ -227,7 +227,7 @@ export default function BookingPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Service not found</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#737373] mb-4">Service not found</p>
           <Link href={`/${slug}/services`} className="text-sm font-medium text-[#0A0A0A] hover:underline">Back to services</Link>
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function BookingPage() {
   const servicePrice = service.salePrice ?? service.price;
   const depositAmount = depositPercent > 0 ? Math.ceil(servicePrice * depositPercent / 100) : 0;
 
-  const inputCls = 'w-full border border-[#E5E5E5] bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-[#0A0A0A] transition-colors';
+  const inputCls = 'w-full border border-[#E5E5E5] bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-[#0A0A0A] transition-colors';
   const labelCls = 'block text-[10px] font-bold uppercase tracking-[0.14em] text-[#737373] mb-1.5';
   const errorCls = 'text-[11px] text-red-500 mt-1';
 
@@ -256,7 +256,7 @@ export default function BookingPage() {
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
-          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Booking Confirmed</p>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">Booking Confirmed</p>
           <h2 className="text-3xl font-medium tracking-tight text-[#0A0A0A] mb-4">You&apos;re booked!</h2>
           <p className="text-sm text-[#737373] leading-relaxed mb-8">
             Your appointment for <span className="font-medium text-[#0A0A0A]">{service.name}</span> has been confirmed.
@@ -264,7 +264,7 @@ export default function BookingPage() {
           </p>
 
           <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3 rounded-lg">
-            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">Appointment Summary</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Appointment Summary</p>
             <div className="flex justify-between text-sm">
               <span className="text-[#737373]">Service</span>
               <span className="font-medium text-[#0A0A0A]">{service.name}</span>
@@ -293,7 +293,7 @@ export default function BookingPage() {
             ) : (
               <p className="text-[0.75rem] text-[#737373]">Pay at salon, no deposit required.</p>
             )}
-            <p className="text-[0.6875rem] text-[#AAAAAA] pt-1">Ref: {appointmentId.slice(0, 8).toUpperCase()}</p>
+            <p className="text-[0.6875rem] text-[#737373] pt-1">Ref: {appointmentId.slice(0, 8).toUpperCase()}</p>
           </div>
 
           <Link href={`/${slug}`}
@@ -308,7 +308,7 @@ export default function BookingPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
       <div className="bg-white border-b border-[#E5E5E5]">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
           <span>/</span>
           <Link href={`/${slug}/services/${serviceId}`} className="hover:text-[#0A0A0A] transition-colors truncate max-w-[120px]">
@@ -335,7 +335,7 @@ export default function BookingPage() {
                     {done ? '✓' : n}
                   </div>
                   <span className={`text-[0.6875rem] font-medium uppercase tracking-[0.14em] hidden sm:inline ${
-                    active ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
+                    active ? 'text-[#0A0A0A]' : 'text-[#737373]'
                   }`}>{label}</span>
                   {i < 3 && <span className="h-px w-3 bg-[#E5E5E5]" />}
                 </div>
@@ -349,7 +349,7 @@ export default function BookingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           <div className="lg:col-span-2 space-y-6">
             <div>
-              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Book Appointment</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Book Appointment</p>
               <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">{service.name}</h1>
             </div>
 
@@ -393,7 +393,7 @@ export default function BookingPage() {
                     </div>
                     <div className="grid grid-cols-7 gap-1 mb-2">
                       {DAY_LABELS.map((d) => (
-                        <div key={d} className="text-center text-[0.6875rem] font-medium text-[#AAAAAA] py-1">{d}</div>
+                        <div key={d} className="text-center text-[0.6875rem] font-medium text-[#737373] py-1">{d}</div>
                       ))}
                     </div>
                     <div className="grid grid-cols-7 gap-1">
@@ -441,7 +441,7 @@ export default function BookingPage() {
                 {selectedTime && step > 2 ? (
                   <p className="text-sm font-medium text-[#0A0A0A] mt-3">{selectedTime}</p>
                 ) : slotsLoading ? (
-                  <p className="text-[0.75rem] text-[#AAAAAA] mt-4">Loading available slots…</p>
+                  <p className="text-[0.75rem] text-[#737373] mt-4">Loading available slots…</p>
                 ) : slots.length === 0 ? (
                   <p className="text-[0.75rem] text-[#737373] mt-4">No available slots for this date.</p>
                 ) : (
@@ -479,7 +479,7 @@ export default function BookingPage() {
             {step >= 3 && (
               <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
                 <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">3. Your Details</p>
-                <p className="text-[0.75rem] text-[#AAAAAA] mb-5">We&apos;ll use this to confirm your appointment.</p>
+                <p className="text-[0.75rem] text-[#737373] mb-5">We&apos;ll use this to confirm your appointment.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className={labelCls}>Full Name *</label>
@@ -557,9 +557,9 @@ export default function BookingPage() {
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-4">
               <div className="bg-white border border-[#E5E5E5] p-5 rounded-lg">
-                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Booking Summary</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-4">Booking Summary</p>
                 <p className="text-sm font-medium text-[#0A0A0A] mb-1">{service.name}</p>
-                {service.category && <p className="text-[0.75rem] text-[#AAAAAA] mb-3">{service.category}</p>}
+                {service.category && <p className="text-[0.75rem] text-[#737373] mb-3">{service.category}</p>}
 
                 <div className="border-t border-[#E5E5E5] pt-4 space-y-2">
                   <div className="flex justify-between text-sm">
@@ -590,12 +590,12 @@ export default function BookingPage() {
                         <span>Deposit ({depositPercent}%)</span>
                         <span className="font-medium text-[#0A0A0A] tnum">{formatCurrency(depositAmount)}</span>
                       </div>
-                      <p className="text-[0.6875rem] text-[#AAAAAA] leading-relaxed">
+                      <p className="text-[0.6875rem] text-[#737373] leading-relaxed">
                         A {depositPercent}% deposit of {formatCurrency(depositAmount)} is required. Payment details will be provided.
                       </p>
                     </>
                   ) : (
-                    <p className="text-[0.6875rem] text-[#AAAAAA]">Pay at salon, no deposit required.</p>
+                    <p className="text-[0.6875rem] text-[#737373]">Pay at salon, no deposit required.</p>
                   )}
                 </div>
               </div>

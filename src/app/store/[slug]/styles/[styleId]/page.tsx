@@ -56,7 +56,7 @@ export default function StyleDetailPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Style not found</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#737373] mb-4">Style not found</p>
           <Link href={`/${slug}`} className="link-draw text-sm font-medium text-[#0A0A0A]">
             Back to store
           </Link>
@@ -69,7 +69,7 @@ export default function StyleDetailPage() {
     <div className="min-h-screen bg-white">
       {/* Breadcrumb */}
       <div className="border-b border-[#E5E5E5]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Store</Link>
           <span>/</span>
           <span className="text-[#0A0A0A] truncate max-w-[180px]">{style.name}</span>
@@ -119,7 +119,7 @@ export default function StyleDetailPage() {
 
           {/* ── Style Info ────────────────────────────────────────────── */}
           <div className="lg:py-2">
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Bespoke Style</p>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">Bespoke Style</p>
             <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#0A0A0A] leading-tight mb-4">
               {style.name}
             </h1>
@@ -127,7 +127,7 @@ export default function StyleDetailPage() {
             {/* Price */}
             <div className="flex items-baseline gap-3 mb-6">
               <p className="text-2xl font-medium text-[#0A0A0A] tnum">From {formatCurrency(style.basePrice)}</p>
-              <p className="text-[0.75rem] text-[#AAAAAA]">+ fabric cost</p>
+              <p className="text-[0.75rem] text-[#737373]">+ fabric cost</p>
             </div>
 
             {/* Description */}
@@ -151,7 +151,7 @@ export default function StyleDetailPage() {
             {/* Fabric options preview */}
             {template && template.fabrics.length > 0 && (
               <div className="mb-8">
-                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Available Fabrics</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">Available Fabrics</p>
                 <div className="flex flex-wrap gap-2">
                   {template.fabrics.map((f) => (
                     <div key={f.id} className="flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 rounded-lg">
@@ -173,7 +173,7 @@ export default function StyleDetailPage() {
             {/* Measurement fields preview */}
             {template && template.fields.length > 0 && (
               <div className="mb-8">
-                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Measurements Required</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-3">Measurements Required</p>
                 <div className="flex flex-wrap gap-1.5">
                   {template.fields.map((f) => (
                     <span key={f.id} className="text-[0.6875rem] font-medium px-2.5 py-1 border border-[#E5E5E5] text-[#737373] rounded-lg">
@@ -216,7 +216,7 @@ export default function StyleDetailPage() {
               </button>
             </div>
 
-            <p className="text-[0.6875rem] text-center text-[#AAAAAA] mt-3">
+            <p className="text-[0.6875rem] text-center text-[#737373] mt-3">
               We&apos;ll review your order and contact you to confirm details.
             </p>
           </div>
