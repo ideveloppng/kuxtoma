@@ -195,7 +195,7 @@ export default function PartnersClient() {
                 Become a Partner for Free
               </Link>
               <Link href="/influencer" className="btn ui-round btn-secondary btn-lg">
-                Partner Login →
+                Partner Login
               </Link>
             </div>
             <div className="flex flex-wrap gap-10 pt-6 border-t border-hairline">
@@ -408,7 +408,7 @@ export default function PartnersClient() {
                 href="/partners/agreement"
                 className="w-full sm:w-auto text-center border border-white/20 text-white/60 px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-white/40 hover:text-white transition-colors"
               >
-                Read the Agreement →
+                Read the Agreement
               </Link>
             </div>
           </FadeUp>

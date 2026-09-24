@@ -205,7 +205,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('[paystack/verify-plan] Firebase error:', err);
     return NextResponse.json({
-      error: `Plan activation failed. Your payment was received — contact support with reference: ${reference}`,
+      error: `Plan activation failed. Your payment was received. Contact support with reference: ${reference}`,
     }, { status: 500 });
   }
 }

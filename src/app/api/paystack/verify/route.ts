@@ -68,6 +68,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[paystack/verify] Firebase Admin error:', err);
-    return NextResponse.json({ error: 'Order update failed. Your payment was received — please contact support with your reference: ' + reference }, { status: 500 });
+    return NextResponse.json({ error: 'Order update failed. Your payment was received. Please contact support with your reference: ' + reference }, { status: 500 });
   }
 }

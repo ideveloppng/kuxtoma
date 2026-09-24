@@ -195,14 +195,14 @@ export default function PartnerAgreementPage() {
             <strong className="text-ink">legal@kuxtoma.com</strong>
           </p>
           <div className="flex items-center gap-4 flex-wrap">
-            <Link href="/partners" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
-              Partner Programme →
+            <Link href="/partners" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
+              Partner Programme
             </Link>
-            <Link href="/influencer/register" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
-              Sign Up →
+            <Link href="/influencer/register" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
+              Sign up
             </Link>
-            <Link href="/legal/terms" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">
-              Terms of Service →
+            <Link href="/legal/terms" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
+              Terms of Service
             </Link>
           </div>
         </div>

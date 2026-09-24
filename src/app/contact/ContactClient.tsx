@@ -121,7 +121,7 @@ export default function ContactClient() {
                   className="flex items-center justify-between py-2 border-b border-white/10 text-[10px] font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors group"
                 >
                   {label}
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                  <svg aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </Link>
               ))}
             </div>

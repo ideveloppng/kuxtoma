@@ -90,7 +90,7 @@ function AdminLogin() {
         </form>
 
         <div className="mt-8">
-          <Link href="/" className="link-draw text-[0.8125rem] text-muted">← Back to homepage</Link>
+          <Link href="/" className="link-draw text-[0.8125rem] text-muted">Back to homepage</Link>
         </div>
       </div>
     </AuthShell>

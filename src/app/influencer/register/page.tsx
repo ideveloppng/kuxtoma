@@ -92,7 +92,7 @@ export default function InfluencerRegisterPage() {
           body: JSON.stringify({ uid: cred.user.uid, email: email.trim(), displayName: name.trim(), role: 'influencer' }),
         });
       } catch {
-        toast.error('Could not send verification email — use Resend code below.');
+        toast.error('Could not send verification email. Use Resend code below.');
       }
       setVerifyUid(cred.user.uid);
       setVerifyEmail(email.trim());
@@ -332,7 +332,7 @@ export default function InfluencerRegisterPage() {
                     onClick={() => { setShowForgot(false); setResetSent(false); }}
                     className="link-draw text-[0.8125rem] font-medium text-muted"
                   >
-                    ← Back to sign in
+                    Back to sign in
                   </button>
                 </div>
               ) : (
