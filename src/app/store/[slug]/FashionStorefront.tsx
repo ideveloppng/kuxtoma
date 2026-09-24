@@ -148,7 +148,7 @@ export default function FashionStorefront() {
         {/* Slide counter — top right */}
         {slides.length > 1 && (
           <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-widest">
+            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-[0.14em]">
               {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </p>
           </div>
@@ -264,7 +264,7 @@ export default function FashionStorefront() {
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mx-auto mb-4">
               <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
             </svg>
-            <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-2">No styles available yet</p>
+            <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-2">No styles available yet</p>
             <p className="text-sm text-[#737373] mb-6">Have something specific in mind? Send us a request.</p>
             <Link
               href={`/${slug}/custom-request`}
@@ -521,7 +521,7 @@ export default function FashionStorefront() {
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[0.6875rem] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/25 uppercase tracking-[0.14em] hover:text-white/50 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

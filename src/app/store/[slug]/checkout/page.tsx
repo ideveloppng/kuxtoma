@@ -173,7 +173,7 @@ export default function CheckoutPage() {
     try {
       const { id, ...rest } = await validateDiscountCode(store.id, discountInput, total);
       setAppliedDiscount({ codeId: id, ...rest });
-      toast.success(`Code "${rest.code}" applied — ${rest.type === 'percentage' ? rest.value + '% off' : '₦' + rest.amount.toLocaleString('en-NG') + ' off'}`);
+      toast.success(`Code "${rest.code}" applied, ${rest.type === 'percentage' ? rest.value + '% off' : '₦' + rest.amount.toLocaleString('en-NG') + ' off'}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Invalid code');
     } finally {
@@ -406,11 +406,11 @@ export default function CheckoutPage() {
   if (items.length === 0 && step !== 'confirm') {
     return (
       <div className="max-w-6xl mx-auto px-4 md:px-8 py-16 text-center">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-4">Checkout</p>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-4">Checkout</p>
         <p className="text-sm text-[#737373] mb-6">Your cart is empty.</p>
         <Link
           href={`/${slug}`}
-          className="bg-black text-white px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+          className="rounded-full bg-black text-white px-7 py-3 text-[0.75rem] font-medium hover:bg-black/80 transition-colors"
         >
           {isRestaurant ? 'Back to Menu' : 'Browse Products'}
         </Link>
@@ -421,43 +421,43 @@ export default function CheckoutPage() {
   if (step === 'confirm') {
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
-        <div className="border border-[#E5E5E5] bg-white">
+        <div className="border border-[#E5E5E5] bg-white rounded-lg">
           <div className="px-6 py-8 text-center border-b border-[#E5E5E5]">
             <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-4">
               <span className="text-white text-xl">✓</span>
             </div>
-            <h2 className="text-xl font-bold tracking-tighter text-[#0A0A0A] mb-1">Order Placed</h2>
+            <h2 className="text-xl font-medium tracking-tight text-[#0A0A0A] mb-1">Order Placed</h2>
             <p className="text-sm text-[#737373]">Thank you for your order!</p>
           </div>
           <div className="px-6 py-6 space-y-3">
             <div className="flex justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Order ID</p>
-              <p className="text-[11px] font-mono text-[#0A0A0A]">{orderId?.slice(0, 12)}...</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Order ID</p>
+              <p className="text-[0.75rem] font-mono text-[#0A0A0A]">{orderId?.slice(0, 12)}...</p>
             </div>
             <div className="flex justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Total</p>
-              <p className="text-sm font-bold">{formatCurrency(confirmedTotal)}</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Total</p>
+              <p className="text-sm font-medium tnum">{formatCurrency(confirmedTotal)}</p>
             </div>
             {isRestaurant && (
               <>
                 <div className="flex justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Type</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Type</p>
                   <p className="text-sm">{fulfillment === 'pickup' ? 'Pickup' : 'Delivery'}</p>
                 </div>
                 <div className="flex justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">{confirmedWhen ? 'Scheduled for' : 'Ready in'}</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">{confirmedWhen ? 'Scheduled for' : 'Ready in'}</p>
                   <p className="text-sm">{confirmedWhen ?? `~${fulfillment === 'pickup' ? rSettings.prepTimeMins : rSettings.prepTimeMins + rSettings.deliveryTimeMins} min`}</p>
                 </div>
               </>
             )}
             <div className="flex justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Payment</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Payment</p>
               <p className="text-sm">{paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</p>
             </div>
           </div>
           {paymentConfirmed ? (
             <div className="px-6 py-4 border-t border-[#E5E5E5] bg-green-50">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-green-700 mb-1">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-green-700 mb-1">
                 Payment Confirmed
               </p>
               <p className="text-sm text-green-800">
@@ -466,12 +466,12 @@ export default function CheckoutPage() {
             </div>
           ) : paymentMethod === 'bank_transfer' ? (
             <div className="px-6 py-4 border-t border-[#E5E5E5] bg-amber-50">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-amber-700 mb-1">
                 Next Step: Complete Payment
               </p>
               <p className="text-sm text-amber-800">
                 Transfer {formatCurrency(confirmedTotal)} to{' '}
-                <strong>{store?.bankName}</strong> — {store?.bankAccountNumber} ({store?.bankAccountName}).
+                <strong>{store?.bankName}</strong>, {store?.bankAccountNumber} ({store?.bankAccountName}).
                 Your order will be processed once the vendor confirms receipt.
               </p>
             </div>
@@ -479,13 +479,13 @@ export default function CheckoutPage() {
           <div className="px-6 py-5 border-t border-[#E5E5E5] flex gap-3">
             <Link
               href={user ? `/${slug}/orders` : `/${slug}/track?orderId=${orderId}`}
-              className="flex-1 bg-black text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors text-center"
+              className="flex-1 bg-black text-white py-2.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:bg-black/80 transition-colors text-center"
             >
               {user ? 'View My Orders' : 'Track Order'}
             </Link>
             <Link
               href={`/${slug}`}
-              className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors text-center"
+              className="flex-1 border border-[#E5E5E5] text-[#0A0A0A] py-2.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:border-black transition-colors text-center rounded-lg"
             >
               {isRestaurant ? 'Back to Menu' : 'Continue Shopping'}
             </Link>
@@ -500,12 +500,13 @@ export default function CheckoutPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
       {/* Step indicator */}
-      <div className="flex items-center gap-0 border border-[#E5E5E5] bg-white w-fit mb-8">
+      <div className="mb-8 flex w-fit items-center gap-1 rounded-full bg-[#F5F5F5] p-1" aria-label="Checkout steps">
         {[isRestaurant ? 'Details' : 'Shipping', 'Payment'].map((label, i) => (
           <div
             key={label}
-            className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 ${
-              i === stepIndex ? 'bg-accent text-white' : 'text-[#737373]'
+            aria-current={i === stepIndex ? 'step' : undefined}
+            className={`rounded-full px-6 py-2 text-[0.75rem] font-medium ${
+              i === stepIndex ? 'bg-[#0A0A0A] text-white' : 'text-[#737373]'
             }`}
           >
             {i + 1}. {label}
@@ -517,9 +518,9 @@ export default function CheckoutPage() {
         {/* Form */}
         <div className="lg:col-span-2">
           {step === 'shipping' && (
-            <div className="border border-[#E5E5E5] bg-white">
+            <div className="border border-[#E5E5E5] bg-white rounded-lg">
               <div className="px-6 py-5 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">
                   {isRestaurant ? 'Your Order' : 'Shipping Address'}
                 </p>
               </div>
@@ -528,7 +529,7 @@ export default function CheckoutPage() {
                   <div className="space-y-5 pb-5 border-b border-[#F0F0F0]">
                     {/* Delivery or pickup */}
                     <div className="flex flex-col gap-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">How would you like your order?</label>
+                      <label className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">How would you like your order?</label>
                       <div className="grid grid-cols-2 gap-2">
                         {([
                           { v: 'delivery' as const, label: 'Delivery', on: rSettings.deliveryEnabled },
@@ -537,7 +538,7 @@ export default function CheckoutPage() {
                           <button
                             key={o.v} type="button" disabled={!o.on}
                             onClick={() => setFulfillment(o.v)}
-                            className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                            className={`py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] border transition-colors disabled:opacity-40 ${
                               fulfillment === o.v ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
                             }`}
                           >
@@ -546,7 +547,7 @@ export default function CheckoutPage() {
                         ))}
                       </div>
                       {isPickup && (
-                        <p className="text-[11px] text-[#737373]">
+                        <p className="text-[0.75rem] text-[#737373]">
                           Collect from {store?.address ? <strong>{store.address}</strong> : 'the restaurant'}. No delivery fee.
                         </p>
                       )}
@@ -554,12 +555,12 @@ export default function CheckoutPage() {
 
                     {/* ASAP or scheduled */}
                     <div className="flex flex-col gap-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">When?</label>
+                      <label className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">When?</label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button" disabled={!openStatus.canOrderNow}
                           onClick={() => setWhenMode('asap')}
-                          className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                          className={`py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] border transition-colors disabled:opacity-40 ${
                             whenMode === 'asap' ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
                           }`}
                         >
@@ -568,7 +569,7 @@ export default function CheckoutPage() {
                         <button
                           type="button" disabled={slots.length === 0}
                           onClick={() => setWhenMode('scheduled')}
-                          className={`py-3 text-[10px] font-bold uppercase tracking-widest border transition-colors disabled:opacity-40 ${
+                          className={`py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] border transition-colors disabled:opacity-40 ${
                             whenMode === 'scheduled' ? 'border-black bg-black text-white' : 'border-[#E5E5E5] bg-[#F5F5F5] text-[#0A0A0A] hover:border-black'
                           }`}
                         >
@@ -576,7 +577,7 @@ export default function CheckoutPage() {
                         </button>
                       </div>
                       {!openStatus.canOrderNow && (
-                        <p className="text-[11px] text-amber-700">
+                        <p className="text-[0.75rem] text-amber-700">
                           {slots.length > 0 ? `${openStatus.label}. Choose a time below.` : `${openStatus.label}. Scheduling isn't available right now.`}
                         </p>
                       )}
@@ -584,7 +585,7 @@ export default function CheckoutPage() {
                         <select
                           value={scheduledIso}
                           onChange={(e) => setScheduledIso(e.target.value)}
-                          className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                          className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black rounded-lg"
                         >
                           <option value="">Select a date &amp; time</option>
                           {Array.from(new Set(slots.map((sl) => sl.dayKey))).map((dk) => {
@@ -600,16 +601,16 @@ export default function CheckoutPage() {
                         </select>
                       )}
                       {whenMode === 'asap' && openStatus.canOrderNow && (
-                        <p className="text-[11px] text-[#737373]">
+                        <p className="text-[0.75rem] text-[#737373]">
                           Ready in about {isPickup ? rSettings.prepTimeMins : rSettings.prepTimeMins + rSettings.deliveryTimeMins} minutes.
                         </p>
                       )}
                     </div>
 
                     {rSettings.minOrderAmount ? (
-                      <p className={`text-[11px] ${total < rSettings.minOrderAmount ? 'text-red-600' : 'text-[#737373]'}`}>
+                      <p className={`text-[0.75rem] ${total < rSettings.minOrderAmount ? 'text-red-600' : 'text-[#737373]'}`}>
                         Minimum order {formatCurrency(rSettings.minOrderAmount)}
-                        {total < rSettings.minOrderAmount ? ` — add ${formatCurrency(rSettings.minOrderAmount - total)} more` : ''}
+                        {total < rSettings.minOrderAmount ? `, add ${formatCurrency(rSettings.minOrderAmount - total)} more` : ''}
                       </p>
                     ) : null}
                   </div>
@@ -648,13 +649,13 @@ export default function CheckoutPage() {
 
                 {/* State selector — always shown; required when zones are configured */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                  <label className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">
                     State {hasDeliveryZones ? '' : '(optional)'}
                   </label>
                   <select
                     value={selectedState}
                     onChange={(e) => setSelectedState(e.target.value)}
-                    className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black"
+                    className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F5F5F5] text-[#0A0A0A] focus:outline-none focus:border-black rounded-lg"
                   >
                     <option value="">Select your state</option>
                     {NIGERIAN_STATES.map((s) => (
@@ -663,16 +664,16 @@ export default function CheckoutPage() {
                   </select>
                   {/* Live delivery fee preview */}
                   {selectedState && (
-                    <div className="flex items-center justify-between border border-[#E5E5E5] bg-[#F9F9F9] px-4 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">
+                    <div className="flex items-center justify-between border border-[#E5E5E5] bg-[#F9F9F9] px-4 py-2.5 rounded-lg">
+                      <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">
                         Delivery to {selectedState}
                       </p>
                       {deliveryFee === null ? (
-                        <p className="text-[11px] text-[#737373]">Contact vendor</p>
+                        <p className="text-[0.75rem] text-[#737373]">Contact vendor</p>
                       ) : deliveryFee === 0 ? (
-                        <p className="text-[11px] font-bold text-green-600 uppercase tracking-widest">Free</p>
+                        <p className="text-[0.75rem] font-medium text-green-600 uppercase tracking-[0.14em]">Free</p>
                       ) : (
-                        <p className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(deliveryFee)}</p>
+                        <p className="text-[0.75rem] font-medium text-[#0A0A0A] tnum">{formatCurrency(deliveryFee)}</p>
                       )}
                     </div>
                   )}
@@ -705,25 +706,25 @@ export default function CheckoutPage() {
           )}
 
           {step === 'payment' && (
-            <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+            <div className="border border-[#E5E5E5] bg-white overflow-hidden rounded-lg">
               <div className="px-4 sm:px-6 py-4 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment Method</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Payment Method</p>
               </div>
 
               {/* Discount code */}
               <div className="px-4 sm:px-6 py-4 border-b border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-3">Discount Code</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-3">Discount Code</p>
                 {appliedDiscount ? (
-                  <div className="flex items-center justify-between bg-green-50 border border-green-200 px-4 py-3">
+                  <div className="flex items-center justify-between bg-green-50 border border-green-200 px-4 py-3 rounded-lg">
                     <div>
-                      <p className="text-sm font-bold text-green-800 font-mono">{appliedDiscount.code}</p>
-                      <p className="text-[11px] text-green-700">
+                      <p className="text-sm font-medium text-green-800 font-mono">{appliedDiscount.code}</p>
+                      <p className="text-[0.75rem] text-green-700">
                         {appliedDiscount.type === 'percentage' ? `${appliedDiscount.value}% off` : `₦${appliedDiscount.amount.toLocaleString('en-NG')} off`} applied
                       </p>
                     </div>
                     <button
                       onClick={() => { setAppliedDiscount(null); setDiscountInput(''); }}
-                      className="text-[10px] font-bold uppercase tracking-widest text-green-700 hover:text-green-900"
+                      className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-green-700 hover:text-green-900"
                     >
                       Remove
                     </button>
@@ -736,12 +737,12 @@ export default function CheckoutPage() {
                       value={discountInput}
                       onChange={(e) => setDiscountInput(e.target.value.toUpperCase())}
                       onKeyDown={(e) => e.key === 'Enter' && applyDiscountCode()}
-                      className="flex-1 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] font-mono uppercase focus:outline-none focus:border-black"
+                      className="flex-1 border border-[#E5E5E5] px-4 py-2.5 text-sm bg-[#F5F5F5] font-mono uppercase focus:outline-none focus:border-black rounded-lg"
                     />
                     <button
                       onClick={applyDiscountCode}
                       disabled={!discountInput.trim() || applyingCode}
-                      className="px-4 py-2.5 bg-black text-white text-[10px] font-bold uppercase tracking-widest hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="rounded-full px-4 py-2.5 bg-black text-white text-[0.75rem] font-medium hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       {applyingCode && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
                       Apply
@@ -761,8 +762,8 @@ export default function CheckoutPage() {
                       className="mt-1 accent-black flex-shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-[#0A0A0A]">Bank Transfer</p>
-                      <p className="text-[11px] text-[#737373] mt-0.5 leading-relaxed">
+                      <p className="text-sm font-medium text-[#0A0A0A]">Bank Transfer</p>
+                      <p className="text-[0.75rem] text-[#737373] mt-0.5 leading-relaxed">
                         Transfer directly to the vendor. Upload your receipt after payment.
                       </p>
 
@@ -774,20 +775,20 @@ export default function CheckoutPage() {
                           {store.bankAccountNumber && (
                             <div className="bg-[#F9F9F9] border border-[#E5E5E5] divide-y divide-[#E5E5E5]">
                               <div className="px-4 py-2.5">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#737373]">Transfer To</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Transfer To</p>
                               </div>
 
                               {/* Bank */}
                               <div className="px-4 py-3">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Bank</p>
-                                <p className="text-sm font-bold text-[#0A0A0A]">{store.bankName}</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Bank</p>
+                                <p className="text-sm font-medium text-[#0A0A0A]">{store.bankName}</p>
                               </div>
 
                               {/* Account number + copy */}
                               <div className="px-4 py-3">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1.5">Account Number</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Account Number</p>
                                 <div className="flex items-center gap-2 min-w-0">
-                                  <p className="text-base font-mono font-bold text-[#0A0A0A] tracking-wider flex-1 min-w-0 truncate">
+                                  <p className="text-base font-mono font-medium text-[#0A0A0A] tracking-wider flex-1 min-w-0 truncate">
                                     {store.bankAccountNumber}
                                   </p>
                                   <CopyButton text={store.bankAccountNumber} />
@@ -796,15 +797,15 @@ export default function CheckoutPage() {
 
                               {/* Account name */}
                               <div className="px-4 py-3">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1">Account Name</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Account Name</p>
                                 <p className="text-sm text-[#0A0A0A]">{store.bankAccountName}</p>
                               </div>
 
                               {/* Amount */}
                               <div className="px-4 py-3 bg-white">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-1.5">Amount to Transfer</p>
+                                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1.5">Amount to Transfer</p>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-lg font-bold tracking-tighter text-[#0A0A0A]">{formatCurrency(orderTotal)}</p>
+                                  <p className="text-lg font-medium tracking-tight text-[#0A0A0A] tnum">{formatCurrency(orderTotal)}</p>
                                   <CopyButton text={String(orderTotal)} />
                                 </div>
                               </div>
@@ -813,14 +814,14 @@ export default function CheckoutPage() {
 
                           {/* Receipt upload */}
                           <div className="flex flex-col gap-1.5">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">
+                            <label className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">
                               Upload Receipt <span className="text-[#737373] normal-case font-normal tracking-normal">(optional)</span>
                             </label>
                             <input
                               type="file"
                               accept="image/*,.pdf"
                               onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-                              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-accent file:mr-3 file:border-0 file:bg-accent file:text-white file:text-[9px] file:font-bold file:uppercase file:tracking-widest file:px-2.5 file:py-1"
+                              className="rounded-full w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-accent file:mr-3 file:border-0 file:bg-accent file:text-white file:text-[0.75rem] file:font-medium file:file:file:px-2.5 file:py-1"
                             />
                           </div>
                         </div>
@@ -839,8 +840,8 @@ export default function CheckoutPage() {
                       className="mt-1 accent-black flex-shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#0A0A0A]">Pay Online</p>
-                      <p className="text-[11px] text-[#737373] mt-0.5 leading-relaxed">
+                      <p className="text-sm font-medium text-[#0A0A0A]">Pay Online</p>
+                      <p className="text-[0.75rem] text-[#737373] mt-0.5 leading-relaxed">
                         Pay securely via Paystack or Stripe. You will be redirected to complete payment.
                       </p>
                     </div>
@@ -850,13 +851,13 @@ export default function CheckoutPage() {
 
               {isRestaurant && (
                 <div className="px-4 sm:px-6 py-4 border-t border-[#E5E5E5]">
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2">
+                  <label className="block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-2">
                     Note for the restaurant <span className="text-[#737373] normal-case font-normal tracking-normal">(optional)</span>
                   </label>
                   <textarea
                     value={orderNote} onChange={(e) => setOrderNote(e.target.value)} maxLength={300} rows={2}
                     placeholder="Gate code, call on arrival, allergies…"
-                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black resize-none"
+                    className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black resize-none rounded-lg"
                   />
                 </div>
               )}
@@ -865,12 +866,12 @@ export default function CheckoutPage() {
               <div className="px-4 sm:px-6 py-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   onClick={() => setStep('shipping')}
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors text-left sm:text-center"
+                  className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors text-left sm:text-center"
                 >
-                  ← Back
+                  Back
                 </button>
                 <Button onClick={handlePlaceOrder} loading={submitting} className="flex-1 justify-center">
-                  Place Order — {formatCurrency(orderTotal)}
+                  Place Order · {formatCurrency(orderTotal)}
                 </Button>
               </div>
             </div>
@@ -878,52 +879,52 @@ export default function CheckoutPage() {
         </div>
 
         {/* Order summary */}
-        <div className="border border-[#E5E5E5] bg-white h-fit">
+        <div className="border border-[#E5E5E5] bg-white h-fit rounded-lg">
           <div className="px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Order Summary</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Order Summary</p>
           </div>
           <div className="divide-y divide-[#E5E5E5]">
             {items.map((item) => (
               <div key={`${item.productId}:${item.variantId ?? ''}:${item.lineKey ?? ''}`} className="px-5 py-3 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#0A0A0A]">{item.name}</p>
-                  <p className="text-[11px] text-[#737373]">Qty: {item.quantity}</p>
+                  <p className="text-[0.75rem] text-[#737373]">Qty: {item.quantity}</p>
                   {item.modifiers?.map((m, i) => (
-                    <p key={i} className="text-[11px] text-[#737373]">+ {m.optionName}</p>
+                    <p key={i} className="text-[0.75rem] text-[#737373]">+ {m.optionName}</p>
                   ))}
-                  {item.note && <p className="text-[11px] text-[#737373] italic">&ldquo;{item.note}&rdquo;</p>}
+                  {item.note && <p className="text-[0.75rem] text-[#737373] italic">&ldquo;{item.note}&rdquo;</p>}
                 </div>
-                <p className="text-sm font-bold">{formatCurrency(item.price * item.quantity)}</p>
+                <p className="text-sm font-medium tnum">{formatCurrency(item.price * item.quantity)}</p>
               </div>
             ))}
           </div>
           <div className="px-5 py-4 border-t border-[#E5E5E5] space-y-2">
             <div className="flex justify-between">
-              <p className="text-[11px] text-[#737373]">Subtotal</p>
-              <p className="text-sm">{formatCurrency(total)}</p>
+              <p className="text-[0.75rem] text-[#737373]">Subtotal</p>
+              <p className="text-sm tnum">{formatCurrency(total)}</p>
             </div>
             {appliedDiscount && (
               <div className="flex justify-between text-green-700">
-                <p className="text-[11px] font-mono">{appliedDiscount.code}</p>
-                <p className="text-sm font-bold">− {formatCurrency(appliedDiscount.amount)}</p>
+                <p className="text-[0.75rem] font-mono">{appliedDiscount.code}</p>
+                <p className="text-sm font-medium tnum">− {formatCurrency(appliedDiscount.amount)}</p>
               </div>
             )}
             <div className="flex justify-between">
               <div>
-                <p className="text-[11px] text-[#737373]">{isPickup ? 'Pickup' : 'Delivery'}</p>
-                {!isPickup && selectedState && <p className="text-[10px] text-[#AAAAAA]">to {selectedState}</p>}
+                <p className="text-[0.75rem] text-[#737373]">{isPickup ? 'Pickup' : 'Delivery'}</p>
+                {!isPickup && selectedState && <p className="text-[0.6875rem] text-[#AAAAAA]">to {selectedState}</p>}
               </div>
               {deliveryFee === null ? (
-                <p className="text-[11px] text-[#737373]">TBD</p>
+                <p className="text-[0.75rem] text-[#737373]">TBD</p>
               ) : deliveryFee === 0 ? (
-                <p className="text-[11px] font-bold text-green-600">Free</p>
+                <p className="text-[0.75rem] font-medium text-green-600">Free</p>
               ) : (
-                <p className="text-sm">{formatCurrency(deliveryFee)}</p>
+                <p className="text-sm tnum">{formatCurrency(deliveryFee)}</p>
               )}
             </div>
             <div className="flex justify-between border-t border-[#E5E5E5] pt-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Total</p>
-              <p className="text-sm font-bold">{formatCurrency(orderTotal)}</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Total</p>
+              <p className="text-sm font-medium tnum">{formatCurrency(orderTotal)}</p>
             </div>
           </div>
         </div>

@@ -101,7 +101,7 @@ function HeroSlider({ products, storeName, slug }: {
       </div>
 
       <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-        <p className="text-[0.6875rem] font-medium text-white/50 tabular-nums tracking-widest">
+        <p className="text-[0.6875rem] font-medium text-white/50 tabular-nums tracking-[0.14em]">
           {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
         </p>
       </div>
@@ -560,7 +560,7 @@ export default function StorefrontPage() {
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[0.6875rem] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/25 uppercase tracking-[0.14em] hover:text-white/50 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

@@ -37,8 +37,8 @@ function StatusTimeline({ status, fulfillmentType }: { status: string; fulfillme
   const effective = fulfillmentType === 'delivery' && status === 'ready' ? 'processing' : status;
   if (status === 'cancelled') {
     return (
-      <div className="border border-red-200 bg-red-50 px-4 py-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-red-600">Order Cancelled</p>
+      <div className="border border-red-200 bg-red-50 px-4 py-3 rounded-lg">
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-red-600">Order Cancelled</p>
       </div>
     );
   }
@@ -66,7 +66,7 @@ function StatusTimeline({ status, fulfillmentType }: { status: string; fulfillme
               {/* Right connector */}
               <div className={`flex-1 h-0.5 ${i === steps.length - 1 ? 'invisible' : done ? 'bg-accent' : 'bg-[#E5E5E5]'}`} />
             </div>
-            <p className={`text-[9px] font-bold uppercase tracking-wider text-center leading-tight ${
+            <p className={`text-[0.625rem] font-medium uppercase tracking-[0.14em]r text-center leading-tight ${
               done || current ? 'text-[#0A0A0A]' : 'text-[#AAAAAA]'
             }`}>
               {step.label}
@@ -153,11 +153,11 @@ function OrderDetail({
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order</p>
-          <h2 className="text-lg font-bold tracking-tighter text-[#0A0A0A]">#{order.id.slice(0, 14)}</h2>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Order</p>
+          <h2 className="text-lg font-medium tracking-tight text-[#0A0A0A]">#{order.id.slice(0, 14)}</h2>
           <p className="text-sm text-[#737373] mt-0.5">{formatDate(order.createdAt)}</p>
           {order.scheduledFor && (
-            <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mt-1">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-amber-600 mt-1">
               Scheduled · {formatScheduledTime(order.scheduledFor.toDate())}
             </p>
           )}
@@ -168,15 +168,15 @@ function OrderDetail({
       </div>
 
       {/* Status timeline */}
-      <div className="border border-[#E5E5E5] bg-white px-4 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">Order Status</p>
+      <div className="border border-[#E5E5E5] bg-white px-4 py-5 rounded-lg">
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-4">Order Status</p>
         <StatusTimeline status={order.status} fulfillmentType={order.fulfillmentType} />
       </div>
 
       {/* Pending payment notice */}
       {order.status === 'pending_payment' && order.paymentMethod === 'bank_transfer' && (
-        <div className="border border-amber-300 bg-amber-50 px-4 py-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1">Payment Pending</p>
+        <div className="border border-amber-300 bg-amber-50 px-4 py-4 rounded-lg">
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-amber-700 mb-1">Payment Pending</p>
           <p className="text-sm text-amber-800 leading-relaxed">
             Please transfer {formatCurrency(order.total)} to the vendor&apos;s bank account.
             Your order will be processed once payment is confirmed.
@@ -185,38 +185,38 @@ function OrderDetail({
       )}
 
       {/* Items */}
-      <div className="border border-[#E5E5E5] bg-white overflow-hidden">
+      <div className="border border-[#E5E5E5] bg-white overflow-hidden rounded-lg">
         <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Items</p>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Items</p>
         </div>
         <div className="divide-y divide-[#E5E5E5]">
           {order.items.map((item) => (
             <div key={item.productId} className="px-4 sm:px-5 py-3 flex items-center gap-3">
               {item.imageUrl ? (
-                <div className="relative w-11 h-11 border border-[#E5E5E5] flex-shrink-0">
+                <div className="relative w-11 h-11 border border-[#E5E5E5] flex-shrink-0 rounded-lg">
                   <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
                 </div>
               ) : (
-                <div className="w-11 h-11 border border-[#E5E5E5] bg-[#F5F5F5] flex-shrink-0" />
+                <div className="w-11 h-11 border border-[#E5E5E5] bg-[#F5F5F5] flex-shrink-0 rounded-lg" />
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[#0A0A0A] truncate">{item.productName}</p>
+                <p className="text-sm font-medium text-[#0A0A0A] truncate">{item.productName}</p>
                 {item.modifiers?.length ? (
-                  <p className="text-[11px] text-[#737373] truncate">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
+                  <p className="text-[0.75rem] text-[#737373] truncate">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
                 ) : null}
-                <p className="text-[11px] text-[#737373]">Qty {item.quantity} × {formatCurrency(item.price)}</p>
+                <p className="text-[0.75rem] text-[#737373] tnum">Qty {item.quantity} × {formatCurrency(item.price)}</p>
               </div>
-              <p className="text-sm font-bold flex-shrink-0">{formatCurrency(item.price * item.quantity)}</p>
+              <p className="text-sm font-medium flex-shrink-0 tnum">{formatCurrency(item.price * item.quantity)}</p>
             </div>
           ))}
           <div className="px-4 sm:px-5 py-3 space-y-1.5 bg-[#F9F9F9]">
-            <div className="flex justify-between text-[11px] text-[#737373]">
+            <div className="flex justify-between text-[0.75rem] text-[#737373]">
               <span>Subtotal</span><span>{formatCurrency(order.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-[11px] text-[#737373]">
+            <div className="flex justify-between text-[0.75rem] text-[#737373]">
               <span>Delivery</span><span>{formatCurrency(order.shippingFee)}</span>
             </div>
-            <div className="flex justify-between text-sm font-bold text-[#0A0A0A] pt-1 border-t border-[#E5E5E5]">
+            <div className="flex justify-between text-sm font-medium text-[#0A0A0A] pt-1 border-t border-[#E5E5E5]">
               <span>Total</span><span>{formatCurrency(order.total)}</span>
             </div>
           </div>
@@ -224,9 +224,9 @@ function OrderDetail({
       </div>
 
       {/* Delivery address */}
-      <div className="border border-[#E5E5E5] bg-white">
+      <div className="border border-[#E5E5E5] bg-white rounded-lg">
         <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Delivery Address</p>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Delivery Address</p>
         </div>
         <div className="px-4 sm:px-5 py-4 space-y-0.5">
           {addressLines.map((line, i) => (
@@ -236,24 +236,24 @@ function OrderDetail({
       </div>
 
       {/* Payment */}
-      <div className="border border-[#E5E5E5] bg-white">
+      <div className="border border-[#E5E5E5] bg-white rounded-lg">
         <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Payment</p>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Payment</p>
         </div>
         <div className="px-4 sm:px-5 py-4 space-y-3">
           <div className="flex justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Method</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Method</p>
             <p className="text-sm text-[#0A0A0A]">
               {order.paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online Payment'}
             </p>
           </div>
           <div className="flex justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373]">Status</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373]">Status</p>
             <Badge variant={orderStatusBadge(order.status)}>{orderStatusText(order)}</Badge>
           </div>
           {order.receiptUrl && (
             <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors">
+              className="inline-flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors">
               View Receipt
             </a>
           )}
@@ -262,9 +262,9 @@ function OrderDetail({
 
       {/* Return request */}
       {order.status === 'delivered' && (
-        <div className="border border-[#E5E5E5] bg-white">
+        <div className="border border-[#E5E5E5] bg-white rounded-lg">
           <div className="px-4 sm:px-5 py-4 border-b border-[#E5E5E5]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Return / Refund</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Return / Refund</p>
           </div>
           {returnSubmitted ? (
             <div className="px-4 sm:px-5 py-5 flex items-center gap-3">
@@ -274,8 +274,8 @@ function OrderDetail({
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-bold text-[#0A0A0A]">Return Request Submitted</p>
-                <p className="text-[11px] text-[#737373] mt-0.5">The vendor has been notified and will contact you shortly.</p>
+                <p className="text-sm font-medium text-[#0A0A0A]">Return Request Submitted</p>
+                <p className="text-[0.75rem] text-[#737373] mt-0.5">The vendor has been notified and will contact you shortly.</p>
               </div>
             </div>
           ) : (
@@ -286,22 +286,22 @@ function OrderDetail({
                 onChange={(e) => setReturnReason(e.target.value)}
                 placeholder="Describe the reason for your return (e.g. wrong item, damaged, not as described)..."
                 rows={3}
-                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none"
+                className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black resize-none rounded-lg"
               />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional — so vendor can reach you directly)</span></p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5">WhatsApp Number <span className="font-normal normal-case tracking-normal">(optional, so the vendor can reach you directly)</span></p>
                 <input
                   type="tel"
                   value={returnWhatsapp}
                   onChange={(e) => setReturnWhatsapp(e.target.value.replace(/[^\d+\s()-]/g, ''))}
                   placeholder="e.g. +2348012345678"
-                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black"
+                  className="w-full border border-[#E5E5E5] px-4 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black rounded-lg"
                 />
               </div>
               <button
                 onClick={submitReturn}
                 disabled={!returnReason.trim() || returnSubmitting}
-                className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                className="rounded-full bg-black text-white px-6 py-3 text-[0.75rem] font-medium hover:bg-black/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {returnSubmitting && <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
                 Request Return
@@ -313,9 +313,9 @@ function OrderDetail({
 
       <Link
         href={`/${slug}`}
-        className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+        className="inline-block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
       >
-        {order.fulfillmentType ? '← Back to Menu' : '← Continue Shopping'}
+        {order.fulfillmentType ? 'Back to Menu' : 'Continue Shopping'}
       </Link>
     </div>
   );
@@ -360,9 +360,9 @@ function TrackForm({
   }
 
   return (
-    <form onSubmit={handleLookup} className="border border-[#E5E5E5] bg-white">
+    <form onSubmit={handleLookup} className="border border-[#E5E5E5] bg-white rounded-lg">
       <div className="px-6 py-5 border-b border-[#E5E5E5]">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Track Your Order</p>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Track Your Order</p>
       </div>
       <div className="px-6 py-5 space-y-4">
         <p className="text-sm text-[#737373]">
@@ -380,7 +380,7 @@ function TrackForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        {error && <p className="text-[11px] text-red-600">{error}</p>}
+        {error && <p className="text-[0.75rem] text-red-600">{error}</p>}
       </div>
       <div className="px-6 py-5 border-t border-[#E5E5E5]">
         <Button type="submit" loading={loading} className="w-full justify-center">
@@ -406,8 +406,8 @@ function TrackPageInner() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 space-y-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">Order Tracking</p>
-        <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Track Your Order</h1>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">Order Tracking</p>
+        <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">Track Your Order</h1>
       </div>
 
       {!foundOrder ? (
@@ -419,9 +419,9 @@ function TrackPageInner() {
         <>
           <button
             onClick={() => { setFoundOrder(null); setFoundEmail(''); }}
-            className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
+            className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors flex items-center gap-1.5"
           >
-            ← Track Another Order
+            Track another order
           </button>
           <OrderDetail
             order={foundOrder}

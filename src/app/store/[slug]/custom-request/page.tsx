@@ -202,42 +202,42 @@ export default function CustomRequestPage() {
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-3">Request Sent</p>
-          <h2 className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-4">Request Received!</h2>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Request Sent</p>
+          <h2 className="text-3xl font-medium tracking-tight text-[#0A0A0A] mb-4">Request Received!</h2>
           <p className="text-sm text-[#737373] leading-relaxed mb-8">
             We got your request and will contact you at{' '}
-            <span className="font-bold text-[#0A0A0A]">{form.customerEmail}</span> with a quote and next steps.
+            <span className="font-medium text-[#0A0A0A]">{form.customerEmail}</span> with a quote and next steps.
           </p>
-          <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">Your Request</p>
+          <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3 rounded-lg">
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">Your Request</p>
             <p className="text-sm text-[#0A0A0A] leading-relaxed">{form.description}</p>
             {(form.fabricId || form.customFabricType.trim()) && (
               <div className="flex justify-between text-sm border-t border-[#E5E5E5] pt-3">
                 <span className="text-[#737373]">Fabric</span>
-                <span className="font-bold text-[#0A0A0A]">
+                <span className="font-medium text-[#0A0A0A]">
                   {form.fabricId ? form.fabricName : form.customFabricType}
                 </span>
               </div>
             )}
             {imagePreviews.length > 0 && (
               <div className="border-t border-[#E5E5E5] pt-3">
-                <p className="text-[10px] text-[#AAAAAA] mb-2">Reference images attached</p>
+                <p className="text-[0.6875rem] text-[#AAAAAA] mb-2">Reference images attached</p>
                 <div className="flex gap-2">
                   {imagePreviews.map((url, i) => (
-                    <div key={i} className="relative w-12 h-12 overflow-hidden border border-[#E5E5E5]">
+                    <div key={i} className="relative w-12 h-12 overflow-hidden border border-[#E5E5E5] rounded-lg">
                       <Image src={url} alt={`ref ${i + 1}`} fill className="object-cover" />
                     </div>
                   ))}
                 </div>
               </div>
             )}
-            <p className="text-[10px] text-[#AAAAAA] pt-1">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
+            <p className="text-[0.6875rem] text-[#AAAAAA] pt-1">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
           </div>
           <Link
             href={`/${slug}`}
-            className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:text-[#737373] transition-colors"
+            className="inline-flex items-center gap-2 text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] hover:text-[#737373] transition-colors"
           >
-            ← Back to Store
+            Back to Store
           </Link>
         </div>
       </div>
@@ -246,7 +246,7 @@ export default function CustomRequestPage() {
 
   const inputCls = 'w-full border border-[#E5E5E5] bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-[#0A0A0A] transition-colors';
   const errorCls = 'text-[11px] text-red-500 mt-1';
-  const labelCls = 'block text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5';
+  const labelCls = 'block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1.5';
 
   // Section numbering
   let step = 1;
@@ -257,7 +257,7 @@ export default function CustomRequestPage() {
     <div className="min-h-screen bg-[#F5F5F5]">
       {/* Breadcrumb */}
       <div className="bg-white border-b border-[#E5E5E5]">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Store</Link>
           <span>/</span>
           <span className="text-[#0A0A0A]">Custom Request</span>
@@ -267,17 +267,17 @@ export default function CustomRequestPage() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-6">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-1">Bespoke Order</p>
-            <h1 className="text-3xl font-bold tracking-tighter text-[#0A0A0A]">Custom Request</h1>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Bespoke Order</p>
+            <h1 className="text-3xl font-medium tracking-tight text-[#0A0A0A]">Custom Request</h1>
             <p className="text-sm text-[#737373] mt-2">
               Tell us what you have in mind and we&apos;ll get back to you with a quote.
             </p>
           </div>
 
           {/* ── 1. Description ───────────────────────────────────────── */}
-          <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. What would you like made?</p>
-            <p className="text-[11px] text-[#AAAAAA] mb-5">Describe the outfit, style or occasion — the more detail the better.</p>
+          <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">{step++}. What would you like made?</p>
+            <p className="text-[0.75rem] text-[#AAAAAA] mb-5">Describe the outfit, style or occasion. The more detail the better.</p>
             <textarea
               rows={5}
               placeholder="e.g. A lace A-line gown for a wedding, knee-length, with a sweetheart neckline and short sleeves…"
@@ -289,9 +289,9 @@ export default function CustomRequestPage() {
           </section>
 
           {/* ── 2. Reference images ──────────────────────────────────── */}
-          <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Reference Images (optional)</p>
-            <p className="text-[11px] text-[#AAAAAA] mb-5">Upload up to 3 inspiration photos to help us understand your vision.</p>
+          <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">{step++}. Reference Images (optional)</p>
+            <p className="text-[0.75rem] text-[#AAAAAA] mb-5">Upload up to 3 inspiration photos to help us understand your vision.</p>
 
             {imagePreviews.length > 0 && (
               <div className="flex gap-3 mb-4 flex-wrap">
@@ -303,7 +303,7 @@ export default function CustomRequestPage() {
                     <button
                       type="button"
                       onClick={() => removeImage(i)}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-[#0A0A0A] text-white flex items-center justify-center text-[10px] rounded-full"
+                      className="absolute -top-2 -right-2 w-5 h-5 bg-[#0A0A0A] text-white flex items-center justify-center text-[0.6875rem] rounded-full"
                     >
                       ×
                     </button>
@@ -325,7 +325,7 @@ export default function CustomRequestPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 border border-dashed border-[#CCCCCC] hover:border-[#0A0A0A] transition-colors px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A]"
+                  className="rounded-full flex items-center gap-2 border border-dashed border-[#CCCCCC] hover:border-[#0A0A0A] transition-colors px-5 py-3 text-[0.75rem] font-medium text-[#737373] hover:text-[#0A0A0A]"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
@@ -339,9 +339,9 @@ export default function CustomRequestPage() {
           </section>
 
           {/* ── 3. Fabric ────────────────────────────────────────────── */}
-          <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Fabric Type</p>
-            <p className="text-[11px] text-[#AAAAAA] mb-5">
+          <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">{step++}. Fabric Type</p>
+            <p className="text-[0.75rem] text-[#AAAAAA] mb-5">
               {hasFabrics ? 'Select from available fabrics or describe your preference.' : 'Describe the fabric or material you have in mind.'}
             </p>
 
@@ -364,16 +364,16 @@ export default function CustomRequestPage() {
                         <Image src={fabric.imageUrl} alt={fabric.name} fill className="object-cover" />
                       </div>
                     )}
-                    <p className={`text-[12px] font-bold ${form.fabricId === fabric.id ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                    <p className={`text-[12px] font-medium ${form.fabricId === fabric.id ? 'text-white' : 'text-[#0A0A0A]'}`}>
                       {fabric.name}
                     </p>
                     {fabric.priceExtra > 0 && (
-                      <p className={`text-[10px] mt-0.5 ${form.fabricId === fabric.id ? 'text-white/60' : 'text-[#737373]'}`}>
+                      <p className={`text-[0.6875rem] mt-0.5 ${form.fabricId === fabric.id ? 'text-white/60' : 'text-[#737373]'}`}>
                         +{formatCurrency(fabric.priceExtra)}
                       </p>
                     )}
                     {form.fabricId === fabric.id && (
-                      <div className="absolute top-3 right-3 w-5 h-5 bg-white flex items-center justify-center">
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-white flex items-center justify-center rounded-full">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3">
                           <polyline points="20 6 9 17 4 12"/>
                         </svg>
@@ -398,23 +398,23 @@ export default function CustomRequestPage() {
                 className={`${inputCls} ${form.fabricId ? 'opacity-40 cursor-not-allowed bg-[#F5F5F5]' : ''}`}
               />
               {form.fabricId && (
-                <p className="text-[10px] text-[#AAAAAA] mt-1">Clear the fabric selection above to type a custom preference.</p>
+                <p className="text-[0.6875rem] text-[#AAAAAA] mt-1">Clear the fabric selection above to type a custom preference.</p>
               )}
             </div>
           </section>
 
           {/* ── 4. Measurements (optional) ──────────────────────────── */}
           {!loading && (
-            <section className="bg-white border border-[#E5E5E5] p-6">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Measurements (optional)</p>
-              <p className="text-[11px] text-[#AAAAAA] mb-5">
+            <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+              <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">{step++}. Measurements (optional)</p>
+              <p className="text-[0.75rem] text-[#AAAAAA] mb-5">
                 Providing measurements helps us quote accurately. You can share them later too.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {measurementFields.map((field) => (
                   <div key={field.id}>
                     <label className={labelCls}>{field.label} ({field.unit})</label>
-                    {field.hint && <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>}
+                    {field.hint && <p className="text-[0.6875rem] text-[#AAAAAA] mb-1.5">{field.hint}</p>}
                     <input
                       type="text"
                       placeholder={`e.g. 36 ${field.unit}`}
@@ -429,9 +429,9 @@ export default function CustomRequestPage() {
           )}
 
           {/* ── Your Details ─────────────────────────────────────────── */}
-          <section className="bg-white border border-[#E5E5E5] p-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">{step++}. Your Details</p>
-            <p className="text-[11px] text-[#AAAAAA] mb-5">We&apos;ll send your quote and confirm next steps here.</p>
+          <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">{step++}. Your Details</p>
+            <p className="text-[0.75rem] text-[#AAAAAA] mb-5">We&apos;ll send your quote and confirm next steps here.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>Full Name *</label>
@@ -479,7 +479,7 @@ export default function CustomRequestPage() {
           </section>
 
           {errors.submit && (
-            <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 rounded-lg">
               {errors.submit}
             </div>
           )}
@@ -487,7 +487,7 @@ export default function CustomRequestPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-[#0A0A0A] text-white py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-[#1A1A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+            className="w-full bg-[#0A0A0A] text-white py-4 text-[0.75rem] font-medium uppercase tracking-[0.14em] hover:bg-[#1A1A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 rounded-full"
           >
             {submitting ? (
               <>
@@ -505,7 +505,7 @@ export default function CustomRequestPage() {
             )}
           </button>
 
-          <p className="text-[10px] text-center text-[#AAAAAA] leading-relaxed">
+          <p className="text-[0.6875rem] text-center text-[#AAAAAA] leading-relaxed">
             No commitment until you approve the quote. We&apos;ll contact you to discuss details.
           </p>
         </div>

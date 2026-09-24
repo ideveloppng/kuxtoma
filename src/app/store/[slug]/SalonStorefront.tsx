@@ -200,7 +200,7 @@ export default function SalonStorefront() {
 
         {slides.length > 1 && (
           <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-widest">
+            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-[0.14em]">
               {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </p>
           </div>
@@ -307,7 +307,7 @@ export default function SalonStorefront() {
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
               <circle cx="12" cy="9" r="2.5"/>
             </svg>
-            <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-2">No services available yet</p>
+            <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-2">No services available yet</p>
             <p className="text-sm text-[#737373] mb-6">We&apos;re setting up. Check back soon or contact us.</p>
             {store?.contactEmail && (
               <a href={`mailto:${store.contactEmail}`}
@@ -512,7 +512,7 @@ export default function SalonStorefront() {
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[0.6875rem] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/25 uppercase tracking-[0.14em] hover:text-white/50 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

@@ -193,45 +193,45 @@ export default function CustomOrderPage() {
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-3">Order Placed</p>
-          <h2 className="text-3xl font-bold tracking-tighter text-[#0A0A0A] mb-4">Order Received!</h2>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Order Placed</p>
+          <h2 className="text-3xl font-medium tracking-tight text-[#0A0A0A] mb-4">Order Received!</h2>
           <p className="text-sm text-[#737373] leading-relaxed mb-2">
-            Your custom order for <span className="font-bold text-[#0A0A0A]">{style?.name}</span> has been submitted.
+            Your custom order for <span className="font-medium text-[#0A0A0A]">{style?.name}</span> has been submitted.
           </p>
           <p className="text-sm text-[#737373] leading-relaxed mb-8">
-            We&apos;ll contact you at <span className="font-bold text-[#0A0A0A]">{form.customerEmail}</span> to confirm details
+            We&apos;ll contact you at <span className="font-medium text-[#0A0A0A]">{form.customerEmail}</span> to confirm details
             {depositAmount > 0 && ` and arrange the ${formatCurrency(depositAmount)} deposit`}.
           </p>
 
           {/* Order summary */}
-          <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">Order Summary</p>
+          <div className="border border-[#E5E5E5] p-5 text-left mb-8 space-y-3 rounded-lg">
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">Order Summary</p>
             <div className="flex justify-between text-sm">
               <span className="text-[#737373]">Style</span>
-              <span className="font-bold text-[#0A0A0A]">{style?.name}</span>
+              <span className="font-medium text-[#0A0A0A]">{style?.name}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[#737373]">Fabric</span>
-              <span className="font-bold text-[#0A0A0A]">{form.fabricName}</span>
+              <span className="font-medium text-[#0A0A0A]">{form.fabricName}</span>
             </div>
             <div className="border-t border-[#E5E5E5] pt-3 flex justify-between text-sm">
               <span className="text-[#737373]">Total</span>
-              <span className="font-bold text-[#0A0A0A]">{formatCurrency(totalPrice)}</span>
+              <span className="font-medium text-[#0A0A0A] tnum">{formatCurrency(totalPrice)}</span>
             </div>
             {depositAmount > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-[#737373]">Deposit due</span>
-                <span className="font-bold text-[#0A0A0A]">{formatCurrency(depositAmount)}</span>
+                <span className="font-medium text-[#0A0A0A] tnum">{formatCurrency(depositAmount)}</span>
               </div>
             )}
-            <p className="text-[10px] text-[#AAAAAA] pt-1">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
+            <p className="text-[0.6875rem] text-[#AAAAAA] pt-1">Ref: {orderId.slice(0, 8).toUpperCase()}</p>
           </div>
 
           <Link
             href={`/${slug}`}
-            className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] hover:text-[#737373] transition-colors"
+            className="inline-flex items-center gap-2 text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] hover:text-[#737373] transition-colors"
           >
-            ← Back to Store
+            Back to Store
           </Link>
         </div>
       </div>
@@ -244,7 +244,7 @@ export default function CustomOrderPage() {
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA]">Loading…</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA]">Loading…</p>
         </div>
       </div>
     );
@@ -254,8 +254,8 @@ export default function CustomOrderPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA] mb-4">Style not found</p>
-          <Link href={`/${slug}`} className="text-sm font-bold text-[#0A0A0A] hover:underline">← Back to store</Link>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Style not found</p>
+          <Link href={`/${slug}`} className="text-sm font-medium text-[#0A0A0A] hover:underline">Back to store</Link>
         </div>
       </div>
     );
@@ -269,13 +269,13 @@ export default function CustomOrderPage() {
 
   const inputCls = 'w-full border border-[#E5E5E5] bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-[#0A0A0A] transition-colors';
   const errorCls = 'text-[11px] text-red-500 mt-1';
-  const labelCls = 'block text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1.5';
+  const labelCls = 'block text-[10px] font-bold uppercase tracking-[0.14em] text-[#737373] mb-1.5';
 
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
       {/* Breadcrumb */}
       <div className="bg-white border-b border-[#E5E5E5]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Store</Link>
           <span>/</span>
           <Link href={`/${slug}/styles/${styleId}`} className="hover:text-[#0A0A0A] transition-colors truncate max-w-[120px]">
@@ -293,17 +293,17 @@ export default function CustomOrderPage() {
             {/* ── Main form column ────────────────────────────────────── */}
             <div className="lg:col-span-2 space-y-8">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-1">Bespoke Order</p>
-                <h1 className="text-3xl font-bold tracking-tighter text-[#0A0A0A]">Place Custom Order</h1>
+                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Bespoke Order</p>
+                <h1 className="text-3xl font-medium tracking-tight text-[#0A0A0A]">Place Custom Order</h1>
               </div>
 
               {/* ── 1. Fabric selection ─────────────────────────────── */}
               {template && template.fabrics.length > 0 && (
-                <section className="bg-white border border-[#E5E5E5] p-6">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
+                <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+                  <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">
                     1. Choose Fabric
                   </p>
-                  <p className="text-[11px] text-[#AAAAAA] mb-5">Select the fabric for your {style.name}</p>
+                  <p className="text-[0.75rem] text-[#AAAAAA] mb-5">Select the fabric for your {style.name}</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {template.fabrics.map((fabric) => (
                       <button
@@ -321,14 +321,14 @@ export default function CustomOrderPage() {
                             <Image src={fabric.imageUrl} alt={fabric.name} fill className="object-cover" />
                           </div>
                         )}
-                        <p className={`text-[12px] font-bold ${form.fabricId === fabric.id ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                        <p className={`text-[12px] font-medium ${form.fabricId === fabric.id ? 'text-white' : 'text-[#0A0A0A]'}`}>
                           {fabric.name}
                         </p>
-                        <p className={`text-[10px] mt-0.5 ${form.fabricId === fabric.id ? 'text-white/60' : 'text-[#737373]'}`}>
+                        <p className={`text-[0.6875rem] mt-0.5 ${form.fabricId === fabric.id ? 'text-white/60' : 'text-[#737373]'}`}>
                           {fabric.priceExtra > 0 ? `+${formatCurrency(fabric.priceExtra)}` : 'Included'}
                         </p>
                         {form.fabricId === fabric.id && (
-                          <div className="absolute top-3 right-3 w-5 h-5 bg-white flex items-center justify-center">
+                          <div className="absolute top-3 right-3 w-5 h-5 bg-white flex items-center justify-center rounded-full">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3">
                               <polyline points="20 6 9 17 4 12"/>
                             </svg>
@@ -342,11 +342,11 @@ export default function CustomOrderPage() {
               )}
 
               {/* ── 2. Measurements ─────────────────────────────────── */}
-              <section className="bg-white border border-[#E5E5E5] p-6">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
+              <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+                <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">
                   {hasFabrics ? '2.' : '1.'} Your Measurements
                 </p>
-                <p className="text-[11px] text-[#AAAAAA] mb-5">
+                <p className="text-[0.75rem] text-[#AAAAAA] mb-5">
                   Provide accurate measurements for the best fit. Contact your designer if unsure.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -356,7 +356,7 @@ export default function CustomOrderPage() {
                         {field.label} ({field.unit}){field.required ? ' *' : ''}
                       </label>
                       {field.hint && (
-                        <p className="text-[10px] text-[#AAAAAA] mb-1.5">{field.hint}</p>
+                        <p className="text-[0.6875rem] text-[#AAAAAA] mb-1.5">{field.hint}</p>
                       )}
                       <input
                         type="text"
@@ -374,11 +374,11 @@ export default function CustomOrderPage() {
               </section>
 
               {/* ── 3. Your Details ─────────────────────────────────── */}
-              <section className="bg-white border border-[#E5E5E5] p-6">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-1">
+              <section className="bg-white border border-[#E5E5E5] p-6 rounded-lg">
+                <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-1">
                   {hasFabrics ? '3.' : '2.'} Your Details
                 </p>
-                <p className="text-[11px] text-[#AAAAAA] mb-5">We&apos;ll use this to contact you about your order.</p>
+                <p className="text-[0.75rem] text-[#AAAAAA] mb-5">We&apos;ll use this to contact you about your order.</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -441,7 +441,7 @@ export default function CustomOrderPage() {
               </section>
 
               {errors.submit && (
-                <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 rounded-lg">
                   {errors.submit}
                 </div>
               )}
@@ -451,10 +451,10 @@ export default function CustomOrderPage() {
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-4">
                 {/* Style card */}
-                <div className="bg-white border border-[#E5E5E5] p-5">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-4">Your Order</p>
+                <div className="bg-white border border-[#E5E5E5] p-5 rounded-lg">
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Your Order</p>
                   <div className="flex gap-4 mb-4">
-                    <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden bg-[#F5F5F5]">
+                    <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden bg-[#F5F5F5] rounded-lg">
                       {style.imageUrls[0] ? (
                         <Image src={style.imageUrls[0]} alt={style.name} fill className="object-cover" />
                       ) : (
@@ -466,11 +466,11 @@ export default function CustomOrderPage() {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#0A0A0A] leading-snug">{style.name}</p>
+                      <p className="text-sm font-medium text-[#0A0A0A] leading-snug">{style.name}</p>
                       {form.fabricName && (
-                        <p className="text-[11px] text-[#737373] mt-1">{form.fabricName}</p>
+                        <p className="text-[0.75rem] text-[#737373] mt-1">{form.fabricName}</p>
                       )}
-                      <p className="text-[10px] text-[#AAAAAA] mt-1">
+                      <p className="text-[0.6875rem] text-[#AAAAAA] mt-1">
                         {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
                       </p>
                     </div>
@@ -480,28 +480,28 @@ export default function CustomOrderPage() {
                   <div className="border-t border-[#E5E5E5] pt-4 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-[#737373]">Base price</span>
-                      <span className="text-[#0A0A0A]">{formatCurrency(basePrice)}</span>
+                      <span className="text-[#0A0A0A] tnum">{formatCurrency(basePrice)}</span>
                     </div>
                     {fabricExtra > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-[#737373]">Fabric ({form.fabricName})</span>
-                        <span className="text-[#0A0A0A]">+{formatCurrency(fabricExtra)}</span>
+                        <span className="text-[#0A0A0A] tnum">+{formatCurrency(fabricExtra)}</span>
                       </div>
                     )}
-                    <div className="border-t border-[#E5E5E5] pt-2 flex justify-between text-sm font-bold">
+                    <div className="border-t border-[#E5E5E5] pt-2 flex justify-between text-sm font-medium">
                       <span className="text-[#0A0A0A]">Total</span>
-                      <span className="text-[#0A0A0A]">{formatCurrency(totalPrice)}</span>
+                      <span className="text-[#0A0A0A] tnum">{formatCurrency(totalPrice)}</span>
                     </div>
                     {depositAmount > 0 && (
                       <div className="flex justify-between text-[12px] text-[#737373] pt-1">
                         <span>Deposit ({depositPct}%)</span>
-                        <span className="font-bold text-[#0A0A0A]">{formatCurrency(depositAmount)}</span>
+                        <span className="font-medium text-[#0A0A0A] tnum">{formatCurrency(depositAmount)}</span>
                       </div>
                     )}
                   </div>
 
                   {depositAmount > 0 && (
-                    <p className="text-[10px] text-[#AAAAAA] mt-3 leading-relaxed">
+                    <p className="text-[0.6875rem] text-[#AAAAAA] mt-3 leading-relaxed">
                       A {depositPct}% deposit of {formatCurrency(depositAmount)} is required to begin. We&apos;ll share payment details after confirming your order.
                     </p>
                   )}
@@ -511,7 +511,7 @@ export default function CustomOrderPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0A0A0A] text-white py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-[#1A1A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                  className="w-full bg-[#0A0A0A] text-white py-4 text-[0.75rem] font-medium uppercase tracking-[0.14em] hover:bg-[#1A1A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 rounded-full"
                 >
                   {submitting ? (
                     <>
@@ -529,7 +529,7 @@ export default function CustomOrderPage() {
                   )}
                 </button>
 
-                <p className="text-[10px] text-center text-[#AAAAAA] leading-relaxed">
+                <p className="text-[0.6875rem] text-center text-[#AAAAAA] leading-relaxed">
                   By placing this order you agree to the designer contacting you to confirm details before production begins.
                 </p>
               </div>

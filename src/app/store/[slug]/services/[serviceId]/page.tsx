@@ -94,7 +94,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-4">Service not found</p>
+          <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">Service not found</p>
           <Link href={`/${slug}/services`} className="link-draw text-sm font-medium text-[#0A0A0A]">
             Back to services
           </Link>
