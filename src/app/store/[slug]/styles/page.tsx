@@ -17,7 +17,7 @@ function StyleHeartButton({ styleId }: { styleId: string }) {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!pending) toggle(styleId); }}
       disabled={pending}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors disabled:opacity-50"
+      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors disabled:opacity-50 rounded-full"
     >
       <svg width="14" height="14" viewBox="0 0 24 24"
         fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">
@@ -32,9 +32,9 @@ const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8 lg:px-12';
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 const SORT_LABELS: Record<SortKey, string> = {
   newest:       'Newest',
-  'price-asc':  'Price: Low → High',
-  'price-desc': 'Price: High → Low',
-  'name-asc':   'Name: A → Z',
+  'price-asc':  'Price: low to high',
+  'price-desc': 'Price: high to low',
+  'name-asc':   'Name: A to Z',
 };
 
 function sortStyles(arr: FashionStyle[], s: SortKey) {
@@ -83,14 +83,14 @@ export default function AllStylesPage() {
       {/* Header */}
       <div className="border-b border-[#E5E5E5]">
         <div className={`${CONTAINER} py-10`}>
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-4">
+          <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-4">
             <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
             <span>/</span>
             <span className="text-[#0A0A0A]">All Styles</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-[#0A0A0A]">All Styles</h1>
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#0A0A0A]">All Styles</h1>
           {!loading && (
-            <p className="text-[11px] text-[#737373] mt-2">{styles.length} style{styles.length !== 1 ? 's' : ''} available</p>
+            <p className="text-[0.75rem] text-[#737373] mt-2">{styles.length} style{styles.length !== 1 ? 's' : ''} available</p>
           )}
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function AllStylesPage() {
               placeholder="Search styles…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-[#E5E5E5] pl-8 pr-4 py-2.5 text-sm focus:outline-none focus:border-black"
+              className="w-full border border-[#E5E5E5] pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-black rounded-full"
             />
           </div>
 
@@ -116,7 +116,7 @@ export default function AllStylesPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black"
+            className="border border-[#E5E5E5] px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black rounded-lg"
           >
             {Object.entries(SORT_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
@@ -129,7 +129,7 @@ export default function AllStylesPage() {
           <div className="flex flex-wrap gap-2 mb-8">
             <button
               onClick={() => setActiveCategory('')}
-              className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+              className={`rounded-full px-3 py-1.5 text-[0.75rem] font-medium border transition-colors ${
                 !activeCategory && !onSaleOnly ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]' : 'border-[#E5E5E5] text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
               }`}
             >
@@ -139,7 +139,7 @@ export default function AllStylesPage() {
               <button
                 key={c.id}
                 onClick={() => { setActiveCategory(c.name); setOnSaleOnly(false); }}
-                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-[0.75rem] font-medium border transition-colors ${
                   activeCategory === c.name ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]' : 'border-[#E5E5E5] text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
                 }`}
               >
@@ -149,7 +149,7 @@ export default function AllStylesPage() {
             {styles.some((s) => s.salePrice) && (
               <button
                 onClick={() => { setOnSaleOnly(!onSaleOnly); setActiveCategory(''); }}
-                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-[0.75rem] font-medium border transition-colors ${
                   onSaleOnly ? 'bg-red-600 text-white border-red-600' : 'border-[#E5E5E5] text-[#737373] hover:border-red-600 hover:text-red-600'
                 }`}
               >
@@ -164,22 +164,22 @@ export default function AllStylesPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="aspect-[3/4] bg-[#F5F5F5] mb-3" />
-                <div className="h-3 bg-[#F5F5F5] mb-2 w-3/4" />
-                <div className="h-3 bg-[#F5F5F5] w-1/2" />
+                <div className="aspect-[3/4] bg-[#F5F5F5] mb-3 rounded-lg" />
+                <div className="h-3 bg-[#F5F5F5] mb-2 w-3/4 rounded-lg" />
+                <div className="h-3 bg-[#F5F5F5] w-1/2 rounded-lg" />
               </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-sm font-bold text-[#0A0A0A] mb-2">No styles found</p>
+            <p className="text-sm font-medium text-[#0A0A0A] mb-2">No styles found</p>
             <p className="text-xs text-[#737373]">Try a different search or filter.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {filtered.map((style) => (
               <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
-                <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
+                <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3 rounded-lg">
                   {style.imageUrls?.[0] ? (
                     <Image
                       src={style.imageUrls[0]}
@@ -196,26 +196,26 @@ export default function AllStylesPage() {
                     </div>
                   )}
                   {style.salePrice && (
-                    <span className="absolute top-2 left-2 bg-red-600 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1">Sale</span>
+                    <span className="absolute top-2 left-2 bg-red-600 text-white text-[0.625rem] font-medium uppercase tracking-[0.14em] px-2 py-1 rounded-full">Sale</span>
                   )}
                   <StyleHeartButton styleId={style.id} />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
-                    <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">Order This Style</span>
+                    <span className="rounded-full bg-white text-[#0A0A0A] px-4 py-2 text-[0.75rem] font-medium">Order This Style</span>
                   </div>
                 </div>
-                <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
+                <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{style.name}</p>
                 {style.category && (
-                  <p className="text-[10px] text-[#AAAAAA] mb-0.5 uppercase tracking-wide">{style.category}</p>
+                  <p className="text-[0.6875rem] text-[#AAAAAA] mb-0.5 uppercase tracking-wide">{style.category}</p>
                 )}
                 {style.salePrice ? (
-                  <p className="text-[11px]">
-                    <span className="font-bold text-red-600">{formatCurrency(style.salePrice)}</span>
-                    <span className="text-[#AAAAAA] line-through ml-1.5">{formatCurrency(style.basePrice)}</span>
+                  <p className="text-[0.75rem]">
+                    <span className="font-medium text-red-600 tnum">{formatCurrency(style.salePrice)}</span>
+                    <span className="text-[#AAAAAA] line-through ml-1.5 tnum">{formatCurrency(style.basePrice)}</span>
                   </p>
                 ) : (
-                  <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                  <p className="text-[0.75rem] text-[#737373] tnum">From {formatCurrency(style.basePrice)}</p>
                 )}
-                <p className="text-[10px] text-[#AAAAAA] mt-0.5">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround</p>
+                <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround</p>
               </Link>
             ))}
           </div>
