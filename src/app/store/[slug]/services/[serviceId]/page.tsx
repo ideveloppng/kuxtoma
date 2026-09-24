@@ -69,7 +69,7 @@ export default function ServiceDetailPage() {
           .filter((d) => d?.open);
         if (!openDayEntries.length) return null;
         const first = openDayEntries[0]!;
-        return `${formatTime(first.from)} – ${formatTime(first.to)}`;
+        return `${formatTime(first.from)} to ${formatTime(first.to)}`;
       })()
     : null;
 
@@ -78,7 +78,7 @@ export default function ServiceDetailPage() {
       <div className="min-h-screen bg-white">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 animate-pulse">
-            <div className="aspect-[3/4] bg-[#F0F0F0]" />
+            <div className="aspect-[3/4] bg-[#F0F0F0] rounded-lg" />
             <div className="space-y-4 pt-4">
               <div className="h-8 bg-[#F0F0F0] w-2/3 rounded" />
               <div className="h-5 bg-[#F0F0F0] w-1/3 rounded" />
@@ -94,9 +94,9 @@ export default function ServiceDetailPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA] mb-4">Service not found</p>
-          <Link href={`/${slug}/services`} className="text-sm font-bold text-[#0A0A0A] hover:underline">
-            ← Back to services
+          <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-4">Service not found</p>
+          <Link href={`/${slug}/services`} className="link-draw text-sm font-medium text-[#0A0A0A]">
+            Back to services
           </Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function ServiceDetailPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="border-b border-[#E5E5E5]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Home</Link>
           <span>/</span>
           <Link href={`/${slug}/services`} className="hover:text-[#0A0A0A] transition-colors">Services</Link>
@@ -122,7 +122,7 @@ export default function ServiceDetailPage() {
 
           {/* ── Image Gallery ─────────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
+            <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] rounded-lg">
               {images[activeImg] ? (
                 <Image
                   src={images[activeImg]}
@@ -160,21 +160,21 @@ export default function ServiceDetailPage() {
 
           {/* ── Service Info ──────────────────────────────────────────── */}
           <div className="lg:py-2">
-            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-3">
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">
               {service.category || 'Service'}
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-[#0A0A0A] leading-tight mb-4">
+            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#0A0A0A] leading-tight mb-4">
               {service.name}
             </h1>
 
             <div className="flex items-baseline gap-3 mb-6">
               {service.salePrice && service.salePrice > 0 ? (
                 <>
-                  <p className="text-2xl font-bold text-red-600">{formatCurrency(service.salePrice)}</p>
-                  <p className="text-lg text-[#AAAAAA] line-through">{formatCurrency(service.price)}</p>
+                  <p className="text-2xl font-medium text-red-600 tnum">{formatCurrency(service.salePrice)}</p>
+                  <p className="text-lg text-[#AAAAAA] line-through tnum">{formatCurrency(service.price)}</p>
                 </>
               ) : (
-                <p className="text-2xl font-bold text-[#0A0A0A]">{formatCurrency(service.price)}</p>
+                <p className="text-2xl font-medium text-[#0A0A0A] tnum">{formatCurrency(service.price)}</p>
               )}
             </div>
 
@@ -190,13 +190,13 @@ export default function ServiceDetailPage() {
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
               <p className="text-[12px] text-[#737373]">
-                Duration: <span className="font-bold text-[#0A0A0A]">{service.durationMinutes} minutes</span>
+                Duration: <span className="font-medium text-[#0A0A0A]">{service.durationMinutes} minutes</span>
               </p>
             </div>
 
             {openDays.length > 0 && (
-              <div className="mb-8 p-4 border border-[#E5E5E5]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-2">Availability</p>
+              <div className="mb-8 p-4 border border-[#E5E5E5] rounded-lg">
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-2">Availability</p>
                 <p className="text-[12px] text-[#737373]">
                   {openDays.join(', ')}
                   {hoursLabel && ` · ${hoursLabel}`}
@@ -205,15 +205,15 @@ export default function ServiceDetailPage() {
             )}
 
             {availability && availability.depositPercent > 0 && (
-              <div className="mb-8 p-4 border border-[#E5E5E5] text-[12px] text-[#737373] leading-relaxed">
-                <span className="font-bold text-[#0A0A0A]">{availability.depositPercent}% deposit</span> required when booking. The balance is due at the salon.
+              <div className="mb-8 p-4 border border-[#E5E5E5] text-[12px] text-[#737373] leading-relaxed rounded-lg">
+                <span className="font-medium text-[#0A0A0A]">{availability.depositPercent}% deposit</span> required when booking. The balance is due at the salon.
               </div>
             )}
 
             <div className="flex gap-3">
               <Link
                 href={`/${slug}/services/${serviceId}/book`}
-                className="flex-1 flex items-center justify-center gap-3 bg-[#0A0A0A] text-white py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-[#1A1A1A] transition-colors"
+                className="flex-1 flex items-center justify-center gap-3 bg-[#0A0A0A] text-white py-4 text-[0.75rem] font-medium uppercase tracking-[0.14em] hover:bg-[#1A1A1A] transition-colors"
               >
                 Book Appointment
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -225,7 +225,7 @@ export default function ServiceDetailPage() {
                 onClick={() => !pending && toggle(serviceId)}
                 disabled={pending}
                 aria-label={saved ? 'Remove from saved' : 'Save service'}
-                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0 disabled:opacity-50"
+                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0 disabled:opacity-50 rounded-lg"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24"
                   fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="1.8">
@@ -239,13 +239,13 @@ export default function ServiceDetailPage() {
         {/* ── Related Services ──────────────────────────────────────── */}
         {related.length > 0 && (
           <div className="mt-16 pt-12 border-t border-[#E5E5E5]">
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A] mb-8">Related Services</h2>
+            <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-8">Related Services</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
               {related.map((sv) => {
                 const thumb = sv.imageUrls?.[0] ?? sv.imageUrl ?? null;
                 return (
                   <Link key={sv.id} href={`/${slug}/services/${sv.id}`} className="group block">
-                    <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3 rounded-lg">
                       {thumb ? (
                         <Image src={thumb} alt={sv.name} fill sizes="25vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
@@ -257,9 +257,9 @@ export default function ServiceDetailPage() {
                         </div>
                       )}
                     </div>
-                    <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{sv.name}</p>
-                    <p className="text-[11px] text-[#737373]">{formatCurrency(sv.salePrice ?? sv.price)}</p>
-                    <p className="text-[10px] text-[#AAAAAA] mt-0.5">{sv.durationMinutes} min</p>
+                    <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{sv.name}</p>
+                    <p className="text-[0.75rem] text-[#737373] tnum">{formatCurrency(sv.salePrice ?? sv.price)}</p>
+                    <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">{sv.durationMinutes} min</p>
                   </Link>
                 );
               })}

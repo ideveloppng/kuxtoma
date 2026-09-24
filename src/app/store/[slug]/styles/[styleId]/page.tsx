@@ -39,7 +39,7 @@ export default function StyleDetailPage() {
       <div className="min-h-screen bg-white">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 animate-pulse">
-            <div className="aspect-[3/4] bg-[#F0F0F0]" />
+            <div className="aspect-[3/4] bg-[#F0F0F0] rounded-lg" />
             <div className="space-y-4 pt-4">
               <div className="h-8 bg-[#F0F0F0] w-2/3 rounded" />
               <div className="h-5 bg-[#F0F0F0] w-1/3 rounded" />
@@ -56,9 +56,9 @@ export default function StyleDetailPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA] mb-4">Style not found</p>
-          <Link href={`/${slug}`} className="text-sm font-bold text-[#0A0A0A] hover:underline">
-            ← Back to store
+          <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-4">Style not found</p>
+          <Link href={`/${slug}`} className="link-draw text-sm font-medium text-[#0A0A0A]">
+            Back to store
           </Link>
         </div>
       </div>
@@ -69,7 +69,7 @@ export default function StyleDetailPage() {
     <div className="min-h-screen bg-white">
       {/* Breadcrumb */}
       <div className="border-b border-[#E5E5E5]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-11 flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">Store</Link>
           <span>/</span>
           <span className="text-[#0A0A0A] truncate max-w-[180px]">{style.name}</span>
@@ -81,7 +81,7 @@ export default function StyleDetailPage() {
 
           {/* ── Image Gallery ─────────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
+            <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] rounded-lg">
               {style.imageUrls?.[activeImg] ? (
                 <Image
                   src={style.imageUrls[activeImg]}
@@ -119,15 +119,15 @@ export default function StyleDetailPage() {
 
           {/* ── Style Info ────────────────────────────────────────────── */}
           <div className="lg:py-2">
-            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-3">Bespoke Style</p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-[#0A0A0A] leading-tight mb-4">
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Bespoke Style</p>
+            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#0A0A0A] leading-tight mb-4">
               {style.name}
             </h1>
 
             {/* Price */}
             <div className="flex items-baseline gap-3 mb-6">
-              <p className="text-2xl font-bold text-[#0A0A0A]">From {formatCurrency(style.basePrice)}</p>
-              <p className="text-[11px] text-[#AAAAAA]">+ fabric cost</p>
+              <p className="text-2xl font-medium text-[#0A0A0A] tnum">From {formatCurrency(style.basePrice)}</p>
+              <p className="text-[0.75rem] text-[#AAAAAA]">+ fabric cost</p>
             </div>
 
             {/* Description */}
@@ -144,25 +144,25 @@ export default function StyleDetailPage() {
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
               <p className="text-[12px] text-[#737373]">
-                Estimated turnaround: <span className="font-bold text-[#0A0A0A]">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''}</span>
+                Estimated turnaround: <span className="font-medium text-[#0A0A0A]">{style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''}</span>
               </p>
             </div>
 
             {/* Fabric options preview */}
             {template && template.fabrics.length > 0 && (
               <div className="mb-8">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-3">Available Fabrics</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Available Fabrics</p>
                 <div className="flex flex-wrap gap-2">
                   {template.fabrics.map((f) => (
-                    <div key={f.id} className="flex items-center gap-2 border border-[#E5E5E5] px-3 py-2">
+                    <div key={f.id} className="flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 rounded-lg">
                       {f.imageUrl && (
                         <div className="relative w-5 h-5 rounded-full overflow-hidden flex-shrink-0">
                           <Image src={f.imageUrl} alt={f.name} fill className="object-cover" />
                         </div>
                       )}
-                      <span className="text-[11px] font-medium text-[#0A0A0A]">{f.name}</span>
+                      <span className="text-[0.75rem] font-medium text-[#0A0A0A]">{f.name}</span>
                       {f.priceExtra > 0 && (
-                        <span className="text-[10px] text-[#737373]">+{formatCurrency(f.priceExtra)}</span>
+                        <span className="text-[0.6875rem] text-[#737373] tnum">+{formatCurrency(f.priceExtra)}</span>
                       )}
                     </div>
                   ))}
@@ -173,10 +173,10 @@ export default function StyleDetailPage() {
             {/* Measurement fields preview */}
             {template && template.fields.length > 0 && (
               <div className="mb-8">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-3">Measurements Required</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Measurements Required</p>
                 <div className="flex flex-wrap gap-1.5">
                   {template.fields.map((f) => (
-                    <span key={f.id} className="text-[10px] font-medium px-2.5 py-1 border border-[#E5E5E5] text-[#737373]">
+                    <span key={f.id} className="text-[0.6875rem] font-medium px-2.5 py-1 border border-[#E5E5E5] text-[#737373] rounded-lg">
                       {f.label} ({f.unit}){f.required ? '' : ' (optional)'}
                     </span>
                   ))}
@@ -186,8 +186,8 @@ export default function StyleDetailPage() {
 
             {/* Deposit note */}
             {template && template.depositPercent > 0 && (
-              <div className="mb-8 p-4 border border-[#E5E5E5] text-[12px] text-[#737373] leading-relaxed">
-                <span className="font-bold text-[#0A0A0A]">{template.depositPercent}% deposit</span> required when placing your order. The balance is due upon completion.
+              <div className="mb-8 p-4 border border-[#E5E5E5] text-[12px] text-[#737373] leading-relaxed rounded-lg">
+                <span className="font-medium text-[#0A0A0A]">{template.depositPercent}% deposit</span> required when placing your order. The balance is due upon completion.
               </div>
             )}
 
@@ -195,7 +195,7 @@ export default function StyleDetailPage() {
             <div className="flex gap-3">
               <Link
                 href={`/${slug}/styles/${styleId}/order`}
-                className="flex-1 flex items-center justify-center gap-3 bg-[#0A0A0A] text-white py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-[#1A1A1A] transition-colors"
+                className="flex-1 flex items-center justify-center gap-3 bg-[#0A0A0A] text-white py-4 text-[0.75rem] font-medium uppercase tracking-[0.14em] hover:bg-[#1A1A1A] transition-colors"
               >
                 Place Custom Order
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -207,7 +207,7 @@ export default function StyleDetailPage() {
                 onClick={() => !pending && toggle(styleId)}
                 disabled={pending}
                 aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0 disabled:opacity-50"
+                className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors flex-shrink-0 disabled:opacity-50 rounded-lg"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24"
                   fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="1.8">
@@ -216,7 +216,7 @@ export default function StyleDetailPage() {
               </button>
             </div>
 
-            <p className="text-[10px] text-center text-[#AAAAAA] mt-3">
+            <p className="text-[0.6875rem] text-center text-[#AAAAAA] mt-3">
               We&apos;ll review your order and contact you to confirm details.
             </p>
           </div>

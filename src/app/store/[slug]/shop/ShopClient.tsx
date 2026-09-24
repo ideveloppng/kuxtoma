@@ -11,9 +11,9 @@ import Link from 'next/link';
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 const SORT_LABELS: Record<SortKey, string> = {
   newest:       'Newest',
-  'price-asc':  'Price: Low → High',
-  'price-desc': 'Price: High → Low',
-  'name-asc':   'Name: A → Z',
+  'price-asc':  'Price: low to high',
+  'price-desc': 'Price: high to low',
+  'name-asc':   'Name: A to Z',
 };
 
 const effectivePrice = (p: Product) => p.salePrice ?? p.price;
@@ -41,8 +41,8 @@ function PriceRangeSlider({ min, max, value, onChange }: {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(lo)}</span>
-        <span className="text-[11px] font-bold text-[#0A0A0A]">{formatCurrency(hi)}</span>
+        <span className="text-[0.75rem] font-medium text-[#0A0A0A] tnum">{formatCurrency(lo)}</span>
+        <span className="text-[0.75rem] font-medium text-[#0A0A0A] tnum">{formatCurrency(hi)}</span>
       </div>
       <div className="relative h-[3px] bg-[#E5E5E5] mx-1 my-4">
         <div className="absolute h-full bg-[#0A0A0A]"
@@ -81,7 +81,7 @@ function FilterPanel({
       {/* Categories */}
       {categories.length > 0 && (
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA] mb-3">Category</p>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-3">Category</p>
           <ul className="space-y-0.5">
             <li>
               <button
@@ -117,10 +117,10 @@ function FilterPanel({
       {priceMax > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA]">Price</p>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">Price</p>
             {(priceRange[0] > 0 || priceRange[1] < priceMax) && (
               <button onClick={() => setPriceRange([0, priceMax])}
-                className="text-[9px] font-bold uppercase tracking-wider text-[#AAAAAA] hover:text-black transition-colors">
+                className="text-[0.625rem] font-medium uppercase tracking-[0.14em]r text-[#AAAAAA] hover:text-black transition-colors">
                 Reset
               </button>
             )}
@@ -131,21 +131,21 @@ function FilterPanel({
 
       {/* In-stock toggle */}
       <div className="flex items-center justify-between">
-        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA]">In Stock Only</p>
+        <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA]">In Stock Only</p>
         <button
           role="switch"
           aria-checked={inStock}
           onClick={() => setInStock(!inStock)}
           className={`relative w-9 h-5 transition-colors ${inStock ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
         >
-          <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform ${inStock ? 'translate-x-4' : ''}`} />
+          <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform  rounded-full ${inStock ? 'translate-x-4' : ''}`} />
         </button>
       </div>
 
       {/* Clear all */}
       {hasFilters && (
         <button onClick={onClear}
-          className="w-full border border-[#E5E5E5] py-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-black transition-colors">
+          className="w-full border border-[#E5E5E5] py-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:border-black hover:text-black transition-colors rounded-lg">
           Clear All Filters
         </button>
       )}
@@ -254,7 +254,7 @@ export default function ShopClient() {
 
         {/* Back link */}
         <Link href={`/${slug}`}
-          className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
+          className="inline-flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
           </svg>
@@ -264,11 +264,11 @@ export default function ShopClient() {
         {/* ── Top bar ───────────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+            <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">
               {category || 'All Products'}
             </h1>
             {!loading && (
-              <p className="text-[11px] text-[#AAAAAA] font-bold uppercase tracking-widest mt-0.5">
+              <p className="text-[0.75rem] text-[#AAAAAA] font-medium uppercase tracking-[0.14em] mt-0.5">
                 {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
               </p>
             )}
@@ -278,7 +278,7 @@ export default function ShopClient() {
             {/* Mobile filter button */}
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:border-black hover:text-black transition-colors"
+              className="rounded-full lg:hidden flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 text-[0.75rem] font-medium text-[#737373] hover:border-black hover:text-black transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
@@ -289,7 +289,7 @@ export default function ShopClient() {
 
             {/* Sort */}
             <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-              className="border border-[#E5E5E5] px-3 py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white text-[#737373] focus:outline-none focus:border-black">
+              className="rounded-full border border-[#E5E5E5] px-3 py-2 text-[0.75rem] sm:text-[0.75rem] font-medium bg-white text-[#737373] focus:outline-none focus:border-black">
               {(Object.entries(SORT_LABELS) as [SortKey, string][]).map(([k, l]) => (
                 <option key={k} value={k}>{l}</option>
               ))}
@@ -308,7 +308,7 @@ export default function ShopClient() {
             placeholder="Search products…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors"
+            className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#AAAAAA] focus:outline-none focus:border-black transition-colors rounded-lg"
           />
           {search && (
             <button onClick={() => setSearch('')}
@@ -334,19 +334,19 @@ export default function ShopClient() {
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
                 {[...Array(9)].map((_, i) => (
-                  <div key={i} className="bg-[#F5F5F5] animate-pulse" style={{ aspectRatio: '3/4' }} />
+                  <div key={i} className="bg-[#F5F5F5] animate-pulse rounded-lg" style={{ aspectRatio: '3/4' }} />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-28 text-center border border-[#F0F0F0]">
+              <div className="flex flex-col items-center justify-center py-28 text-center border border-[#F0F0F0] rounded-lg">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mb-5">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
-                <p className="text-base font-bold text-[#0A0A0A] mb-1">No products found</p>
+                <p className="text-base font-medium text-[#0A0A0A] mb-1">No products found</p>
                 <p className="text-sm text-[#737373] mb-6">Try adjusting your search or filters</p>
                 {hasFilters && (
                   <button onClick={clearAll}
-                    className="bg-black text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
+                    className="rounded-full bg-black text-white px-6 py-3 text-[0.75rem] font-medium hover:bg-black/80 transition-colors">
                     Clear Filters
                   </button>
                 )}
@@ -369,7 +369,7 @@ export default function ShopClient() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileFiltersOpen(false)} />
           <div className="absolute inset-y-0 right-0 w-72 bg-white shadow-xl flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5]">
-              <h2 className="text-sm font-bold tracking-tighter text-[#0A0A0A]">Filters</h2>
+              <h2 className="text-sm font-medium tracking-tight text-[#0A0A0A]">Filters</h2>
               <button onClick={() => setMobileFiltersOpen(false)}
                 className="text-[#AAAAAA] hover:text-black transition-colors" aria-label="Close filters">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -383,7 +383,7 @@ export default function ShopClient() {
             <div className="px-5 py-4 border-t border-[#E5E5E5]">
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors"
+                className="w-full bg-black text-white py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:bg-black/80 transition-colors rounded-full"
               >
                 Show {filtered.length} Result{filtered.length !== 1 ? 's' : ''}
               </button>
