@@ -95,7 +95,7 @@ export default function StoreAuthPage() {
           body: JSON.stringify({ uid, email: regEmail, displayName: regName.trim(), role: 'customer' }),
         });
       } catch {
-        toast.error('Could not send verification email — use Resend code below.');
+        toast.error('Could not send verification email. Use Resend code below.');
       }
       setVerifyUid(uid);
       setVerifyEmail(regEmail);
@@ -151,17 +151,17 @@ export default function StoreAuthPage() {
     return (
       <div className="max-w-md mx-auto px-4 py-12">
         <div className="mb-6">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">{store?.name}</p>
-          <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Verify your email</h1>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">{store?.name}</p>
+          <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">Verify your email</h1>
         </div>
-        <div className="border border-[#E5E5E5] bg-white">
+        <div className="border border-[#E5E5E5] bg-white rounded-lg">
           <form onSubmit={handleVerify}>
             <div className="px-6 py-8 space-y-5">
               <p className="text-sm text-[#737373] leading-relaxed">
                 We sent a 6-digit code to <strong className="text-[#0A0A0A]">{verifyEmail}</strong>. Enter it below. The code expires in 10 minutes.
               </p>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Verification Code</label>
+                <label className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Verification Code</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -169,7 +169,7 @@ export default function StoreAuthPage() {
                   placeholder="000000"
                   value={verifyCode}
                   onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-bold text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors"
+                  className="w-full border border-[#E5E5E5] px-4 py-4 text-3xl font-medium text-center tracking-[0.5em] bg-[#F5F5F5] text-[#0A0A0A] placeholder:text-[#CCCCCC] focus:outline-none focus:border-black transition-colors rounded-lg"
                   autoFocus
                 />
               </div>
@@ -181,7 +181,7 @@ export default function StoreAuthPage() {
               <button
                 type="button"
                 onClick={handleResendCode}
-                className="w-full text-center text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                className="w-full text-center text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
               >
                 Resend code
               </button>
@@ -195,21 +195,23 @@ export default function StoreAuthPage() {
   return (
     <div className="max-w-md mx-auto px-4 py-12">
       <div className="mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#737373] mb-1">
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-1">
           {store?.name}
         </p>
-        <h1 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">
+        <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">
           {tab === 'login' ? 'Sign in to your account' : 'Create an account'}
         </h1>
       </div>
 
-      <div className="flex border border-[#E5E5E5] bg-white mb-6 w-fit">
+      <div role="tablist" aria-label="Sign in or register" className="mb-6 inline-flex w-fit gap-1 rounded-full bg-[#F5F5F5] p-1">
         {(['login', 'register'] as Tab[]).map((t) => (
           <button
             key={t}
+            role="tab"
+            aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`px-6 py-2.5 text-[10px] font-bold uppercase tracking-widest border-r border-[#E5E5E5] last:border-r-0 transition-colors ${
-              tab === t ? 'bg-accent text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
+            className={`rounded-full px-6 py-2 text-[0.75rem] font-medium transition-colors ${
+              tab === t ? 'bg-[#0A0A0A] text-white' : 'text-[#737373] hover:text-[#0A0A0A]'
             }`}
           >
             {t === 'login' ? 'Sign In' : 'Register'}
@@ -218,7 +220,7 @@ export default function StoreAuthPage() {
       </div>
 
       {tab === 'login' ? (
-        <div className="border border-[#E5E5E5] bg-white">
+        <div className="border border-[#E5E5E5] bg-white rounded-lg">
           <form onSubmit={handleLogin}>
             <div className="px-6 py-5 space-y-4">
               <Input label="Email" type="email" required placeholder="you@example.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
@@ -242,20 +244,20 @@ export default function StoreAuthPage() {
             <div className="border-t border-[#E5E5E5] px-6 py-5 bg-[#F9F9F9]">
               {resetSent ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-[#0A0A0A]">Check your inbox</p>
-                  <p className="text-[11px] text-[#737373]">
+                  <p className="text-sm font-medium text-[#0A0A0A]">Check your inbox</p>
+                  <p className="text-[0.75rem] text-[#737373]">
                     A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
                   </p>
                   <button
                     onClick={() => { setShowForgot(false); setResetSent(false); }}
-                    className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                    className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
                   >
-                    ← Back to sign in
+                    Back to sign in
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handlePasswordReset} className="space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#0A0A0A]">Reset Password</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Reset Password</p>
                   <Input
                     type="email" required
                     placeholder="Enter your email address"
@@ -271,7 +273,7 @@ export default function StoreAuthPage() {
           )}
         </div>
       ) : (
-        <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white">
+        <form onSubmit={handleRegister} className="border border-[#E5E5E5] bg-white rounded-lg">
           <div className="px-6 py-5 space-y-4">
             <Input label="Full Name" required placeholder="Jane Doe" value={regName} onChange={(e) => setRegName(e.target.value)} />
             <Input label="Email" type="email" required placeholder="you@example.com" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} />
@@ -286,9 +288,9 @@ export default function StoreAuthPage() {
       <div className="mt-6 text-center">
         <Link
           href={`/${slug}`}
-          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+          className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
         >
-          ← Back to Store
+          Back to store
         </Link>
       </div>
     </div>

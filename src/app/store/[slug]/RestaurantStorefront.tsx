@@ -20,7 +20,7 @@ function TagBadges({ product }: { product: Product }) {
   return (
     <div className="flex flex-wrap gap-1 mt-1.5">
       {product.dietaryTags.map((t) => (
-        <span key={t} className="text-[9px] font-bold uppercase tracking-widest border border-[#E5E5E5] text-[#737373] px-1.5 py-0.5">
+        <span key={t} className="rounded-full text-[0.75rem] font-medium border border-[#E5E5E5] text-[#737373] px-1.5 py-0.5">
           {DIETARY_TAGS.find((d) => d.value === t)?.label ?? t}
         </span>
       ))}
@@ -80,15 +80,15 @@ function MenuItemModal({ product, disabled, onClose }: { product: Product; disab
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative bg-white w-full sm:max-w-lg max-h-[92vh] flex flex-col">
         {product.imageUrls[0] && (
-          <div className="relative w-full h-44 sm:h-56 bg-[#F5F5F5] flex-shrink-0">
+          <div className="relative w-full h-44 sm:h-56 bg-[#F5F5F5] flex-shrink-0 rounded-lg">
             <Image src={product.imageUrls[0]} alt={product.name} fill className="object-cover" sizes="512px" />
           </div>
         )}
-        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-8 h-8 bg-white/90 text-lg leading-none">×</button>
+        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-8 h-8 bg-white/90 text-lg leading-none rounded-full">×</button>
 
         <div className="overflow-y-auto px-5 py-5 space-y-5">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-[#0A0A0A]">{product.name}</h3>
+            <h3 className="text-lg font-medium tracking-tight text-[#0A0A0A]">{product.name}</h3>
             {product.description && <p className="text-sm text-[#737373] mt-1">{product.description}</p>}
             <TagBadges product={product} />
           </div>
@@ -96,8 +96,8 @@ function MenuItemModal({ product, disabled, onClose }: { product: Product; disab
           {groups.map((g) => (
             <div key={g.id}>
               <div className="flex items-baseline justify-between mb-2">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A]">{g.name}</p>
-                <p className="text-[10px] text-[#737373]">
+                <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">{g.name}</p>
+                <p className="text-[0.6875rem] text-[#737373]">
                   {g.required ? 'Required' : 'Optional'}{g.maxSelect > 1 ? ` · up to ${g.maxSelect}` : ''}
                 </p>
               </div>
@@ -117,7 +117,7 @@ function MenuItemModal({ product, disabled, onClose }: { product: Product; disab
                         </span>
                         <span className="text-sm text-[#0A0A0A]">{o.name}{o.isSoldOut ? ' (sold out)' : ''}</span>
                       </span>
-                      {o.price > 0 && <span className="text-sm text-[#737373]">+{formatCurrency(o.price)}</span>}
+                      {o.price > 0 && <span className="text-sm text-[#737373] tnum">+{formatCurrency(o.price)}</span>}
                     </button>
                   );
                 })}
@@ -126,24 +126,24 @@ function MenuItemModal({ product, disabled, onClose }: { product: Product; disab
           ))}
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-2">Special instructions</p>
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-2">Special instructions</p>
             <textarea
               value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} rows={2}
               placeholder="Allergies, no pepper, extra napkins…"
-              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black resize-none"
+              className="w-full border border-[#E5E5E5] px-3 py-2.5 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black resize-none rounded-lg"
             />
           </div>
         </div>
 
         <div className="border-t border-[#E5E5E5] px-5 py-4 flex items-center gap-3 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-9 h-9 border border-[#E5E5E5] hover:border-black">−</button>
-            <span className="w-6 text-center text-sm font-bold">{qty}</span>
-            <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))} className="w-9 h-9 border border-[#E5E5E5] hover:border-black">+</button>
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-9 h-9 border border-[#E5E5E5] hover:border-black rounded-lg">−</button>
+            <span className="w-6 text-center text-sm font-medium">{qty}</span>
+            <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))} className="w-9 h-9 border border-[#E5E5E5] hover:border-black rounded-lg">+</button>
           </div>
           <button
             type="button" onClick={handleAdd} disabled={disabled}
-            className="flex-1 bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 disabled:opacity-40 transition-colors"
+            className="flex-1 bg-black text-white py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:bg-black/80 disabled:opacity-40 transition-colors"
           >
             {disabled ? 'Ordering unavailable' : `Add · ${formatCurrency(unit * qty)}`}
           </button>
@@ -243,15 +243,15 @@ export default function RestaurantStorefront() {
           <Image src={store.bannerUrl} alt="" fill priority className="object-cover opacity-40" sizes="100vw" />
         )}
         <div className={`${CONTAINER} relative py-10 sm:py-14`}>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter">{store?.name}</h1>
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight">{store?.name}</h1>
           {store?.description && <p className="text-sm text-white/70 mt-2 max-w-xl">{store.description}</p>}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5 text-[11px]">
-            <span className="flex items-center gap-2 font-bold uppercase tracking-widest">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5 text-[0.75rem]">
+            <span className="flex items-center gap-2 font-medium uppercase tracking-[0.14em]">
               <span className={`w-2 h-2 rounded-full ${statusDot}`} /> {status.label}
             </span>
             {settings.deliveryEnabled && <span className="text-white/70">Delivery · ~{settings.prepTimeMins + settings.deliveryTimeMins} min</span>}
             {settings.pickupEnabled && <span className="text-white/70">Pickup · ~{settings.prepTimeMins} min</span>}
-            {settings.minOrderAmount ? <span className="text-white/70">Min. order {formatCurrency(settings.minOrderAmount)}</span> : null}
+            {settings.minOrderAmount ? <span className="text-white/70 tnum">Min. order {formatCurrency(settings.minOrderAmount)}</span> : null}
           </div>
         </div>
       </div>
@@ -275,7 +275,7 @@ export default function RestaurantStorefront() {
             {tabs.map((t) => (
               <button
                 key={t.key} onClick={() => jumpTo(t.key)}
-                className={`whitespace-nowrap px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`rounded-full whitespace-nowrap px-3 py-1.5 text-[0.75rem] font-medium border transition-colors ${
                   tab === t.key ? 'border-black bg-black text-white' : 'border-transparent text-[#737373] hover:text-[#0A0A0A]'
                 }`}
               >
@@ -286,7 +286,7 @@ export default function RestaurantStorefront() {
           <input
             type="search" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search menu"
-            className="w-36 sm:w-56 border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black"
+            className="w-36 sm:w-56 border border-[#E5E5E5] px-3 py-2 text-sm bg-[#F5F5F5] focus:outline-none focus:border-black rounded-lg"
           />
         </div>
       </div>
@@ -294,26 +294,26 @@ export default function RestaurantStorefront() {
       {/* Menu */}
       <div className={`${CONTAINER} py-8 space-y-10`}>
         {loading ? (
-          <div className="space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 bg-[#F0F0F0] animate-pulse" />)}</div>
+          <div className="space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 bg-[#F0F0F0] animate-pulse rounded-lg" />)}</div>
         ) : sections.length === 0 ? (
           <p className="text-sm text-[#737373] text-center py-16">{q ? 'No dishes match your search.' : 'The menu is being prepared. Check back soon.'}</p>
         ) : (
           sections.map((sec) => (
             <section key={sec.key} id={`menu-${encodeURIComponent(sec.key)}`} className="scroll-mt-24">
-              <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] mb-4">{sec.label}</h2>
+              <h2 className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] mb-4">{sec.label}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {sec.items.map((p) => {
                   const price = unitPriceWithModifiers(p, []);
                   const hasOptions = (p.modifierGroups?.length ?? 0) > 0;
                   return (
-                    <div key={`${sec.key}-${p.id}`} className={`flex gap-4 border border-[#E5E5E5] p-3 ${p.isSoldOut ? 'opacity-60' : ''}`}>
+                    <div key={`${sec.key}-${p.id}`} className={`flex gap-4 border border-[#E5E5E5] p-3  rounded-lg ${p.isSoldOut ? 'opacity-60' : ''}`}>
                       <button type="button" onClick={() => handleAdd(p)} disabled={p.isSoldOut} className="flex-1 min-w-0 text-left">
-                        <p className="text-sm font-bold text-[#0A0A0A]">{p.name}</p>
+                        <p className="text-sm font-medium text-[#0A0A0A]">{p.name}</p>
                         {p.description && <p className="text-[12px] text-[#737373] mt-1 line-clamp-2">{p.description}</p>}
                         <TagBadges product={p} />
                         <p className="text-sm mt-2">
-                          <span className="font-bold text-[#0A0A0A]">{hasOptions ? 'From ' : ''}{formatCurrency(price)}</span>
-                          {price < p.price && <span className="ml-2 text-[11px] text-[#AAAAAA] line-through">{formatCurrency(p.price)}</span>}
+                          <span className="font-medium text-[#0A0A0A] tnum">{hasOptions ? 'From ' : ''}{formatCurrency(price)}</span>
+                          {price < p.price && <span className="ml-2 text-[0.75rem] text-[#AAAAAA] line-through tnum">{formatCurrency(p.price)}</span>}
                         </p>
                       </button>
                       <div className="relative w-24 h-24 flex-shrink-0">
@@ -323,11 +323,11 @@ export default function RestaurantStorefront() {
                           <div className="w-full h-full bg-[#F5F5F5]" />
                         )}
                         {p.isSoldOut ? (
-                          <span className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-[9px] font-bold uppercase tracking-widest text-center py-1">Sold out</span>
+                          <span className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-[0.625rem] font-medium uppercase tracking-[0.14em] text-center py-1">Sold out</span>
                         ) : (
                           <button
                             type="button" onClick={() => handleAdd(p)} aria-label={`Add ${p.name}`}
-                            className="absolute -bottom-2 -right-2 w-8 h-8 bg-black text-white text-lg leading-none hover:bg-black/80"
+                            className="absolute -bottom-2 -right-2 w-8 h-8 bg-black text-white text-lg leading-none hover:bg-black/80 rounded-full"
                           >
                             +
                           </button>

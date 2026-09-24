@@ -17,7 +17,7 @@ function StyleHeartButton({ styleId }: { styleId: string }) {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!pending) toggle(styleId); }}
       disabled={pending}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors disabled:opacity-50"
+      className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-colors disabled:opacity-50 rounded-full"
     >
       <svg width="14" height="14" viewBox="0 0 24 24"
         fill={saved ? '#0A0A0A' : 'none'} stroke="#0A0A0A" strokeWidth="2">
@@ -140,7 +140,7 @@ export default function FashionStorefront() {
 
         {/* Store name — top left */}
         <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/50">
+          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/50">
             {store?.name}
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function FashionStorefront() {
         {/* Slide counter — top right */}
         {slides.length > 1 && (
           <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-            <p className="text-[10px] font-bold text-white/40 tabular-nums tracking-widest">
+            <p className="text-[0.6875rem] font-medium text-white/40 tabular-nums tracking-widest">
               {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </p>
           </div>
@@ -160,25 +160,25 @@ export default function FashionStorefront() {
             <div>
               {slides.length > 0 ? (
                 <>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">Bespoke Fashion</p>
-                  <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight mb-2 max-w-lg tracking-tighter">
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-2">Bespoke Fashion</p>
+                  <h2 className="text-2xl sm:text-4xl font-medium text-white leading-tight mb-2 max-w-lg tracking-tight">
                     {slides[current]?.name}
                   </h2>
-                  <p className="text-base sm:text-xl font-bold text-white/80">
+                  <p className="text-base sm:text-xl font-medium text-white/80">
                     From {formatCurrency(slides[current]?.basePrice ?? 0)}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-4">Bespoke Fashion</p>
-                  <h1 className="text-4xl sm:text-6xl font-bold tracking-tighter text-white leading-none mb-4 max-w-2xl">
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-4">Bespoke Fashion</p>
+                  <h1 className="text-4xl sm:text-6xl font-medium tracking-tight text-white leading-none mb-4 max-w-2xl">
                     Custom outfits<br />made for you
                   </h1>
                 </>
               )}
               <a
                 href="#styles"
-                className="inline-flex items-center gap-2 mt-5 bg-white text-[#0A0A0A] px-6 py-3 text-[10px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors"
+                className="rounded-full inline-flex items-center gap-2 mt-5 bg-white text-[#0A0A0A] px-6 py-3 text-[0.75rem] font-medium hover:bg-white/90 transition-colors"
               >
                 Browse Styles
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -213,7 +213,7 @@ export default function FashionStorefront() {
             <button
               onClick={prev}
               aria-label="Previous style"
-              className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all"
+              className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all rounded-full"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="15 18 9 12 15 6"/>
@@ -222,7 +222,7 @@ export default function FashionStorefront() {
             <button
               onClick={next}
               aria-label="Next style"
-              className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all"
+              className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all rounded-full"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="9 18 15 12 9 6"/>
@@ -239,11 +239,11 @@ export default function FashionStorefront() {
       <section id="styles" className={`${CONTAINER} py-16 sm:py-20`}>
         <div className="flex items-baseline justify-between mb-10">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-1">Collection</p>
-            <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A]">Available Styles</h2>
+            <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Collection</p>
+            <h2 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">Available Styles</h2>
           </div>
           {!loading && styles.length > 0 && (
-            <p className="text-[11px] text-[#737373]">{styles.length} style{styles.length !== 1 ? 's' : ''}</p>
+            <p className="text-[0.75rem] text-[#737373]">{styles.length} style{styles.length !== 1 ? 's' : ''}</p>
           )}
         </div>
 
@@ -251,7 +251,7 @@ export default function FashionStorefront() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="bg-[#F0F0F0] aspect-[3/4] mb-3" />
+                <div className="bg-[#F0F0F0] aspect-[3/4] mb-3 rounded-lg" />
                 <div className="h-4 bg-[#F0F0F0] rounded mb-2 w-3/4" />
                 <div className="h-3 bg-[#F0F0F0] rounded w-1/2" />
               </div>
@@ -260,15 +260,15 @@ export default function FashionStorefront() {
         )}
 
         {!loading && styles.length === 0 && (
-          <div className="py-24 text-center border border-[#E5E5E5]">
+          <div className="py-24 text-center border border-[#E5E5E5] rounded-lg">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CCCCCC" strokeWidth="1" className="mx-auto mb-4">
               <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/>
             </svg>
-            <p className="text-[11px] uppercase tracking-widest text-[#AAAAAA] mb-2">No styles available yet</p>
+            <p className="text-[0.75rem] uppercase tracking-widest text-[#AAAAAA] mb-2">No styles available yet</p>
             <p className="text-sm text-[#737373] mb-6">Have something specific in mind? Send us a request.</p>
             <Link
               href={`/${slug}/custom-request`}
-              className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-[#1A1A1A] transition-colors"
+              className="rounded-full inline-flex items-center gap-2 bg-[#0A0A0A] text-white px-6 py-3 text-[0.75rem] font-medium hover:bg-[#1A1A1A] transition-colors"
             >
               Make a Custom Request
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -287,7 +287,7 @@ export default function FashionStorefront() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
               {items.map((style) => (
                 <Link key={style.id} href={`/${slug}/styles/${style.id}`} className="group block">
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5] mb-3 rounded-lg">
                     {style.imageUrls?.[0] ? (
                       <Image
                         src={style.imageUrls[0]}
@@ -305,21 +305,21 @@ export default function FashionStorefront() {
                     )}
                     <StyleHeartButton styleId={style.id} />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
-                      <span className="bg-white text-[#0A0A0A] px-4 py-2 text-[10px] font-bold uppercase tracking-widest">
+                      <span className="rounded-full bg-white text-[#0A0A0A] px-4 py-2 text-[0.75rem] font-medium">
                         Order This Style
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm font-bold text-[#0A0A0A] mb-1 truncate">{style.name}</p>
+                  <p className="text-sm font-medium text-[#0A0A0A] mb-1 truncate">{style.name}</p>
                   {style.salePrice ? (
-                    <p className="text-[11px]">
-                      <span className="font-bold text-red-600">{formatCurrency(style.salePrice)}</span>
-                      <span className="text-[#AAAAAA] line-through ml-1.5">{formatCurrency(style.basePrice)}</span>
+                    <p className="text-[0.75rem]">
+                      <span className="font-medium text-red-600 tnum">{formatCurrency(style.salePrice)}</span>
+                      <span className="text-[#AAAAAA] line-through ml-1.5 tnum">{formatCurrency(style.basePrice)}</span>
                     </p>
                   ) : (
-                    <p className="text-[11px] text-[#737373]">From {formatCurrency(style.basePrice)}</p>
+                    <p className="text-[0.75rem] text-[#737373] tnum">From {formatCurrency(style.basePrice)}</p>
                   )}
-                  <p className="text-[10px] text-[#AAAAAA] mt-0.5">
+                  <p className="text-[0.6875rem] text-[#AAAAAA] mt-0.5">
                     {style.estimatedDays} day{style.estimatedDays !== 1 ? 's' : ''} turnaround
                   </p>
                 </Link>
@@ -335,12 +335,12 @@ export default function FashionStorefront() {
                   return (
                     <div key={section.id}>
                       <div className="flex items-baseline justify-between mb-6">
-                        <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]">{section.title}</h3>
+                        <h3 className="text-[13px] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">{section.title}</h3>
                         <Link
                           href={`/${slug}/styles`}
-                          className="text-[10px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+                          className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
                         >
-                          View All →
+                          View all
                         </Link>
                       </div>
                       {grid(items)}
@@ -358,9 +358,9 @@ export default function FashionStorefront() {
                 <div className="text-center mt-10">
                   <Link
                     href={`/${slug}/styles`}
-                    className="inline-flex items-center gap-2 border border-[#0A0A0A] text-[#0A0A0A] px-8 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[#0A0A0A] hover:text-white transition-colors"
+                    className="rounded-full inline-flex items-center gap-2 border border-[#0A0A0A] text-[#0A0A0A] px-8 py-3 text-[0.75rem] font-medium hover:bg-[#0A0A0A] hover:text-white transition-colors"
                   >
-                    Browse All {styles.length} Styles →
+                    Browse all {styles.length} styles
                   </Link>
                 </div>
               )}
@@ -374,11 +374,11 @@ export default function FashionStorefront() {
         <div className={`${CONTAINER} py-8`}>
           <Link
             href={`/${slug}/styles`}
-            className="flex items-center justify-between w-full border border-[#E5E5E5] px-6 sm:px-8 py-5 hover:border-[#0A0A0A] group transition-colors"
+            className="flex items-center justify-between w-full border border-[#E5E5E5] px-6 sm:px-8 py-5 hover:border-[#0A0A0A] group transition-colors rounded-lg"
           >
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#AAAAAA] mb-0.5">Catalogue</p>
-              <p className="text-sm font-bold text-[#0A0A0A]">
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-0.5">Catalogue</p>
+              <p className="text-sm font-medium text-[#0A0A0A]">
                 Browse all {styles.length} style{styles.length !== 1 ? 's' : ''}
               </p>
             </div>
@@ -396,8 +396,8 @@ export default function FashionStorefront() {
           <div className={CONTAINER}>
             <div className="flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">Bespoke</p>
-                <h2 className="text-2xl font-bold tracking-tighter text-white mb-2">
+                <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-2">Bespoke</p>
+                <h2 className="text-2xl font-medium tracking-tight text-white mb-2">
                   Don&apos;t see what you want?
                 </h2>
                 <p className="text-sm text-white/50 max-w-md">
@@ -406,7 +406,7 @@ export default function FashionStorefront() {
               </div>
               <Link
                 href={`/${slug}/custom-request`}
-                className="flex-shrink-0 inline-flex items-center gap-2 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+                className="rounded-full flex-shrink-0 inline-flex items-center gap-2 bg-white text-[#0A0A0A] px-8 py-4 text-[0.75rem] font-medium hover:bg-white/90 transition-colors"
               >
                 Make a Custom Request
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -421,17 +421,17 @@ export default function FashionStorefront() {
       {/* ── How it works ──────────────────────────────────────────────── */}
       <section className="bg-[#F5F5F5] py-16 sm:py-20">
         <div className={CONTAINER}>
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#AAAAAA] mb-2 text-center">Process</p>
-          <h2 className="text-2xl font-bold tracking-tighter text-[#0A0A0A] text-center mb-12">How it works</h2>
+          <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-2 text-center">Process</p>
+          <h2 className="text-2xl font-medium tracking-tight text-[#0A0A0A] text-center mb-12">How it works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-3xl mx-auto">
             {[
               { n: '01', title: 'Choose a style', desc: 'Browse our gallery and pick a style that speaks to you.' },
               { n: '02', title: 'Submit your details', desc: 'Share your measurements, fabric preference, and any special requests.' },
-              { n: '03', title: 'Receive your outfit', desc: "We craft your piece and deliver it — just for you." },
+              { n: '03', title: 'Receive your outfit', desc: "We craft your piece and deliver it, just for you." },
             ].map(({ n, title, desc }) => (
               <div key={n}>
-                <p className="text-[40px] font-bold text-[#E5E5E5] leading-none mb-3 tracking-tighter">{n}</p>
-                <p className="text-[13px] font-bold text-[#0A0A0A] mb-2">{title}</p>
+                <p className="text-[40px] font-medium text-[#E5E5E5] leading-none mb-3 tracking-tight">{n}</p>
+                <p className="text-[13px] font-medium text-[#0A0A0A] mb-2">{title}</p>
                 <p className="text-[12px] text-[#737373] leading-relaxed">{desc}</p>
               </div>
             ))}
@@ -447,15 +447,15 @@ export default function FashionStorefront() {
               <div>
                 <div className="flex items-center gap-3 mb-4">
                   {store.logoUrl ? (
-                    <div className="relative w-10 h-10 overflow-hidden border border-white/20">
+                    <div className="relative w-10 h-10 overflow-hidden border border-white/20 rounded-lg">
                       <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
                     </div>
                   ) : (
-                    <p className="text-[13px] font-bold tracking-tighter text-white">{store.name.toUpperCase()}</p>
+                    <p className="text-[13px] font-medium tracking-tight text-white">{store.name.toUpperCase()}</p>
                   )}
                 </div>
                 {store.description && (
-                  <p className="text-[11px] text-white/40 leading-relaxed mb-5">{store.description}</p>
+                  <p className="text-[0.75rem] text-white/40 leading-relaxed mb-5">{store.description}</p>
                 )}
                 {store.socialLinks && (
                   <div className="flex items-center gap-3 flex-wrap">
@@ -507,21 +507,21 @@ export default function FashionStorefront() {
               </div>
               {(store.contactEmail || store.contactPhone) && (
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Contact</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Contact</p>
                   {store.contactEmail && <p className="text-sm text-white/70 mb-1">{store.contactEmail}</p>}
                   {store.contactPhone && <p className="text-sm text-white/70">{store.contactPhone}</p>}
                 </div>
               )}
               {store.address && (
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Location</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Location</p>
                   <p className="text-sm text-white/70">{store.address}</p>
                 </div>
               )}
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[10px] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>

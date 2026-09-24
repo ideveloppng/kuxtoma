@@ -97,11 +97,11 @@ function HeroSlider({ products, storeName, slug }: {
       ))}
 
       <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-10">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60 mb-1">{storeName}</p>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/60 mb-1">{storeName}</p>
       </div>
 
       <div className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10">
-        <p className="text-[10px] font-bold text-white/50 tabular-nums tracking-widest">
+        <p className="text-[0.6875rem] font-medium text-white/50 tabular-nums tracking-widest">
           {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
         </p>
       </div>
@@ -110,20 +110,20 @@ function HeroSlider({ products, storeName, slug }: {
         <div className="flex items-end justify-between gap-4 max-w-7xl mx-auto">
           <div>
             {slide.category && (
-              <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/50 mb-2">{slide.category}</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/50 mb-2">{slide.category}</p>
             )}
-            <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight mb-2 max-w-lg">{slide.name}</h2>
+            <h2 className="text-2xl sm:text-4xl font-medium text-white leading-tight mb-2 max-w-lg">{slide.name}</h2>
             {slide.salePrice !== undefined ? (
               <div className="flex items-baseline gap-3">
-                <p className="text-lg sm:text-2xl font-bold text-white">{formatCurrency(slide.salePrice)}</p>
-                <p className="text-sm sm:text-base text-white/50 line-through">{formatCurrency(slide.price)}</p>
+                <p className="text-lg sm:text-2xl font-medium text-white tnum">{formatCurrency(slide.salePrice)}</p>
+                <p className="text-sm sm:text-base text-white/50 line-through tnum">{formatCurrency(slide.price)}</p>
               </div>
             ) : (
-              <p className="text-lg sm:text-2xl font-bold text-white/90">{formatCurrency(slide.price)}</p>
+              <p className="text-lg sm:text-2xl font-medium text-white/90 tnum">{formatCurrency(slide.price)}</p>
             )}
             <button
               onClick={() => router.push(`/${slug}/product/${slide.id}`)}
-              className="mt-4 inline-flex items-center gap-2 bg-white text-[#0A0A0A] px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+              className="rounded-full mt-4 inline-flex items-center gap-2 bg-white text-[#0A0A0A] px-5 py-2.5 text-[0.75rem] font-medium hover:bg-white/90 transition-colors"
             >
               View Product
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -146,11 +146,11 @@ function HeroSlider({ products, storeName, slug }: {
       {slides.length > 1 && (
         <>
           <button onClick={prev} aria-label="Previous slide"
-            className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all">
+            className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all rounded-full">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
           <button onClick={next} aria-label="Next slide"
-            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all">
+            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-black/30 hover:bg-black/60 backdrop-blur-sm border border-white/20 text-white transition-all rounded-full">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </>
@@ -170,10 +170,10 @@ function SectionGrid({ title, items, onViewAll, slug, onAdd }: {
   return (
     <div className={`${CONTAINER} pt-12 pb-2`}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tighter text-[#0A0A0A]">{title}</h2>
+        <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-[#0A0A0A]">{title}</h2>
         <button
           onClick={onViewAll}
-          className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#737373] hover:text-[#0A0A0A] transition-colors"
+          className="flex items-center gap-1.5 text-[0.75rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors"
         >
           View All
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -292,7 +292,7 @@ export default function StorefrontPage() {
         <HeroSlider products={products} storeName={store.name} slug={slug} />
       )}
       {loading && (
-        <div className="w-full bg-[#F0F0F0] animate-pulse" style={{ height: 'min(60vh, 520px)' }} />
+        <div className="w-full bg-[#F0F0F0] animate-pulse rounded-lg" style={{ height: 'min(60vh, 520px)' }} />
       )}
 
       {/* ── Promo image banners ───────────────────────────────────────────────── */}
@@ -320,7 +320,7 @@ export default function StorefrontPage() {
               }`}>
                 {sqBanners.map((b) => {
                   const img = (
-                    <div className="relative aspect-square overflow-hidden">
+                    <div className="relative aspect-square overflow-hidden rounded-lg">
                       <Image src={b.url} alt="" fill className="object-cover" />
                     </div>
                   );
@@ -339,19 +339,19 @@ export default function StorefrontPage() {
         <div className="bg-[#0A0A0A] mt-6">
           <div className={`${CONTAINER} py-3`}>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40 flex-shrink-0">Use a code at checkout</p>
+              <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/40 flex-shrink-0">Use a code at checkout</p>
               <div className="flex flex-wrap gap-2">
                 {promoCodes.map((c) => (
-                  <div key={c.id} className="flex items-center gap-2 border border-white/10 bg-white/5 px-3 py-1.5">
-                    <span className="font-mono font-bold text-[12px] text-white tracking-wider">{c.code}</span>
-                    <span className="text-white/30 text-[10px]">·</span>
-                    <span className="text-[11px] text-white/60">
+                  <div key={c.id} className="flex items-center gap-2 border border-white/10 bg-white/5 px-3 py-1.5 rounded-lg">
+                    <span className="font-mono font-medium text-[12px] text-white tracking-wider">{c.code}</span>
+                    <span className="text-white/30 text-[0.6875rem]">·</span>
+                    <span className="text-[0.75rem] text-white/60">
                       {c.type === 'percentage' ? `${c.value}% off` : `₦${c.value.toLocaleString('en-NG')} off`}
                       {c.minOrderAmount ? ` orders above ₦${c.minOrderAmount.toLocaleString('en-NG')}` : ''}
                     </span>
                     <button
                       onClick={() => handleCopyCode(c.code)}
-                      className={`ml-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border transition-all flex-shrink-0 ${
+                      className={`rounded-full ml-1 text-[0.75rem] font-medium px-2 py-0.5 border transition-all flex-shrink-0 ${
                         copiedCode === c.code
                           ? 'bg-white text-black border-white'
                           : 'border-white/20 text-white/50 hover:border-white/60 hover:text-white'
@@ -399,10 +399,10 @@ export default function StorefrontPage() {
       {/* Skeleton grids while loading */}
       {loading && (
         <div className={`${CONTAINER} pt-12`}>
-          <div className="h-7 w-48 bg-[#F0F0F0] animate-pulse mb-6" />
+          <div className="h-7 w-48 bg-[#F0F0F0] animate-pulse mb-6 rounded-lg" />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-[#F0F0F0] animate-pulse" style={{ aspectRatio: '3/4' }} />
+              <div key={i} className="bg-[#F0F0F0] animate-pulse rounded-lg" style={{ aspectRatio: '3/4' }} />
             ))}
           </div>
         </div>
@@ -413,16 +413,16 @@ export default function StorefrontPage() {
         <section className="bg-[#0A0A0A] mt-14">
           <div className={`${CONTAINER} py-16 sm:py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8`}>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 mb-3">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/40 mb-3">
                 {products.length} product{products.length !== 1 ? 's' : ''} available
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tighter text-white leading-none">
+              <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white leading-none">
                 Browse the full<br className="hidden sm:block" /> collection
               </h2>
             </div>
             <Link
               href={`/${slug}/shop`}
-              className="group flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[11px] font-bold uppercase tracking-[0.25em] hover:bg-white/90 transition-colors flex-shrink-0"
+              className="rounded-full group flex items-center gap-3 bg-white text-[#0A0A0A] px-8 py-4 text-[0.75rem] font-medium hover:bg-white/90 transition-colors flex-shrink-0"
             >
               Shop All Products
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
@@ -438,13 +438,13 @@ export default function StorefrontPage() {
       {showPromoPopup && promoCodes.length > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowPromoPopup(false)} />
-          <div className="relative bg-white w-full max-w-sm border border-[#E5E5E5] shadow-xl">
+          <div className="relative bg-white w-full max-w-sm border border-[#E5E5E5] shadow-xl rounded-lg">
             <div className="px-6 pt-6 pb-4 border-b border-[#E5E5E5]">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#AAAAAA] mb-1">Exclusive Offers</p>
-                  <h3 className="text-xl font-bold tracking-tighter text-[#0A0A0A]">Promo Codes</h3>
-                  <p className="text-[11px] text-[#737373] mt-1 leading-relaxed">Copy a code and paste it at checkout to save.</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-[#AAAAAA] mb-1">Exclusive Offers</p>
+                  <h3 className="text-xl font-medium tracking-tight text-[#0A0A0A]">Promo Codes</h3>
+                  <p className="text-[0.75rem] text-[#737373] mt-1 leading-relaxed">Copy a code and paste it at checkout to save.</p>
                 </div>
                 <button onClick={() => setShowPromoPopup(false)}
                   className="text-[#AAAAAA] hover:text-[#0A0A0A] transition-colors text-2xl leading-none ml-4 mt-0.5">×</button>
@@ -452,17 +452,17 @@ export default function StorefrontPage() {
             </div>
             <div className="px-6 py-4 space-y-2">
               {promoCodes.map((c) => (
-                <div key={c.id} className="flex items-center justify-between border border-[#E5E5E5] px-4 py-3 gap-3">
+                <div key={c.id} className="flex items-center justify-between border border-[#E5E5E5] px-4 py-3 gap-3 rounded-lg">
                   <div className="min-w-0">
-                    <p className="font-mono font-bold text-sm text-[#0A0A0A] tracking-wider">{c.code}</p>
-                    <p className="text-[11px] text-[#737373] mt-0.5">
+                    <p className="font-mono font-medium text-sm text-[#0A0A0A] tracking-wider">{c.code}</p>
+                    <p className="text-[0.75rem] text-[#737373] mt-0.5">
                       {c.type === 'percentage' ? `${c.value}% off` : `₦${c.value.toLocaleString('en-NG')} off`}
                       {c.minOrderAmount ? ` · min ₦${c.minOrderAmount.toLocaleString('en-NG')}` : ''}
                     </p>
                   </div>
                   <button
                     onClick={() => handleCopyCode(c.code)}
-                    className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-all flex-shrink-0 ${
+                    className={`rounded-full text-[0.75rem] font-medium px-3 py-1.5 border transition-all flex-shrink-0 ${
                       copiedCode === c.code ? 'bg-accent text-white border-accent' : 'border-[#E5E5E5] text-[#0A0A0A] hover:border-accent'
                     }`}
                   >
@@ -473,7 +473,7 @@ export default function StorefrontPage() {
             </div>
             <div className="px-6 py-4 border-t border-[#E5E5E5]">
               <button onClick={() => setShowPromoPopup(false)}
-                className="w-full bg-black text-white py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black/80 transition-colors">
+                className="w-full bg-black text-white py-3 text-[0.6875rem] font-medium uppercase tracking-[0.14em] hover:bg-black/80 transition-colors rounded-full">
                 Start Shopping
               </button>
             </div>
@@ -489,15 +489,15 @@ export default function StorefrontPage() {
               <div>
                 <div className="flex items-center gap-3 mb-4">
                   {store.logoUrl ? (
-                    <div className="relative w-10 h-10 overflow-hidden border border-white/20">
+                    <div className="relative w-10 h-10 overflow-hidden border border-white/20 rounded-lg">
                       <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
                     </div>
                   ) : (
-                    <p className="text-[13px] font-bold tracking-tighter text-white">{store.name.toUpperCase()}</p>
+                    <p className="text-[13px] font-medium tracking-tight text-white">{store.name.toUpperCase()}</p>
                   )}
                 </div>
                 {store.description && (
-                  <p className="text-[11px] text-white/40 leading-relaxed mb-5">{store.description}</p>
+                  <p className="text-[0.75rem] text-white/40 leading-relaxed mb-5">{store.description}</p>
                 )}
                 {store.socialLinks && (
                   <div className="flex items-center gap-3 flex-wrap">
@@ -546,21 +546,21 @@ export default function StorefrontPage() {
               </div>
               {(store.contactEmail || store.contactPhone) && (
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Contact</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Contact</p>
                   {store.contactEmail && <p className="text-sm text-white/70 mb-1">{store.contactEmail}</p>}
                   {store.contactPhone && <p className="text-sm text-white/70">{store.contactPhone}</p>}
                 </div>
               )}
               {store.address && (
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-white/30 mb-4">Location</p>
+                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-white/30 mb-4">Location</p>
                   <p className="text-sm text-white/70">{store.address}</p>
                 </div>
               )}
             </div>
             <div className="border-t border-white/10 mt-8 pt-6">
               <a href="https://kuxtoma.com" target="_blank" rel="noopener noreferrer"
-                className="text-[10px] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
+                className="text-[0.6875rem] text-white/25 uppercase tracking-widest hover:text-white/50 transition-colors">
                 Powered by Kuxtoma
               </a>
             </div>
