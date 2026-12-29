@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { verifyInternalSecret, getClientIp } from '@/lib/api-auth';
 import { rateLimit } from '@/lib/rate-limit';
+import { toWhatsAppNumber } from '@/lib/whatsapp';
 
 let resend: Resend;
 
@@ -566,7 +567,7 @@ function vendorReturnRequestHtml(d: {
       '<strong>Negotiate</strong> — Discuss a partial refund or store credit if appropriate.',
       '<strong>Reject the return</strong> — If the return does not meet your policy, explain your decision clearly to the customer.',
     ])}
-    ${d.customerWhatsapp ? `<p style="font-size:13px;margin:12px 0 16px;"><a href="https://wa.me/${d.customerWhatsapp.replace(/\D/g, '')}" style="background:#25D366;color:#ffffff;text-decoration:none;padding:10px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;border-radius:2px;display:inline-block;">Chat on WhatsApp</a></p>` : ''}
+    ${d.customerWhatsapp ? `<p style="font-size:13px;margin:12px 0 16px;"><a href="https://wa.me/${toWhatsAppNumber(d.customerWhatsapp)}" style="background:#25D366;color:#ffffff;text-decoration:none;padding:10px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;border-radius:2px;display:inline-block;">Chat on WhatsApp</a></p>` : ''}
     ${btn('View Return in Dashboard', `${BASE_URL}/vendor/returns`)}
   `, [
     { label: 'Vendor Dashboard', href: `${BASE_URL}/vendor` },

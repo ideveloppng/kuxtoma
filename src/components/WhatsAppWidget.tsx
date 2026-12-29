@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { getPlatformPaymentConfig } from '../lib/firestore';
+import { toWhatsAppNumber } from '../lib/whatsapp';
 
 const WA_ICON = (
   <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%">
@@ -106,7 +107,7 @@ export default function WhatsAppWidget({
   function startChat() {
     const text = message.trim() || greeting;
     window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(text)}`,
+      `https://wa.me/${toWhatsAppNumber(phone ?? '')}?text=${encodeURIComponent(text)}`,
       '_blank',
       'noopener,noreferrer'
     );
