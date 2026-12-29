@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode, Suspense } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import CategoryNav from './CategoryNav';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -73,6 +73,7 @@ export function useCategories() { return useContext(CategoriesContext); }
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
   const params = useParams();
+  const isCheckout = usePathname()?.endsWith('/checkout') ?? false;
   const slug = params.slug as string;
   const { user, profile, signOut } = useAuth();
   const router = useRouter();
@@ -380,14 +381,17 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
           )}
         </div>
 
-        {/* Vendor WhatsApp widget — only rendered when the store has a number set */}
-        {store?.whatsappNumber && (
-          <WhatsAppWidget
-            phone={store.whatsappNumber}
-            name={store.name}
-            tagline="Chat with us on WhatsApp"
-            greeting={`👋 Hi! I have a question about ${store.name}.`}
-          />
+        {/* Vendor WhatsApp widget: only rendered when the store has a number set.
+            Kept clear of the cart drawer, and of the checkout form on small screens. */}
+        {store?.whatsappNumber && !cartOpen && (
+          <div className={isCheckout ? 'hidden lg:block' : undefined}>
+            <WhatsAppWidget
+              phone={store.whatsappNumber}
+              name={store.name}
+              tagline="Chat with us on WhatsApp"
+              greeting={`👋 Hi! I have a question about ${store.name}.`}
+            />
+          </div>
         )}
       </CategoriesContext.Provider>
       </CartContext.Provider>

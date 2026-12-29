@@ -17,6 +17,7 @@ import { updateProfile } from 'firebase/auth';
 import { auth } from '../../../../../config/firebase';
 import CopyButton from '../../../../components/CopyButton';
 import PageLoader from '../../../../components/PageLoader';
+import { toWhatsAppNumber } from '@/lib/whatsapp';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -998,7 +999,7 @@ function SupportTab({ store }: { store: ReturnType<typeof useStore>['store'] }) 
           )}
           {store?.whatsappNumber && (
             <a
-              href={`https://wa.me/${store.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hi, I need help with my order.')}`}
+              href={`https://wa.me/${toWhatsAppNumber(store.whatsappNumber)}?text=${encodeURIComponent('Hi, I need help with my order.')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="border border-[#E5E5E5] bg-white px-5 py-5 flex items-center gap-4 hover:border-[#25D366] hover:bg-[#f0fdf4] transition-colors group rounded-lg"

@@ -10,6 +10,7 @@ import { formatDate } from '../../../lib/firestore';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import BackButton from '../../../components/vendor/BackButton';
+import { toWhatsAppNumber } from '@/lib/whatsapp';
 
 type Filter = 'all' | 'open' | 'resolved';
 
@@ -76,7 +77,7 @@ function ReturnDetail({
             <div className="flex justify-between gap-4">
               <p className="field-label">WhatsApp</p>
               <a
-                href={`https://wa.me/${request.customerWhatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${request.customerName}, regarding your return request for order #${request.orderId.slice(0, 8)}.`)}`}
+                href={`https://wa.me/${toWhatsAppNumber(request.customerWhatsapp)}?text=${encodeURIComponent(`Hi ${request.customerName}, regarding your return request for order #${request.orderId.slice(0, 8)}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-sm text-ink hover:underline"

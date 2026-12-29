@@ -15,6 +15,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import StarRating from '../../../../../components/StarRating';
+import { toWhatsAppNumber } from '@/lib/whatsapp';
 
 // ─── Video helper ─────────────────────────────────────────────────────────────
 
@@ -574,7 +575,7 @@ export default function ProductPage() {
             {/* WhatsApp enquiry */}
             {store?.whatsappNumber && (
               <a
-                href={`https://wa.me/${store.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
+                href={`https://wa.me/${toWhatsAppNumber(store.whatsappNumber)}?text=${encodeURIComponent(
                   `Hi! I'm interested in *${product.name}* (${formatCurrency(product.price)}) from *${store.name}*. Can you assist me with more details or help me place an order?`
                 )}`}
                 target="_blank"
