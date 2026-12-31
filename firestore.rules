@@ -57,8 +57,8 @@ service cloud.firestore {
 
     match /admins/{uid} {
       allow read:   if isOwner(uid) || isAdmin();
-      // Allow first-time create (bootstrap) or by an existing admin
-      allow create: if isAdmin() || !exists(/databases/$(database)/documents/admins/$(uid));
+      // Only an existing admin can add another. The first one is added in the Firebase console.
+      allow create: if isAdmin();
       allow update: if isOwner(uid) || isAdmin();
       allow delete: if isAdmin();
     }
