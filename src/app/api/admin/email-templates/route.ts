@@ -1,21 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminAuth, getAdminDb } from '../../../../../config/firebase-admin';
+import { getAdminDb } from '../../../../../config/firebase-admin';
+import { verifyAdmin } from '../../../../lib/api-auth';
 import { INITIAL_EMAIL_TEMPLATES } from '../../../../lib/initialEmailTemplates';
-
-async function verifyAdmin(req: NextRequest) {
-  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-  if (!token) return null;
-  const decoded = await getAdminAuth().verifyIdToken(token);
-  const db = getAdminDb();
-  // Admins collection doc existence = is admin; fall back to role field in other collections
-  const adminColDoc = await db.collection('admins').doc(decoded.uid).get();
-  if (adminColDoc.exists) return decoded;
-  for (const col of ['users', 'vendors']) {
-    const d = await db.collection(col).doc(decoded.uid).get();
-    if (d.exists && d.data()?.role === 'admin') return decoded;
-  }
-  return null;
-}
 
 // POST — seed initial templates if none exist
 export async function POST(req: NextRequest) {

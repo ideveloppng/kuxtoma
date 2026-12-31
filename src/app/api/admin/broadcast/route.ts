@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getAdminAuth, getAdminDb } from '../../../../../config/firebase-admin';
+import { verifyAdmin } from '../../../../lib/api-auth';
 import { resolveMergeTags, bodyToHtml, getStoreUrl, getFirstName, type VendorMergeData } from '../../../../lib/mergeTags';
 
 const FROM     = process.env.RESEND_FROM_EMAIL ?? 'Kuxtoma <onboarding@resend.dev>';
@@ -87,24 +88,12 @@ async function buildMergeData(db: FirebaseFirestore.Firestore, storeId: string):
 
 export async function POST(req: NextRequest) {
   try {
-    // Verify admin
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const adminAuth = getAdminAuth();
-    const decoded   = await adminAuth.verifyIdToken(token);
+    // Only people in the `admins` collection. Never trust a role saved on a profile: its owner can edit it.
+    const adminUid = await verifyAdmin(req);
+    if (!adminUid) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const db = getAdminDb();
-    // Admins can live in 'admins' collection (doc existence = admin) or have role:'admin' elsewhere
-    const adminColDoc = await db.collection('admins').doc(decoded.uid).get();
-    if (!adminColDoc.exists) {
-      let isAdmin = false;
-      for (const col of ['users', 'vendors']) {
-        const d = await db.collection(col).doc(decoded.uid).get();
-        if (d.exists && d.data()?.role === 'admin') { isAdmin = true; break; }
-      }
-      if (!isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const adminEmail = await getAdminAuth().getUser(adminUid).then((u) => u.email ?? '', () => '');
 
     const { subject, body, storeIds, templateId, templateName, segment } = await req.json() as {
       subject:       string;
@@ -171,8 +160,8 @@ export async function POST(req: NextRequest) {
       subject:         subject,
       segment:         segment ?? 'custom',
       recipientCount:  sent,
-      adminUid:        decoded.uid,
-      adminEmail:      decoded.email ?? '',
+      adminUid,
+      adminEmail,
       sentAt:          new Date(),
     });
 
