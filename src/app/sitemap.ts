@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const storesSnap = await db
       .collection('stores')
-      .where('status', '==', 'active')
+      .where('status', '==', 'approved')
       .get();
 
     const dynamic: MetadataRoute.Sitemap = [];

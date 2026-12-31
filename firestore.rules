@@ -23,6 +23,18 @@ service cloud.firestore {
         get(/databases/$(database)/documents/stores/$(storeId)).data.vendorId == request.auth.uid;
     }
 
+    // Secret keys must never sit on a public store record. Removing one is allowed;
+    // adding or changing one is not.
+    function secretKeyFields() {
+      return ['stripeSecretKey', 'paystackSecretKey'];
+    }
+
+    function addsNoSecretKey() {
+      let diff = request.resource.data.diff(resource.data);
+      return !diff.addedKeys().hasAny(secretKeyFields())
+        && !diff.changedKeys().hasAny(secretKeyFields());
+    }
+
     // ─── vendors ──────────────────────────────────────────────────────────────
 
     match /vendors/{uid} {
@@ -191,15 +203,28 @@ service cloud.firestore {
       allow read: if true;
 
       allow create: if isSignedIn()
-        && request.resource.data.vendorId == request.auth.uid;
+        && request.resource.data.vendorId == request.auth.uid
+        && !request.resource.data.keys().hasAny(secretKeyFields());
 
-      allow update: if
+      allow update: if addsNoSecretKey() && (
         (isSignedIn()
           && resource.data.vendorId == request.auth.uid
           && request.resource.data.status == resource.data.status)
-        || isAdmin();
+        || isAdmin());
 
       allow delete: if isAdmin();
+
+      // ── private payment keys ────────────────────────────────────────────────
+      // Write-only for the vendor. No client can read this, not even an admin;
+      // only the server (Admin SDK) can.
+      match /private/payment {
+        allow read: if false;
+        allow create, update: if isStoreVendor(storeId)
+          && request.resource.data.keys().hasOnly(['stripeSecretKey', 'paystackSecretKey', 'updatedAt'])
+          && request.resource.data.get('stripeSecretKey', '') is string
+          && request.resource.data.get('paystackSecretKey', '') is string;
+        allow delete: if isStoreVendor(storeId) || isAdmin();
+      }
 
       // ── categories ──────────────────────────────────────────────────────────
       match /categories/{categoryId} {

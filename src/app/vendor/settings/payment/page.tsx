@@ -19,8 +19,7 @@ export default function SettingsPaymentPage() {
   const [saving, setSaving] = useState(false);
   const [paymentForm, setPaymentForm] = useState({
     bankName: '', bankAccountNumber: '', bankAccountName: '',
-    stripePublicKey: '', stripeSecretKey: '',
-    paystackPublicKey: '', paystackSecretKey: '',
+    stripePublicKey: '', paystackPublicKey: '',
     enableOnlinePayments: false, enableBankTransfer: true,
   });
   const [banks, setBanks] = useState<PaystackBank[]>([]);
@@ -42,9 +41,7 @@ export default function SettingsPaymentPage() {
           bankAccountNumber: s.bankAccountNumber ?? '',
           bankAccountName: s.bankAccountName ?? '',
           stripePublicKey: s.stripePublicKey ?? '',
-          stripeSecretKey: s.stripeSecretKey ?? '',
           paystackPublicKey: s.paystackPublicKey ?? '',
-          paystackSecretKey: s.paystackSecretKey ?? '',
           enableOnlinePayments: s.enableOnlinePayments,
           enableBankTransfer: s.enableBankTransfer,
         });

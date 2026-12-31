@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../context/AuthContext';
-import { getStoreByVendorId, updateStore } from '../../../lib/firestore';
+import { getStoreByVendorId, updateStore, saveStorePaymentSecrets } from '../../../lib/firestore';
 import type { Store } from '@kuxtoma/core';
 import { Spinner } from '../../../components/ui';
 import Toast from 'react-native-toast-message';
@@ -57,7 +57,6 @@ export default function PaymentSettingsScreen() {
       setBankAccountName(s.bankAccountName ?? '');
       setEnableOnlinePayments(s.enableOnlinePayments ?? false);
       setPaystackPublicKey(s.paystackPublicKey ?? '');
-      setPaystackSecretKey(s.paystackSecretKey ?? '');
       setLoading(false);
     }
     init();
@@ -67,6 +66,8 @@ export default function PaymentSettingsScreen() {
     if (!store) return;
     setSaving(true);
     try {
+      const newSecretKey = paystackSecretKey.trim();
+      if (newSecretKey) await saveStorePaymentSecrets(store.id, { paystackSecretKey: newSecretKey });
       await updateStore(store.id, {
         enableBankTransfer,
         bankName: bankName.trim() || undefined,
@@ -74,8 +75,8 @@ export default function PaymentSettingsScreen() {
         bankAccountName: bankAccountName.trim() || undefined,
         enableOnlinePayments,
         paystackPublicKey: paystackPublicKey.trim() || undefined,
-        paystackSecretKey: paystackSecretKey.trim() || undefined,
       });
+      setPaystackSecretKey('');
       Toast.show({ type: 'success', text1: 'Payment settings saved!' });
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to save' });
@@ -170,7 +171,7 @@ export default function PaymentSettingsScreen() {
                     <Field label="Secret Key" value={paystackSecretKey} onChangeText={setPaystackSecretKey} placeholder="sk_live_…" secureTextEntry />
                     <View style={{ backgroundColor: '#F2F2F7', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 }}>
                       <Text style={{ color: '#8E8E93', fontSize: 12, lineHeight: 18 }}>
-                        Find your API keys in your Paystack dashboard → Settings → API Keys.
+                        Find your API keys in your Paystack dashboard → Settings → API Keys. For safety, a saved secret key is never shown here. Leave it blank to keep the one you saved.
                       </Text>
                     </View>
                   </View>

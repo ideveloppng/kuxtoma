@@ -13,7 +13,7 @@ import { File as FSFile, UploadTask, UploadType, Paths } from 'expo-file-system'
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { auth, db, storage } from './firebase';
 import type {
-  Store, Product, Order, UserProfile, OrderStatus, Category,
+  Store, StorePaymentSecrets, Product, Order, UserProfile, OrderStatus, Category,
   DiscountCode, Referral, ReferralWithdrawal,
   ContactMessage, EmailTemplate,
   FashionCategory, FashionStyle, FashionMeasurementTemplate, MeasurementTemplate, CustomOrder, CustomOrderStatus,
@@ -95,6 +95,16 @@ export async function createStore(data: Omit<Store, 'id' | 'createdAt' | 'update
 
 export async function updateStore(storeId: string, data: Partial<Store>): Promise<void> {
   await updateDoc(doc(db, 'stores', storeId), clean({ ...data, updatedAt: serverTimestamp() }));
+}
+
+// Secret keys never go on the store record, which anyone can read.
+// The rules let a vendor write here but not read it back.
+export async function saveStorePaymentSecrets(storeId: string, secrets: StorePaymentSecrets): Promise<void> {
+  await setDoc(
+    doc(db, 'stores', storeId, 'private', 'payment'),
+    clean({ ...secrets, updatedAt: serverTimestamp() }),
+    { merge: true },
+  );
 }
 
 export async function checkSlugAvailable(slug: string, excludeStoreId?: string): Promise<boolean> {

@@ -174,7 +174,11 @@ export async function updateStore(storeId: string, data: Partial<Store>) {
 }
 
 export async function deleteStore(storeId: string) {
-  await deleteDoc(doc(db, 'stores', storeId));
+  // Deleting a store does not delete what is stored under it, so remove its secret keys too.
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'stores', storeId, 'private', 'payment'));
+  batch.delete(doc(db, 'stores', storeId));
+  await batch.commit();
 }
 
 // ─── Products (stores/{storeId}/products subcollection) ───────────────────────

@@ -127,9 +127,7 @@ export interface Store {
   bankAccountNumber?: string;
   bankAccountName?: string;
   stripePublicKey?: string;
-  stripeSecretKey?: string;
   paystackPublicKey?: string;
-  paystackSecretKey?: string;
   paystackSubaccountCode?: string;
   enableOnlinePayments: boolean;
   enableBankTransfer: boolean;
@@ -161,6 +159,16 @@ export interface Store {
   planStatus?: 'active' | 'overdue' | 'cancelled';
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+/**
+ * Vendor secret keys, kept at stores/{storeId}/private/payment.
+ * Never put these on Store: anyone can read a store record.
+ * Browsers and the app can write them but not read them back; only the server can.
+ */
+export interface StorePaymentSecrets {
+  stripeSecretKey?: string;
+  paystackSecretKey?: string;
 }
 
 export interface PlanDefinition {

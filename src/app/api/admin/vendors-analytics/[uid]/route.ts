@@ -6,8 +6,9 @@ import { getAdminDb } from '../../../../../../config/firebase-admin';
  * Full vendor + store + analytics detail for one vendor, built for
  * OfficeOS's Kuxtoma Live vendor detail view. Same auth as the list
  * endpoint (../route.ts). Fields are whitelisted explicitly rather than
- * spreading the raw store doc — stripeSecretKey/paystackSecretKey live
- * on that doc and must never leave this server.
+ * spreading the raw store doc, so nothing private leaves this server. Secret
+ * keys live in stores/{storeId}/private/payment, but an old store doc may
+ * still hold one until scripts/move-payment-keys.mjs has been run.
  */
 const COMPLETED_STATUSES = new Set(['paid', 'processing', 'ready', 'shipped', 'delivered']);
 
