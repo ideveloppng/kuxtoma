@@ -11,6 +11,9 @@
   display: flex; height: 100vh; height: 100dvh; overflow: hidden;
   background: rgb(var(--soft)); color: rgb(var(--ink));
 }
+/* A shade deeper than the public pages: these sit on tinted badges. */
+:root:not([data-theme="dark"]) .kd { --accent-strong: 76 77 204; --success-strong: 18 104 50; --warning-strong: 150 67 8; --danger-strong: 170 24 24; --muted: 92 92 98; }
+.kd .bg-accent { background-color: var(--purple); }
 /* Dark: cards are lighter than the page behind them. */
 :root[data-theme="dark"] .kd { --page: 24 26 31; --soft: 13 14 17; --hairline: 44 47 54; }
 
@@ -101,6 +104,7 @@
 .kd .kd-lead .btn.btn:hover:not(:disabled) { color: #fff; }
 
 /* ---- Buttons ---- */
+.kd main .btn { flex-shrink: 0; }
 .kd .btn-sm { min-height: 42px; padding-inline: 1.125rem; font-size: .9688rem; }
 .kd .btn-md { min-height: 48px; font-size: 1rem; }
 .kd .btn-lg { min-height: 54px; font-size: 1.0625rem; }
@@ -115,10 +119,12 @@
 .kd main button.link-draw, .kd main a.link-draw { padding-block: 4px; }
 
 /* Choice rows */
-.kd [role="tablist"].bg-soft { background: rgb(var(--page)); padding: 5px; }
+.kd [role="tablist"].bg-soft { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; padding: 5px; background: rgb(var(--page)); scrollbar-width: none; }
+.kd [role="tablist"].bg-soft > * { flex: none; white-space: nowrap; }
 .kd [role="tab"][aria-selected="true"] { border-color: rgb(var(--ink)); background: rgb(var(--ink)); color: rgb(var(--page)); }
 .kd [role="tab"].border-hairline { border-color: transparent; }
-.kd .-mb-px.border-b-2 { padding-inline: 0; margin-right: 1.75rem; border-bottom-width: 3px; font-size: 1.0625rem; }
+.kd main div:has(> .-mb-px.border-b-2) { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.kd .-mb-px.border-b-2 { flex: none; margin-bottom: 0; white-space: nowrap; padding-inline: 0; margin-right: 1.75rem; border-bottom-width: 3px; font-size: 1.0625rem; }
 .kd .-mb-px.border-b-2.border-ink { border-color: var(--purple); }
 
 /* ---- Fields ---- */
@@ -146,7 +152,15 @@
   .kd .table-stack .table-row { padding-block: 1rem; }
 }
 
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .kd .table-wrap :is(th, td) { padding-inline: .3125rem; white-space: nowrap; }
+  .kd .table-wrap :is(th, td):first-child { padding-left: 1.125rem; }
+  .kd .table-wrap :is(th, td):last-child { padding-right: 1.125rem; }
+  .kd .table-wrap :is(td, td p) { font-size: .9063rem; }
+}
+
 /* ---- Windows over the page ---- */
+.kd .fixed.inset-0 { margin: 0 !important; }
 .kd .modal-panel, body:has(.kd) [role="alertdialog"] { border: 0; border-radius: 28px; }
 
 /* ---- Vendor home ---- */
@@ -223,3 +237,9 @@
 @media (max-width: 22.5rem) {
   .kd-bar .kd-who small { display: none; }
 }
+.kd main .text-accent:not(.bg-white, .bg-page) { color: rgb(var(--accent-strong)); }
+.kd main .text-danger { color: rgb(var(--danger-strong)); }
+.kd main .flex.justify-between:has(> div > .kd-title) { flex-wrap: wrap; gap: .75rem 1rem; }
+/* Billing period choices inside the narrow plan cards */
+.kd [role="tablist"].bg-soft:has(> .flex-1) { display: flex; background: rgb(var(--soft)); padding: 3px; }
+.kd main [role="tablist"].bg-soft > .flex-1 { min-height: 34px; flex: 1; padding-inline: 0; font-size: .8438rem; }

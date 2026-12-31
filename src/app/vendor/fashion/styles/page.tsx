@@ -301,7 +301,7 @@ export default function FashionStylesPage() {
       ) : (
         <div className="space-y-3">
           {styles.map((style) => (
-            <div key={style.id} className="flex items-start gap-4 rounded-ui border border-hairline bg-page p-4">
+            <div key={style.id} className="flex flex-wrap items-start gap-4 rounded-ui border border-hairline bg-page p-4">
               {style.imageUrls[0] ? (
                 <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
                   <Image src={style.imageUrls[0]} alt={style.name} fill className="object-cover" />
@@ -336,7 +336,7 @@ export default function FashionStylesPage() {
                   <span className="ml-2 text-muted">· {style.imageUrls.length} photo{style.imageUrls.length !== 1 ? 's' : ''}</span>
                 </p>
               </div>
-              <div className="flex flex-shrink-0 items-center gap-2">
+              <div className="flex w-full flex-shrink-0 items-center gap-2 sm:w-auto">
                 <button onClick={() => toggleActive(style)} disabled={togglingId === style.id} className="rounded-full border border-hairline px-3 py-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:text-ink disabled:opacity-40">
                   {togglingId === style.id ? '…' : style.isActive ? 'Hide' : 'Show'}
                 </button>

@@ -42,55 +42,29 @@ export default function VendorNotificationsPage() {
   }));
 
   return (
-    <>
-      {/* ── Desktop ── */}
-      <div className="hidden lg:block space-y-6 w-full">
-        <div>
-          <h1 className="kd-title">Notifications</h1>
-        </div>
-        <div className="rounded-ui border border-hairline bg-page">
-          {loading ? (
-            <div className="px-5 py-8 text-sm text-center text-muted">Loading...</div>
-          ) : notifications.length === 0 ? (
-            <div className="px-5 py-8 text-sm text-center text-muted">You&apos;re all caught up, no pending notifications.</div>
-          ) : (
-            <div className="divide-y divide-hairline">
-              {notifications.map((n) => (
-                <Link key={n.id} href={n.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">{n.icon}</span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-ink">{n.title}</p>
-                    <p className="mt-0.5 text-[0.8125rem] text-muted">{n.subtitle}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+    <div className="space-y-6 w-full">
+      <div>
+        <h1 className="kd-title">Notifications</h1>
       </div>
-
-      {/* ── Mobile ── */}
-      <div className="lg:hidden -mx-4 -mt-6 px-4 pt-4">
-        <div className="bg-page rounded-2xl border border-hairline overflow-hidden">
-          {loading ? (
-            <div className="px-4 py-8 text-sm text-center text-muted">Loading…</div>
-          ) : notifications.length === 0 ? (
-            <div className="px-4 py-8 text-sm text-center text-muted">You&apos;re all caught up, no pending notifications.</div>
-          ) : (
-            <div className="divide-y divide-hairline">
-              {notifications.map((n) => (
-                <Link key={n.id} href={n.href} className="px-4 py-3.5 flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center text-ink flex-shrink-0">{n.icon}</span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-ink truncate">{n.title}</p>
-                    <p className="text-[11px] text-muted mt-0.5">{n.subtitle}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+      <div className="rounded-ui border border-hairline bg-page">
+        {loading ? (
+          <div className="px-5 py-8 text-sm text-center text-muted">Loading...</div>
+        ) : notifications.length === 0 ? (
+          <div className="px-5 py-8 text-sm text-center text-muted">You&apos;re all caught up, no pending notifications.</div>
+        ) : (
+          <div className="divide-y divide-hairline">
+            {notifications.map((n) => (
+              <Link key={n.id} href={n.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft">
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">{n.icon}</span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-ink">{n.title}</p>
+                  <p className="mt-0.5 text-[0.8125rem] text-muted">{n.subtitle}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

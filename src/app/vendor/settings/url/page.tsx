@@ -235,7 +235,7 @@ export default function SettingsUrlPage() {
             <div className="flex items-center rounded-ui border border-hairline bg-soft transition-colors focus-within:border-ink">
               <span className="select-none whitespace-nowrap border-r border-hairline px-3 py-3 text-[0.8125rem] text-muted">/</span>
               <input value={slugInput} onChange={(e) => handleSlugChange(e.target.value)} placeholder="your-store-name"
-                className="flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none" />
+                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none" />
               {slugStatus !== 'idle' && (
                 <span className="whitespace-nowrap px-3 text-[0.8125rem] font-medium">
                   {slugStatus === 'checking'  && <span className="text-muted">checking</span>}
@@ -264,11 +264,11 @@ export default function SettingsUrlPage() {
             <p className="text-[0.8125rem] leading-relaxed text-muted">
               Set a subdomain so customers can access your store at <span className="font-mono font-bold text-ink">[your-name].kuxtoma.com</span>.
             </p>
-            <div className="flex items-start gap-2">
-              <div className="flex-1">
+            <div className="flex flex-col items-start gap-3 sm:flex-row">
+              <div className="w-full sm:flex-1">
                 <div className="flex items-center rounded-ui border border-hairline bg-soft transition-colors focus-within:border-ink">
                   <input value={subdomainInput} onChange={(e) => handleSubdomainChange(e.target.value)} placeholder="mystore"
-                    className="flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none" />
+                    className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none" />
                   <span className="select-none whitespace-nowrap border-l border-hairline px-3 py-3 text-[0.8125rem] text-muted">.kuxtoma.com</span>
                   {subdomainStatus !== 'idle' && (
                     <span className="whitespace-nowrap px-3 text-[0.8125rem] font-medium">
@@ -327,7 +327,7 @@ export default function SettingsUrlPage() {
                       value={nameInput}
                       onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="mystorename"
-                      className="flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none"
                     />
                     {Object.keys(tldStatus).length > 0 && tldStatus['.store'] === 'checking' && (
                       <span className="px-3 text-[0.75rem] text-muted">checking</span>
@@ -406,7 +406,7 @@ export default function SettingsUrlPage() {
                             value={specialDomainInput}
                             onChange={(e) => handleSpecialDomainChange(e.target.value)}
                             placeholder="mystore.com"
-                            className="flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none"
+                            className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-ink focus:outline-none"
                           />
                           {specialAvailability !== 'idle' && (
                             <span className="whitespace-nowrap px-3 text-[0.8125rem] font-medium">

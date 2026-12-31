@@ -86,7 +86,7 @@ export default function SalonAvailabilityPage() {
             {DAYS.map((day) => {
               const d = avail[day];
               return (
-                <div key={day} className="flex items-center gap-4 px-6 py-3">
+                <div key={day} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
                   <div className="w-24 flex-shrink-0">
                     <label className="flex cursor-pointer items-center gap-2.5">
                       <div
@@ -104,14 +104,14 @@ export default function SalonAvailabilityPage() {
                         type="time"
                         value={d.from}
                         onChange={(e) => updateDay(day, { from: e.target.value })}
-                        className="rounded-ui border border-hairline bg-soft px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                        className="rounded-ui border border-hairline bg-soft px-2.5 py-2 text-sm focus:border-ink focus:outline-none"
                       />
                       <span className="text-xs text-muted">to</span>
                       <input
                         type="time"
                         value={d.to}
                         onChange={(e) => updateDay(day, { to: e.target.value })}
-                        className="rounded-ui border border-hairline bg-soft px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                        className="rounded-ui border border-hairline bg-soft px-2.5 py-2 text-sm focus:border-ink focus:outline-none"
                       />
                     </div>
                   ) : (

@@ -100,7 +100,7 @@ export default function AdminDomainsPage() {
       ) : (
         <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {/* Header */}
-          <div className="grid grid-cols-[1fr_180px_120px_120px_180px] gap-4 px-6 py-3">
+          <div className="hidden grid-cols-[1fr_180px_120px_120px_180px] gap-4 px-6 py-3 xl:grid">
             <p className="field-label">Store / Vendor</p>
             <p className="field-label">Domain</p>
             <p className="field-label">Type</p>
@@ -115,15 +115,15 @@ export default function AdminDomainsPage() {
             const isSpecial   = store.customDomainRequestType === 'special';
 
             return (
-              <div key={store.id} className="grid grid-cols-[1fr_180px_120px_120px_180px] items-center gap-4 px-6 py-4">
+              <div key={store.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-6 py-4 xl:grid-cols-[1fr_180px_120px_120px_180px] xl:grid xl:gap-4">
                 {/* Store info */}
-                <div>
+                <div className="w-full xl:w-auto">
                   <p className="text-sm font-medium text-ink">{store.name}</p>
                   <p className="text-[0.8125rem] text-muted">{store.vendorEmail}</p>
                 </div>
 
                 {/* Domain */}
-                <p className="break-all font-mono text-[0.75rem] text-ink">{store.customDomain}</p>
+                <p className="w-full break-all font-mono text-[0.75rem] text-ink xl:w-auto">{store.customDomain}</p>
 
                 {/* Request type */}
                 <span className={`justify-self-start rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>

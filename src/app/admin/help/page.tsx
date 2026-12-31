@@ -132,14 +132,14 @@ export default function AdminHelpPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="kd-title">Help Articles</h1>
           <p className="mt-0.5 text-[0.8125rem] text-muted">{articles.length} article{articles.length !== 1 ? 's' : ''} · shown to vendors in the Help Center</p>
         </div>
         <button
           onClick={openNew}
-          className="bg-ink text-page rounded-full px-5 py-2.5 text-[0.8125rem] font-medium transition-colors hover:opacity-90"
+          className="flex-shrink-0 whitespace-nowrap bg-ink text-page rounded-full px-5 py-2.5 text-[0.8125rem] font-medium transition-colors hover:opacity-90"
         >
           + New Article
         </button>
@@ -269,33 +269,33 @@ export default function AdminHelpPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-hairline bg-soft">
-                <th className="field-label px-5 py-3 text-left">#</th>
-                <th className="field-label px-5 py-3 text-left">Title</th>
-                <th className="field-label hidden px-5 py-3 text-left sm:table-cell">Category</th>
-                <th className="field-label px-5 py-3 text-left">Status</th>
-                <th className="field-label px-5 py-3 text-right">Actions</th>
+                <th className="field-label hidden px-5 py-3 text-left sm:table-cell">#</th>
+                <th className="field-label px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-left">Title</th>
+                <th className="field-label hidden px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-left sm:table-cell">Category</th>
+                <th className="field-label px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-left">Status</th>
+                <th className="field-label px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
               {articles.map((article) => (
                 <tr key={article.id} className="transition-colors hover:bg-soft">
-                  <td className="px-5 py-3 text-xs text-muted tnum">{article.order}</td>
-                  <td className="max-w-[240px] truncate px-5 py-3 font-medium text-ink">{article.title}</td>
-                  <td className="hidden px-5 py-3 text-xs text-muted sm:table-cell">{article.category || '—'}</td>
-                  <td className="px-5 py-3">
+                  <td className="hidden px-5 py-3 text-xs text-muted tnum sm:table-cell">{article.order}</td>
+                  <td className="max-w-[240px] sm:truncate px-3 py-3 first:pl-5 last:pr-5 sm:px-5 font-medium text-ink">{article.title}</td>
+                  <td className="hidden px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-xs text-muted sm:table-cell">{article.category || '—'}</td>
+                  <td className="px-3 py-3 first:pl-5 last:pr-5 sm:px-5">
                     <button
                       onClick={() => togglePublish(article)}
                       disabled={!!togglingId}
                       className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-medium disabled:opacity-40 ${
                         article.isPublished
-                          ? 'bg-ink text-page hover:opacity-90'
+                          ? 'bg-success/15 text-success-strong hover:opacity-90'
                           : 'bg-soft text-muted hover:bg-hairline'
                       } transition-colors`}
                     >
                       {togglingId === article.id ? '…' : article.isPublished ? 'Published' : 'Draft'}
                     </button>
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-3 py-3 first:pl-5 last:pr-5 sm:px-5 text-right">
                     <div className="flex items-center justify-end gap-3">
                       <button
                         onClick={() => openEdit(article)}

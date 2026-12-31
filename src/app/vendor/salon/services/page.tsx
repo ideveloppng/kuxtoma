@@ -304,7 +304,7 @@ export default function SalonServicesPage() {
               <p className="field-label mb-2">{category}</p>
               <div className="space-y-2">
                 {svcs.map((svc) => (
-                  <div key={svc.id} className="flex items-center gap-4 rounded-ui border border-hairline bg-page px-4 py-3">
+                  <div key={svc.id} className="flex flex-wrap items-center gap-4 rounded-ui border border-hairline bg-page p-4">
                     {/* Thumbnail */}
                     {(svc.imageUrls ?? []).length > 0 && (
                       <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
@@ -312,7 +312,7 @@ export default function SalonServicesPage() {
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="mb-0.5 flex items-center gap-2">
+                      <div className="mb-0.5 flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium text-ink">{svc.name}</p>
                         <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${svc.isActive ? 'bg-success/15 text-success-strong' : 'bg-soft text-muted'}`}>
                           {svc.isActive ? 'Active' : 'Hidden'}
@@ -337,7 +337,7 @@ export default function SalonServicesPage() {
                         )}
                       </p>
                     </div>
-                    <div className="flex flex-shrink-0 items-center gap-2">
+                    <div className="flex w-full flex-shrink-0 items-center gap-2 sm:w-auto">
                       <button onClick={() => toggleActive(svc)} disabled={togglingId === svc.id} className="rounded-full border border-hairline px-3 py-1.5 text-[0.75rem] font-medium text-muted hover:text-ink disabled:opacity-40">
                         {togglingId === svc.id ? '…' : svc.isActive ? 'Hide' : 'Show'}
                       </button>

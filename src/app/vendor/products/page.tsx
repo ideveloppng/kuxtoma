@@ -352,14 +352,14 @@ function VendorProductsPageContent() {
       render: (p: Product) => (
         <div className="flex items-center gap-2">
           {p.imageUrls[0] ? (
-            <div className="relative h-6 w-6 flex-shrink-0 overflow-hidden rounded-ui border border-hairline sm:h-10 sm:w-10">
+            <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-ui border border-hairline ">
               <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover" />
             </div>
           ) : (
-            <div className="h-6 w-6 flex-shrink-0 rounded-ui border border-hairline bg-soft sm:h-10 sm:w-10" />
+            <div className="h-11 w-11 flex-shrink-0 rounded-ui border border-hairline bg-soft" />
           )}
           <div className="min-w-0">
-            <p className="max-w-[90px] truncate text-xs font-medium text-ink sm:max-w-none sm:text-sm">{p.name}</p>
+            <p className="text-sm font-medium text-ink">{p.name}</p>
             {isRestaurant && (p.modifierGroups?.length ?? 0) > 0 && (
               <p className="field-label">
                 {p.modifierGroups!.length} option group{p.modifierGroups!.length !== 1 ? 's' : ''}

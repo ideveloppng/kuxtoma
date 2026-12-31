@@ -465,7 +465,7 @@ export default function SendTab({ templates }: Props) {
               <select
                 value={previewStoreId}
                 onChange={(e) => setPreviewStoreId(e.target.value)}
-                className="max-w-[180px] truncate rounded-ui border border-hairline bg-soft px-3 py-1.5 text-[0.75rem] text-ink focus:border-ink focus:outline-none"
+                className="min-w-0 max-w-[180px] truncate rounded-ui border border-hairline bg-soft px-3 py-1.5 text-[0.75rem] text-ink focus:border-ink focus:outline-none"
               >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
