@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import type { Product } from '../../../../lib/types';
 
 /**
  * Moves an opening area on by itself. The timer is the little progress line (Tick): it stops while the mouse or
@@ -67,7 +66,7 @@ export function PauseButton({ auto }: { auto: Auto }) {
 }
 
 /** Photos on top of each other. The new one comes in over the one before it (see .kt-stack in store.css). */
-export function Stack({ items, on, was, sizes, alt = true, priority }: { items: Product[]; on: string; was?: string; sizes: string; alt?: boolean; priority?: boolean }) {
+export function Stack({ items, on, was, sizes, alt = true, priority }: { items: { id: string; name: string; imageUrls: string[] }[]; on: string; was?: string; sizes: string; alt?: boolean; priority?: boolean }) {
   return (
     <>
       {items.map((p) => (

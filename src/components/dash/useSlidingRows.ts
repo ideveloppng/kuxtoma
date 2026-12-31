@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow, .kt-tabs > div, .kt-slides';
+const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow, .kt-tabs > div, .kt-slides, .kt-slip';
 
 /**
  * Rows too wide for the screen (tabs, filters, tables): drag them with a mouse as well as a finger,
@@ -25,7 +25,7 @@ export default function useSlidingRows(ref: RefObject<HTMLElement>, page: string
       frame = 0;
       root!.querySelectorAll<HTMLElement>(ROWS).forEach((el) => {
         if (slides(el)) {
-          const chosen = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-current="page"]');
+          const chosen = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-current="page"], [aria-current="true"], [aria-pressed="true"]');
           if (chosen && seen.get(el) !== chosen) {
             const row = el.getBoundingClientRect();
             const tab = chosen.getBoundingClientRect();

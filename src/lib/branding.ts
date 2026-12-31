@@ -45,19 +45,22 @@ export function cleanBranding(b?: StoreBranding | null): StoreBranding | null {
   return Object.keys(out).length ? out : null;
 }
 
+/** Templates whose page is not plain white, and its colour. Keep in step with store.css and trades.css. */
+const TINTED: Record<string, string> = { studio: '#f6f3ec', market: '#f4f5f7', ritual: '#eff1ea', atelier: '#f4f6f9' };
+
 /** Colours for the shop frame, laid over the template's own (see store.css). */
 export function brandVars(branding: StoreBranding | null | undefined, template: string): Record<string, string> {
   const b = cleanBranding(branding);
   const v: Record<string, string> = {};
   if (!b) return v;
-  let page: RGB = template === 'studio' ? rgb('#f6f3ec') : template === 'market' ? rgb('#f4f5f7') : WHITE;
+  let page: RGB = TINTED[template] ? rgb(TINTED[template]) : WHITE;
   if (b.secondary) {
     const s = solid(rgb(b.secondary));
     v['--k-band'] = hex(s);
     v['--k-on-band'] = hex(textOn(s));
     v['--k-on-band-soft'] = hex(quietOn(s));
-    // Studio and Market have a tinted page: a lighter tint, so the secondary areas still stand out.
-    if (template === 'studio' || template === 'market') page = mix(s, WHITE, contrast(INK, s) >= 13 ? 0.42 : 0.08);
+    // Templates with a tinted page get a lighter tint, so the secondary areas still stand out.
+    if (TINTED[template]) page = mix(s, WHITE, contrast(INK, s) >= 13 ? 0.42 : 0.08);
     v['--k-bg'] = hex(page);
     v['--k-card'] = hex(mix(INK, page, 0.05));
     v['--k-line'] = hex(mix(INK, page, 0.12));
@@ -74,7 +77,7 @@ export function brandVars(branding: StoreBranding | null | undefined, template: 
     const a = rgb(b.accent);
     v['--k-accent'] = hex(solid(a));
     v['--k-on-accent'] = hex(textOn(solid(a)));
-    v['--k-accent-text'] = hex(asText(a, page));
+    v['--k-accent-text'] = hex(asText(a, mix(INK, page, 0.05))); // also read on the card colour
   }
   return v;
 }
@@ -91,6 +94,15 @@ export const TEMPLATE_COLORS: Record<string, Required<StoreBranding>> = {
   classic: { primary: '#0a0a0a', secondary: '#f3f2ef', accent: '#b42318' },
   studio: { primary: '#211e19', secondary: '#e6dfcf', accent: '#a03a1c' },
   market: { primary: '#14161a', secondary: '#e4e8f0', accent: '#b42318' },
+  counter: { primary: '#1d4a34', secondary: '#edf1e6', accent: '#b8400f' },
+  table: { primary: '#17120f', secondary: '#33271f', accent: '#8a5a1f' },
+  street: { primary: '#141414', secondary: '#ffc629', accent: '#c8261b' },
+  parlour: { primary: '#5a1f33', secondary: '#f5e1de', accent: '#a83248' },
+  ritual: { primary: '#2f4237', secondary: '#d9e1d0', accent: '#77532f' },
+  gloss: { primary: '#c4154f', secondary: '#fde8ef', accent: '#c4154f' },
+  atelier: { primary: '#1c2740', secondary: '#cdd6e3', accent: '#a8322a' },
+  runway: { primary: '#0a0a0a', secondary: '#efefef', accent: '#c93400' },
+  folio: { primary: '#3c4125', secondary: '#e3e6d2', accent: '#825200' },
 };
 
 export const PALETTES: { name: string; colors: Required<StoreBranding> }[] = [

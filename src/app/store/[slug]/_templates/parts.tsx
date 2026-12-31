@@ -155,6 +155,13 @@ const SOCIAL: { key: 'instagram' | 'tiktok' | 'facebook' | 'twitter' | 'youtube'
   { key: 'youtube', label: 'YouTube', d: 'M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z' },
 ];
 
+const FOOT_LINKS: Record<string, [string, string][]> = {
+  storefront: [['/shop', 'All products'], ['/track', 'Track an order']],
+  restaurant: [['', 'The menu'], ['/track', 'Track an order']],
+  salon: [['/services', 'All services'], ['/account', 'My bookings']],
+  fashion: [['/styles', 'All styles'], ['/custom-request', 'Ask for a custom piece'], ['/account', 'My orders']],
+};
+
 export function StoreFooter({ store, slug }: { store: Store; slug: string }) {
   const links = store.socialLinks ?? {};
   return (
@@ -173,9 +180,8 @@ export function StoreFooter({ store, slug }: { store: Store; slug: string }) {
             </div>
           </div>
           <div>
-            <h2>Shop</h2>
-            <Link href={`/${slug}/shop`}>All products</Link>
-            <Link href={`/${slug}/track`}>Track an order</Link>
+            <h2>{store.storeType === 'restaurant' ? 'Order' : store.storeType === 'salon' ? 'Book' : 'Shop'}</h2>
+            {FOOT_LINKS[store.storeType ?? 'storefront'].map(([path, label]) => <Link key={path} href={`/${slug}${path}`}>{label}</Link>)}
           </div>
           {(store.contactEmail || store.contactPhone || store.address) && (
             <div>

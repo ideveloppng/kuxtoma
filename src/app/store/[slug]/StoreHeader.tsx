@@ -17,6 +17,11 @@ export default function StoreHeader({ store, slug, template, signedIn, saved, co
   const [q, setQ] = useState('');
   const searchable = !!store && (store.storeType ?? 'storefront') === 'storefront';
 
+  const page = store?.storeType === 'salon' ? ['/services', 'Services'] : store?.storeType === 'fashion' ? ['/styles', 'Styles'] : null;
+  // Salons take bookings and fashion shops take custom orders: the cart is only there if something is in it
+  const mine = store?.storeType === 'salon' ? 'My bookings' : 'My orders';
+  const cart = !page || count > 0;
+
   function search(e: React.FormEvent) {
     e.preventDefault();
     router.push(`/${slug}/shop${q.trim() ? `?search=${encodeURIComponent(q.trim())}` : ''}`);
@@ -40,14 +45,15 @@ export default function StoreHeader({ store, slug, template, signedIn, saved, co
           </form>
         )}
         <div className="acts">
+          {page && <Link href={`/${slug}${page[0]}`} className="page">{page[1]}</Link>}
           {searchable && template !== 'market' && (
             <Link href={`/${slug}/shop?find=1`} className="find" aria-label="Search products">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.6-4.6" /></svg>
             </Link>
           )}
-          <Link href={signedIn ? `/${slug}/account?tab=orders` : `/${slug}/auth`} aria-label={signedIn ? 'My orders' : 'Sign in'}>
+          <Link href={signedIn ? `/${slug}/account?tab=orders` : `/${slug}/auth`} aria-label={signedIn ? mine : 'Sign in'}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-            <span className="txt">{signedIn ? 'My orders' : 'Sign in'}</span>
+            <span className="txt">{signedIn ? mine : 'Sign in'}</span>
           </Link>
           {signedIn && (
             <Link href={`/${slug}/account?tab=wishlist`} aria-label="Wishlist">
@@ -55,10 +61,10 @@ export default function StoreHeader({ store, slug, template, signedIn, saved, co
               <Count n={saved} />
             </Link>
           )}
-          <button type="button" onClick={onCart} aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}>
+          {cart && <button type="button" onClick={onCart} aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" /></svg>
             <Count n={count} />
-          </button>
+          </button>}
         </div>
       </div>
     </header>

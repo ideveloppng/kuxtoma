@@ -15,18 +15,21 @@ import toast from 'react-hot-toast';
 import { brandFromParam, brandVars, cleanBranding } from '../../../lib/branding';
 import { Announcement } from './_templates/parts';
 import useSlidingRows from '../../../components/dash/useSlidingRows';
-import { display } from '../../../components/home/font';
+import { display, poster, serif } from '../../../components/home/font';
 import { getStoreTemplates, resolveTemplate } from '../../../lib/storeTemplates';
 import './store.css';
+import './trades.css';
 
 // ─── Cart Context ──────────────────────────────────────────────────────────────
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void;
+  /** quiet: the page shows the order itself, so the cart panel stays shut. */
+  addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }, quiet?: boolean) => void;
   removeItem: (productId: string, variantId?: string, lineKey?: string) => void;
   updateQuantity: (productId: string, qty: number, variantId?: string, lineKey?: string) => void;
   clearCart: () => void;
+  openCart: () => void;
   total: number;
   count: number;
 }
@@ -179,7 +182,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   const sameLine = (a: CartItem, productId: string, variantId?: string, lineKey?: string) =>
     a.productId === productId && a.variantId === variantId && (a.lineKey ?? '') === (lineKey ?? '');
 
-  function addItem({ quantity: addQty = 1, ...item }: Omit<CartItem, 'quantity'> & { quantity?: number }) {
+  function addItem({ quantity: addQty = 1, ...item }: Omit<CartItem, 'quantity'> & { quantity?: number }, quiet = false) {
     setItems((prev) => {
       const existing = prev.find((i) => sameLine(i, item.productId, item.variantId, item.lineKey));
       if (existing) {
@@ -196,7 +199,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       return [...prev, { ...item, quantity: addQty }];
     });
     if (store) trackEvent(store.id, 'cart_add', { id: item.productId, name: item.name }).catch(() => {});
-    setCartOpen(true);
+    if (!quiet) setCartOpen(true);
   }
 
   function removeItem(productId: string, variantId?: string, lineKey?: string) {
@@ -249,10 +252,10 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <StoreContext.Provider value={{ store, loading: storeLoading, template, preview: !!previewing }}>
       <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id), isPending: (id) => pendingWishlistIds.has(id) }}>
-      <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
+      <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, openCart: () => setCartOpen(true), total, count }}>
       <CategoriesContext.Provider value={{ categories, setCategories }}>
-        <div ref={shell} className={`store-shell kt kt-${template} ${display.variable} min-h-screen`} style={brand}>
-          {store && (store.storeType ?? 'storefront') === 'storefront' && <Announcement store={store} />}
+        <div ref={shell} className={`store-shell kt kt-${template} ${display.variable} ${serif.variable} ${poster.variable} min-h-screen`} style={brand}>
+          {store && <Announcement store={store} />}
           {/* Store header */}
           <StoreHeader store={store} slug={slug} template={template} signedIn={!!user} saved={wishlist.length} count={count} onCart={() => setCartOpen(true)} />
 
@@ -285,7 +288,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                     <div className="px-6 py-12 text-center space-y-4">
                       <p className="text-sm text-[#737373]">Your cart is empty.</p>
                       <button
-                        onClick={() => { setCartOpen(false); router.push(`/${slug}/shop`); }}
+                        onClick={() => { setCartOpen(false); router.push(store?.storeType === 'restaurant' ? `/${slug}` : `/${slug}/shop`); }}
                         className="kt-btn"
                       >
                         {store?.storeType === 'restaurant' ? 'Back to Menu' : 'Continue Shopping'}
