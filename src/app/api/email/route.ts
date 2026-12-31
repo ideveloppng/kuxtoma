@@ -456,21 +456,26 @@ function vendorLowStockHtml(d: {
   ]);
 }
 
-function adminNewVendorHtml(d: { storeName: string; vendorEmail: string; category: string }) {
-  return layout('New Vendor Application', `
-    ${heading('New Vendor Application')}
-    ${para('A new vendor has submitted an application to open a store on Kuxtoma. Please review their details and approve or reject from the admin panel.')}
+function adminNewVendorHtml(d: {
+  storeName: string; vendorEmail: string; phone?: string; shopType?: string; category: string; slug?: string; live?: boolean;
+}) {
+  const title = d.live ? 'A New Shop Has Opened' : 'A New Shop Is Waiting';
+  return layout(title, `
+    ${heading(title)}
+    ${para(d.live ? 'A new vendor has opened a shop on Kuxtoma. It is already live, so there is nothing to approve.' : 'A new vendor has set up a shop on Kuxtoma. It is not live until you approve it.')}
     ${table([
-      ['Store Name', d.storeName],
-      ['Email',      d.vendorEmail],
-      ['Category',   d.category],
+      ['Shop',     d.storeName],
+      ['Type',     d.shopType || '-'],
+      ['Category', d.category || '-'],
+      ['Email',    d.vendorEmail || '-'],
+      ['Phone',    d.phone || '-'],
     ])}
-    ${infoBox('Review the application carefully. Check that the store name is appropriate, the category is correct, and the vendor details look legitimate before approving.', 'info')}
+    ${infoBox(d.live ? 'Have a quick look at the name, category and products. If something is not right, you can suspend the shop from the Vendors page.' : 'Check that the name, category and contact details look right before you approve it.', 'info')}
     ${divider}
-    ${btn('Review Application', `${BASE_URL}/admin/vendors`)}
+    ${d.live && d.slug ? btn('View the Shop', `${BASE_URL}/${encodeURIComponent(d.slug)}`) : btn('Review the Shop', `${BASE_URL}/admin/vendors`)}
   `, [
     { label: 'Admin Dashboard', href: `${BASE_URL}/admin` },
-    { label: 'Vendor Applications', href: `${BASE_URL}/admin/vendors` },
+    { label: 'Vendors', href: `${BASE_URL}/admin/vendors` },
   ]);
 }
 
@@ -785,7 +790,7 @@ async function dispatch(type: string, data: Record<string, unknown>) {
     case 'admin_new_vendor':
       return resend.emails.send({
         from: FROM, to: ADMIN,
-        subject: `New vendor application: ${(data as { storeName: string }).storeName}`,
+        subject: `${data.live ? 'New shop opened' : 'New shop waiting for approval'}: ${(data as { storeName: string }).storeName}`,
         html: adminNewVendorHtml(safe as Parameters<typeof adminNewVendorHtml>[0]),
       });
 

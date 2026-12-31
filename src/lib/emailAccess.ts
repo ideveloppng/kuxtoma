@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getAdminAuth, getAdminDb } from '../../config/firebase-admin';
+import { getStoreTypeConfig } from './storeTypes';
 import { verifyAdmin, verifyFirebaseToken, verifyInternalSecret } from './api-auth';
 
 type Data = Record<string, unknown>;
@@ -7,6 +8,7 @@ type Data = Record<string, unknown>;
 export type Allowed = { data: Data; once?: string };
 
 const DAY = 24 * 60 * 60 * 1000;
+const madeAt = (d: { data(): Data }) => (d.data().createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
 
 /**
  * Who may send a protected email, and what it may say.
@@ -18,16 +20,35 @@ export async function allowProtectedEmail(req: NextRequest, type: string, sent: 
   const uid = await verifyFirebaseToken(req);
   if (!uid) return null;
   if (type === 'admin_plan_upgrade') return planUpgrade(uid);
+  if (type === 'admin_new_vendor') return newShop(uid);
   if (type === 'admin_new_influencer' || type === 'influencer_welcome') return influencer(uid, type);
   return (await verifyAdmin(req)) ? { data: sent } : null;
+}
+
+async function newShop(uid: string): Promise<Allowed | null> {
+  const snap = await getAdminDb().collection('stores').where('vendorId', '==', uid).get();
+  const latest = [...snap.docs].sort((a, b) => madeAt(b) - madeAt(a))[0];
+  if (!latest || Date.now() - madeAt(latest) > DAY) return null;
+  const store = latest.data();
+  return {
+    once: `admin_new_vendor_${latest.id}`,
+    data: {
+      storeName:   store.name ?? '',
+      vendorEmail: store.vendorEmail || store.contactEmail || '',
+      phone:       store.contactPhone || store.whatsappNumber || '',
+      shopType:    getStoreTypeConfig(store.storeType).label,
+      category:    store.category ?? '',
+      slug:        store.slug ?? '',
+      live:        store.status === 'approved',
+    },
+  };
 }
 
 async function planUpgrade(uid: string): Promise<Allowed | null> {
   const db = getAdminDb();
   const snap = await db.collection('subscriptionRequests').where('vendorId', '==', uid).get();
-  const at = (d: { data(): Data }) => (d.data().createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
-  const latest = [...snap.docs].sort((a, b) => at(b) - at(a))[0];
-  if (!latest || Date.now() - at(latest) > DAY) return null;
+  const latest = [...snap.docs].sort((a, b) => madeAt(b) - madeAt(a))[0];
+  if (!latest || Date.now() - madeAt(latest) > DAY) return null;
 
   const request = latest.data();
   const store = (await db.collection('stores').doc(String(request.storeId)).get()).data();

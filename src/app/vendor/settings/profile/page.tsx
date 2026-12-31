@@ -11,6 +11,7 @@ import { Input, Textarea } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../../config/firebase';
+import { sendEmail } from '../../../../lib/sendEmail';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../../components/ConfirmProvider';
 import Image from 'next/image';
@@ -118,6 +119,7 @@ export default function SettingsProfilePage() {
           sections: buildDefaultSections(storeType),
         });
 
+        sendEmail('admin_new_vendor', {}); // the server fills in the details
         await setUser(user.uid, { storeId }, 'vendor');
         await refreshProfile();
 
