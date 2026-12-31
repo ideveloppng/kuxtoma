@@ -1,5 +1,10 @@
 'use client';
 
+import { IconCheck, IconClock, IconRotateLeft } from '../../../components/vendor/icons';
+import ListBar, { matches } from '../../../components/dash/ListBar';
+import Stats from '../../../components/dash/Stats';
+import { TableSkeleton } from '../../../components/Skeleton';
+import EmptyState from '../../../components/EmptyState';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getReturnRequestsForStore, updateReturnRequest } from '../../../lib/firestore';
@@ -90,6 +95,7 @@ export default function VendorReturnsPage() {
   const [requests, setRequests] = useState<ReturnRequest[]>([]);
   const [loading, setLoading]   = useState(true);
   const [selected, setSelected] = useState<ReturnRequest | null>(null);
+  const [query, setQuery]       = useState('');
   const [filter, setFilter]     = useState<Filter>('all');
 
   useEffect(() => {
@@ -109,7 +115,7 @@ export default function VendorReturnsPage() {
     setSelected((prev) => prev?.id === id ? { ...prev, status: 'resolved' } : prev);
   }
 
-  const filtered = filter === 'all' ? requests : requests.filter((r) => r.status === filter);
+  const filtered = requests.filter((r) => (filter === 'all' || r.status === filter) && matches(query, r.customerName, r.orderId, r.reason));
   const openCount = requests.filter((r) => r.status === 'open').length;
 
   if (selected) {
@@ -123,70 +129,43 @@ export default function VendorReturnsPage() {
   }
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="kd-title">Return Requests</h1>
-        </div>
-        {openCount > 0 && (
-          <span className="field-label rounded-full border border-warning/45 bg-warning/10 px-3.5 py-1.5 text-warning-strong">
-            {openCount} open
-          </span>
-        )}
-      </div>
+    <div className="space-y-4 w-full">
+      <h1 className="kd-title">Return Requests</h1>
 
-      {/* Filter tabs */}
-      <div role="tablist" aria-label="Return status" className="ui-round inline-flex w-fit gap-2">
-        {(['all', 'open', 'resolved'] as Filter[]).map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={filter === f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full border px-4 py-2 text-[0.75rem] font-medium capitalize transition-colors ${
-              filter === f ? 'border-ink bg-ink text-page' : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
+      <Stats
+        items={[
+          { label: 'Open', value: openCount, sub: openCount ? 'Waiting for your answer' : 'All dealt with', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Resolved', value: requests.length - openCount, sub: 'Dealt with', icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'All requests', value: requests.length, sub: 'Since you opened', icon: <IconRotateLeft size={19} />, tone: 'blue' },
+        ]}
+      />
 
-      {loading ? (
-        <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">
-          Loading...
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center">
-          <p className="text-sm text-muted">
-            {filter === 'all' ? 'No return requests yet.' : `No ${filter} return requests.`}
-          </p>
-        </div>
+      <ListBar
+        label="Return status"
+        tabs={(['all', 'open', 'resolved'] as Filter[]).map((f) => ({ id: f, label: f, count: f === 'all' ? requests.length : f === 'open' ? openCount : requests.length - openCount }))}
+        value={filter}
+        onPick={setFilter}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Find a return"
+      />
+
+      {loading ? <TableSkeleton rows={5} /> : filtered.length === 0 ? (
+        <div className="table-wrap ui-round"><EmptyState title={query ? 'No return matches that.' : filter === 'all' ? 'No return requests yet.' : `No ${filter} return requests.`} /></div>
       ) : (
-        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
-          {filtered.map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              onClick={() => setSelected(r)}
-              className="flex w-full items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left transition-colors hover:bg-soft"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium text-ink">{r.customerName}</p>
-                  <Badge variant={statusBadge(r.status)}>{r.status}</Badge>
-                </div>
-                <p className="mt-0.5 text-[0.8125rem] text-muted">
-                  Order #{r.orderId.slice(0, 12)} · {formatDate(r.createdAt)}
-                </p>
-                <p className="mt-1 line-clamp-1 text-[0.8125rem] text-muted">{r.reason}</p>
-              </div>
-              <span className="flex-shrink-0 rounded-full border border-hairline px-4 py-2 font-medium text-ink">
-                View
-              </span>
-            </button>
-          ))}
-        </div>
+        <section className="kd-card">
+          <div className="kd-rows is-list">
+            {filtered.map((r) => (
+              <button type="button" key={r.id} onClick={() => setSelected(r)}>
+                <i>{r.customerName.slice(0, 1)}</i>
+                <span><b>{r.customerName}</b><small>{r.reason}</small></span>
+                <span className="is-extra"><b>{formatDate(r.createdAt)}</b><small>#{r.orderId.slice(0, 8)}</small></span>
+                <span className="is-sum"><Badge variant={statusBadge(r.status)}>{r.status}</Badge></span>
+                <em className={r.status === 'open' ? 'is-main' : undefined}>View</em>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

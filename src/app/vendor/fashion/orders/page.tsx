@@ -1,4 +1,7 @@
 'use client';
+import Stats from '../../../../components/dash/Stats';
+import ListBar, { matches } from '../../../../components/dash/ListBar';
+import { IconCheck, IconChevronRight, IconClock, IconScissors, IconWallet } from '../../../../components/vendor/icons';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { getStoreByVendorId, getCustomOrders, updateCustomOrderStatus } from '../../../../lib/firestore';
@@ -22,7 +25,7 @@ const STATUS_COLORS: Record<CustomOrderStatus, string> = {
   pending:            'bg-warning/15 text-warning-strong',
   deposit_paid:       'bg-accent/15 text-accent-strong',
   in_progress:        'bg-accent/15 text-accent-strong',
-  ready_for_fitting:  'bg-cyan-100 text-cyan-700',
+  ready_for_fitting:  'bg-accent/15 text-accent-strong',
   alterations:        'bg-warning/15 text-warning-strong',
   completed:          'bg-success/15 text-success-strong',
   balance_paid:       'bg-success/15 text-success-strong',
@@ -49,6 +52,7 @@ export default function CustomOrdersPage() {
   const [expanded, setExpanded] = useState('');
   const [updating, setUpdating] = useState('');
   const [statusFilter, setStatusFilter] = useState<CustomOrderStatus | 'all'>('all');
+  const [query, setQuery] = useState('');
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -75,32 +79,38 @@ export default function CustomOrdersPage() {
     }
   }
 
-  const filtered = statusFilter === 'all' ? orders : orders.filter((o) => o.status === statusFilter);
+  const filtered = orders.filter((o) => (statusFilter === 'all' || o.status === statusFilter) && matches(query, o.customerName, o.styleName, o.fabricName));
+  const count = (...statuses: CustomOrderStatus[]) => orders.filter((o) => statuses.includes(o.status)).length;
+  const owed = orders.filter((o) => o.depositPaid && !['balance_paid', 'delivered', 'cancelled'].includes(o.status)).reduce((sum, o) => sum + o.totalPrice - o.depositAmount, 0);
 
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
-      <div>
-        <h1 className="kd-title">Custom Orders</h1>
-      </div>
+    <div className="space-y-4 w-full">
+      <h1 className="kd-title">Custom Orders</h1>
 
-      {/* Status filter */}
-      <div role="tablist" aria-label="Order status" className="scrollbar-hide flex gap-2 overflow-x-auto">
-        {(['all', ...STATUS_FLOW, 'cancelled'] as (CustomOrderStatus | 'all')[]).map((s) => (
-          <button
-            key={s}
-            role="tab"
-            aria-selected={statusFilter === s}
-            onClick={() => setStatusFilter(s)}
-            className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[0.75rem] font-medium transition-colors ${
-              statusFilter === s ? 'border-ink bg-ink text-page' : 'border-hairline text-muted hover:border-ink hover:text-ink'
-            }`}
-          >
-            {s === 'all' ? 'All' : STATUS_LABELS[s]}
-          </button>
-        ))}
-      </div>
+      <Stats
+        items={[
+          { label: 'Waiting for deposit', value: count('pending'), sub: 'Not started yet', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Being made', value: count('deposit_paid', 'in_progress', 'ready_for_fitting', 'alterations'), sub: 'On your table', icon: <IconScissors size={19} />, tone: 'blue' },
+          { label: 'Finished', value: count('completed', 'balance_paid', 'delivered'), sub: `Of ${orders.length} orders`, icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Still to collect', value: `₦${owed.toLocaleString()}`, sub: 'After deposits', icon: <IconWallet size={19} />, tone: 'violet' },
+        ]}
+      />
+
+      <ListBar
+        label="Order status"
+        tabs={(['all', ...STATUS_FLOW, 'cancelled'] as (CustomOrderStatus | 'all')[]).map((s) => ({
+          id: s,
+          label: s === 'all' ? 'All' : STATUS_LABELS[s],
+          count: s === 'all' ? orders.length : count(s),
+        }))}
+        value={statusFilter}
+        onPick={setStatusFilter}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Find an order"
+      />
 
       {filtered.length === 0 ? (
         <div className="rounded-ui border border-dashed border-hairline px-6 py-10 text-center">
@@ -114,35 +124,15 @@ export default function CustomOrdersPage() {
             return (
               <div key={order.id} className="rounded-ui border border-hairline bg-page">
                 {/* Summary row */}
-                <button
-                  className="flex w-full items-start gap-4 rounded-[24px] px-4 py-4 text-left transition-colors hover:bg-soft"
-                  onClick={() => setExpanded(isExpanded ? '' : order.id)}
-                >
-                  {order.styleImageUrl ? (
-                    <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
-                      <Image src={order.styleImageUrl} alt={order.styleName} fill className="object-cover" />
-                    </div>
-                  ) : (
-                    <div className="h-12 w-12 flex-shrink-0 rounded-ui border border-hairline bg-soft" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium text-ink">{order.styleName}</p>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[order.status]}`}>
-                        {STATUS_LABELS[order.status]}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted">
-                      {order.customerName} · {order.fabricName} · ₦{order.totalPrice.toLocaleString()}
-                    </p>
-                    <p className="mt-0.5 text-[0.75rem] text-muted">{formatDate(order.createdAt)}</p>
-                  </div>
-                  <svg
-                    width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                    className={`mt-1 flex-shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                  >
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
+                <button type="button" aria-expanded={isExpanded} className="kd-fold" onClick={() => setExpanded(isExpanded ? '' : order.id)}>
+                  <i>{order.styleImageUrl ? <Image src={order.styleImageUrl} alt="" fill sizes="64px" /> : order.styleName.slice(0, 1)}</i>
+                  <span><b>{order.styleName}</b><small>{order.customerName}, {order.fabricName}</small></span>
+                  <span className="is-extra"><b>{formatDate(order.createdAt)}</b><small>Ordered</small></span>
+                  <span className="is-sum">
+                    <b>₦{order.totalPrice.toLocaleString()}</b>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[order.status]}`}>{STATUS_LABELS[order.status]}</span>
+                  </span>
+                  <IconChevronRight size={18} />
                 </button>
 
                 {isExpanded && (

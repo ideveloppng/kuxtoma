@@ -1,5 +1,8 @@
 'use client';
 
+import { IconArrowLeft, IconBox, IconCheck, IconClock, IconEye, IconTag, IconWallet } from '../../../components/vendor/icons';
+import ListBar, { matches } from '../../../components/dash/ListBar';
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
@@ -15,12 +18,11 @@ import type { Store, Product, Category, ProductVariantOption, ProductVariant, Mo
 import { LOW_STOCK, optionsOut, stockState } from '../../../lib/stock';
 import { DIETARY_TAGS, normalizeModifierGroups } from '../../../lib/restaurant';
 import ModifierGroupsEditor from '../../../components/vendor/ModifierGroupsEditor';
-import Table from '../../../components/Table';
+import { TableSkeleton } from '../../../components/Skeleton';
+import EmptyState from '../../../components/EmptyState';
 import Button from '../../../components/Button';
-import BackButton from '../../../components/vendor/BackButton';
 import { Input, Textarea } from '../../../components/Input';
-import Badge from '../../../components/Badge';
-import { formatCurrency, formatDate } from '../../../lib/firestore';
+import { formatCurrency } from '../../../lib/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../../../config/firebase';
 import toast from 'react-hot-toast';
@@ -86,6 +88,7 @@ function VendorProductsPageContent() {
   // Variant state
   const [hasVariants, setHasVariants] = useState(false);
   const [optionDrafts, setOptionDrafts] = useState<OptionDraft[]>([{ name: '', values: '' }]);
+  const [query, setQuery] = useState('');
   const [stockFilter, setStockFilter] = useState<StockFilter>('all');
   const [variantStock, setVariantStock] = useState<Record<string, number>>({});
   const [variantPrice, setVariantPrice] = useState<Record<string, string>>({});
@@ -366,148 +369,33 @@ function VendorProductsPageContent() {
     }
   }
 
-  const columns = [
-    {
-      key: 'product',
-      header: isRestaurant ? 'Item' : 'Product',
-      render: (p: Product) => (
-        <Link href={`/vendor/products/${p.id}`} className="kd-open flex items-center gap-2">
-          {p.imageUrls[0] ? (
-            <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-ui border border-hairline ">
-              <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover" />
-            </div>
-          ) : (
-            <div className="h-11 w-11 flex-shrink-0 rounded-ui border border-hairline bg-soft" />
-          )}
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-ink">{p.name}</p>
-            {isRestaurant && (p.modifierGroups?.length ?? 0) > 0 && (
-              <p className="field-label">
-                {p.modifierGroups!.length} option group{p.modifierGroups!.length !== 1 ? 's' : ''}
-              </p>
-            )}
-            {p.sku && <p className="hidden text-[0.8125rem] text-muted sm:block">SKU: {p.sku}</p>}
-            {(p.variants?.length ?? 0) > 0 && (
-              <p className="field-label">
-                {p.variants!.length} variant{p.variants!.length !== 1 ? 's' : ''}
-              </p>
-            )}
-          </div>
-        </Link>
-      ),
-    },
-    {
-      key: 'price',
-      header: 'Price',
-      render: (p: Product) => p.salePrice !== undefined ? (
-        <span className="flex flex-col">
-          <span className="whitespace-nowrap font-medium tnum text-danger-strong">{formatCurrency(p.salePrice)}</span>
-          <span className="whitespace-nowrap text-[0.8125rem] tnum text-muted line-through">{formatCurrency(p.price)}</span>
-        </span>
-      ) : (
-        <span className="whitespace-nowrap font-medium tnum">{formatCurrency(p.price)}</span>
-      ),
-    },
-    isRestaurant
-      ? {
-          key: 'available',
-          header: 'Today',
-          render: (p: Product) => (
-            <button onClick={() => toggleSoldOut(p)} disabled={togglingId === p.id} className="disabled:opacity-40">
-              <Badge variant={p.isSoldOut ? 'error' : 'active'}>{p.isSoldOut ? 'Sold out' : 'Available'}</Badge>
-            </button>
-          ),
-        }
-      : {
-          key: 'stock',
-          header: 'Stock',
-          render: (p: Product) => (
-            <Badge variant={p.stock <= 0 ? 'error' : p.stock <= LOW_STOCK || optionsOut(p) > 0 ? 'warning' : 'neutral'}>
-              {p.stock} left{p.stock > 0 && optionsOut(p) > 0 ? `, ${optionsOut(p)} option${optionsOut(p) > 1 ? 's' : ''} out` : ''}
-            </Badge>
-          ),
-        },
-    {
-      key: 'status',
-      header: isRestaurant ? 'On menu' : 'Status',
-      render: (p: Product) => (
-        <button onClick={() => toggleActive(p)} disabled={togglingId === p.id} className="disabled:opacity-40">
-          <Badge variant={p.isActive ? 'active' : 'neutral'}>{togglingId === p.id ? '…' : p.isActive ? 'Active' : 'Off'}</Badge>
-        </button>
-      ),
-    },
-    {
-      key: 'created',
-      header: 'Added',
-      hideOnMobile: true,
-      render: (p: Product) => <span className="text-muted">{formatDate(p.createdAt)}</span>,
-    },
-    {
-      key: 'actions',
-      header: '',
-      render: (p: Product) => (
-        <div className="flex items-center gap-1 sm:gap-2">
-          {/* Icon-only on mobile */}
-          <button
-            onClick={() => openEdit(p)}
-            aria-label="Edit"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-page transition-colors hover:border-ink sm:hidden"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
-          </button>
-          <button
-            onClick={() => handleDelete(p)}
-            aria-label="Delete"
-            disabled={deletingId === p.id}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-danger/30 bg-page text-danger-strong transition-colors hover:bg-danger/10 disabled:opacity-40 sm:hidden"
-          >
-            {deletingId === p.id ? (
-              <span className="w-2.5 h-2.5 border border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
-                <path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/>
-              </svg>
-            )}
-          </button>
-          <Link href={`/vendor/products/${p.id}`} className="flex items-center rounded-full border border-hairline px-4 font-medium transition-colors hover:border-ink sm:hidden">View</Link>
-          {/* Text buttons on sm+ */}
-          <Link href={`/vendor/products/${p.id}`} className="btn btn-secondary btn-sm hidden xl:inline-flex"><span className="btn-label">View</span></Link>
-          <Button size="sm" variant="secondary" onClick={() => openEdit(p)} className="hidden sm:inline-flex">Edit</Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => handleDelete(p)}
-            loading={deletingId === p.id}
-            className="hidden sm:inline-flex"
-          >
-            Delete
-          </Button>
-        </div>
-      ),
-    },
-  ];
-
   if (mode !== 'list') {
     return (
-      <div className="max-w-4xl space-y-6">
-        <div className="flex items-center gap-4">
-          <BackButton label="Back" onClick={() => setMode('list')} />
-          <h1 className="kd-title">
-            {mode === 'edit' ? `Edit ${noun}` : `New ${noun}`}
-          </h1>
-        </div>
+      <div className="w-full space-y-4">
+        <button type="button" onClick={() => setMode('list')} className="kd-crumb"><IconArrowLeft size={18} /> {isRestaurant ? 'Menu' : 'Products'}</button>
+        <h1 className="kd-title">{mode === 'edit' ? `Edit ${noun}` : `New ${noun}`}</h1>
 
-        <form onSubmit={handleSubmit} className="rounded-ui border border-hairline bg-page">
-          <div className="px-6 py-5 border-b border-hairline">
-            <p className="field-label">{noun} Details</p>
-          </div>
-          <div className="px-6 py-5 space-y-4">
+        <form onSubmit={handleSubmit} className="kd-two is-help">
+          <div className="space-y-4">
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>{noun} details</h2></div>
+            <div className="space-y-4 px-6 pb-6 pt-2">
             <Input label={isRestaurant ? 'Item Name' : 'Product Name'} required placeholder={isRestaurant ? 'e.g. Jollof Rice & Chicken' : 'e.g. Premium Cotton T-Shirt'} value={form.name} onChange={(e) => set('name', e.target.value)} />
             <Textarea label="Description" placeholder={isRestaurant ? 'Describe the dish: ingredients, portion size...' : 'Describe your product...'} value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <Input
+              label="Product Video (optional)"
+              type="url"
+              placeholder="https://www.tiktok.com/@user/video/... or YouTube, Instagram..."
+              hint="Paste a TikTok, YouTube, Instagram or any video link. Customers will see a Watch Video button on the product page."
+              value={form.videoUrl}
+              onChange={(e) => set('videoUrl', e.target.value)}
+            />
+
+            </div>
+          </section>
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>{isRestaurant ? 'Price and time' : 'Price and stock'}</h2></div>
+            <div className="space-y-4 px-6 pb-6 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Price (₦)" type="number" min="0" step="0.01" required placeholder="0.00" value={form.price} onChange={(e) => set('price', e.target.value)} />
               {isRestaurant ? (
@@ -529,62 +417,15 @@ function VendorProductsPageContent() {
                 <p className="text-[0.8125rem] text-danger-strong">Sale price must be lower than the regular price</p>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="field-label text-ink">
-                  Category
-                  <span className="ml-1 text-[0.75rem] font-normal normal-case tracking-normal text-muted">(optional)</span>
-                </label>
-                {categories.length > 0 ? (
-                  <select
-                    value={form.category}
-                    onChange={(e) => set('category', e.target.value)}
-                    className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
-                  >
-                    <option value="">No category</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="flex items-center justify-between rounded-ui border border-hairline bg-soft px-4 py-3">
-                    <span className="text-sm text-muted">No categories yet</span>
-                    <a
-                      href="/vendor/categories"
-                      className="field-label text-ink hover:underline"
-                    >
-                      Create
-                    </a>
-                  </div>
-                )}
-              </div>
-              {!isRestaurant && <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />}
             </div>
-            <label className="flex items-center gap-3 cursor-pointer w-fit">
-              <input
-                type="checkbox"
-                checked={form.isFeatured}
-                onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))}
-                className="w-4 h-4 accent-ink"
-              />
-              <span className="field-label text-ink">
-                {isRestaurant ? 'Show in Popular Items on the storefront' : 'Feature this product on the storefront'}
-              </span>
-            </label>
-
-            <Input
-              label="Product Video (optional)"
-              type="url"
-              placeholder="https://www.tiktok.com/@user/video/... or YouTube, Instagram..."
-              hint="Paste a TikTok, YouTube, Instagram or any video link. Customers will see a Watch Video button on the product page."
-              value={form.videoUrl}
-              onChange={(e) => set('videoUrl', e.target.value)}
-            />
-
+          </section>
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>{isRestaurant ? 'Choices' : 'Sizes, colours and other options'}</h2></div>
+            <div className="space-y-4 px-6 pb-6 pt-2">
             {/* ── Restaurant: dietary tags + add-ons ─────────────────── */}
             {isRestaurant && (
               <>
-                <div className="border-t border-hairline pt-5 space-y-2">
+                <div className="space-y-2">
                   <p className="field-label text-ink">Dietary Tags</p>
                   <div className="flex flex-wrap gap-2">
                     {DIETARY_TAGS.map((t) => {
@@ -619,7 +460,7 @@ function VendorProductsPageContent() {
 
             {/* ── Variants ─────────────────────────────────────────────── */}
             {!isRestaurant && (
-            <div className="border-t border-hairline pt-5">
+            <div>
               <label className="flex items-center gap-3 cursor-pointer w-fit">
                 <input
                   type="checkbox"
@@ -632,7 +473,7 @@ function VendorProductsPageContent() {
                       setVariantPrice({});
                     }
                   }}
-                  className="w-4 h-4 accent-ink"
+                  className="kd-switch"
                 />
                 <span className="field-label text-ink">
                   This product has variants (sizes, colors, etc.)
@@ -738,7 +579,13 @@ function VendorProductsPageContent() {
 
             )}
 
-            {/* ── Image gallery manager ────────────────────────────────── */}
+            </div>
+          </section>
+          </div>
+          <div className="space-y-4">
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>Pictures</h2></div>
+            <div className="space-y-4 px-6 pb-6 pt-2">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <label className="field-label text-ink">
@@ -823,15 +670,64 @@ function VendorProductsPageContent() {
                 First image is used as the cover. Click × to remove any image.
               </p>
             </div>
-          </div>
+            </div>
+          </section>
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>Where it shows</h2></div>
+            <div className="space-y-4 px-6 pb-6 pt-2">
+            <div className="space-y-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="field-label text-ink">
+                  Category
+                  <span className="ml-1 text-[0.75rem] font-normal normal-case tracking-normal text-muted">(optional)</span>
+                </label>
+                {categories.length > 0 ? (
+                  <select
+                    value={form.category}
+                    onChange={(e) => set('category', e.target.value)}
+                    className="w-full rounded-ui border border-hairline bg-soft px-4 py-3 text-sm text-ink focus:border-ink focus:outline-none"
+                  >
+                    <option value="">No category</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="flex items-center justify-between rounded-ui border border-hairline bg-soft px-4 py-3">
+                    <span className="text-sm text-muted">No categories yet</span>
+                    <a
+                      href="/vendor/categories"
+                      className="field-label text-ink hover:underline"
+                    >
+                      Create
+                    </a>
+                  </div>
+                )}
+              </div>
+              {!isRestaurant && <Input label="SKU (optional)" placeholder="e.g. TSH-001" value={form.sku} onChange={(e) => set('sku', e.target.value)} />}
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                checked={form.isFeatured}
+                onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))}
+                className="kd-switch"
+              />
+              <span className="field-label text-ink">
+                {isRestaurant ? 'Show in Popular Items on the storefront' : 'Feature this product on the storefront'}
+              </span>
+            </label>
 
-          <div className="flex items-center gap-3 border-t border-hairline px-6 py-5">
+            </div>
+          </section>
+          <div className="kd-actions kd-save">
             <Button type="submit" loading={submitting}>
               {mode === 'edit' ? 'Save Changes' : `Create ${noun}`}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setMode('list')}>
               Cancel
             </Button>
+          </div>
           </div>
         </form>
       </div>
@@ -843,13 +739,18 @@ function VendorProductsPageContent() {
     { id: 'low', label: 'Low stock', count: products.filter((p) => stockState(p) === 'low').length },
     { id: 'out', label: isRestaurant ? 'Sold out' : 'Out of stock', count: products.filter((p) => stockState(p) === 'out').length },
   ] as { id: StockFilter; label: string; count: number }[]).filter((t) => !isRestaurant || t.id !== 'low');
-  const shown = stockFilter === 'all' ? products : products.filter((p) => stockState(p) === stockFilter);
-  const emptyMessage = stockFilter !== 'all'
+  const shown = products.filter((p) => (stockFilter === 'all' || stockState(p) === stockFilter) && matches(query, p.name, p.category, p.sku));
+  const live = products.filter((p) => p.isActive).length;
+  const worth = products.reduce((sum, p) => {
+    const price = p.salePrice ?? p.price;
+    return sum + (p.variants?.length ? p.variants.reduce((n, v) => n + v.stock * (v.price ?? price), 0) : p.stock * price);
+  }, 0);
+  const emptyMessage = query ? 'Nothing matches that.' : stockFilter !== 'all'
     ? 'Nothing to restock here.'
     : isRestaurant ? 'Your menu is empty. Add your first menu item.' : 'No products yet. Add your first product.';
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="kd-title">{isRestaurant ? 'Menu' : 'Products'}</h1>
@@ -875,25 +776,83 @@ function VendorProductsPageContent() {
       )}
 
       {products.length > 0 && (
-        <div role="tablist" aria-label="Filter by stock" className="ui-round inline-flex w-fit gap-1 rounded-full bg-soft p-1">
-          {stockTabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={stockFilter === t.id}
-              onClick={() => setStockFilter(t.id)}
-              className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium transition-colors ${
-                stockFilter === t.id ? 'bg-ink text-page' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {t.label} ({t.count})
-            </button>
-          ))}
-        </div>
+        <>
+          <Stats
+            items={isRestaurant ? [
+          { label: 'On the menu', value: live, sub: `Of ${products.length} in all`, icon: <IconBox size={19} />, tone: 'violet' },
+          { label: 'Available today', value: products.filter((p) => p.isActive && !p.isSoldOut).length, sub: 'Customers can order these', icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Sold out', value: stockTabs[1].count, sub: 'Not available today', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Popular items', value: products.filter((p) => p.isFeatured).length, sub: 'Shown first in your store', icon: <IconTag size={19} />, tone: 'blue' },
+            ] : [
+          { label: 'In your store', value: live, sub: `Of ${products.length} in all`, icon: <IconBox size={19} />, tone: 'violet' },
+          { label: 'Low stock', value: stockTabs[1].count, sub: 'Running out', icon: <IconClock size={19} />, tone: 'amber', href: '/vendor/products?stock=low' },
+          { label: 'Out of stock', value: stockTabs[2].count, sub: 'Nobody can buy these', icon: <IconEye size={19} />, tone: 'blue', href: '/vendor/products?stock=out' },
+          { label: 'Stock value', value: formatCurrency(worth).replace(/\.00$/, ''), sub: 'At selling price', icon: <IconWallet size={19} />, tone: 'green' },
+            ]}
+          />
+          <ListBar
+            label="Filter by stock"
+            tabs={stockTabs}
+            value={stockFilter}
+            onPick={setStockFilter}
+            query={query}
+            onQuery={setQuery}
+            placeholder={isRestaurant ? 'Find a menu item' : 'Find a product'}
+          />
+        </>
       )}
 
-      <Table columns={columns} data={shown} loading={loading} emptyMessage={emptyMessage} size="relaxed" />
+      {loading ? <TableSkeleton rows={5} /> : shown.length === 0 ? (
+        <div className="table-wrap ui-round"><EmptyState title={emptyMessage} /></div>
+      ) : (
+        <ul className="kd-goods">
+          {shown.map((p) => {
+            const state = stockState(p);
+            const tag = !p.isActive ? 'Hidden' : state === 'out' ? 'Sold out' : p.salePrice !== undefined ? 'On sale' : null;
+            const out = optionsOut(p);
+            return (
+              <li key={p.id} className={p.isActive ? undefined : 'is-off'}>
+                <Link href={`/vendor/products/${p.id}`} className="kd-open">
+                  <i>
+                    {p.imageUrls[0] ? <Image src={p.imageUrls[0]} alt="" fill sizes="(min-width: 80rem) 18rem, 50vw" /> : <IconBox size={34} />}
+                    {tag && <u className={tag === 'Sold out' ? 'is-bad' : undefined}>{tag}</u>}
+                  </i>
+                  <b>{p.name}</b>
+                  <small>
+                    {p.category || 'No category'}
+                    {(p.variants?.length ?? 0) > 0 && `, ${p.variants!.length} variants`}
+                    {isRestaurant && (p.modifierGroups?.length ?? 0) > 0 && `, ${p.modifierGroups!.length} option group${p.modifierGroups!.length > 1 ? 's' : ''}`}
+                  </small>
+                </Link>
+                <p>
+                  <b>{formatCurrency(p.salePrice ?? p.price)}</b>
+                  {p.salePrice !== undefined && <s>{formatCurrency(p.price)}</s>}
+                </p>
+                {!isRestaurant && (
+                  <div className={`kd-left ${p.stock <= 0 ? 'is-out' : p.stock <= LOW_STOCK || out > 0 ? 'is-low' : ''}`}>
+                    <span>{p.stock} left{p.stock > 0 && out > 0 ? `, ${out} option${out > 1 ? 's' : ''} out` : ''}</span>
+                    <span><span style={{ width: `${Math.min(100, Math.max(0, p.stock) * 4)}%` }} /></span>
+                  </div>
+                )}
+                <label>
+                  {isRestaurant ? 'On the menu' : 'In your store'}
+                  <input type="checkbox" className="kd-switch" checked={p.isActive} disabled={togglingId === p.id} onChange={() => toggleActive(p)} />
+                </label>
+                {isRestaurant && (
+                  <label>
+                    Available today
+                    <input type="checkbox" className="kd-switch" checked={!p.isSoldOut} disabled={togglingId === p.id} onChange={() => toggleSoldOut(p)} />
+                  </label>
+                )}
+                <div className="kd-goods-actions">
+                  <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>Edit</Button>
+                  <Button size="sm" variant="destructive" onClick={() => handleDelete(p)} loading={deletingId === p.id}>Delete</Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

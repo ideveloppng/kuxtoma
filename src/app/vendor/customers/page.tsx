@@ -1,5 +1,6 @@
 'use client';
 
+import ListBar, { matches } from '../../../components/dash/ListBar';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import {
@@ -10,13 +11,14 @@ import {
   formatDate,
 } from '../../../lib/firestore';
 import type { Store, UserProfile, Order } from '../../../lib/types';
-import Table from '../../../components/Table';
+import { TableSkeleton } from '../../../components/Skeleton';
+import EmptyState from '../../../components/EmptyState';
 import Badge, { orderStatusBadge } from '../../../components/Badge';
 import Image from 'next/image';
 import Link from 'next/link';
 import Stats from '../../../components/dash/Stats';
 import { CallButton, Facts, MailButton, ViewHead } from '../../../components/dash/View';
-import { IconBarChart, IconClock, IconOrders, IconWallet } from '../../../components/vendor/icons';
+import { IconCalendar, IconUsers, IconBarChart, IconClock, IconOrders, IconWallet } from '../../../components/vendor/icons';
 
 export default function VendorCustomersPage() {
   const { user } = useAuth();
@@ -35,50 +37,8 @@ export default function VendorCustomersPage() {
     });
   }, [user]);
 
-  const filtered = customers.filter(
-    (c) =>
-      c.displayName?.toLowerCase().includes(search.toLowerCase()) ||
-      c.email?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const columns = [
-    {
-      key: 'name',
-      header: 'Customer',
-      render: (c: UserProfile) => (
-        <div>
-          <p className="font-bold text-ink">{c.displayName}</p>
-          <p className="text-[11px] text-muted hidden sm:block">{c.email}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'phone',
-      header: 'Phone',
-      hideOnMobile: true,
-      render: (c: UserProfile) => (
-        <span className="text-sm text-muted">{(c as UserProfile & { phone?: string }).phone ?? '—'}</span>
-      ),
-    },
-    {
-      key: 'joined',
-      header: 'Joined',
-      hideOnMobile: true,
-      render: (c: UserProfile) => <span className="text-muted">{formatDate(c.createdAt)}</span>,
-    },
-    {
-      key: 'actions',
-      header: '',
-      render: (c: UserProfile) => (
-        <button
-          onClick={() => setSelected(c)}
-          className="field-label rounded-full border border-hairline px-3.5 py-1.5 transition-colors hover:border-ink hover:text-ink"
-        >
-          View
-        </button>
-      ),
-    },
-  ];
+  const filtered = customers.filter((c) => matches(search, c.displayName, c.email));
+  const since = (days: number) => customers.filter((c) => c.createdAt && Date.now() - c.createdAt.toMillis() < days * 86400000).length;
 
   if (selected && store) {
     return (
@@ -91,32 +51,36 @@ export default function VendorCustomersPage() {
   }
 
   return (
-    <div className="w-full space-y-6">
-      <div>
-        <h1 className="kd-title">Customers</h1>
-      </div>
+    <div className="w-full space-y-4">
+      <h1 className="kd-title">Customers</h1>
 
-      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-        <input
-          type="text"
-          placeholder="Search by name or email"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-ui border border-hairline bg-page px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none sm:max-w-sm"
-        />
-        <div className="rounded-ui border border-hairline bg-page px-4 py-3">
-          <p className="field-label">
-            {loading ? '—' : `${customers.length} total`}
-          </p>
-        </div>
-      </div>
-
-      <Table
-        columns={columns}
-        data={filtered}
-        loading={loading}
-        emptyMessage="No customers have registered with your store yet."
+      <Stats
+        items={[
+          { label: 'Customers', value: customers.length, sub: 'Signed up in your store', icon: <IconUsers size={19} />, tone: 'violet' },
+          { label: 'New this month', value: since(30), sub: 'In the last 30 days', icon: <IconCalendar size={19} />, tone: 'green' },
+          { label: 'New this week', value: since(7), sub: 'In the last 7 days', icon: <IconClock size={19} />, tone: 'blue' },
+        ]}
       />
+
+      <ListBar label="Customers" tabs={[]} value="" onPick={() => {}} query={search} onQuery={setSearch} placeholder="Search by name or email" />
+
+      {loading ? <TableSkeleton rows={5} /> : filtered.length === 0 ? (
+        <div className="table-wrap ui-round"><EmptyState title={search ? 'Nobody matches that.' : 'No customers have registered with your store yet.'} /></div>
+      ) : (
+        <section className="kd-card">
+          <div className="kd-rows is-list">
+            {filtered.map((c) => (
+              <button type="button" key={c.uid} onClick={() => setSelected(c)}>
+                <i>{(c.displayName || c.email || '?').slice(0, 1)}</i>
+                <span><b>{c.displayName || 'No name'}</b><small>{c.email}</small></span>
+                <span className="is-extra"><b>{(c as UserProfile & { phone?: string }).phone ?? 'Not given'}</b><small>Phone</small></span>
+                <span className="is-extra"><b>{formatDate(c.createdAt)}</b><small>Joined</small></span>
+                <em>View</em>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

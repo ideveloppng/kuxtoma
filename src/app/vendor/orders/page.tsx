@@ -1,12 +1,16 @@
 'use client';
 
+import { IconCheck, IconClock, IconTruck, IconWallet } from '../../../components/vendor/icons';
+import ListBar, { matches } from '../../../components/dash/ListBar';
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState, Suspense } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore, updateOrderStatus, getProduct } from '../../../lib/firestore';
 
 const LOW_STOCK_THRESHOLD = 3;
 import type { Store, Order, OrderStatus } from '../../../lib/types';
-import Table from '../../../components/Table';
+import { TableSkeleton } from '../../../components/Skeleton';
+import EmptyState from '../../../components/EmptyState';
 import Badge, { orderStatusBadge } from '../../../components/Badge';
 import Button from '../../../components/Button';
 import { formatDate, formatCurrency } from '../../../lib/firestore';
@@ -32,6 +36,7 @@ function VendorOrdersContent() {
   const [selected, setSelected] = useState<Order | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | OrderStatus>('all');
+  const [query, setQuery] = useState('');
   const isRestaurant = store?.storeType === 'restaurant';
 
   // Wording differs for food (Preparing / Ready for pickup / Out for delivery).
@@ -137,7 +142,8 @@ function VendorOrdersContent() {
     }
   }
 
-  const filtered = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
+  const filtered = orders.filter((o) => (filter === 'all' || o.status === filter)
+    && matches(query, o.id, o.customerName, o.customerEmail, ...o.items.map((i) => i.productName)));
 
   // Any move other than the next step is confirmed first: the customer is emailed about it.
   async function pickStatus(order: Order, status: OrderStatus) {
@@ -271,91 +277,75 @@ function VendorOrdersContent() {
     );
   }
 
-  const columns = [
-    {
-      key: 'id',
-      header: 'Order ID',
-      hideOnMobile: true,
-      render: (o: Order) => <span className="font-mono text-[0.8125rem] text-muted">{o.id.slice(0, 10)}...</span>,
-    },
-    {
-      key: 'customer',
-      header: 'Customer',
-      render: (o: Order) => (
-        <div>
-          <p className="font-medium text-ink">{o.customerName}</p>
-          <p className="text-[0.8125rem] text-muted">
-            {o.items.length} item(s)
-            {isRestaurant && ` · ${o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}`}
-          </p>
-          {isRestaurant && scheduledText(o) && (
-            <p className="field-label text-warning-strong">Scheduled, {scheduledText(o)}</p>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: 'method',
-      header: 'Payment',
-      hideOnMobile: true,
-      render: (o: Order) => (
-        <Badge variant="neutral">{o.paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Online'}</Badge>
-      ),
-    },
-    {
-      key: 'total',
-      header: 'Total',
-      render: (o: Order) => <span className="font-medium tnum">{formatCurrency(o.total)}</span>,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (o: Order) => <Badge variant={orderStatusBadge(o.status)}>{statusText(o)}</Badge>,
-    },
-    {
-      key: 'date',
-      header: 'Date',
-      hideOnMobile: true,
-      render: (o: Order) => <span className="text-muted">{formatDate(o.createdAt)}</span>,
-    },
-    {
-      key: 'actions',
-      header: '',
-      render: (o: Order) => (
-        <Button size="sm" variant="secondary" onClick={() => setSelected(o)}>View</Button>
-      ),
-    },
-  ];
-
   const filterLabels: Array<'all' | OrderStatus> = isRestaurant
     ? ['all', 'pending_payment', 'paid', 'processing', 'ready', 'shipped', 'delivered', 'cancelled']
     : ['all', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
+  const count = (...statuses: OrderStatus[]) => orders.filter((o) => statuses.includes(o.status)).length;
+  const unpaid = count('pending_payment');
+  const sales = orders.filter((o) => !['pending_payment', 'cancelled'].includes(o.status)).reduce((sum, o) => sum + o.total, 0);
+
   return (
-    <div className="w-full space-y-6">
-      <div>
-        <h1 className="kd-title">Orders</h1>
-      </div>
+    <div className="w-full space-y-4">
+      <h1 className="kd-title">Orders</h1>
 
-      <div className="ui-round -mx-4 w-[calc(100%+2rem)] overflow-x-auto scrollbar-hide px-4 sm:mx-0 sm:w-fit sm:px-0">
-        <div role="tablist" aria-label="Order status" className="flex w-max gap-2">
-          {filterLabels.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={filter === f}
-              onClick={() => setFilter(f)}
-              className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.75rem] font-medium capitalize transition-colors ${
-                filter === f ? 'border-ink bg-ink text-page' : 'border-hairline bg-page text-muted hover:border-ink hover:text-ink'
-              }`}
-            >
-              {isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' ')}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Stats
+        items={[
+          { label: 'Waiting for payment', value: unpaid, sub: unpaid ? 'Check these first' : 'Nothing waiting', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'To send out', value: count('paid', 'processing', 'ready'), sub: 'Paid, not sent yet', icon: <IconTruck size={19} />, tone: 'blue' },
+          { label: 'Delivered', value: count('delivered'), sub: `Of ${orders.length} orders`, icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Sales', value: formatCurrency(sales).replace(/\.00$/, ''), sub: 'Paid orders only', icon: <IconWallet size={19} />, tone: 'violet' },
+        ]}
+      />
 
-      <Table columns={columns} data={filtered} loading={loading} emptyMessage="No orders found." size="relaxed" />
+      <ListBar
+        label="Order status"
+        tabs={filterLabels.map((f) => ({
+          id: f,
+          label: isRestaurant && f !== 'all' ? restaurantStatusLabel(f) : f.replace('_', ' '),
+          count: f === 'all' ? orders.length : count(f),
+        }))}
+        value={filter}
+        onPick={setFilter}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Find an order"
+      />
+
+      {loading ? <TableSkeleton rows={5} /> : filtered.length === 0 ? (
+        <div className="table-wrap ui-round"><EmptyState title={query ? 'No order matches that.' : 'No orders here yet.'} /></div>
+      ) : (
+        <section className="kd-card">
+          <div className="kd-rows is-list">
+            {filtered.map((o) => {
+              const check = o.status === 'pending_payment' && o.paymentMethod === 'bank_transfer';
+              return (
+                <button type="button" key={o.id} onClick={() => setSelected(o)}>
+                  <i>{o.items[0]?.imageUrl ? <Image src={o.items[0].imageUrl} alt="" fill sizes="56px" /> : o.customerName.slice(0, 1)}</i>
+                  <span>
+                    <b>{o.customerName}</b>
+                    <small>{o.items[0]?.productName ?? 'Order'}{o.items.length > 1 ? ` and ${o.items.length - 1} more` : ''}</small>
+                    {isRestaurant && scheduledText(o) && <small className="is-warn">For {scheduledText(o)}</small>}
+                  </span>
+                  <span className="is-extra">
+                    <b>{formatDate(o.createdAt)}</b>
+                    <small>#{o.id.slice(0, 8)}</small>
+                  </span>
+                  <span className="is-extra">
+                    <b>{o.paymentMethod === 'bank_transfer' ? 'Bank transfer' : 'Online'}</b>
+                    <small>{isRestaurant ? (o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery') : 'Payment'}</small>
+                  </span>
+                  <span className="is-sum">
+                    <b>{formatCurrency(o.total)}</b>
+                    <Badge variant={orderStatusBadge(o.status)}>{statusText(o)}</Badge>
+                  </span>
+                  <em className={check ? 'is-main' : undefined}>{check ? 'Check' : 'View'}</em>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

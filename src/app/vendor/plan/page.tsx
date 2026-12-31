@@ -130,7 +130,7 @@ export default function VendorPlanPage() {
   }
 
   return (
-    <div className="space-y-8 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Plan & Billing</h1>
       </div>
@@ -158,8 +158,8 @@ export default function VendorPlanPage() {
       )}
 
       {/* Current plan summary */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-6 py-5">
+      <div className="kd-violet kd-nowplan">
+        <div>
           <p className="field-label text-ink">Your Current Plan</p>
         </div>
         <div className="flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-center">
@@ -214,7 +214,7 @@ export default function VendorPlanPage() {
 
       {/* Plan comparison */}
       <div>
-        <p className="field-label mb-4">Compare Plans</p>
+        <h2 className="kd-over mt-4">Compare plans</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {PLANS.map((plan) => {
             const isCurrent = plan.id === currentPlanId;
@@ -236,7 +236,7 @@ export default function VendorPlanPage() {
                 key={plan.id}
                 className={`flex flex-col rounded-ui border ${
                   isCurrent ? 'border-accent ring-2 ring-accent ring-offset-2 bg-page' :
-                  dark       ? 'border-transparent bg-[#5A5BE0] text-white' :
+                  dark       ? 'border-transparent bg-[#37319a] text-white' :
                                'border-hairline bg-page'
                 }`}
               >
@@ -360,8 +360,8 @@ export default function VendorPlanPage() {
       </div>
 
       {/* Info note */}
-      <div className="rounded-ui border border-hairline bg-soft px-5 py-4">
-        <p className="field-label mb-1">How upgrades work</p>
+      <div className="kd-card p-6">
+        <p className="kd-over !p-0">How upgrades work</p>
         <p className="text-[0.8125rem] leading-relaxed text-muted">
           Click <strong>Upgrade</strong> to choose a payment method. Pay online with your card via Paystack and your
           plan activates instantly. If you prefer a bank transfer, upload your payment proof and we&apos;ll activate

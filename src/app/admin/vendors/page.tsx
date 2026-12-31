@@ -1,10 +1,14 @@
 'use client';
 
+import { IconBan, IconCheck, IconClock, IconStorefront } from '../../../components/vendor/icons';
+import ListBar, { matches } from '../../../components/dash/ListBar';
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { subscribeToAllStores, updateStore, deleteStore, getUser } from '../../../lib/firestore';
 import type { Store, UserProfile } from '../../../lib/types';
-import Table from '../../../components/Table';
+import { TableSkeleton } from '../../../components/Skeleton';
+import EmptyState from '../../../components/EmptyState';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
 import Button from '../../../components/Button';
 import { formatDate } from '../../../lib/firestore';
@@ -109,6 +113,7 @@ export default function AdminVendorsPage() {
   const [stores, setStores]             = useState<Store[]>([]);
   const [loading, setLoading]           = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [query, setQuery]               = useState('');
   const [filter, setFilter]             = useState<Filter>('all');
   const [selected, setSelected]         = useState<Store | null>(null);
 
@@ -165,99 +170,53 @@ export default function AdminVendorsPage() {
     );
   }
 
-  const filtered = filter === 'all' ? stores : stores.filter((s) => s.status === filter);
-
-  const columns = [
-    {
-      key: 'name',
-      header: 'Store',
-      render: (s: Store) => (
-        <div className="flex items-center gap-3">
-          {s.logoUrl ? (
-            <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
-              <Image src={s.logoUrl} alt={s.name} fill className="object-cover" />
-            </div>
-          ) : (
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-ui border border-hairline bg-soft">
-              <span className="text-[0.6875rem] font-medium text-muted">
-                {s.name.slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-          )}
-          <div>
-            <p className="font-medium text-ink">{s.name}</p>
-            <p className="text-[0.8125rem] text-muted">{s.vendorEmail}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'category',
-      header: 'Category',
-      render: (s: Store) => <span className="text-muted">{s.category}</span>,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (s: Store) => <Badge variant={storeStatusBadge(s.status)}>{s.status}</Badge>,
-    },
-    {
-      key: 'created',
-      header: 'Applied',
-      render: (s: Store) => <span className="text-muted">{formatDate(s.createdAt)}</span>,
-    },
-    {
-      key: 'actions',
-      header: '',
-      render: (s: Store) => (
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setSelected(s)}>
-            View
-          </Button>
-          {s.status === 'pending' && (
-            <Button size="sm" onClick={() => handleAction(s.id, 'approved')} loading={actionLoading}>
-              Approve
-            </Button>
-          )}
-        </div>
-      ),
-    },
-  ];
+  const filtered = stores.filter((s) => (filter === 'all' || s.status === filter) && matches(query, s.name, s.vendorEmail, s.category));
+  const count = (status: Filter) => stores.filter((s) => s.status === status).length;
 
   return (
-    <div className="w-full space-y-6">
-      <div>
-        <h1 className="kd-title">Vendor Management</h1>
-      </div>
+    <div className="w-full space-y-4">
+      <h1 className="kd-title">Vendor Management</h1>
 
-      {/* Filter tabs */}
-      <div role="tablist" aria-label="Vendor status" className="ui-round inline-flex w-fit flex-wrap gap-1 rounded-full bg-soft p-1">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={filter === f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium capitalize transition-colors ${
-              filter === f ? 'bg-ink text-page' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {f}
-            {f !== 'all' && (
-              <span className="ml-1.5 opacity-60">
-                ({stores.filter((s) => s.status === f).length})
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      <Table
-        columns={columns}
-        data={filtered}
-        loading={loading}
-        emptyMessage={`No ${filter === 'all' ? '' : filter + ' '}vendors found.`}
+      <Stats
+        items={[
+          { label: 'Vendors', value: stores.length, sub: 'All stores', icon: <IconStorefront size={19} />, tone: 'violet' },
+          { label: 'Waiting', value: count('pending'), sub: 'Need your approval', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Approved', value: count('approved'), sub: 'Open for business', icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Closed', value: count('suspended') + count('rejected'), sub: 'Suspended or rejected', icon: <IconBan size={19} />, tone: 'blue' },
+        ]}
       />
+
+      <ListBar
+        label="Vendor status"
+        tabs={FILTERS.map((f) => ({ id: f, label: f, count: f === 'all' ? stores.length : count(f) }))}
+        value={filter}
+        onPick={setFilter}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Find a vendor"
+      />
+
+      {loading ? <TableSkeleton rows={5} /> : filtered.length === 0 ? (
+        <div className="table-wrap ui-round"><EmptyState title={query ? 'No vendor matches that.' : `No ${filter === 'all' ? '' : filter + ' '}vendors found.`} /></div>
+      ) : (
+        <section className="kd-card">
+          <div className="kd-rows is-list">
+            {filtered.map((s) => (
+              <div key={s.id}>
+                <button type="button" onClick={() => setSelected(s)}>
+                  <i>{s.logoUrl ? <Image src={s.logoUrl} alt="" fill sizes="56px" /> : s.name.slice(0, 1)}</i>
+                  <span><b>{s.name}</b><small>{s.vendorEmail}</small></span>
+                  <span className="is-extra"><b>{s.category}</b><small>Category</small></span>
+                  <span className="is-extra"><b>{formatDate(s.createdAt)}</b><small>Applied</small></span>
+                  <span className="is-sum"><Badge variant={storeStatusBadge(s.status)}>{s.status}</Badge></span>
+                  {s.status !== 'pending' && <em>View</em>}
+                </button>
+                {s.status === 'pending' && <Button size="sm" onClick={() => handleAction(s.id, 'approved')} loading={actionLoading}>Approve</Button>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

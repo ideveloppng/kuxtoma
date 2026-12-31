@@ -1,4 +1,8 @@
 'use client';
+import Button from '../../../../components/Button';
+import Stats from '../../../../components/dash/Stats';
+import ListBar, { matches } from '../../../../components/dash/ListBar';
+import { IconCalendar, IconCheck, IconClock, IconWallet } from '../../../../components/vendor/icons';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../context/AuthContext';
 import { getStoreByVendorId, getAppointments, updateAppointmentStatus } from '../../../../lib/firestore';
@@ -21,6 +25,15 @@ const STATUS_COLORS: Record<AppointmentStatus, string> = {
   no_show:     'bg-soft text-muted',
 };
 
+/** What the button that moves an appointment on says. */
+const ACTIONS: Record<AppointmentStatus, string> = {
+  confirmed:   'Confirm',
+  in_progress: 'Start',
+  completed:   'Finish',
+  cancelled:   'Cancel',
+  no_show:     'No show',
+};
+
 const STATUS_NEXT: Record<AppointmentStatus, AppointmentStatus[]> = {
   confirmed:   ['in_progress', 'cancelled', 'no_show'],
   in_progress: ['completed', 'no_show'],
@@ -39,6 +52,7 @@ export default function SalonAppointmentsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState('');
+  const [query, setQuery] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [statusFilter, setStatusFilter] = useState<AppointmentStatus | 'all'>('all');
   const today = new Date().toISOString().split('T')[0];
@@ -69,7 +83,7 @@ export default function SalonAppointmentsPage() {
   const filtered = appointments.filter((a) => {
     if (statusFilter !== 'all' && a.status !== statusFilter) return false;
     if (filterDate && a.date !== filterDate) return false;
-    return true;
+    return matches(query, a.customerName, a.serviceName, a.customerEmail, a.customerPhone);
   });
 
   // Group by date
@@ -78,52 +92,41 @@ export default function SalonAppointmentsPage() {
     return acc;
   }, {});
 
+  const ahead = appointments.filter((a) => a.date >= today && a.status === 'confirmed');
+  const count = (status: AppointmentStatus) => appointments.filter((a) => a.status === status).length;
   const sortedDates = Object.keys(grouped).sort();
 
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
-      <div>
-        <h1 className="kd-title">Appointments</h1>
-      </div>
+    <div className="space-y-4 w-full">
+      <h1 className="kd-title">Appointments</h1>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="field-label">Date</label>
-          <input
-            type="date"
-            value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
-            className="rounded-ui border border-hairline bg-page px-3 py-2 text-sm focus:border-ink focus:outline-none"
-          />
-        </div>
-        <button
-          onClick={() => setFilterDate(today)}
-          className="self-end rounded-full border border-hairline px-3.5 py-2 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-        >
-          Today
-        </button>
-        <button
-          onClick={() => setFilterDate('')}
-          className="self-end rounded-full border border-hairline px-3.5 py-2 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-        >
-          All Dates
-        </button>
-        <div className="flex flex-col gap-1">
-          <label className="field-label">Status</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as AppointmentStatus | 'all')}
-            className="rounded-ui border border-hairline bg-page px-3 py-2 text-sm focus:border-ink focus:outline-none"
-          >
-            <option value="all">All Statuses</option>
-            {(Object.keys(STATUS_LABELS) as AppointmentStatus[]).map((s) => (
-              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-            ))}
-          </select>
-        </div>
+      <Stats
+        items={[
+          { label: 'Today', value: appointments.filter((a) => a.date === today && a.status !== 'cancelled').length, sub: 'Booked for today', icon: <IconCalendar size={19} />, tone: 'violet' },
+          { label: 'Coming up', value: ahead.length, sub: 'Confirmed, not started', icon: <IconClock size={19} />, tone: 'blue' },
+          { label: 'Finished', value: count('completed'), sub: count('no_show') ? `${count('no_show')} did not come` : 'So far', icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Worth', value: `₦${ahead.reduce((sum, a) => sum + a.servicePrice, 0).toLocaleString()}`, sub: 'From what is coming up', icon: <IconWallet size={19} />, tone: 'amber' },
+        ]}
+      />
+
+      <ListBar
+        label="Appointment status"
+        tabs={[
+          { id: 'all' as AppointmentStatus | 'all', label: 'All', count: appointments.length },
+          ...(Object.keys(STATUS_LABELS) as AppointmentStatus[]).map((s) => ({ id: s, label: STATUS_LABELS[s], count: count(s) })),
+        ]}
+        value={statusFilter}
+        onPick={setStatusFilter}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Find an appointment"
+      />
+      <div className="kd-when">
+        <input type="date" aria-label="Show one date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
+        <button type="button" aria-pressed={filterDate === today} onClick={() => setFilterDate(filterDate === today ? '' : today)}>Today</button>
+        {filterDate && <button type="button" onClick={() => setFilterDate('')}>All dates</button>}
       </div>
 
       {sortedDates.length === 0 ? (
@@ -132,63 +135,46 @@ export default function SalonAppointmentsPage() {
           <p className="text-xs text-muted">Appointments booked through your storefront will appear here.</p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {sortedDates.map((date) => (
-            <div key={date}>
-              <div className="mb-3 flex items-center gap-3">
-                <p className="field-label text-ink">{formatDate(date)}</p>
-                {date === today && <span className="rounded-full bg-ink px-2.5 py-0.5 text-[0.6875rem] font-medium text-page">Today</span>}
+            <section key={date} className="kd-card">
+              <div className="kd-card-head">
+                <h2>{formatDate(date)}</h2>
+                <span className="text-muted">{date === today ? 'Today' : `${grouped[date].length} booked`}</span>
               </div>
-              <div className="space-y-2">
-                {grouped[date].sort((a, b) => a.startTime.localeCompare(b.startTime)).map((apt) => (
-                  <div key={apt.id} className="flex flex-wrap items-start gap-4 rounded-ui border border-hairline bg-page px-4 py-4 sm:flex-nowrap">
-                    <div className="min-w-[52px] flex-shrink-0 text-center">
-                      <p className="text-lg font-medium leading-none text-ink tnum">{apt.startTime}</p>
-                      <p className="text-[0.75rem] tnum text-muted">{apt.endTime}</p>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium text-ink">{apt.serviceName}</p>
-                        <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[apt.status]}`}>
-                          {STATUS_LABELS[apt.status]}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted">
-                        {apt.customerName}
-                        <span className="mx-1.5">·</span>
-                        ₦{apt.servicePrice.toLocaleString()}
-                        <span className="mx-1.5">·</span>
-                        {apt.serviceDurationMinutes} min
-                        {apt.depositPaid && <span className="ml-1.5 font-medium text-success-strong">· Deposit paid</span>}
+              <ul className="kd-visits">
+                {[...grouped[date]].sort((a, b) => a.startTime.localeCompare(b.startTime)).map((apt) => (
+                  <li key={apt.id}>
+                    <p className="kd-time"><b>{apt.startTime}</b>{apt.endTime}</p>
+                    <div>
+                      <h3>{apt.serviceName} <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[apt.status]}`}>{STATUS_LABELS[apt.status]}</span></h3>
+                      <p>{apt.customerName}, {apt.serviceDurationMinutes} min</p>
+                      {apt.customerNote && <p>&ldquo;{apt.customerNote}&rdquo;</p>}
+                      <p>
+                        <a href={`mailto:${apt.customerEmail}`} className="link-draw">Email</a>
+                        {apt.customerPhone && <a href={`tel:${apt.customerPhone}`} className="link-draw">{apt.customerPhone}</a>}
                       </p>
-                      {apt.customerNote && <p className="mt-0.5 text-xs italic text-muted">&ldquo;{apt.customerNote}&rdquo;</p>}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                        <a href={`mailto:${apt.customerEmail}`} className="text-[0.75rem] font-medium text-muted hover:text-ink">{apt.customerEmail}</a>
-                        {apt.customerPhone && <a href={`tel:${apt.customerPhone}`} className="text-[0.75rem] text-muted hover:text-ink">{apt.customerPhone}</a>}
-                      </div>
                     </div>
+                    <p className="kd-visit-sum"><b>₦{apt.servicePrice.toLocaleString()}</b>{apt.depositPaid ? 'Deposit paid' : 'Not paid yet'}</p>
                     {STATUS_NEXT[apt.status].length > 0 && (
-                      <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:max-w-[16rem] sm:justify-end">
-                        {STATUS_NEXT[apt.status].map((nextStatus) => (
-                          <button
-                            key={nextStatus}
-                            onClick={() => handleStatusUpdate(apt, nextStatus)}
+                      <div className="kd-actions">
+                        {STATUS_NEXT[apt.status].map((next, i) => (
+                          <Button
+                            key={next}
+                            size="sm"
+                            variant={i === 0 ? 'primary' : 'secondary'}
                             disabled={updating === apt.id}
-                            className={`rounded-full border px-3 py-1.5 text-[0.6875rem] font-medium transition-colors disabled:opacity-40 ${
-                              nextStatus === 'cancelled' || nextStatus === 'no_show'
-                                ? 'border-danger/30 text-danger-strong hover:bg-danger/10'
-                                : 'border-hairline text-muted hover:border-ink hover:text-ink'
-                            }`}
+                            onClick={() => handleStatusUpdate(apt, next)}
                           >
-                            {updating === apt.id ? '...' : STATUS_LABELS[nextStatus]}
-                          </button>
+                            {ACTIONS[next]}
+                          </Button>
                         ))}
                       </div>
                     )}
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           ))}
         </div>
       )}
