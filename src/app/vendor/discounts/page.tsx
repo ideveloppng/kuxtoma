@@ -12,6 +12,8 @@ import {
 import type { Store, DiscountCode } from '../../../lib/types';
 import Button from '../../../components/Button';
 import { Input } from '../../../components/Input';
+import Stats from '../../../components/dash/Stats';
+import { IconCart, IconClock, IconStar, IconTag } from '../../../components/vendor/icons';
 import Badge from '../../../components/Badge';
 import { formatCurrency, formatDate } from '../../../lib/firestore';
 import toast from 'react-hot-toast';
@@ -108,28 +110,82 @@ export default function VendorDiscountsPage() {
     }
   }
 
-  function discountLabel(c: DiscountCode) {
-    return c.type === 'percentage' ? `${c.value}% off` : `${formatCurrency(c.value)} off`;
-  }
-
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
+  const state = (c: DiscountCode) => {
+    if (c.expiresAt && c.expiresAt.toDate() < new Date()) return 'Expired';
+    if (c.maxUses !== undefined && c.usedCount >= c.maxUses) return 'Used up';
+    return c.isActive ? 'Active' : 'Off';
+  };
+  const working = codes.filter((c) => state(c) === 'Active');
+  const best = [...codes].sort((a, b) => b.usedCount - a.usedCount)[0];
+  const draft = parseFloat(form.value) || 0;
+
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Discount Codes</h1>
-        <p className="mt-1 text-sm text-muted">
-          Active codes appear on your storefront and can be applied at checkout.
-        </p>
+        <p className="mt-1 text-sm text-muted">Active codes appear on your storefront and can be applied at checkout.</p>
       </div>
 
-      {/* Add code form */}
-      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-5 py-4">
-          <p className="field-label text-ink">Create Code</p>
-        </div>
-        <div className="space-y-4 px-5 py-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Stats
+        items={[
+          { label: 'Active', value: working.length, sub: `Of ${codes.length} in all`, icon: <IconTag size={19} />, tone: 'green' },
+          { label: 'Times used', value: codes.reduce((n, c) => n + c.usedCount, 0), sub: 'All codes together', icon: <IconCart size={19} />, tone: 'blue' },
+          { label: 'Most used', value: best?.usedCount ? best.code : '—', sub: best?.usedCount ? `Used ${best.usedCount} times` : 'None used yet', icon: <IconStar size={19} />, tone: 'violet' },
+          { label: 'Not working', value: codes.length - working.length, sub: 'Off, expired or used up', icon: <IconClock size={19} />, tone: 'amber' },
+        ]}
+      />
+
+      <div className="kd-two is-even">
+        <section className="kd-card">
+          <div className="kd-card-head"><h2>Your codes</h2></div>
+          {codes.length === 0 ? (
+            <p className="px-6 pb-10 pt-4 text-muted">No discount codes yet. Make your first one with the form.</p>
+          ) : (
+            <ul className="kd-codes">
+              {codes.map((c) => {
+                const now = state(c);
+                const locked = now === 'Expired' || now === 'Used up';
+                return (
+                  <li key={c.id} className={now === 'Active' ? '' : 'is-off'}>
+                    <p className="kd-cut"><b>{c.type === 'percentage' ? `${c.value}%` : formatCurrency(c.value).replace(/\.00$/, '')}</b>off</p>
+                    <div>
+                      <h3>{c.code} <Badge variant={now === 'Active' ? 'active' : 'neutral'}>{now}</Badge></h3>
+                      <p>
+                        {c.minOrderAmount ? `Orders from ${formatCurrency(c.minOrderAmount)}` : 'Any order'}
+                        {c.expiresAt ? `, ${now === 'Expired' ? 'ended' : 'until'} ${formatDate(c.expiresAt)}` : ''}
+                      </p>
+                      <p>Used {c.usedCount}{c.maxUses !== undefined ? ` of ${c.maxUses}` : ''} times</p>
+                      {c.maxUses !== undefined && <span className="kd-used"><span style={{ width: `${Math.min(100, (c.usedCount / c.maxUses) * 100)}%` }} /></span>}
+                    </div>
+                    <div className="kd-code-actions">
+                      {!locked && (
+                        <Button size="sm" variant="secondary" onClick={() => toggleActive(c)} disabled={!!togglingId} loading={togglingId === c.id}>
+                          {c.isActive ? 'Turn off' : 'Turn on'}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="destructive" onClick={() => handleDelete(c)} loading={deletingId === c.id}>Delete</Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <form onSubmit={handleAdd} className="kd-card">
+          <div className="kd-card-head"><h2>New code</h2></div>
+          <div className="kd-newcode">
+            <div className="kd-ticket" aria-hidden="true">
+              <b>{form.type === 'percentage' ? `${draft}%` : formatCurrency(draft).replace(/\.00$/, '')} off</b>
+              <span>{form.code || 'YOURCODE'}</span>
+            </div>
+            <div role="group" aria-label="Kind of discount" className="kd-kind">
+              {(['percentage', 'fixed'] as const).map((t) => (
+                <button key={t} type="button" aria-pressed={form.type === t} onClick={() => setF('type', t)}>{t === 'percentage' ? 'Percent' : 'Naira'}</button>
+              ))}
+            </div>
             <Input
               label="Code"
               type="text"
@@ -139,17 +195,6 @@ export default function VendorDiscountsPage() {
               onChange={(e) => setF('code', e.target.value.toUpperCase())}
               className="font-mono uppercase"
             />
-            <div className="flex flex-col gap-1.5">
-              <label className="field-label text-ink">Type</label>
-              <select
-                value={form.type}
-                onChange={(e) => setF('type', e.target.value)}
-                className="rounded-ui border border-hairline bg-soft px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
-              >
-                <option value="percentage">Percentage (%)</option>
-                <option value="fixed">Fixed amount (₦)</option>
-              </select>
-            </div>
             <Input
               label={`Value ${form.type === 'percentage' ? '(%)' : '(₦)'}`}
               type="number"
@@ -161,11 +206,8 @@ export default function VendorDiscountsPage() {
               value={form.value}
               onChange={(e) => setF('value', e.target.value)}
             />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Input
-              label="Min Order (₦), optional"
+              label="Smallest order (₦), optional"
               type="number"
               min="0"
               step="0.01"
@@ -174,7 +216,7 @@ export default function VendorDiscountsPage() {
               onChange={(e) => setF('minOrderAmount', e.target.value)}
             />
             <Input
-              label="Max Uses, optional"
+              label="How many times, optional"
               type="number"
               min="1"
               step="1"
@@ -183,85 +225,15 @@ export default function VendorDiscountsPage() {
               onChange={(e) => setF('maxUses', e.target.value)}
             />
             <Input
-              label="Expires, optional"
+              label="Last day, optional"
               type="date"
               min={new Date().toISOString().split('T')[0]}
               value={form.expiresAt}
               onChange={(e) => setF('expiresAt', e.target.value)}
             />
+            <Button type="submit" loading={adding} disabled={!form.code.trim() || !form.value}>Create Code</Button>
           </div>
-        </div>
-        <div className="border-t border-hairline px-5 py-4">
-          <Button type="submit" loading={adding} disabled={!form.code.trim() || !form.value}>
-            Create Code
-          </Button>
-        </div>
-      </form>
-
-      {/* Code list */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-          <p className="field-label text-ink">Your Codes</p>
-          <span className="field-label">
-            {codes.length} total
-          </span>
-        </div>
-
-        {codes.length === 0 ? (
-          <div className="px-5 py-10 text-center">
-            <p className="text-sm text-muted">No discount codes yet. Create one above.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-hairline">
-            {codes.map((c) => {
-              const expired = c.expiresAt ? c.expiresAt.toDate() < new Date() : false;
-              const exhausted = c.maxUses !== undefined && c.usedCount >= c.maxUses;
-              const effectivelyInactive = !c.isActive || expired || exhausted;
-              return (
-                <div key={c.id} className="flex items-start justify-between gap-4 px-5 py-4">
-                  {/* Left: code + details */}
-                  <div className="min-w-0">
-                    <p className="font-mono text-sm font-medium tracking-wider text-ink">{c.code}</p>
-                    <p className="mt-0.5 text-sm text-ink">{discountLabel(c)}</p>
-                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
-                      {c.minOrderAmount && (
-                        <span className="text-[0.8125rem] text-muted">min {formatCurrency(c.minOrderAmount)}</span>
-                      )}
-                      <span className="text-[0.8125rem] text-muted">
-                        {c.usedCount} / {c.maxUses !== undefined ? c.maxUses : '∞'} uses
-                      </span>
-                      {c.expiresAt && (
-                        <span className="text-[0.8125rem] text-muted">
-                          {expired ? 'expired' : `expires ${formatDate(c.expiresAt)}`}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right: status + delete */}
-                  <div className="flex flex-shrink-0 flex-col items-end gap-2">
-                    <button
-                      onClick={() => toggleActive(c)}
-                      disabled={!!togglingId || expired || exhausted}
-                    >
-                      <Badge variant={effectivelyInactive ? 'neutral' : 'active'}>
-                        {expired ? 'Expired' : exhausted ? 'Exhausted' : c.isActive ? 'Active' : 'Off'}
-                      </Badge>
-                    </button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDelete(c)}
-                      loading={deletingId === c.id}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        </form>
       </div>
     </div>
   );
