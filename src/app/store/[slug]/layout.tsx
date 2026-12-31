@@ -5,12 +5,15 @@ import { useParams, usePathname, useRouter } from 'next/navigation';
 import CategoryNav from './CategoryNav';
 import StoreHeader from './StoreHeader';
 import Link from 'next/link';
+import Image from 'next/image';
 import { getStoreBySlug, getWishlist, addToWishlist, removeFromWishlist, trackEvent } from '../../../lib/firestore';
-import type { Store, CartItem } from '../../../lib/types';
+import type { Store, CartItem, StoreBranding } from '../../../lib/types';
 import { useAuth } from '../../../context/AuthContext';
 import { formatCurrency } from '../../../lib/firestore';
 import WhatsAppWidget from '../../../components/WhatsAppWidget';
 import toast from 'react-hot-toast';
+import { brandFromParam, brandVars, cleanBranding } from '../../../lib/branding';
+import { Announcement } from './_templates/parts';
 import useSlidingRows from '../../../components/dash/useSlidingRows';
 import { display } from '../../../components/home/font';
 import { getStoreTemplates, resolveTemplate } from '../../../lib/storeTemplates';
@@ -82,7 +85,7 @@ export function useCategories() { return useContext(CategoriesContext); }
 export default function StoreLayout({ children }: { children: ReactNode }) {
   const params = useParams();
   const pathname = usePathname() ?? '';
-  const isCheckout = pathname.endsWith('/checkout');
+  const isCheckout = pathname.endsWith('/checkout') || pathname.includes('/product/');
   const slug = params.slug as string;
   const { user, profile, signOut } = useAuth();
   const router = useRouter();
@@ -93,7 +96,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   const shell = useRef<HTMLDivElement>(null);
   useSlidingRows(shell, `${pathname}${store ? '' : ' loading'}`);
   // ?template=studio shows that design without saving it. ?frame hides the note, for the small pictures on the vendor's page.
-  const [previewing, setPreviewing] = useState<{ id: string; framed: boolean } | null>(null);
+  const [previewing, setPreviewing] = useState<{ id: string | null; framed: boolean; brand: StoreBranding | null } | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -131,13 +134,28 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const wanted = q.get('template');
-    if (wanted) setPreviewing({ id: wanted, framed: q.has('frame') });
+    const colours = q.get('brand');
+    const looking = !!(wanted || colours);
+    if (looking) setPreviewing({ id: wanted, framed: q.has('frame'), brand: colours ? brandFromParam(colours) : null });
     getStoreBySlug(slug).then((s) => {
       setStore(s);
       setStoreLoading(false);
-      if (s && !wanted) trackEvent(s.id, 'store_view').catch(() => {});
+      if (s && !looking) trackEvent(s.id, 'store_view').catch(() => {});
     });
   }, [slug]);
+
+  // The Branding page sends colours here while the vendor is still choosing them
+  const framed = !!previewing?.framed;
+  useEffect(() => {
+    if (!framed) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.type !== 'kuxtoma-brand') return;
+      setPreviewing((p) => p && { ...p, brand: cleanBranding(e.data.brand) ?? {} });
+    };
+    window.addEventListener('message', onMessage);
+    window.parent.postMessage({ type: 'kuxtoma-ready' }, window.location.origin);
+    return () => window.removeEventListener('message', onMessage);
+  }, [framed]);
 
   // Escape closes the cart drawer
   useEffect(() => {
@@ -203,7 +221,8 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   }
 
   const template = resolveTemplate(store, previewing?.id);
-  const previewName = previewing && !previewing.framed ? getStoreTemplates(store?.storeType).find((t) => t.id === previewing.id)?.name : undefined;
+  const brand = brandVars(previewing?.brand ?? store?.branding, template) as React.CSSProperties;
+  const previewName = previewing && !previewing.framed ? (getStoreTemplates(store?.storeType).find((t) => t.id === previewing.id)?.name ?? 'your colours') : undefined;
 
   if (!storeLoading && !store) {
     return (
@@ -232,7 +251,8 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id), isPending: (id) => pendingWishlistIds.has(id) }}>
       <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
       <CategoriesContext.Provider value={{ categories, setCategories }}>
-        <div ref={shell} className={`store-shell kt kt-${template} ${display.variable} min-h-screen`}>
+        <div ref={shell} className={`store-shell kt kt-${template} ${display.variable} min-h-screen`} style={brand}>
+          {store && (store.storeType ?? 'storefront') === 'storefront' && <Announcement store={store} />}
           {/* Store header */}
           <StoreHeader store={store} slug={slug} template={template} signedIn={!!user} saved={wishlist.length} count={count} onCart={() => setCartOpen(true)} />
 
@@ -250,11 +270,11 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
               <div className="modal-scrim absolute inset-0 bg-black/40" onClick={() => setCartOpen(false)} />
               <div role="dialog" aria-modal="true" aria-label="Shopping cart" className="modal-panel relative bg-white w-full xs:max-w-sm sm:max-w-sm flex flex-col border-l border-[#E5E5E5]">
                 <div className="h-16 flex items-center justify-between px-6 border-b border-[#E5E5E5]">
-                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Cart ({count})</p>
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#0A0A0A]">Your cart ({count})</p>
                   <button
                     onClick={() => setCartOpen(false)}
                     aria-label="Close cart"
-                    className="text-[#737373] hover:text-[#0A0A0A] text-xl leading-none"
+                    className="-mr-3 grid h-11 w-11 place-items-center text-2xl leading-none text-[#737373] hover:text-[#0A0A0A]"
                   >
                     ×
                   </button>
@@ -266,41 +286,30 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                       <p className="text-sm text-[#737373]">Your cart is empty.</p>
                       <button
                         onClick={() => { setCartOpen(false); router.push(`/${slug}/shop`); }}
-                        className="rounded-full bg-black text-white px-6 py-2.5 text-[0.75rem] font-medium hover:opacity-90 transition-opacity"
+                        className="kt-btn"
                       >
                         {store?.storeType === 'restaurant' ? 'Back to Menu' : 'Continue Shopping'}
                       </button>
                     </div>
                   ) : (
                     items.map((item) => (
-                      <div key={`${item.productId}:${item.variantId ?? ''}:${item.lineKey ?? ''}`} className="px-6 py-4 flex items-center gap-4">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[#0A0A0A] truncate">{item.name}</p>
-                          {item.variantLabel && (
-                            <p className="text-[0.75rem] text-[#737373]">{item.variantLabel}</p>
-                          )}
-                          {item.modifiers && item.modifiers.length > 0 && (
-                            <p className="text-[0.75rem] text-[#737373] leading-snug">{item.modifiers.map((m) => m.optionName).join(', ')}</p>
-                          )}
-                          {item.note && <p className="text-[0.75rem] text-[#737373] italic truncate">&ldquo;{item.note}&rdquo;</p>}
-                          <p className="text-[0.75rem] text-[#737373]">{formatCurrency(item.price)}</p>
+                      <div key={`${item.productId}:${item.variantId ?? ''}:${item.lineKey ?? ''}`} className="kt-line">
+                        <div className="shot">{item.imageUrl && <Image src={item.imageUrl} alt="" fill className="object-cover" sizes="76px" />}</div>
+                        <div className="min-w-0 flex-1">
+                          <p className="what">{item.name}</p>
+                          {item.variantLabel && <p className="more">{item.variantLabel}</p>}
+                          {item.modifiers && item.modifiers.length > 0 && <p className="more">{item.modifiers.map((m) => m.optionName).join(', ')}</p>}
+                          {item.note && <p className="more truncate">&ldquo;{item.note}&rdquo;</p>}
+                          <div className="row">
+                            <span className="qty">
+                              <button type="button" onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId, item.lineKey)} aria-label={`One less ${item.name}`}>−</button>
+                              <span className="tnum">{item.quantity}</span>
+                              <button type="button" onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId, item.lineKey)} aria-label={`One more ${item.name}`}>+</button>
+                            </span>
+                            <span className="tnum font-medium">{formatCurrency(item.price * item.quantity)}</span>
+                          </div>
+                          <button type="button" className="gone" onClick={() => removeItem(item.productId, item.variantId, item.lineKey)} aria-label={`Remove ${item.name} from cart`}>Remove</button>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId, item.lineKey)}
-                            className="w-7 h-7 rounded-full border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
-                          >−</button>
-                          <span className="text-sm font-medium w-4 text-center tnum">{item.quantity}</span>
-                          <button
-                            onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId, item.lineKey)}
-                            className="w-7 h-7 rounded-full border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-black"
-                          >+</button>
-                        </div>
-                        <button
-                          onClick={() => removeItem(item.productId, item.variantId, item.lineKey)}
-                          aria-label={`Remove ${item.name} from cart`}
-                          className="text-[#737373] hover:text-red-600 text-sm ml-1"
-                        >✕</button>
                       </div>
                     ))
                   )}
@@ -314,7 +323,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                     </div>
                     <button
                       onClick={() => { setCartOpen(false); router.push(`/${slug}/checkout`); }}
-                      className="w-full rounded-full bg-black text-white py-3 text-[0.75rem] font-medium hover:opacity-90 transition-opacity"
+                      className="kt-btn w-full"
                     >
                       Proceed to Checkout
                     </button>

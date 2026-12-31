@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   getProduct, getProductsForStore,
@@ -16,7 +16,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import StarRating from '../../../../../components/StarRating';
 import ProductCard from '../../ProductCard';
-import { StoreFooter } from '../../_templates/parts';
+import { money, StoreFooter } from '../../_templates/parts';
 import { toWhatsAppNumber } from '@/lib/whatsapp';
 
 // ─── Video helper ─────────────────────────────────────────────────────────────
@@ -223,6 +223,18 @@ export default function ProductPage() {
     }
   }
 
+  // On a phone, a small bar keeps the price and button within reach once the main button has scrolled away
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [barOn, setBarOn] = useState(false);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el) { setBarOn(false); return; }
+    const watch = new IntersectionObserver(([e]) => setBarOn(!e.isIntersecting));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [product, selectedOptions]);
+
   const hasVariants = (product?.variantOptions?.length ?? 0) > 0;
   const allOptionsSelected = hasVariants && product !== null &&
     product.variantOptions!.every((opt) => selectedOptions[opt.name]);
@@ -241,6 +253,7 @@ export default function ProductPage() {
     if (!product) return;
     if (hasVariants && !allOptionsSelected) {
       toast.error('Please select all options');
+      optionsRef.current?.scrollIntoView({ block: 'center' });
       return;
     }
     if (effectiveStock === 0) return;
@@ -299,21 +312,21 @@ export default function ProductPage() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-10">
 
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-8">
+        <nav aria-label="Breadcrumb" className="kt-crumbs">
           <Link href={`/${slug}`} className="hover:text-[#0A0A0A] transition-colors">
             {store?.name ?? 'Store'}
           </Link>
           <span>/</span>
           {product.category && (
             <>
-              <Link href={`/store/${slug}?category=${encodeURIComponent(product.category)}`}
+              <Link href={`/${slug}/shop?category=${encodeURIComponent(product.category)}`}
                 className="hover:text-[#0A0A0A] transition-colors">
                 {product.category}
               </Link>
               <span>/</span>
             </>
           )}
-          <span className="text-[#737373] truncate max-w-[180px]">{product.name}</span>
+          <span aria-current="page">{product.name}</span>
         </nav>
 
         {/* Product layout */}
@@ -322,7 +335,7 @@ export default function ProductPage() {
           {/* ── Left: Images ──────────────────────────────────────────── */}
           <div className="space-y-3">
             {/* Main image */}
-            <div className="relative bg-[#F9F9F9] overflow-hidden" style={{ aspectRatio: '1' }}>
+            <div className="kt-main-shot relative bg-[#F9F9F9] overflow-hidden" style={{ aspectRatio: '1' }}>
               {product.imageUrls[activeImg] ? (
                 <Image
                   src={product.imageUrls[activeImg]}
@@ -374,23 +387,23 @@ export default function ProductPage() {
             )}
 
             {/* Name */}
-            <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#0A0A0A] leading-tight mb-4">
+            <h1 className="kt-prod-name">
               {product.name}
             </h1>
 
             {/* Price */}
             {!selectedVariant?.price && product?.salePrice ? (
               <div className="flex items-baseline gap-3 mb-2">
-                <p className="text-3xl font-medium tracking-tight text-red-600">
-                  {formatCurrency(product.salePrice)}
+                <p className="kt-prod-price kt-now">
+                  {money(product.salePrice)}
                 </p>
-                <p className="text-xl font-medium tracking-tight text-[#737373] line-through">
-                  {formatCurrency(product.price)}
+                <p className="text-lg text-[#737373] line-through">
+                  {money(product.price)}
                 </p>
               </div>
             ) : (
-              <p className="text-3xl font-medium tracking-tight text-[#0A0A0A] mb-2">
-                {formatCurrency(effectivePrice)}
+              <p className="kt-prod-price mb-2">
+                {money(effectivePrice)}
               </p>
             )}
 
@@ -425,7 +438,7 @@ export default function ProductPage() {
 
             {/* Variant selectors */}
             {hasVariants && product.variantOptions && (
-              <div className="mb-6 space-y-4">
+              <div ref={optionsRef} className="mb-6 scroll-mt-40 space-y-4">
                 {product.variantOptions.map((opt) => (
                   <div key={opt.name}>
                     <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] mb-2">
@@ -454,9 +467,9 @@ export default function ProductPage() {
                               setSelectedOptions((prev) => ({ ...prev, [opt.name]: val }));
                               setQty(1);
                             }}
-                            className={`rounded-full px-4 py-2 text-[0.75rem] font-medium border transition-colors ${
+                            className={`rounded-full min-h-[44px] min-w-[52px] px-5 text-[0.9375rem] font-medium border transition-colors ${
                               isSelected
-                                ? 'bg-accent text-white border-accent'
+                                ? 'kt-picked'
                                 : available
                                   ? 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-accent'
                                   : 'bg-[#F5F5F5] text-[#CCCCCC] border-[#E5E5E5] cursor-not-allowed line-through'
@@ -493,7 +506,7 @@ export default function ProductPage() {
 
             {/* Description */}
             {product.description && (
-              <p className="text-sm text-[#737373] leading-relaxed mb-8 border-t border-[#F0F0F0] pt-6">
+              <p className="kt-prod-text">
                 {product.description}
               </p>
             )}
@@ -503,23 +516,23 @@ export default function ProductPage() {
 
             {/* Quantity + Add to Cart */}
             {inStock && (
-              <div className="space-y-3 mb-6">
+              <div ref={buyRef} className="space-y-4 mb-4">
                 {/* Qty selector */}
                 <div className="flex items-center gap-3">
                   <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] w-20">Quantity</p>
                   <div className="flex items-center overflow-hidden rounded-full border border-[#E5E5E5]">
                     <button
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="w-9 h-9 flex items-center justify-center text-[#737373] hover:text-black hover:bg-[#F9F9F9] transition-colors border-r border-[#E5E5E5] text-lg leading-none"
+                      className="w-11 h-11 flex items-center justify-center text-[#737373] hover:text-black hover:bg-[#F9F9F9] transition-colors border-r border-[#E5E5E5] text-lg leading-none"
                     >
                       −
                     </button>
-                    <span className="w-10 h-9 flex items-center justify-center text-sm font-medium text-[#0A0A0A]">
+                    <span className="w-10 h-11 flex items-center justify-center text-sm font-medium text-[#0A0A0A]">
                       {qty}
                     </span>
                     <button
                       onClick={() => setQty((q) => Math.min(effectiveStock || 1, q + 1))}
-                      className="w-9 h-9 flex items-center justify-center text-[#737373] hover:text-black hover:bg-[#F9F9F9] transition-colors border-l border-[#E5E5E5] text-lg leading-none"
+                      className="w-11 h-11 flex items-center justify-center text-[#737373] hover:text-black hover:bg-[#F9F9F9] transition-colors border-l border-[#E5E5E5] text-lg leading-none"
                     >
                       +
                     </button>
@@ -530,10 +543,10 @@ export default function ProductPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={handleAdd}
-                    className={`flex-1 rounded-full py-4 text-[0.8125rem] font-medium transition-all duration-300 ${
+                    className={`flex-1 rounded-full py-4 text-[1rem] font-medium transition-all duration-300 ${
                       added
                         ? 'bg-green-600 text-white'
-                        : 'bg-black text-white hover:bg-black/80'
+                        : 'kt-fill'
                     }`}
                   >
                     {added ? '✓ Added to Cart' : 'Add to Cart'}
@@ -542,7 +555,7 @@ export default function ProductPage() {
                     onClick={() => product && !isWishlistPending(product.id) && toggleWishlist(product.id)}
                     disabled={!!product && isWishlistPending(product.id)}
                     aria-label={product && isWishlisted(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
-                    className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50 rounded-full"
+                    aria-pressed={!!product && isWishlisted(product.id)} className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50 rounded-full"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24"
                       fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}
@@ -563,7 +576,7 @@ export default function ProductPage() {
                 <button
                   onClick={() => product && !isWishlistPending(product.id) && toggleWishlist(product.id)}
                   disabled={!!product && isWishlistPending(product.id)}
-                  className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50 rounded-full"
+                  aria-pressed={!!product && isWishlisted(product.id)} className="w-14 border border-[#E5E5E5] flex items-center justify-center hover:border-black transition-colors disabled:opacity-50 rounded-full"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24"
                     fill={product && isWishlisted(product.id) ? '#0A0A0A' : 'none'}
@@ -582,13 +595,13 @@ export default function ProductPage() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 w-full rounded-full py-3.5 mb-6 bg-[#25D366] hover:bg-[#20bd5a] text-[#0A0A0A] transition-colors"
+                className="kt-wa"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
-                <span className="text-[0.75rem] font-medium uppercase tracking-[0.14em]">
-                  {inStock ? 'Buy / Enquire on WhatsApp' : 'Enquire on WhatsApp'}
+                <span>
+                  {inStock ? 'Ask or order on WhatsApp' : 'Ask on WhatsApp'}
                 </span>
               </a>
             )}
@@ -633,7 +646,7 @@ export default function ProductPage() {
                 <div className="flex items-center gap-3">
                   <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] w-20">Category</p>
                   <Link
-                    href={`/store/${slug}?category=${encodeURIComponent(product.category)}`}
+                    href={`/${slug}/shop?category=${encodeURIComponent(product.category)}`}
                     className="text-sm text-[#737373] hover:text-[#0A0A0A] transition-colors hover:underline underline-offset-2"
                   >
                     {product.category}
@@ -784,6 +797,12 @@ export default function ProductPage() {
         )}
       </div>
       {store && <StoreFooter store={store} slug={slug} />}
+      {barOn && inStock && (
+        <div className="kt-buybar">
+          <p><span>{product.name}</span><b className="tnum">{money(effectivePrice)}</b></p>
+          <button type="button" className="kt-btn" onClick={handleAdd}>{hasVariants && !allOptionsSelected ? 'Choose options' : 'Add to cart'}</button>
+        </div>
+      )}
     </div>
   );
 }

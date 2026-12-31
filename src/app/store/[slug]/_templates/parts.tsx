@@ -113,6 +113,18 @@ export function PromoCodes({ codes, slug }: { codes: DiscountCode[]; slug: strin
   );
 }
 
+/** What the shop offers, from the vendor's own settings. */
+export function Facts({ store }: { store: Store }) {
+  const facts = [
+    store.freeDeliveryAbove ? `Free delivery above ${money(store.freeDeliveryAbove)}` : '',
+    store.enableOnlinePayments ? 'Pay online' : '',
+    store.enableBankTransfer ? 'Pay by bank transfer' : '',
+    store.whatsappNumber ? 'Help on WhatsApp' : '',
+  ].filter(Boolean);
+  if (!facts.length) return null;
+  return <ul className="kt-wrap kt-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>;
+}
+
 export function SectionHead({ title, href }: { title: string; href: string }) {
   return (
     <div className="kt-head">
@@ -123,11 +135,12 @@ export function SectionHead({ title, href }: { title: string; href: string }) {
 }
 
 /** One row of products. `rail` slides sideways; otherwise it is a grid. */
-export function ProductSection({ section, shop, rail }: { section: HomeSection; shop: Storefront; rail?: boolean }) {
+/** On phones a section is a short grid; `slide` makes it one row to swipe. `lead` gives the first product a large photo. */
+export function ProductSection({ section, shop, slide, lead }: { section: HomeSection; shop: Storefront; slide?: boolean; lead?: boolean }) {
   return (
     <section className="kt-wrap kt-section">
       <SectionHead title={section.title} href={section.href} />
-      <div className={rail ? 'kt-rail' : 'kt-grid kt-row'}>
+      <div className={`kt-grid ${lead && section.items.length > 4 ? 'kt-lead' : `kt-row ${slide ? 'kt-slides' : ''}`}`} data-n={section.items.length}>
         {section.items.map((p) => <ProductCard key={p.id} product={p} onAdd={() => shop.add(p)} href={`/${shop.slug}/product/${p.id}`} />)}
       </div>
     </section>

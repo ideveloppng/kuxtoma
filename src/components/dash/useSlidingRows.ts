@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow, .kt-tabs > div, .kt-rounds > div, .kt-rail, .kt-row';
+const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow, .kt-tabs > div, .kt-slides';
 
 /**
  * Rows too wide for the screen (tabs, filters, tables): drag them with a mouse as well as a finger,

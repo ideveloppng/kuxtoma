@@ -35,6 +35,7 @@ export default function ProductCard({ product: p, onAdd, href }: { product: Prod
         {p.imageUrls[0]
           ? <Image src={p.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
           : <span className="none">No photo yet</span>}
+        {p.imageUrls[1] && <Image src={p.imageUrls[1]} alt="" fill className="object-cover second" sizes="(max-width: 640px) 50vw, 25vw" />}
         {tag && <span className={`tag ${out ? 'out' : p.salePrice !== undefined ? 'sale' : 'low'}`}>{tag}</span>}
       </div>
       <h3><Link href={href}>{p.name}</Link></h3>

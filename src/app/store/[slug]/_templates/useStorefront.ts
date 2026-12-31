@@ -81,7 +81,8 @@ export function useStorefront(): { loading: boolean; data: Storefront | null } {
     const names = Array.from(new Set(list.map((p) => p.category).filter(Boolean))) as string[];
     return {
       sections,
-      hero: shuffle(list.filter((p) => p.imageUrls[0] && p.stock !== 0)).slice(0, 6),
+      // The products a vendor marks as featured lead, then the newest
+      hero: list.filter((p) => p.imageUrls[0] && p.stock !== 0).sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured) || newest(a, b)).slice(0, 6),
       categories: names.map((name) => {
         const inside = list.filter((p) => p.category === name);
         return { name, count: inside.length, image: inside.find((p) => p.imageUrls[0])?.imageUrls[0], href: `${shop}?category=${encodeURIComponent(name)}` };

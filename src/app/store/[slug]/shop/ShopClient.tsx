@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { getProductsForStore, formatCurrency } from '../../../../lib/firestore';
+import { getProductsForStore } from '../../../../lib/firestore';
 import type { Product } from '../../../../lib/types';
 import { useStore, useCart, useCategories } from '../layout';
 import ProductCard from '../ProductCard';
-import { StoreFooter } from '../_templates/parts';
-import Link from 'next/link';
+import { money, StoreFooter } from '../_templates/parts';
 
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 const SORT_LABELS: Record<SortKey, string> = {
@@ -42,8 +41,8 @@ function PriceRangeSlider({ min, max, value, onChange }: {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[0.75rem] font-medium text-[#0A0A0A] tnum">{formatCurrency(lo)}</span>
-        <span className="text-[0.75rem] font-medium text-[#0A0A0A] tnum">{formatCurrency(hi)}</span>
+        <span className="text-[0.875rem] font-medium text-[#0A0A0A] tnum">{money(lo)}</span>
+        <span className="text-[0.875rem] font-medium text-[#0A0A0A] tnum">{money(hi)}</span>
       </div>
       <div className="relative h-[3px] bg-[#E5E5E5] mx-1 my-4">
         <div className="absolute h-full bg-[#0A0A0A]"
@@ -87,9 +86,9 @@ function FilterPanel({
             <li>
               <button
                 onClick={() => setCategory('')}
-                className={`w-full text-left px-2 py-1.5 text-[12px] transition-colors ${
+                className={`w-full text-left rounded-lg px-3 py-2 text-[0.9375rem] transition-colors ${
                   !category
-                    ? 'font-bold text-[#0A0A0A] bg-[#F5F5F5]'
+                    ? 'font-medium kt-chosen'
                     : 'text-[#737373] hover:text-[#0A0A0A]'
                 }`}
               >
@@ -100,9 +99,9 @@ function FilterPanel({
               <li key={c}>
                 <button
                   onClick={() => setCategory(c)}
-                  className={`w-full text-left px-2 py-1.5 text-[12px] transition-colors ${
+                  className={`w-full text-left rounded-lg px-3 py-2 text-[0.9375rem] transition-colors ${
                     category === c
-                      ? 'font-bold text-[#0A0A0A] bg-[#F5F5F5]'
+                      ? 'font-medium kt-chosen'
                       : 'text-[#737373] hover:text-[#0A0A0A]'
                   }`}
                 >
@@ -137,7 +136,7 @@ function FilterPanel({
           role="switch"
           aria-checked={inStock}
           onClick={() => setInStock(!inStock)}
-          className={`relative w-9 h-5 transition-colors ${inStock ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
+          className={`relative w-9 h-5 rounded-full transition-colors ${inStock ? 'bg-[#0A0A0A]' : 'bg-[#E5E5E5]'}`}
         >
           <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform  rounded-full ${inStock ? 'translate-x-4' : ''}`} />
         </button>
@@ -181,11 +180,13 @@ export default function ShopClient() {
 
   // Follow the address, so category links and the header search also work from this page
   const searchParams = useSearchParams();
+  const searchBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
     setSearch(searchParams.get('search') ?? '');
     setCategory(searchParams.get('category') ?? '');
     const s = searchParams.get('sort') ?? '';
     if (s && Object.keys(SORT_LABELS).includes(s)) setSort(s as SortKey);
+    if (searchParams.get('find')) searchBox.current?.focus();
   }, [searchParams]);
 
   useEffect(() => {
@@ -251,20 +252,11 @@ export default function ShopClient() {
     <div className="bg-white min-h-screen">
       <div className={`${CONTAINER} py-8`}>
 
-        {/* Back link */}
-        <Link href={`/${slug}`}
-          className="inline-flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-[#737373] hover:text-[#0A0A0A] transition-colors mb-8">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-          </svg>
-          Back to Store
-        </Link>
-
         {/* ── Top bar ───────────────────────────────────────────────────────────── */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">
-              {category || 'All Products'}
+              {category || 'All products'}
             </h1>
             {!loading && (
               <p className="text-[0.75rem] text-[#737373] font-medium uppercase tracking-[0.14em] mt-0.5">
@@ -277,7 +269,7 @@ export default function ShopClient() {
             {/* Mobile filter button */}
             <button
               onClick={() => setMobileFiltersOpen(true)}
-              className="rounded-full lg:hidden flex items-center gap-2 border border-[#E5E5E5] px-3 py-2 text-[0.75rem] font-medium text-[#737373] hover:border-black hover:text-black transition-colors"
+              className="rounded-full lg:hidden flex items-center gap-2 border border-[#E5E5E5] min-h-[44px] px-4 text-[0.9375rem] font-medium text-[#0A0A0A] hover:border-black transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
@@ -288,7 +280,7 @@ export default function ShopClient() {
 
             {/* Sort */}
             <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-full border border-[#E5E5E5] px-3 py-2 text-[0.75rem] sm:text-[0.75rem] font-medium bg-white text-[#737373] focus:outline-none focus:border-black">
+              className="rounded-full border border-[#E5E5E5] min-h-[44px] px-4 text-[0.9375rem] font-medium bg-white text-[#0A0A0A] focus:outline-none focus:border-black">
               {(Object.entries(SORT_LABELS) as [SortKey, string][]).map(([k, l]) => (
                 <option key={k} value={k}>{l}</option>
               ))}
@@ -303,8 +295,10 @@ export default function ShopClient() {
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <input
-            type="text"
-            placeholder="Search products…"
+            ref={searchBox}
+            type="search"
+            aria-label="Search products"
+            placeholder="Search products"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full border border-[#E5E5E5] pl-11 pr-10 py-3 text-sm bg-[#F9F9F9] text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none focus:border-black transition-colors rounded-lg"

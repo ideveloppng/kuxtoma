@@ -25,7 +25,6 @@ export default function StoreHeader({ store, slug, template, signedIn, saved, co
   return (
     <header className="kt-header" data-search={searchable && template === 'market' ? '' : undefined}>
       <div className="kt-wrap">
-        {searchable && template === 'studio' && <Link href={`/${slug}/shop`} className="shop">Shop all</Link>}
         <Link href={`/${slug}`} className="brand">
           {store ? (
             <>
@@ -41,6 +40,11 @@ export default function StoreHeader({ store, slug, template, signedIn, saved, co
           </form>
         )}
         <div className="acts">
+          {searchable && template !== 'market' && (
+            <Link href={`/${slug}/shop?find=1`} className="find" aria-label="Search products">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.6-4.6" /></svg>
+            </Link>
+          )}
           <Link href={signedIn ? `/${slug}/account?tab=orders` : `/${slug}/auth`} aria-label={signedIn ? 'My orders' : 'Sign in'}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
             <span className="txt">{signedIn ? 'My orders' : 'Sign in'}</span>

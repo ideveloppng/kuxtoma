@@ -7,6 +7,7 @@ const SETTINGS_TABS = [
   { href: '/vendor/settings/account',    label: 'Account', Icon: IconUser },
   { href: '/vendor/settings/profile',    label: 'Profile', Icon: IconStorefront },
   { href: '/vendor/settings/template',   label: 'Template', Icon: IconPalette },
+  { href: '/vendor/settings/branding',   label: 'Branding', Icon: IconPalette },
   { href: '/vendor/settings/social',     label: 'Social', Icon: IconShare },
   { href: '/vendor/settings/url',        label: 'Store URL', Icon: IconGlobe },
   { href: '/vendor/settings/promotions', label: 'Promotions', Icon: IconMegaphone },

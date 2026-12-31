@@ -104,6 +104,13 @@ export interface DeliveryZone {
   areas?: string[];   // optional intra-state areas/LGAs (e.g. ["Wuse", "Maitama"])
 }
 
+/** Hex colours, such as #1f4d3a. */
+export interface StoreBranding {
+  primary?: string;
+  secondary?: string;
+  accent?: string;
+}
+
 export interface Store {
   id: string;
   vendorId: string;
@@ -139,6 +146,8 @@ export interface Store {
   restaurant?: RestaurantSettings;
   // Website design the vendor picked on the web dashboard. Empty means the first one for the store type.
   template?: string;
+  // Website colours. Any that are missing come from the template.
+  branding?: StoreBranding;
   // Storefront sections & social
   sections?: StoreSection[];
   socialLinks?: {
