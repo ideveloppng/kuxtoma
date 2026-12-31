@@ -1,4 +1,5 @@
 import HomePage from '../components/home/HomePage';
+import { getHomeStores } from '../lib/homeStores';
 
 const ABOUT = [
   {
@@ -20,11 +21,18 @@ const ABOUT = [
   },
 ];
 
-export default function Page() {
+// Made again at most once an hour, so new stores appear without a new release.
+export const revalidate = 3600;
+
+export default async function Page() {
+  const stores = await getHomeStores();
+  // A different store opens in the middle each day, so everyone gets a turn.
+  const start = stores.cards.length ? Math.floor(Date.now() / 86400000) % stores.cards.length : 0;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT) }} />
-      <HomePage />
+      <HomePage stores={stores} start={start} />
     </>
   );
 }

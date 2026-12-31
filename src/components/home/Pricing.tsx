@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, periodDisplayName, totalBilledLabel } from '../../lib/billingPeriods';
 import Icon from './Icon';
+import Slider from './Slider';
 
 const PLANS = [
   { name: 'Starter', base: null, price: 'Free', after: 'forever', badge: null, features: ['1 storefront', 'Up to 20 products', 'Bank transfer payments', 'Order management', 'Customer directory', 'A link like kuxtoma.com/yourshop'], cta: 'Start free', href: '/vendor/register' },
@@ -29,7 +30,7 @@ export default function Pricing() {
             <p className="k-save" aria-live="polite">{now.savingsBadge ? `${now.savingsBadge} on paid plans` : 'Pay for longer and save up to 50%'}</p>
           </div>
         </div>
-        <div className="k-plans">
+        <Slider label="Plans" className="k-plans">
           {PLANS.map((plan, i) => {
             const sum = plan.base ? calcPrice(plan.base, period) : null;
             return (
@@ -42,7 +43,7 @@ export default function Pricing() {
               </article>
             );
           })}
-        </div>
+        </Slider>
         <div className="k-enterprise" data-reveal>
           <div><h3 className="k-h3">Enterprise</h3><p>Multiple storefronts, a dedicated account manager, custom integrations, an uptime guarantee and a white-label option.</p></div>
           <Link href="/contact" className="k-btn k-btn-line">Contact us</Link>

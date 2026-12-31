@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getPlatformPaymentConfig } from '../../lib/firestore';
+import type { HomeStores } from '../../lib/homeStoresPick';
 import type { PlatformPaymentConfig } from '../../lib/types';
 import ScrollToTop from '../ScrollToTop';
 import WhatsAppWidget from '../WhatsAppWidget';
@@ -15,6 +16,7 @@ import Icon from './Icon';
 import NameShop from './NameShop';
 import Partners from './Partners';
 import Pricing from './Pricing';
+import Slider from './Slider';
 import Story from './Story';
 import Tour from './Tour';
 import { useHomeMotion } from './motion';
@@ -29,13 +31,11 @@ const display = localFont({
   display: 'swap',
 });
 
-const SELLERS = ['Adaeze Boutique', 'TechMart NG', 'FarmFresh Kano', 'StyleHouse Abuja', 'EduBooks Ltd', 'GlowSkin Co.', 'CraftedNG', 'SpiceRouteNG', 'UrbanWear PH', 'AgriMart Jos'];
-
-const KINDS: { title: string; text: string; photo?: string; at?: string; art?: string }[] = [
+const KINDS: { title: string; text: string; photo: string; at: string }[] = [
   { title: 'Online stores', text: 'Sell products, count stock and send orders out for delivery.', photo: '/hero-background2.jpg', at: '72% 30%' },
   { title: 'Restaurants', text: 'A menu with add-ons, opening hours, pickup or delivery, and orders for later.', photo: '/hero-background3.jpg', at: '44% 30%' },
-  { title: 'Fashion designers', text: 'Styles, fabrics, measurements and made-to-order pieces.', art: 'dress' },
-  { title: 'Salons and spas', text: 'Working hours, time slots and bookings.', art: 'scissors' },
+  { title: 'Fashion designers', text: 'Styles, fabrics, measurements and made-to-order pieces.', photo: 'https://images.unsplash.com/photo-1793172467302-bbe08880b883?auto=format&fit=crop&w=1600&q=80', at: '50% 50%' },
+  { title: 'Salons and spas', text: 'Working hours, time slots and bookings.', photo: 'https://images.unsplash.com/photo-1706629503650-cade709d15e3?auto=format&fit=crop&w=1600&q=80', at: '50% 50%' },
 ];
 
 const STEPS: [string, string][] = [
@@ -61,7 +61,7 @@ const SOCIALS: [keyof PlatformPaymentConfig, string][] = [
   ['socialInstagram', 'Instagram'], ['socialTiktok', 'TikTok'], ['socialTwitter', 'X'], ['socialFacebook', 'Facebook'], ['socialYoutube', 'YouTube'], ['socialLinkedin', 'LinkedIn'],
 ];
 
-export default function HomePage() {
+export default function HomePage({ stores, start }: { stores: HomeStores; start: number }) {
   const root = useHomeMotion();
   const [config, setConfig] = useState<PlatformPaymentConfig | null>(null);
 
@@ -83,15 +83,19 @@ export default function HomePage() {
               <a href="#how-it-works" className="k-btn k-btn-line">See how it works</a>
             </div>
           </div>
-          <Fan />
-          <div className="k-sellers">
-            <p>Trusted by</p>
-            <div>
-              {[false, true].map((copy) => (
-                <ul key={String(copy)} aria-hidden={copy}>{SELLERS.map((s) => <li key={s}>{s}</li>)}</ul>
-              ))}
+          <Fan stores={stores.cards} start={start} />
+          {stores.names.length > 0 && (
+            <div className="k-sellers">
+              <p>Selling on Kuxtoma</p>
+              <div>
+                {[false, true].map((copy) => (
+                  <ul key={String(copy)} aria-hidden={copy}>
+                    {stores.names.map((n) => <li key={n.slug}><Link href={`/${n.slug}`} tabIndex={copy ? -1 : 0}>{n.name}</Link></li>)}
+                  </ul>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
         <Story />
@@ -101,26 +105,25 @@ export default function HomePage() {
         <section className="k-section">
           <div className="k-wrap">
             <h2 className="k-h2" data-reveal>Made for the way you sell.</h2>
-            <div className="k-made">
+            <Slider label="Kinds of business" className="k-made">
               {KINDS.map((k, i) => (
-                <article key={k.title} className={k.art ? `is-art is-${k.art}` : ''} data-reveal style={{ '--i': i } as React.CSSProperties}>
-                  {k.photo && <Image src={k.photo} alt="" fill sizes="(min-width: 64rem) 640px, 92vw" style={{ objectPosition: k.at }} />}
-                  {k.art && <span className="k-made-art"><Icon name={k.art} size={260} width={0.6} /></span>}
+                <article key={k.title} data-reveal style={{ '--i': i } as React.CSSProperties}>
+                  <Image src={k.photo} alt="" fill sizes="(min-width: 64rem) 640px, 92vw" style={{ objectPosition: k.at }} />
                   <div><h3 className="k-h3">{k.title}</h3><p>{k.text}</p></div>
                 </article>
               ))}
-            </div>
+            </Slider>
           </div>
         </section>
 
         <section id="how-it-works" className="k-night k-section">
           <div className="k-wrap">
             <h2 className="k-h2" data-reveal>Live in four steps.</h2>
-            <ol className="k-steps">
+            <Slider label="Four steps" className="k-steps" ordered>
               {STEPS.map(([title, text], i) => (
                 <li key={title} data-reveal style={{ '--i': i } as React.CSSProperties}><b>{i + 1}</b><div><h3 className="k-h3">{title}</h3><p>{text}</p></div></li>
               ))}
-            </ol>
+            </Slider>
           </div>
         </section>
 
@@ -129,14 +132,14 @@ export default function HomePage() {
         <section className="k-section k-soft">
           <div className="k-wrap">
             <h2 className="k-h2" data-reveal>Vendors love it.</h2>
-            <div className="k-quotes">
+            <Slider label="What vendors say" className="k-quotes">
               {QUOTES.map(([quote, name, role, tone], i) => (
                 <figure key={name} className={`is-${tone}`} data-reveal style={{ '--i': i } as React.CSSProperties}>
                   <blockquote>&ldquo;{quote}&rdquo;</blockquote>
                   <figcaption><b>{name}</b>{role}</figcaption>
                 </figure>
               ))}
-            </div>
+            </Slider>
           </div>
         </section>
 
