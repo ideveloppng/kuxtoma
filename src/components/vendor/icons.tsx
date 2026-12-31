@@ -337,3 +337,11 @@ export function IconSidebar({ size = 20, className }: IconProps) {
     </svg>
   );
 }
+
+export function IconCheck({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="12" cy="12" r="9" /><path d="M8 12.500l2.700 2.700L16 9.500" />
+    </svg>
+  );
+}

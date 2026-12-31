@@ -5,6 +5,8 @@ interface RingProps {
   /** What the middle says, for example "86%" and "in stock". */
   value: string;
   caption: string;
+  /** Beside a long list: a bigger ring with its numbers underneath. */
+  tall?: boolean;
   parts: { label: string; value: number; color: string; href?: string; text?: string }[];
 }
 
@@ -12,11 +14,11 @@ const R = 42;
 const LENGTH = 2 * Math.PI * R;
 
 /** A ring split into parts, with the numbers listed beside it. */
-export default function Ring({ title, value, caption, parts }: RingProps) {
+export default function Ring({ title, value, caption, tall = false, parts }: RingProps) {
   const total = parts.reduce((sum, p) => sum + p.value, 0) || 1;
   let start = 0;
   return (
-    <section className="kd-card kd-ring">
+    <section className={`kd-card kd-ring ${tall ? 'is-tall' : ''}`}>
       <h2>{title}</h2>
       <div>
         <figure>

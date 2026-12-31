@@ -14,9 +14,7 @@ import Bars from '../../components/dash/Bars';
 import Hero, { type HeroTile } from '../../components/dash/Hero';
 import Ring from '../../components/dash/Ring';
 import Stats from '../../components/dash/Stats';
-import {
-  IconBan, IconBox, IconCalendar, IconClock, IconCreditCard, IconOrders, IconPlus, IconScissors, IconShare, IconTag, IconTruck, IconUsers,
-} from '../../components/vendor/icons';
+import { IconBan, IconBox, IconCalendar, IconClock, IconCreditCard, IconOrders, IconPlus, IconScissors, IconShare, IconTag, IconTruck, IconUsers, IconWallet } from '../../components/vendor/icons';
 
 const DISCOUNT = { href: '/vendor/discounts', label: 'Discounts', icon: IconTag };
 const CUSTOMERS = { href: '/vendor/customers', label: 'Customers', icon: IconUsers };
@@ -149,6 +147,10 @@ export default function VendorDashboard() {
   const plan = store?.plan ?? 'starter';
   const live = store?.status === 'approved';
   const inState = (state: StockState) => products.filter((p) => stockState(p) === state);
+  const activeProducts = products.filter((p) => p.isActive).length;
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const ordersThisMonth = orders.filter((o) => o.createdAt.toDate() >= monthStart).length;
+  const owed = orders.filter((o) => o.status === 'pending_payment').reduce((sum, o) => sum + o.total, 0);
   const isRestaurant = store?.storeType === 'restaurant';
   const sellsProducts = store?.storeType !== 'salon' && store?.storeType !== 'fashion' && products.length > 0;
   const low = isRestaurant ? [] : inState('low');
@@ -168,6 +170,15 @@ export default function VendorDashboard() {
   ];
   const actions = QUICK_ACTIONS[store?.storeType ?? 'storefront'] ?? QUICK_ACTIONS.storefront;
   const promoValue = promo && (promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`);
+
+  const salesChart = (
+    <Bars
+      title="Sales, last 6 months"
+      total={formatCurrency(months.reduce((sum, m) => sum + m.total, 0))}
+      change={growthPct}
+      data={months.map((m) => ({ label: m.label, value: m.total, text: formatCurrency(m.total) }))}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -209,14 +220,14 @@ export default function VendorDashboard() {
 
       <Stats
         items={[
-          { label: 'Total sales', value: loading ? '—' : formatCurrency(revenue) },
-          { label: 'Total orders', value: loading ? '—' : orders.length },
-          { label: 'Waiting for payment', value: loading ? '—' : pendingOrders },
-          { label: isRestaurant ? 'Active menu items' : 'Active products', value: loading ? '—' : products.filter((p) => p.isActive).length },
+          { label: 'Total sales', value: loading ? '—' : formatCurrency(revenue), sub: loading ? undefined : `${formatCurrency(thisMonthRevenue)} this month`, icon: <IconWallet size={19} />, tone: 'violet', href: '/vendor/analytics' },
+          { label: 'Total orders', value: loading ? '—' : orders.length, sub: loading ? undefined : `${ordersThisMonth} this month`, icon: <IconOrders size={19} />, tone: 'blue', href: '/vendor/orders' },
+          { label: 'Waiting for payment', value: loading ? '—' : pendingOrders, sub: loading ? undefined : pendingOrders ? `${formatCurrency(owed)} to come` : 'Every order is paid', icon: <IconClock size={19} />, tone: 'amber', href: '/vendor/orders' },
+          { label: isRestaurant ? 'Active menu items' : 'Active products', value: loading ? '—' : activeProducts, sub: loading ? undefined : products.length > activeProducts ? `${products.length - activeProducts} hidden` : 'All showing in your store', icon: <IconBox size={19} />, tone: 'green', href: '/vendor/products' },
         ]}
       />
 
-      <nav aria-label="Quick actions" className="kd-quick">
+      <nav aria-label="Quick actions" className="kd-quick overflow-x-auto">
         {actions.map(({ href, label, icon: ActionIcon }) => (
           <Link key={href} href={href}>
             <ActionIcon size={21} />
@@ -226,81 +237,72 @@ export default function VendorDashboard() {
       </nav>
 
       <div className="kd-two">
-        <div className="kd-col">
-          <section className="kd-card">
-            <div className="kd-card-head">
-              <h2>Recent orders</h2>
-              <Link href="/vendor/orders" className="link-draw text-sm text-muted">View all</Link>
+        <section className="kd-card">
+          <div className="kd-card-head">
+            <h2>Recent orders</h2>
+            <Link href="/vendor/orders" className="link-draw text-sm text-muted">View all</Link>
+          </div>
+          {loading || orders.length === 0 ? (
+            <p className="px-6 pb-12 pt-8 text-center text-muted">{loading ? 'Loading…' : 'No orders yet. Share your store link to get your first one.'}</p>
+          ) : (
+            <div className="kd-rows">
+              {recentOrders.map((order) => {
+                const first = order.items[0];
+                return (
+                  <Link key={order.id} href={`/vendor/orders?id=${order.id}`}>
+                    <i>{first?.imageUrl ? <Image src={first.imageUrl} alt="" fill sizes="44px" /> : order.customerName.slice(0, 1)}</i>
+                    <span>
+                      <b>{order.customerName}</b>
+                      <small>{first?.productName ?? 'Order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}, {formatDate(order.createdAt)}</small>
+                    </span>
+                    <span>
+                      <b>{formatCurrency(order.total)}</b>
+                      <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                    </span>
+                    <em className={order.status === 'pending_payment' ? 'is-main' : ''}>{order.status === 'pending_payment' ? 'Review' : 'View'}</em>
+                  </Link>
+                );
+              })}
             </div>
-            {loading || orders.length === 0 ? (
-              <p className="px-6 pb-12 pt-8 text-center text-muted">{loading ? 'Loading…' : 'No orders yet. Share your store link to get your first one.'}</p>
-            ) : (
-              <div className="kd-rows">
-                {recentOrders.map((order) => {
-                  const first = order.items[0];
-                  return (
-                    <Link key={order.id} href={`/vendor/orders?id=${order.id}`}>
-                      <i>{first?.imageUrl ? <Image src={first.imageUrl} alt="" fill sizes="44px" /> : order.customerName.slice(0, 1)}</i>
-                      <span>
-                        <b>{order.customerName}</b>
-                        <small>{first?.productName ?? 'Order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}, {formatDate(order.createdAt)}</small>
-                      </span>
-                      <span>
-                        <b>{formatCurrency(order.total)}</b>
-                        <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
-                      </span>
-                      <em className={order.status === 'pending_payment' ? 'is-main' : ''}>{order.status === 'pending_payment' ? 'Review' : 'View'}</em>
-                    </Link>
-                  );
-                })}
-              </div>
+          )}
+        </section>
+        {sellsProducts && (
+          <Ring
+            tall
+            title={isRestaurant ? 'Your menu' : 'Your stock'}
+            value={`${Math.round((stocked / Math.max(stocked + low.length + out.length, 1)) * 100)}%`}
+            caption={isRestaurant ? 'available' : 'well stocked'}
+            parts={[
+              { label: isRestaurant ? 'Available' : 'Well stocked', value: stocked, color: '#6b6cf4', href: '/vendor/products' },
+              ...(isRestaurant ? [] : [{ label: 'Low', value: low.length, color: '#f0b23e', href: '/vendor/products?stock=low' }]),
+              { label: isRestaurant ? 'Sold out' : 'Out of stock', value: out.length, color: '#e5655c', href: '/vendor/products?stock=out' },
+            ]}
+          />
+        )}
+        {sellsProducts && salesChart}
+        {store && (
+          <section className="kd-plan">
+            <div>
+              <p>Your plan{!pendingUpgrade && store.planStatus && store.planStatus !== 'active' ? ` (${store.planStatus})` : ''}</p>
+              <h2>{plan}</h2>
+            </div>
+            {pendingUpgrade ? (
+              <p>Your upgrade to <span className="capitalize">{pendingUpgrade.requestedPlan}</span> is waiting for payment confirmation.</p>
+            ) : promo && nextPlan ? (
+              <p>
+                {promo.description ?? `Upgrade to ${nextPlan} and save`}: {promoValue} the <span className="capitalize">{nextPlan}</span> plan with code <code>{promo.code}</code>
+                {promo.expiresAt && <> until {formatDate(promo.expiresAt)}</>}.
+              </p>
+            ) : plan !== 'enterprise' && (
+              <p>Upgrade for more products, analytics and your own domain.</p>
+            )}
+            {!pendingUpgrade && plan !== 'enterprise' && (
+              <Link href="/vendor/plan" className="btn btn-md"><span className="btn-label">{plan === 'starter' || promo ? 'Upgrade plan' : 'Manage plan'}</span></Link>
             )}
           </section>
-        </div>
-
-        <div className="kd-col">
-          {sellsProducts && (
-            <Ring
-              title={isRestaurant ? 'Your menu' : 'Your stock'}
-              value={`${Math.round((stocked / Math.max(stocked + low.length + out.length, 1)) * 100)}%`}
-              caption={isRestaurant ? 'available' : 'well stocked'}
-              parts={[
-                { label: isRestaurant ? 'Available' : 'Well stocked', value: stocked, color: '#6b6cf4', href: '/vendor/products' },
-                ...(isRestaurant ? [] : [{ label: 'Low', value: low.length, color: '#f0b23e', href: '/vendor/products?stock=low' }]),
-                { label: isRestaurant ? 'Sold out' : 'Out of stock', value: out.length, color: '#e5655c', href: '/vendor/products?stock=out' },
-              ]}
-            />
-          )}
-          {store && (
-            <section className="kd-plan">
-              <div>
-                <p>Your plan{!pendingUpgrade && store.planStatus && store.planStatus !== 'active' ? ` (${store.planStatus})` : ''}</p>
-                <h2>{plan}</h2>
-              </div>
-              {pendingUpgrade ? (
-                <p>Your upgrade to <span className="capitalize">{pendingUpgrade.requestedPlan}</span> is waiting for payment confirmation.</p>
-              ) : promo && nextPlan ? (
-                <p>
-                  {promo.description ?? `Upgrade to ${nextPlan} and save`}: {promoValue} the <span className="capitalize">{nextPlan}</span> plan with code <code>{promo.code}</code>
-                  {promo.expiresAt && <> until {formatDate(promo.expiresAt)}</>}.
-                </p>
-              ) : plan !== 'enterprise' && (
-                <p>Upgrade for more products, analytics and your own domain.</p>
-              )}
-              {!pendingUpgrade && plan !== 'enterprise' && (
-                <Link href="/vendor/plan" className="btn btn-md"><span className="btn-label">{plan === 'starter' || promo ? 'Upgrade plan' : 'Manage plan'}</span></Link>
-              )}
-            </section>
-          )}
-        </div>
+        )}
+        {!sellsProducts && salesChart}
       </div>
-
-      <Bars
-        title="Sales, last 6 months"
-        total={formatCurrency(months.reduce((sum, m) => sum + m.total, 0))}
-        change={growthPct}
-        data={months.map((m) => ({ label: m.label, value: m.total, text: formatCurrency(m.total) }))}
-      />
     </div>
   );
 }

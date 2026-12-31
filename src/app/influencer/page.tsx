@@ -282,6 +282,25 @@ export default function InfluencerDashboardPage() {
 
   const hasBankDetails = !!(influencer?.bankAccountNumber);
 
+  const tierRing = tier.nextLabel ? (
+    <Ring
+      title={`On the way to ${tier.nextLabel}`}
+      value={`${Math.min(100, Math.round((paid / tier.nextAt) * 100))}%`}
+      caption="there"
+      parts={[
+        { label: 'Paid so far', value: paid, color: '#6b6cf4', text: fmt(paid) },
+        { label: 'Still to go', value: tier.nextAt - paid, color: '#cfcfe6', text: fmt(tier.nextAt - paid) },
+      ]}
+    />
+  ) : null;
+  const earnings = commissions.length > 0 ? (
+    <Bars
+      title="Earned, last 6 months"
+      total={fmt(chartData.reduce((sum, d) => sum + d.amt, 0))}
+      data={chartData.map(({ m, amt }) => ({ label: shortMonth(m), value: amt, text: fmt(amt) }))}
+    />
+  ) : null;
+
   return (
     <div className="space-y-4">
 
@@ -342,113 +361,91 @@ export default function InfluencerDashboardPage() {
       />
 
       <div className="kd-two">
-        <div className="kd-col">
-      {/* ── Referral tools ── */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-          <div>
-            <p className="field-label">Your Referral Link</p>
-            <p className="mt-0.5 text-[0.75rem] text-muted">Share this link, earn a commission when referred vendors subscribe.</p>
-          </div>
-          <button
-            onClick={() => setShowShare(true)}
-            className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
-            Share
-          </button>
-        </div>
-        <div className="space-y-3 px-5 py-4">
-          {/* Code */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
-              <p className="field-label mb-1">Referral Code</p>
-              <p className="font-mono text-lg font-medium tracking-widest text-ink">{referralCode || '—'}</p>
+        {/* ── Referral tools ── */}
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+            <div>
+              <p className="field-label">Your Referral Link</p>
+              <p className="mt-0.5 text-[0.75rem] text-muted">Share this link, earn a commission when referred vendors subscribe.</p>
             </div>
             <button
-              onClick={() => copyToClipboard(referralCode, 'code')}
-              disabled={!referralCode}
-              className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+              onClick={() => setShowShare(true)}
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[0.75rem] font-medium text-page transition-colors hover:opacity-90"
             >
-              {copied === 'code' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              Share
             </button>
           </div>
-          {/* Link */}
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
-              <p className="field-label mb-1">Vendor Sign-Up Link</p>
-              <p className="truncate font-mono text-[0.75rem] text-ink">{referralLink}</p>
-            </div>
-            <button
-              onClick={() => copyToClipboard(referralLink, 'link')}
-              disabled={!referralCode}
-              className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
-            >
-              {copied === 'link' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Recent commissions ── */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-          <p className="field-label">Recent Commissions</p>
-          <Link href="/influencer/commissions" className="link-draw text-[0.75rem] text-muted">
-            View all
-          </Link>
-        </div>
-        {recent.length === 0 ? (
-          <div className="px-5 py-10 text-center">
-            <p className="text-sm text-muted">No commissions yet.</p>
-            <p className="mt-1 text-[0.75rem] text-muted">Share your referral link with vendors to get started.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-hairline">
-            {recent.map((c) => (
-              <div key={c.id} className="flex items-center justify-between gap-4 px-5 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{c.storeName}</p>
-                  <p className="mt-0.5 text-[0.75rem] text-muted">
-                    {c.planId.charAt(0).toUpperCase() + c.planId.slice(1)} plan · {formatDate(c.createdAt)}
-                  </p>
-                </div>
-                <div className="flex flex-shrink-0 items-center gap-3">
-                  <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[c.status] ?? ''}`}>
-                    {c.status}
-                  </span>
-                  <p className="text-sm font-medium tnum text-ink">{fmt(c.commissionAmount)}</p>
-                </div>
+          <div className="space-y-3 px-5 py-4">
+            {/* Code */}
+            <div className="flex items-center gap-3">
+              <div className="flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
+                <p className="field-label mb-1">Referral Code</p>
+                <p className="font-mono text-lg font-medium tracking-widest text-ink">{referralCode || '—'}</p>
               </div>
-            ))}
+              <button
+                onClick={() => copyToClipboard(referralCode, 'code')}
+                disabled={!referralCode}
+                className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+              >
+                {copied === 'code' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
+              </button>
+            </div>
+            {/* Link */}
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1 rounded-ui border border-hairline bg-soft px-4 py-3">
+                <p className="field-label mb-1">Vendor Sign-Up Link</p>
+                <p className="truncate font-mono text-[0.75rem] text-ink">{referralLink}</p>
+              </div>
+              <button
+                onClick={() => copyToClipboard(referralLink, 'link')}
+                disabled={!referralCode}
+                className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-hairline px-4 py-3 text-[0.75rem] font-medium text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+              >
+                {copied === 'link' ? <><CheckIcon />Copied</> : <><CopyIcon />Copy</>}
+              </button>
+            </div>
           </div>
-        )}
-      </div>
-
         </div>
-        <div className="kd-col">
-          {tier.nextLabel && (
-            <Ring
-              title={`On the way to ${tier.nextLabel}`}
-              value={`${Math.min(100, Math.round((paid / tier.nextAt) * 100))}%`}
-              caption="there"
-              parts={[
-                { label: 'Paid so far', value: paid, color: '#6b6cf4', text: fmt(paid) },
-                { label: 'Still to go', value: tier.nextAt - paid, color: '#cfcfe6', text: fmt(tier.nextAt - paid) },
-              ]}
-            />
-          )}
-          {commissions.length > 0 && (
-            <Bars
-              title="Earned, last 6 months"
-              total={fmt(chartData.reduce((sum, d) => sum + d.amt, 0))}
-              data={chartData.map(({ m, amt }) => ({ label: shortMonth(m), value: amt, text: fmt(amt) }))}
-            />
+        {tierRing ?? earnings}
+        {/* ── Recent commissions ── */}
+        <div className="rounded-ui border border-hairline bg-page">
+          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+            <p className="field-label">Recent Commissions</p>
+            <Link href="/influencer/commissions" className="link-draw text-[0.75rem] text-muted">
+              View all
+            </Link>
+          </div>
+          {recent.length === 0 ? (
+            <div className="px-5 py-10 text-center">
+              <p className="text-sm text-muted">No commissions yet.</p>
+              <p className="mt-1 text-[0.75rem] text-muted">Share your referral link with vendors to get started.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-hairline">
+              {recent.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-4 px-5 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink">{c.storeName}</p>
+                    <p className="mt-0.5 text-[0.75rem] text-muted">
+                      {c.planId.charAt(0).toUpperCase() + c.planId.slice(1)} plan · {formatDate(c.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${STATUS_COLORS[c.status] ?? ''}`}>
+                      {c.status}
+                    </span>
+                    <p className="text-sm font-medium tnum text-ink">{fmt(c.commissionAmount)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
+        {tierRing && earnings}
       </div>
 
       {/* ── How it works (empty state) ── */}
