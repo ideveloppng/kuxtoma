@@ -21,7 +21,8 @@
 /* ---- Frame ---- */
 .kd-side { display: none; }
 .kd-body { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.kd main { flex: 1; overflow-y: auto; overflow-x: clip; padding: 92px clamp(16px, 3vw, 44px) 6.5rem; }
+/* The scrollbar keeps its own space, so pages that size things to fit never jump when it comes and goes */
+.kd main { flex: 1; scrollbar-gutter: stable; overflow-y: auto; overflow-x: clip; padding: 92px clamp(16px, 3vw, 44px) 6.5rem; }
 .kd main.has-tabs { padding-bottom: 9rem; }
 .kd-page { max-width: 80rem; margin-inline: auto; }
 
