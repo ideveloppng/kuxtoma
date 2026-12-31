@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
 
     const store       = storeSnap.data()!;
     if (store.vendorId !== callerUid) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    const amountLabel = `₦${Math.round(discountedAmount).toLocaleString('en-NG')}`;
+    const amountLabel = `₦${Math.round(paidKobo / 100).toLocaleString('en-NG')}`;
 
     // Saved together: `create` fails if this payment was used a moment ago, and then nothing changes
     const batch = db.batch();

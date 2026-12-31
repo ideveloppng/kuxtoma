@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { verifyInternalSecret, getClientIp } from '@/lib/api-auth';
+import { getClientIp } from '@/lib/api-auth';
+import { allowProtectedEmail, escapeForHtml } from '@/lib/emailAccess';
+import { getAdminDb } from '../../../../config/firebase-admin';
 import { rateLimit } from '@/lib/rate-limit';
 import { toWhatsAppNumber } from '@/lib/whatsapp';
 
@@ -474,21 +476,21 @@ function adminNewVendorHtml(d: { storeName: string; vendorEmail: string; categor
 
 function adminPlanUpgradeHtml(d: {
   storeName: string; vendorEmail: string;
-  currentPlan: string; requestedPlan: string; amount: string;
+  currentPlan: string; requestedPlan: string; amount: string; alreadyActive?: boolean;
 }) {
   return layout('Plan Upgrade Request', `
-    ${heading('New Plan Upgrade Request')}
-    ${para('A vendor has submitted a plan upgrade request with proof of payment. Please review and approve or reject from the subscriptions panel.')}
+    ${heading(d.alreadyActive ? 'Plan Upgraded' : 'New Plan Upgrade Request')}
+    ${para(d.alreadyActive ? 'A vendor has upgraded their plan. It is already active, so there is nothing to approve.' : 'A vendor has submitted a plan upgrade request with proof of payment. Please review and approve or reject from the subscriptions panel.')}
     ${table([
       ['Store',            d.storeName],
       ['Email',            d.vendorEmail],
       ['Current Plan',     d.currentPlan],
       ['Requested Plan',   d.requestedPlan],
-      ['Amount Submitted', d.amount],
+      ['Amount', d.amount],
     ])}
-    ${infoBox('Verify the payment proof against the expected plan amount before approving. The vendor&rsquo;s plan will be upgraded immediately upon approval.', 'warning')}
+    ${d.alreadyActive ? '' : infoBox('Verify the payment proof against the expected plan amount before approving. The vendor&rsquo;s plan will be upgraded immediately upon approval.', 'warning')}
     ${divider}
-    ${btn('Review Request', `${BASE_URL}/admin/subscriptions`)}
+    ${btn(d.alreadyActive ? 'View Subscriptions' : 'Review Request', `${BASE_URL}/admin/subscriptions`)}
   `, [
     { label: 'Admin Dashboard', href: `${BASE_URL}/admin` },
     { label: 'Subscriptions', href: `${BASE_URL}/admin/subscriptions` },
@@ -721,132 +723,133 @@ function vendorDomainActiveHtml(d: { vendorEmail: string; storeName: string; dom
 // ─── Email dispatcher ─────────────────────────────────────────────────────────
 
 async function dispatch(type: string, data: Record<string, unknown>) {
+  const safe = escapeForHtml(data);
   switch (type) {
 
     case 'order_confirmation':
       return resend.emails.send({
         from: FROM, to: data.customerEmail as string,
         subject: `Order Confirmed — ${(data as { storeName: string }).storeName}`,
-        html: orderConfirmationHtml(data as Parameters<typeof orderConfirmationHtml>[0]),
+        html: orderConfirmationHtml(safe as Parameters<typeof orderConfirmationHtml>[0]),
       });
 
     case 'vendor_new_order':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `New Order — ${(data as { storeName: string }).storeName}`,
-        html: vendorNewOrderHtml(data as Parameters<typeof vendorNewOrderHtml>[0]),
+        html: vendorNewOrderHtml(safe as Parameters<typeof vendorNewOrderHtml>[0]),
       });
 
     case 'order_status_update':
       return resend.emails.send({
         from: FROM, to: data.customerEmail as string,
         subject: `Order Update: ${String(data.status).replace(/_/g, ' ')} — ${(data as { storeName: string }).storeName}`,
-        html: orderStatusUpdateHtml(data as Parameters<typeof orderStatusUpdateHtml>[0]),
+        html: orderStatusUpdateHtml(safe as Parameters<typeof orderStatusUpdateHtml>[0]),
       });
 
     case 'vendor_bank_transfer_alert':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Payment Receipt Uploaded — ${(data as { storeName: string }).storeName}`,
-        html: vendorBankTransferAlertHtml(data as Parameters<typeof vendorBankTransferAlertHtml>[0]),
+        html: vendorBankTransferAlertHtml(safe as Parameters<typeof vendorBankTransferAlertHtml>[0]),
       });
 
     case 'store_approved':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Your store "${(data as { storeName: string }).storeName}" is live on Kuxtoma!`,
-        html: storeApprovedHtml(data as Parameters<typeof storeApprovedHtml>[0]),
+        html: storeApprovedHtml(safe as Parameters<typeof storeApprovedHtml>[0]),
       });
 
     case 'store_rejected':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Update on your Kuxtoma store application`,
-        html: storeRejectedHtml(data as Parameters<typeof storeRejectedHtml>[0]),
+        html: storeRejectedHtml(safe as Parameters<typeof storeRejectedHtml>[0]),
       });
 
     case 'store_suspended':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Important: Your Kuxtoma store has been suspended`,
-        html: storeSuspendedHtml(data as Parameters<typeof storeSuspendedHtml>[0]),
+        html: storeSuspendedHtml(safe as Parameters<typeof storeSuspendedHtml>[0]),
       });
 
     case 'vendor_low_stock':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Low Stock: ${(data as { productName: string }).productName} — ${(data as { storeName: string }).storeName}`,
-        html: vendorLowStockHtml(data as Parameters<typeof vendorLowStockHtml>[0]),
+        html: vendorLowStockHtml(safe as Parameters<typeof vendorLowStockHtml>[0]),
       });
 
     case 'admin_new_vendor':
       return resend.emails.send({
         from: FROM, to: ADMIN,
         subject: `New vendor application: ${(data as { storeName: string }).storeName}`,
-        html: adminNewVendorHtml(data as Parameters<typeof adminNewVendorHtml>[0]),
+        html: adminNewVendorHtml(safe as Parameters<typeof adminNewVendorHtml>[0]),
       });
 
     case 'admin_plan_upgrade':
       return resend.emails.send({
         from: FROM, to: ADMIN,
-        subject: `Plan upgrade request from ${(data as { storeName: string }).storeName}`,
-        html: adminPlanUpgradeHtml(data as Parameters<typeof adminPlanUpgradeHtml>[0]),
+        subject: `${data.alreadyActive ? 'Plan upgraded' : 'Plan upgrade request'}: ${(data as { storeName: string }).storeName}`,
+        html: adminPlanUpgradeHtml(safe as Parameters<typeof adminPlanUpgradeHtml>[0]),
       });
 
     case 'vendor_plan_approved':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Your ${(data as { planName: string }).planName} plan is now active!`,
-        html: vendorPlanApprovedHtml(data as Parameters<typeof vendorPlanApprovedHtml>[0]),
+        html: vendorPlanApprovedHtml(safe as Parameters<typeof vendorPlanApprovedHtml>[0]),
       });
 
     case 'vendor_plan_rejected':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Update on your plan upgrade request`,
-        html: vendorPlanRejectedHtml(data as Parameters<typeof vendorPlanRejectedHtml>[0]),
+        html: vendorPlanRejectedHtml(safe as Parameters<typeof vendorPlanRejectedHtml>[0]),
       });
 
     case 'vendor_return_request':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Return Request — Order #${String(data.orderId).slice(0, 12)} in ${data.storeName}`,
-        html: vendorReturnRequestHtml(data as Parameters<typeof vendorReturnRequestHtml>[0]),
+        html: vendorReturnRequestHtml(safe as Parameters<typeof vendorReturnRequestHtml>[0]),
       });
 
     case 'admin_new_influencer':
       return resend.emails.send({
         from: FROM, to: ADMIN,
         subject: `New influencer signup: ${(data as { influencerName: string }).influencerName}`,
-        html: adminNewInfluencerHtml(data as Parameters<typeof adminNewInfluencerHtml>[0]),
+        html: adminNewInfluencerHtml(safe as Parameters<typeof adminNewInfluencerHtml>[0]),
       });
 
     case 'influencer_welcome':
       return resend.emails.send({
         from: FROM, to: data.influencerEmail as string,
         subject: `Welcome to the Kuxtoma Partner Programme, ${(data as { influencerName: string }).influencerName}!`,
-        html: influencerWelcomeHtml(data as Parameters<typeof influencerWelcomeHtml>[0]),
+        html: influencerWelcomeHtml(safe as Parameters<typeof influencerWelcomeHtml>[0]),
       });
 
     case 'influencer_payout_request':
       return resend.emails.send({
         from: FROM, to: ADMIN,
         subject: `Payout request: ${(data as { influencerName: string }).influencerName} — ${fmt(Number((data as { confirmedAmount: number }).confirmedAmount))}`,
-        html: influencerPayoutRequestHtml(data as Parameters<typeof influencerPayoutRequestHtml>[0]),
+        html: influencerPayoutRequestHtml(safe as Parameters<typeof influencerPayoutRequestHtml>[0]),
       });
 
     case 'admin_custom_domain_request':
       return resend.emails.send({
         from: FROM, to: ADMIN,
         subject: `Custom domain request: ${(data as { domain: string }).domain} — ${(data as { storeName: string }).storeName}`,
-        html: adminCustomDomainRequestHtml(data as Parameters<typeof adminCustomDomainRequestHtml>[0]),
+        html: adminCustomDomainRequestHtml(safe as Parameters<typeof adminCustomDomainRequestHtml>[0]),
       });
 
     case 'vendor_domain_active':
       return resend.emails.send({
         from: FROM, to: data.vendorEmail as string,
         subject: `Your domain ${(data as { domain: string }).domain} is now live!`,
-        html: vendorDomainActiveHtml(data as Parameters<typeof vendorDomainActiveHtml>[0]),
+        html: vendorDomainActiveHtml(safe as Parameters<typeof vendorDomainActiveHtml>[0]),
       });
 
     default:
@@ -856,8 +859,7 @@ async function dispatch(type: string, data: Record<string, unknown>) {
 
 // ─── Security ─────────────────────────────────────────────────────────────────
 
-// Types that must only be triggered by trusted server-side code (admin actions,
-// platform events) — never directly by unauthenticated browser requests.
+// Emails with rules about who may send them; see lib/emailAccess.
 const PRIVILEGED_TYPES = new Set([
   'store_approved',
   'store_rejected',
@@ -893,13 +895,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing or invalid type or data' }, { status: 400 });
     }
 
-    // Privileged types require a server-side internal secret header
-    if (PRIVILEGED_TYPES.has(type) && !verifyInternalSecret(req)) {
-      console.error(`[email] Blocked privileged type "${type}" from IP ${ip} — missing or invalid internal secret`);
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    let content = data as Record<string, unknown>;
+    let once: FirebaseFirestore.DocumentReference | null = null;
+    if (PRIVILEGED_TYPES.has(type)) {
+      const allowed = await allowProtectedEmail(req, type, content);
+      if (!allowed) {
+        console.error(`[email] Blocked "${type}" from IP ${ip}: not allowed to send it`);
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      content = allowed.data;
+      if (allowed.once) {
+        once = getAdminDb().collection('emailsSent').doc(allowed.once);
+        try { await once.create({ type, sentAt: new Date() }); }
+        catch {
+          if ((await once.get()).exists) return NextResponse.json({ ok: true }); // already sent
+          throw new Error('Could not record the email');
+        }
+      }
     }
 
-    await dispatch(type, data as Record<string, unknown>);
+    // Resend reports most failures in its answer rather than by throwing
+    const failure = await dispatch(type, content).then((r) => r.error, (e) => e);
+    if (failure) {
+      await once?.delete();
+      throw failure;
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[email]', err);

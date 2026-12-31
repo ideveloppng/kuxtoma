@@ -1,9 +1,11 @@
+import { signedHeaders } from './signedHeaders';
+
 // Fire-and-forget email helper — never throws, logs failures.
 export async function sendEmail(type: string, data: Record<string, unknown>): Promise<void> {
   try {
     const res = await fetch('/api/email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await signedHeaders(),
       body: JSON.stringify({ type, data }),
     });
     if (!res.ok) {
