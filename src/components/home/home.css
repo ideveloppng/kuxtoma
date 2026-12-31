@@ -73,7 +73,7 @@
 .k-logo { flex: none; padding-block: 8px; }
 .k-logo img { width: auto; height: 30px; }
 .k-nav { display: none; gap: 2rem; }
-.k-nav a, .k-login { padding-block: 10px; color: #b9b9c0; transition: color .2s; }
+.k-nav a, .k-login { white-space: nowrap; padding-block: 10px; color: #b9b9c0; transition: color .2s; }
 .k-nav a:hover, .k-login:hover { color: #fff; }
 .k-head-end { display: flex; align-items: center; gap: 8px; }
 .k-login { display: none; margin-inline: 8px 12px; }
@@ -359,9 +359,6 @@
   .k-plan.is-main ul { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 64rem) {
-  .k-nav { display: flex; }
-  .k-login { display: block; }
-  .k-menu, .k-sheet { display: none; }
   .k-split { grid-template-columns: 1fr auto; align-items: end; }
   .k-fan { --w: clamp(13rem, min(18.5vw, (100svh - 28rem) * .62), 18rem); }
   .k-h1 { font-size: clamp(4rem, 5.8vw, 5.75rem); }
@@ -380,6 +377,13 @@
   .k-faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 5rem; }
   .k-foot-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
   .k-foot-say { grid-column: auto; }
+}
+
+/* The full menu needs this much room; below it the Menu button is used. */
+@media (min-width: 74rem) {
+  .k-nav { display: flex; }
+  .k-login { display: block; }
+  .k-menu, .k-sheet { display: none; }
 }
 
 /* ==========================================================================
