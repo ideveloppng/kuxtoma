@@ -123,7 +123,7 @@
 .kd [role="tablist"].bg-soft > * { flex: none; white-space: nowrap; }
 .kd [role="tab"][aria-selected="true"] { border-color: rgb(var(--ink)); background: rgb(var(--ink)); color: rgb(var(--page)); }
 .kd [role="tab"].border-hairline { border-color: transparent; }
-.kd main div:has(> .-mb-px.border-b-2) { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.kd .kd-tabrow { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .kd .-mb-px.border-b-2 { flex: none; margin-bottom: 0; white-space: nowrap; padding-inline: 0; margin-right: 1.75rem; border-bottom-width: 3px; font-size: 1.0625rem; }
 .kd .-mb-px.border-b-2.border-ink { border-color: var(--purple); }
 
@@ -267,3 +267,10 @@
 /* Billing period choices inside the narrow plan cards */
 .kd [role="tablist"].bg-soft:has(> .flex-1) { display: flex; background: rgb(var(--soft)); padding: 3px; }
 .kd main [role="tablist"].bg-soft > .flex-1 { min-height: 34px; flex: 1; padding-inline: 0; font-size: .8438rem; }
+
+/* Rows that slide sideways (useSlidingRows.ts) */
+.kd main [data-more]:not([data-more=""]) { --fade: 44px; cursor: grab; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.kd main [data-more="right"] { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade)); mask-image: linear-gradient(to left, transparent, #000 var(--fade)); }
+.kd main [data-more="left"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.kd main [data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+.kd main [data-dragging], .kd main [data-dragging] * { cursor: grabbing !important; user-select: none; }

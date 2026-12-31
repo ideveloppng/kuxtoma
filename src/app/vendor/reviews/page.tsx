@@ -70,7 +70,7 @@ export default function VendorReviewsPage() {
         ]} />
 
       {/* Tabs */}
-      <div className="flex border-b border-hairline">
+      <div className="kd-tabrow flex border-b border-hairline">
         {(['products', 'orders'] as Tab[]).map((t) => (
           <button
             key={t}

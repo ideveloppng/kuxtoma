@@ -3,11 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ThemeToggle from '../ThemeToggle';
 import Icon from '../home/Icon';
 import { display } from '../home/font';
 import { IconArrowLeft, IconLogOut } from '../vendor/icons';
+import useSlidingRows from './useSlidingRows';
 import './dash.css';
 
 export interface NavItem {
@@ -48,6 +49,8 @@ interface DashShellProps {
 export default function DashShell({ area, home, name, portal, picture, logo = false, groups, email, onSignOut, signingOut, extra, tabBar, back, children }: DashShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  useSlidingRows(mainRef, pathname);
 
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
@@ -125,7 +128,7 @@ export default function DashShell({ area, home, name, portal, picture, logo = fa
             </div>
           )}
         </header>
-        <main className={tabBar ? 'has-tabs' : ''}>
+        <main ref={mainRef} className={tabBar ? 'has-tabs' : ''}>
           <div className="kd-page">{children}</div>
         </main>
         {tabBar}

@@ -271,7 +271,7 @@ export default function AdminInfluencersPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-hairline">
+      <div className="kd-tabrow flex border-b border-hairline">
         {([
           { id: 'influencers',  label: 'Influencers' },
           { id: 'commissions',  label: `Commissions${commissions.filter((c) => c.status === 'confirmed').length > 0 ? ` (${commissions.filter((c) => c.status === 'confirmed').length} ready)` : ''}` },

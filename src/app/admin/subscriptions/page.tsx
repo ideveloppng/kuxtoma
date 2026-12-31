@@ -156,7 +156,7 @@ export default function AdminSubscriptionsPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-hairline">
+      <div className="kd-tabrow flex border-b border-hairline">
         {(['requests', 'vendors'] as Tab[]).map((t) => (
           <button
             key={t}
