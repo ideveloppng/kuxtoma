@@ -46,10 +46,10 @@ function Popular({ menu, className }: { menu: Menu; className: string }) {
   return (
     <section className={className === 'kc-pop' ? className : `kt-wrap ${className}`}>
     <h2>{part.label}</h2>
-    <ul className="kt-slip kt-loved" data-look={className}>
+    <ul className="kt-slip kt-loved" data-look={className} data-bare={!part.items.some((d) => d.imageUrls[0]) || undefined}>
       {part.items.map((d) => (
         <li key={d.id} data-out={d.isSoldOut || undefined}>
-          <span className="shot">{d.imageUrls[0] && <Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 62vw, 300px" draggable={false} />}</span>
+          {d.imageUrls[0] && <span className="shot"><Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 62vw, 300px" draggable={false} /></span>}
           <h3><button type="button" onClick={() => menu.open(d)} disabled={d.isSoldOut}>{d.name}</button></h3>
           <div className="end"><DishPrice p={d} /><AddButton p={d} menu={menu} /></div>
         </li>

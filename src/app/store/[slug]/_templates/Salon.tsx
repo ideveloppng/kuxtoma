@@ -97,7 +97,7 @@ function Ritual({ t }: { t: Trade }) {
         <div className="now">
           {now && <Link key={now.id} href={now.href}><b>{now.name}</b><span><span className="tnum">{now.time}</span><Cost item={now} /></span></Link>}
           <span className="line">{now && <Tick auto={auto} id={now.id} />}</span>
-          <div className="go"><Link href={now ? now.act : `/${t.slug}/services`} className="kt-btn">Book this</Link><PauseButton auto={auto} /></div>
+          <div className="go"><Link href={now ? now.act : `/${t.slug}/services`} className="kt-btn">{now ? 'Book this' : 'See all services'}</Link><PauseButton auto={auto} /></div>
         </div>
       </section>
       {homeGroups(t).map((g) => {
