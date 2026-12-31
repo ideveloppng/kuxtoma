@@ -495,10 +495,18 @@
 
 /* Sign up and sign in */
 .k-join { display: grid; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto 1fr; }
-.k-join-head { display: flex; height: 72px; align-items: center; justify-content: space-between; padding-inline: var(--gutter); background: #0b0c0e; color: #f3f3ef; }
+.k-join { --side: #5a5be0; --on: #fff; --c1: #fff; --c2: #0b0c0e; --c3: #dcdcfd; --c4: #8e8fff; }
+.k-join-partner { --side: #dcdcfd; --on: #0b0c0e; --c1: #5a5be0; --c2: #0b0c0e; --c3: #fff; --c4: #a9aaf8; }
+.k-join-admin { --side: #0b0c0e; --on: #f3f3ef; --c1: #5a5be0; --c2: #dcdcfd; --c3: #f3f3ef; --c4: #8e8fff; }
+:root[data-theme="dark"] .k-join-admin { --side: #1c1e24; }
+.k-join-head { display: flex; height: 72px; align-items: center; justify-content: space-between; padding-inline: var(--gutter); background: var(--side); color: var(--on); }
+.k-join-head > button { color: inherit; }
+.k-join-head > button:hover { background: rgb(127 127 140 / .22); }
+.k-join-vendor .k-logo img { filter: brightness(0) invert(1); }
 .k-join aside { display: none; }
 .k-join main { width: 100%; max-width: calc(29rem + var(--gutter) * 2); align-content: start; margin-inline: auto; padding: clamp(2rem, 6vw, 4rem) var(--gutter) 4rem; }
 .k-join main > .k-h2 { max-width: none; }
+.k-join main > :first-child::before { content: none; }
 .k-join [role="tablist"] { justify-self: start; margin-bottom: 0; padding: 5px; }
 .k-join [role="tab"] { min-height: 46px; font-size: 1rem; }
 .k-join main .my-6 { margin-block: 0; }
@@ -506,6 +514,7 @@
 .k-join main :is(p, span, button, a)[class*="text-[0.8125rem]"] { font-size: .9688rem; letter-spacing: 0; text-transform: none; }
 .k-join main :is(button, a).link-draw { padding-block: 8px; }
 .k-join main input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--purple); }
+.k-join-row { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .k-join-say { max-width: 15ch; font-family: var(--shown); font-size: clamp(2.5rem, 4.4vw, 4.25rem); font-weight: 500; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
 
 @media (min-width: 40rem) {
@@ -522,22 +531,33 @@
   .k-legal-side { position: sticky; top: 6.5rem; display: block; max-height: calc(100vh - 8rem); align-self: start; overflow-y: auto; }
   .k-legal-fold { display: none; }
   .k-join { grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr; }
-  .k-join-head { position: absolute; inset: 0 auto auto 0; z-index: 2; width: 51.22%; background: none; padding-top: 1rem; }
-  .k-join aside { position: sticky; top: 0; display: flex; height: 100vh; min-height: 40rem; flex-direction: column; justify-content: space-between; gap: 2rem; overflow: hidden; padding: 7.5rem var(--gutter) 2.5rem; background: #0b0c0e; color: #f3f3ef; }
-  .k-join aside .k-lede { margin-top: 1.25rem; color: #a0a0a8; }
-  .k-join-trust { display: flex; gap: 10px; align-items: center; }
-  .k-join main { align-content: center; }
-  .k-join-hand { position: relative; flex: 1; min-height: 12rem; max-height: 21rem; }
-  .k-join-hand span { position: absolute; bottom: 0; left: calc(50% + var(--d) * 29% - 6.25rem); width: 12.5rem; height: 100%; border-radius: 22px; background: #16181c; rotate: calc(var(--d) * 7deg); translate: 0 calc(var(--d) * var(--d) * 22px); box-shadow: 0 24px 40px -20px #000; }
-  .k-join-hand span:nth-child(2) { z-index: 1; }
-  .k-join-hand img { border-radius: inherit; object-fit: cover; }
-  .k-join-hand i { position: absolute; bottom: 1.25rem; left: 50%; max-width: none; padding: 9px 13px; font-size: .9375rem; font-style: normal; white-space: nowrap; transform: translateX(-50%) rotate(-4deg); }
-  .k-join-hand span:first-child i { left: 36%; }
-  .k-join-hand span:last-child i { left: 64%; }
-  .k-join-earn { position: relative; }
-  .k-join-earn b { color: #8e8fff; font-size: clamp(9rem, 19vw, 18rem); font-weight: 600; letter-spacing: -.08em; line-height: .8; }
-  .k-join-earn .k-note { position: absolute; top: -6%; left: 34%; max-width: none; rotate: 4deg; }
-  .k-join-earn .k-note-lilac { top: auto; bottom: -12%; left: 6%; rotate: -4deg; }
+  .k-join-head { position: absolute; inset: 0 0 auto; z-index: 2; height: auto; padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 0 calc(1rem + var(--pad)); background: none; pointer-events: none; }
+  .k-join-head > * { pointer-events: auto; }
+  .k-join-head > button { color: var(--text); }
+  .k-join { --pad: clamp(2rem, 3vw, 3.5rem); }
+  .k-join aside { position: sticky; top: 1rem; display: flex; height: calc(100vh - 2rem); min-height: 36rem; flex-direction: column; gap: clamp(1.75rem, 4.5vh, 3rem); overflow: hidden; margin: 1rem 0 1rem 1rem; padding: 7rem var(--pad) 0; border-radius: 32px; background: var(--side); color: var(--on); }
+  .k-join aside .k-lede { max-width: 32rem; margin-top: 1.25rem; color: inherit; }
+  .k-join-trust { display: flex; gap: 10px; align-items: center; margin-top: 1rem; font-size: 1.0625rem; }
+  .k-join main { align-content: center; padding-top: 6rem; }
+  /* The mosaic keeps square tiles and runs off the bottom of the panel. */
+  .k-tiles { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 10px; }
+  .k-tiles span { display: grid; aspect-ratio: 1; place-items: center; background: var(--tile); color: var(--ink-on); }
+  .k-tiles svg { width: 42%; height: 42%; }
+  .k-tiles .is-br { border-bottom-right-radius: 100%; }
+  .k-tiles .is-tr { border-top-right-radius: 100%; }
+  .k-tiles .is-bl { border-bottom-left-radius: 100%; }
+  .k-tiles .is-tl { border-top-left-radius: 100%; }
+  .k-tiles .is-br svg { translate: -14% -14%; }
+  .k-tiles .is-tr svg { translate: -14% 14%; }
+  .k-tiles .is-tl svg { translate: 14% 14%; }
+  .k-tiles :is(.is-o, .is-big) { border-radius: 50%; }
+  .k-tiles .is-big { grid-area: span 2 / span 2; container-type: inline-size; }
+  .k-tiles b { font-family: var(--shown); font-size: 38cqw; font-weight: 600; letter-spacing: -.06em; line-height: 1; }
+  .k-tiles .is-c1 { --tile: var(--c1); --ink-on: #fff; }
+  .k-tiles .is-c2 { --tile: var(--c2); --ink-on: #fff; }
+  .k-tiles :is(.is-c3, .is-c4) { --tile: var(--c3); --ink-on: #0b0c0e; }
+  .k-tiles .is-c4 { --tile: var(--c4); }
+  .k-join-vendor .is-c1, .k-join-admin .is-c2 { --ink-on: #0b0c0e; }
 }
 @media (min-width: 64rem) {
   .k-why { grid-template-columns: 1fr 2fr; }

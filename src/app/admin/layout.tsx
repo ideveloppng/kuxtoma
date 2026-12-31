@@ -3,6 +3,7 @@
 import PasswordInput from '../../components/PasswordInput';
 import DashShell, { type NavGroup } from '../../components/dash/DashShell';
 import JoinShell from '../../components/home/JoinShell';
+import ResetPassword, { signInError } from '../../components/home/ResetPassword';
 import {
   IconBarChart, IconBell, IconCreditCard, IconGlobe, IconHelpCircle, IconHome, IconMail, IconMegaphone, IconSettings,
   IconShare, IconStar, IconStorefront, IconTag, IconUsers,
@@ -58,17 +59,20 @@ const NAV_GROUPS: NavGroup[] = [
 
 function AdminLogin() {
   const { signIn } = useAuth();
-  const [email, setEmail]     = useState('');
+  const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error, setError]       = useState('');
+  const [loading, setLoading]   = useState(false);
+  const [forgot, setForgot]     = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError('');
     try {
       await signIn(email, password);
-    } catch {
-      toast.error('Invalid email or password');
+    } catch (err) {
+      setError(signInError(err));
     } finally {
       setLoading(false);
     }
@@ -77,20 +81,26 @@ function AdminLogin() {
   return (
     <JoinShell
       side="admin"
-      headline="Run the platform from one place."
-      sub="Review vendor applications, monitor transactions, and keep Kuxtoma running smoothly."
+      headline="Every shop, one place."
+      sub="Approve vendors, follow payments and answer messages."
     >
-        <h1 className="k-h2">Admin sign in</h1>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <Input label="Email address" type="email" required placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <PasswordInput label="Password" required placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
-        </form>
-
-        <div className="mt-8">
-          <Link href="/" className="link-draw text-[0.8125rem] text-muted">Back to homepage</Link>
-        </div>
+      {forgot ? <ResetPassword email={email} onBack={() => setForgot(false)} /> : (
+        <>
+          <div>
+            <h1 className="k-h2">Admin sign in</h1>
+            <p className="k-lede mt-4">For the Kuxtoma team only.</p>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <Input label="Email address" type="email" autoComplete="username" required placeholder="you@kuxtoma.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <PasswordInput label="Password" autoComplete="current-password" required placeholder="Your password" error={error} value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
+            <Button type="submit" size="lg" loading={loading} className="w-full">Sign in</Button>
+          </form>
+          <div className="k-join-row">
+            <button type="button" onClick={() => { setForgot(true); setError(''); }} className="link-draw text-[0.8125rem] text-ink">Forgot password?</button>
+            <Link href="/vendor/register?signin=1" className="link-draw text-[0.8125rem] text-muted">Vendor sign in</Link>
+          </div>
+        </>
+      )}
     </JoinShell>
   );
 }
@@ -108,15 +118,15 @@ function AccessDenied({ email }: { email: string }) {
     router.push('/admin');
   }
   return (
-    <div className="admin-shell flex min-h-screen items-center justify-center bg-soft px-4">
-      <div className="w-full max-w-sm text-center">
-        <h1 className="mb-2 text-2xl font-medium tracking-tight text-ink">Access Denied</h1>
-        <p className="mb-6 text-sm leading-relaxed text-muted">
-          <strong>{email}</strong> does not have admin privileges.
+    <JoinShell side="admin" headline="Every shop, one place." sub="Approve vendors, follow payments and answer messages.">
+      <div>
+        <h1 className="k-h2">No admin access</h1>
+        <p className="k-lede mt-4">
+          You are signed in as <strong className="break-words font-medium text-ink">{email}</strong>, which is not an admin account.
         </p>
-        <Button onClick={handleSignOut} loading={signingOut}>Sign Out &amp; Try Again</Button>
       </div>
-    </div>
+      <Button size="lg" onClick={handleSignOut} loading={signingOut}>Use another account</Button>
+    </JoinShell>
   );
 }
 

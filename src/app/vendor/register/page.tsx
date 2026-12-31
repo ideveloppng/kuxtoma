@@ -2,6 +2,7 @@
 
 import PasswordInput from '../../../components/PasswordInput';
 import JoinShell from '../../../components/home/JoinShell';
+import ResetPassword, { signInError } from '../../../components/home/ResetPassword';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
@@ -36,7 +37,7 @@ type Tab = 'register' | 'login';
 
 function VendorRegisterPageInner() {
   const {
-    user, profile, loading: authLoading, createAuthUser, deleteCurrentUser, signIn, sendPasswordReset, refreshProfile,
+    user, profile, loading: authLoading, createAuthUser, deleteCurrentUser, signIn, refreshProfile,
     signInWithGoogle, linkGoogleWithPassword,
   } = useAuth();
   const router = useRouter();
@@ -55,10 +56,13 @@ function VendorRegisterPageInner() {
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPw, setLoginPw]       = useState('');
-  const [showForgot,   setShowForgot]   = useState(false);
-  const [resetEmail,   setResetEmail]   = useState('');
-  const [resetSent,    setResetSent]    = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Links that mean "sign in" open on that tab.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('signin')) setTab('login');
+  }, []);
 
   const [googleLoading, setGoogleLoading] = useState(false);
   const [linkPrompt, setLinkPrompt] = useState<{ email: string; pendingCredential: AuthCredential } | null>(null);
@@ -91,20 +95,6 @@ function VendorRegisterPageInner() {
   function set(field: string, value: string) {
     setFormState((p) => ({ ...p, [field]: value }));
     setErrors((p) => ({ ...p, [field]: '' }));
-  }
-
-  async function handlePasswordReset(e: React.FormEvent) {
-    e.preventDefault();
-    if (!resetEmail.trim()) return;
-    setResetLoading(true);
-    try {
-      await sendPasswordReset(resetEmail.trim());
-      setResetSent(true);
-    } catch {
-      toast.error('Could not send reset email. Check the address and try again.');
-    } finally {
-      setResetLoading(false);
-    }
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -160,11 +150,12 @@ function VendorRegisterPageInner() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setLoginError('');
     try {
       await signIn(loginEmail, loginPw);
       router.push('/vendor');
-    } catch {
-      toast.error('Invalid email or password');
+    } catch (err) {
+      setLoginError(signInError(err));
     } finally {
       setLoading(false);
     }
@@ -346,6 +337,7 @@ function VendorRegisterPageInner() {
         sub="Set up your store, accept payments, and manage orders from one dashboard."
         trust="Zero commission. Payments built in from day one."
       >
+        {showForgot ? <ResetPassword email={loginEmail} onBack={() => setShowForgot(false)} /> : (<>
         <h1 className="k-h2">
           {tab === 'register' ? 'Open your store' : 'Welcome back'}
         </h1>
@@ -363,7 +355,7 @@ function VendorRegisterPageInner() {
                 tab === t ? 'bg-ink text-page' : 'text-muted hover:text-ink'
               }`}
             >
-              {t === 'register' ? 'Register' : 'Sign In'}
+              {t === 'register' ? 'Register' : 'Sign in'}
             </button>
           ))}
         </div>
@@ -438,23 +430,24 @@ function VendorRegisterPageInner() {
           <div className="space-y-6">
             <form onSubmit={handleLogin} className="space-y-6">
               <Input
-                label="Email address" type="email" placeholder="you@example.com"
+                label="Email address" type="email" autoComplete="username" required placeholder="you@example.com"
                 value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
               />
               <div className="space-y-2">
                 <PasswordInput
                   label="Password" placeholder="Your password"
-                  value={loginPw} onChange={(e) => setLoginPw(e.target.value)}
+                  value={loginPw} error={loginError} autoComplete="current-password" required
+                  onChange={(e) => { setLoginPw(e.target.value); setLoginError(''); }}
                 />
                 <button
                   type="button"
-                  onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
+                  onClick={() => { setShowForgot(true); setLoginError(''); }}
                   className="link-draw text-[0.8125rem] text-muted"
                 >
                   Forgot password?
                 </button>
               </div>
-              <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
+              <Button type="submit" size="lg" loading={loading} className="w-full">Sign in</Button>
               <p className="text-[0.8125rem] text-muted">
                 Don&apos;t have a store yet?{' '}
                 <button type="button" onClick={() => setTab('register')} className="font-medium text-ink hover:underline">
@@ -462,38 +455,6 @@ function VendorRegisterPageInner() {
                 </button>
               </p>
             </form>
-
-            {showForgot && (
-              <div className="ui-round rounded-ui border border-hairline bg-soft p-5">
-                {resetSent ? (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-ink">Check your inbox</p>
-                    <p className="text-[0.8125rem] text-muted">
-                      A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
-                    </p>
-                    <button
-                      onClick={() => { setShowForgot(false); setResetSent(false); }}
-                      className="link-draw text-[0.8125rem] font-medium text-muted"
-                    >
-                      ← Back to sign in
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handlePasswordReset} className="space-y-3">
-                    <p className="field-label">Reset password</p>
-                    <Input
-                      type="email" required
-                      placeholder="Enter your email address"
-                      value={resetEmail}
-                      onChange={(e) => setResetEmail(e.target.value)}
-                    />
-                    <Button type="submit" loading={resetLoading} size="sm" className="w-full">
-                      Send Reset Link
-                    </Button>
-                  </form>
-                )}
-              </div>
-            )}
           </div>
         )}
 
@@ -502,6 +463,7 @@ function VendorRegisterPageInner() {
           <Link href="/legal/privacy" className="link-draw text-[0.8125rem] text-muted">Privacy</Link>
           <Link href="/contact" className="link-draw text-[0.8125rem] text-muted">Help</Link>
         </div>
+        </>)}
       </JoinShell>
 
       {/* Google account-linking prompt */}

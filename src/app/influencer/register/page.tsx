@@ -2,7 +2,8 @@
 
 import PasswordInput from '../../../components/PasswordInput';
 import JoinShell from '../../../components/home/JoinShell';
-import { useState, FormEvent } from 'react';
+import ResetPassword, { signInError } from '../../../components/home/ResetPassword';
+import { useEffect, useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -22,7 +23,7 @@ type Tab = 'register' | 'login';
 
 export default function InfluencerRegisterPage() {
   const router = useRouter();
-  const { refreshProfile, sendPasswordReset } = useAuth();
+  const { refreshProfile } = useAuth();
   const [tab, setTab]       = useState<Tab>('register');
   const [loading, setLoading] = useState(false);
 
@@ -37,10 +38,13 @@ export default function InfluencerRegisterPage() {
   const [loginPassword, setLoginPassword] = useState('');
 
   // Forgot password
-  const [showForgot,   setShowForgot]   = useState(false);
-  const [resetEmail,   setResetEmail]   = useState('');
-  const [resetSent,    setResetSent]    = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Links that mean "sign in" open on that tab.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('signin')) setTab('login');
+  }, []);
 
   // Agreement
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -51,20 +55,6 @@ export default function InfluencerRegisterPage() {
   const [verifyEmail,   setVerifyEmail]   = useState('');
   const [verifyCode,    setVerifyCode]    = useState('');
   const [verifyLoading, setVerifyLoading] = useState(false);
-
-  async function handlePasswordReset(e: FormEvent) {
-    e.preventDefault();
-    if (!resetEmail.trim()) return;
-    setResetLoading(true);
-    try {
-      await sendPasswordReset(resetEmail.trim());
-      setResetSent(true);
-    } catch {
-      toast.error('Could not send reset email. Check the address and try again.');
-    } finally {
-      setResetLoading(false);
-    }
-  }
 
   async function handleRegister(e: FormEvent) {
     e.preventDefault();
@@ -157,6 +147,7 @@ export default function InfluencerRegisterPage() {
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setLoginError('');
     try {
       const cred = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
 
@@ -176,12 +167,7 @@ export default function InfluencerRegisterPage() {
       await refreshProfile();
       router.push('/influencer');
     } catch (err: unknown) {
-      const code = (err as { code?: string }).code;
-      if (code?.startsWith('auth/')) {
-        toast.error('Invalid email or password.');
-      } else {
-        toast.error('Sign in failed. Please try again.');
-      }
+      setLoginError(signInError(err));
     } finally {
       setLoading(false);
     }
@@ -231,10 +217,11 @@ export default function InfluencerRegisterPage() {
   return (
     <JoinShell
       side="partner"
-      headline="Earn by referring vendors to Kuxtoma."
-      sub="Join our partner programme and get paid every time a vendor you refer subscribes to a paid plan. No cap on earnings."
+      headline="Earn from every shop you bring."
+      sub="Get paid when a vendor you refer subscribes to a paid plan. No cap on earnings."
       trust="30% commission. Paid to your bank account."
     >
+      {showForgot ? <ResetPassword email={loginEmail} onBack={() => setShowForgot(false)} /> : (<>
       <h1 className="k-h2">
         {tab === 'register' ? 'Join the programme' : 'Welcome back'}
       </h1>
@@ -252,7 +239,7 @@ export default function InfluencerRegisterPage() {
               tab === t ? 'bg-ink text-page' : 'text-muted hover:text-ink'
             }`}
           >
-            {t === 'register' ? 'Register' : 'Sign In'}
+            {t === 'register' ? 'Register' : 'Sign in'}
           </button>
         ))}
       </div>
@@ -304,54 +291,23 @@ export default function InfluencerRegisterPage() {
       {tab === 'login' && (
         <div className="space-y-6">
           <form onSubmit={handleLogin} className="space-y-6">
-            <Input label="Email address" type="email" required placeholder="you@example.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
+            <Input label="Email address" type="email" autoComplete="username" required placeholder="you@example.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
             <div className="space-y-2">
-              <PasswordInput label="Password" placeholder="Your password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+              <PasswordInput label="Password" placeholder="Your password" value={loginPassword} error={loginError} autoComplete="current-password" required
+                  onChange={(e) => { setLoginPassword(e.target.value); setLoginError(''); }} />
               <button
                 type="button"
-                onClick={() => { setShowForgot((v) => !v); setResetSent(false); setResetEmail(loginEmail); }}
+                onClick={() => { setShowForgot(true); setLoginError(''); }}
                 className="link-draw text-[0.8125rem] text-muted"
               >
                 Forgot password?
               </button>
             </div>
-            <Button type="submit" size="lg" loading={loading} className="w-full">Sign In</Button>
+            <Button type="submit" size="lg" loading={loading} className="w-full">Sign in</Button>
           </form>
-
-          {showForgot && (
-            <div className="ui-round rounded-ui border border-hairline bg-soft p-5">
-              {resetSent ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-ink">Check your inbox</p>
-                  <p className="text-[0.8125rem] text-muted">
-                    A password reset link has been sent to <strong>{resetEmail}</strong>. Check your spam folder if you don&apos;t see it.
-                  </p>
-                  <button
-                    onClick={() => { setShowForgot(false); setResetSent(false); }}
-                    className="link-draw text-[0.8125rem] font-medium text-muted"
-                  >
-                    Back to sign in
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handlePasswordReset} className="space-y-3">
-                  <p className="field-label">Reset password</p>
-                  <Input
-                    type="email"
-                    required
-                    placeholder="Enter your email address"
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                  />
-                  <Button type="submit" loading={resetLoading} size="sm" className="w-full">
-                    Send Reset Link
-                  </Button>
-                </form>
-              )}
-            </div>
-          )}
         </div>
       )}
+      </>)}
     </JoinShell>
   );
 }
