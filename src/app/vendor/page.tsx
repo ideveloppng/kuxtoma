@@ -9,7 +9,35 @@ import Badge, { orderStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
 import Link from 'next/link';
 import Stats from '../../components/dash/Stats';
-import { IconPlus, IconShare } from '../../components/vendor/icons';
+import {
+  IconBan, IconCalendar, IconClock, IconCreditCard, IconOrders, IconPlus, IconScissors, IconShare, IconTag, IconTruck, IconUsers,
+} from '../../components/vendor/icons';
+
+const DISCOUNT = { href: '/vendor/discounts', label: 'Discounts', icon: IconTag };
+const CUSTOMERS = { href: '/vendor/customers', label: 'Customers', icon: IconUsers };
+const DELIVERY = { href: '/vendor/settings/delivery', label: 'Delivery', icon: IconTruck };
+const PAYMENTS = { href: '/vendor/settings/payment', label: 'Payments', icon: IconCreditCard };
+const ORDERS = { href: '/vendor/orders', label: 'Orders', icon: IconOrders };
+
+/** Shortcuts on the home page, by type of store. The first one is highlighted. */
+const QUICK_ACTIONS: Record<string, { href: string; label: string; icon: typeof IconPlus }[]> = {
+  retail: [{ href: '/vendor/products?new=1', label: 'Add product', icon: IconPlus }, ORDERS, DISCOUNT, CUSTOMERS, DELIVERY, PAYMENTS],
+  restaurant: [
+    { href: '/vendor/products?new=1', label: 'Add menu item', icon: IconPlus }, ORDERS,
+    { href: '/vendor/restaurant', label: 'Opening hours', icon: IconClock }, DISCOUNT, CUSTOMERS, DELIVERY,
+  ],
+  salon: [
+    { href: '/vendor/salon/services', label: 'Add service', icon: IconPlus },
+    { href: '/vendor/salon/appointments', label: 'Appointments', icon: IconCalendar },
+    { href: '/vendor/salon/availability', label: 'Availability', icon: IconClock },
+    { href: '/vendor/salon/blocked', label: 'Block a date', icon: IconBan }, DISCOUNT, CUSTOMERS,
+  ],
+  fashion: [
+    { href: '/vendor/fashion/styles', label: 'Add style', icon: IconPlus },
+    { href: '/vendor/fashion/orders', label: 'Custom orders', icon: IconOrders },
+    { href: '/vendor/fashion/template', label: 'Measurements', icon: IconScissors }, DISCOUNT, CUSTOMERS, PAYMENTS,
+  ],
+};
 
 const PLAN_ORDER = ['starter', 'growth', 'premium', 'enterprise'];
 const REVENUE_STATUSES = ['paid', 'processing', 'ready', 'shipped', 'delivered'];
@@ -116,10 +144,7 @@ export default function VendorDashboard() {
   const recentOrders = orders.slice(0, 6);
   const plan = store?.plan ?? 'starter';
   const live = store?.status === 'approved';
-  const add =
-    store?.storeType === 'fashion' ? { href: '/vendor/fashion/styles', label: 'Add style' }
-    : store?.storeType === 'salon' ? { href: '/vendor/salon/services', label: 'Add service' }
-    : { href: '/vendor/products?new=1', label: store?.storeType === 'restaurant' ? 'Add menu item' : 'Add product' };
+  const actions = QUICK_ACTIONS[store?.storeType ?? 'retail'] ?? QUICK_ACTIONS.retail;
   const promoValue = promo && (promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`);
 
   return (
@@ -141,7 +166,6 @@ export default function VendorDashboard() {
               <span className="btn-label">Visit store</span>
             </Link>
           )}
-          <Link href={add.href} className="btn btn-primary btn-md"><span className="btn-label"><IconPlus size={17} /> {add.label}</span></Link>
         </div>
       </div>
 
@@ -163,6 +187,15 @@ export default function VendorDashboard() {
           <Link href="/vendor/orders" className="btn btn-md"><span className="btn-label">Review</span></Link>
         </div>
       )}
+
+      <nav aria-label="Quick actions" className="kd-quick">
+        {actions.map(({ href, label, icon: ActionIcon }) => (
+          <Link key={href} href={href}>
+            <ActionIcon size={21} />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       <div className="kd-money">
         <section className="kd-sales" aria-label="Sales">
