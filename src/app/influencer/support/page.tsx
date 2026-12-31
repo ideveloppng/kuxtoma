@@ -1,5 +1,6 @@
 'use client';
 
+import { IconChevronRight, IconHome, IconTrendingUp, IconUser, IconWallet } from '../../../components/vendor/icons';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getPlatformPaymentConfig } from '../../../lib/firestore';
@@ -46,11 +47,13 @@ export default function InfluencerSupportPage() {
   );
 
   return (
-    <div className="w-full max-w-lg space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Support</h1>
       </div>
 
+      <div className="kd-two is-even">
+      <div className="space-y-3">
       {/* ── Contact options ── */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="border-b border-hairline px-5 py-4">
@@ -121,26 +124,23 @@ export default function InfluencerSupportPage() {
         <div className="border-b border-hairline px-5 py-4">
           <p className="field-label">Quick Links</p>
         </div>
-        <div className="divide-y divide-hairline">
+        <div className="kd-rows is-wrap">
           {[
-            { href: '/influencer',             label: 'Dashboard',          desc: 'View earnings and share your link' },
-            { href: '/influencer/commissions', label: 'Commission History', desc: 'See all your referral commissions' },
-            { href: '/influencer/settings',    label: 'Settings',           desc: 'Update bank details for payout' },
-            { href: '/influencer/profile',     label: 'Profile',            desc: 'Edit your name and phone number' },
-          ].map(({ href, label, desc }) => (
-            <Link key={href} href={href} className="group flex items-center justify-between px-5 py-3.5 transition-colors hover:bg-soft">
-              <div>
-                <p className="text-sm font-medium text-ink">{label}</p>
-                <p className="text-[0.75rem] text-muted">{desc}</p>
-              </div>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted transition-colors group-hover:text-ink">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
+            { href: '/influencer',             label: 'Dashboard',          desc: 'View earnings and share your link', Icon: IconHome },
+            { href: '/influencer/commissions', label: 'Commission History', desc: 'See all your referral commissions', Icon: IconTrendingUp },
+            { href: '/influencer/settings',    label: 'Settings',           desc: 'Update bank details for payout', Icon: IconWallet },
+            { href: '/influencer/profile',     label: 'Profile',            desc: 'Edit your name and phone number', Icon: IconUser },
+          ].map(({ href, label, desc, Icon }) => (
+            <Link key={href} href={href}>
+              <i><Icon size={19} /></i>
+              <span><b>{label}</b><small>{desc}</small></span>
+              <IconChevronRight size={18} />
             </Link>
           ))}
         </div>
       </div>
 
+      </div>
       {/* ── FAQs ── */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="border-b border-hairline px-5 py-4">
@@ -169,6 +169,7 @@ export default function InfluencerSupportPage() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { IconGlobe, IconUsers, IconCheck, IconCreditCard, IconOrders, IconStorefront, IconTrendingUp, IconWallet } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
@@ -79,7 +80,7 @@ export default function AdminAnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-6xl">
+      <div className="space-y-6">
         <div>
           <h1 className="kd-title">Analytics</h1>
         </div>
@@ -208,7 +209,7 @@ export default function AdminAnalyticsPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-6xl">
+    <div className="space-y-8">
 
       {/* Header */}
       <div>
@@ -221,14 +222,14 @@ export default function AdminAnalyticsPage() {
         <SectionHeader title="Platform Overview" />
         <Stats
           items={[
-            { label: 'Total Vendors', value: totalVendors, sub: `${newVendorsThisMonth} new this month` },
-            { label: 'Active Vendors', value: approvedVendors, sub: `${pendingVendors} pending review` },
-            { label: 'Total Orders', value: totalOrders.toLocaleString(), sub: `${newOrdersThisMonth} this month` },
-            { label: 'Gross Revenue', value: fmt(totalGMV), sub: `${deliveredOrders} orders delivered` },
-            { label: 'Online Payments', value: fmt(onlineRevenue), sub: `${onlineOrders} orders` },
-            { label: 'Bank Transfers', value: fmt(bankRevenue), sub: `${bankTransferOrders} orders` },
-            { label: 'Influencers', value: totalInfluencers, sub: `${activeInfluencers} active` },
-            { label: 'Custom Domains', value: domainStores.length, sub: `${domainActive} live` },
+            { label: 'Total Vendors', value: totalVendors, sub: `${newVendorsThisMonth} new this month`, icon: <IconStorefront size={19} />, tone: 'violet' },
+            { label: 'Active Vendors', value: approvedVendors, sub: `${pendingVendors} pending review`, icon: <IconCheck size={19} />, tone: 'green' },
+            { label: 'Total Orders', value: totalOrders.toLocaleString(), sub: `${newOrdersThisMonth} this month`, icon: <IconOrders size={19} />, tone: 'blue' },
+            { label: 'Gross Revenue', value: fmt(totalGMV), sub: `${deliveredOrders} orders delivered`, icon: <IconTrendingUp size={19} />, tone: 'amber' },
+            { label: 'Online Payments', value: fmt(onlineRevenue), sub: `${onlineOrders} orders`, icon: <IconCreditCard size={19} />, tone: 'blue' },
+            { label: 'Bank Transfers', value: fmt(bankRevenue), sub: `${bankTransferOrders} orders`, icon: <IconWallet size={19} />, tone: 'green' },
+            { label: 'Influencers', value: totalInfluencers, sub: `${activeInfluencers} active`, icon: <IconUsers size={19} />, tone: 'violet' },
+            { label: 'Custom Domains', value: domainStores.length, sub: `${domainActive} live`, icon: <IconGlobe size={19} />, tone: 'amber' },
           ]}
         />
       </div>

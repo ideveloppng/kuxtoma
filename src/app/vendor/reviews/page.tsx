@@ -1,5 +1,6 @@
 'use client';
 
+import { IconOrders, IconStar, IconTrendingUp } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
@@ -53,20 +54,22 @@ export default function VendorReviewsPage() {
     ? Math.round((ratedOrders.reduce((s, o) => s + (o.customerRating?.score ?? 0), 0) / ratedOrders.length) * 10) / 10
     : 0;
 
+  const scores = tab === 'products' ? filteredReviews.map((r) => r.rating) : ratedOrders.map((o) => o.customerRating!.score);
+
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Reviews & Ratings</h1>
       </div>
 
       {/* Summary stats */}
       <Stats items={[
-          { label: store?.storeType === 'restaurant' ? 'Dish Reviews' : 'Product Reviews',  value: productReviews.length },
-          { label: store?.storeType === 'restaurant' ? 'Avg Dish Rating' : 'Avg Product Rating', value: avgProductRating > 0 ? avgProductRating.toFixed(1) + ' ★' : '—' },
-          { label: 'Order Ratings',    value: ratedOrders.length },
-          { label: 'Avg Order Rating', value: avgOrderRating > 0 ? avgOrderRating.toFixed(1) + ' ★' : '—' },
+          { label: store?.storeType === 'restaurant' ? 'Dish Reviews' : 'Product Reviews',  value: productReviews.length, icon: <IconStar size={19} />, tone: 'violet' },
+          { label: store?.storeType === 'restaurant' ? 'Avg Dish Rating' : 'Avg Product Rating', value: avgProductRating > 0 ? avgProductRating.toFixed(1) + ' ★' : '—', icon: <IconTrendingUp size={19} />, tone: 'amber' },
+          { label: 'Order Ratings',    value: ratedOrders.length, icon: <IconOrders size={19} />, tone: 'blue' },
+          { label: 'Avg Order Rating', value: avgOrderRating > 0 ? avgOrderRating.toFixed(1) + ' ★' : '—', icon: <IconTrendingUp size={19} />, tone: 'green' },
         ]} />
 
       {/* Tabs */}
@@ -84,6 +87,7 @@ export default function VendorReviewsPage() {
         ))}
       </div>
 
+      <div className="kd-two">
       {/* ── Product reviews ──────────────────────────────────────────────────── */}
       {tab === 'products' && (
         <div className="space-y-4">
@@ -105,7 +109,7 @@ export default function VendorReviewsPage() {
           ) : (
             <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {filteredReviews.map((r) => (
-                <div key={r.id} className="px-5 py-4">
+                <div key={r.id} className="kd-said"><i>{r.customerName.slice(0, 1)}</i><div>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
                     <div className="min-w-0">
                       <p className="field-label mb-0.5">{r.productName}</p>
@@ -116,8 +120,8 @@ export default function VendorReviewsPage() {
                     </div>
                     <p className="flex-shrink-0 text-[0.75rem] text-muted">{formatDate(r.createdAt)}</p>
                   </div>
-                  {r.comment && <p className="text-sm text-muted leading-relaxed">{r.comment}</p>}
-                </div>
+                  {r.comment && <p className="text-sm text-ink leading-relaxed">{r.comment}</p>}
+                </div></div>
               ))}
             </div>
           )}
@@ -134,7 +138,7 @@ export default function VendorReviewsPage() {
           ) : (
             <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {ratedOrders.map((o) => (
-                <div key={o.id} className="px-5 py-4">
+                <div key={o.id} className="kd-said"><i>{o.customerName.slice(0, 1)}</i><div>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-1.5">
                     <div className="min-w-0">
                       <p className="field-label mb-0.5">
@@ -152,12 +156,28 @@ export default function VendorReviewsPage() {
                   {o.customerRating!.comment && (
                     <p className="text-sm text-muted leading-relaxed">{o.customerRating!.comment}</p>
                   )}
-                </div>
+                </div></div>
               ))}
             </div>
           )}
         </div>
       )}
+        <section className="kd-card">
+          <div className="kd-card-head"><h2>How people scored</h2></div>
+          <ul className="kd-scores">
+            {[5, 4, 3, 2, 1].map((n) => {
+              const count = scores.filter((s) => Math.round(s) === n).length;
+              return (
+                <li key={n}>
+                  <span>{n} ★</span>
+                  <i><i style={{ width: `${scores.length ? (count / scores.length) * 100 : 0}%` }} /></i>
+                  <b>{count}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

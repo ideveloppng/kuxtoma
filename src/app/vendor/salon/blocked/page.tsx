@@ -11,6 +11,12 @@ type Draft = { date: string; from: string; to: string; reason: string; fullDay: 
 const today = new Date().toISOString().split('T')[0];
 const EMPTY: Draft = { date: today, from: '', to: '', reason: '', fullDay: true };
 
+/** Small calendar leaf. */
+function Day({ date }: { date: string }) {
+  const d = new Date(date + 'T12:00:00');
+  return <span className="kd-day"><b>{d.getDate()}</b>{d.toLocaleDateString('en-GB', { month: 'short' })}</span>;
+}
+
 export default function BlockedDatesPage() {
   const { user } = useAuth();
   const [storeId, setStoreId] = useState('');
@@ -74,7 +80,7 @@ export default function BlockedDatesPage() {
   const past = slots.filter((s) => s.date < today);
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="kd-title">Blocked Dates</h1>
@@ -135,14 +141,16 @@ export default function BlockedDatesPage() {
         </div>
       )}
 
+      <div className="kd-two is-even">
       {upcoming.length > 0 && (
-        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
-          <div className="px-5 py-3">
-            <p className="field-label">Upcoming Blocks</p>
+        <div className="kd-card pb-2">
+          <div className="kd-card-head">
+            <h2>Upcoming blocks</h2>
           </div>
           {upcoming.map((slot) => (
-            <div key={slot.id} className="flex items-center justify-between px-5 py-3">
-              <div>
+            <div key={slot.id} className="flex items-center gap-3.5 px-5 py-3">
+              <Day date={slot.date} />
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-ink">
                   {new Date(slot.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
@@ -164,13 +172,14 @@ export default function BlockedDatesPage() {
       )}
 
       {past.length > 0 && (
-        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
-          <div className="px-5 py-3">
-            <p className="field-label">Past Blocks</p>
+        <div className="kd-card pb-2">
+          <div className="kd-card-head">
+            <h2>Past blocks</h2>
           </div>
           {past.map((slot) => (
-            <div key={slot.id} className="flex items-center justify-between px-5 py-3 opacity-50">
-              <div>
+            <div key={slot.id} className="flex items-center gap-3.5 px-5 py-3">
+              <Day date={slot.date} />
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-ink">
                   {new Date(slot.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
@@ -186,6 +195,7 @@ export default function BlockedDatesPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

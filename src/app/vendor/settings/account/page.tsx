@@ -65,17 +65,17 @@ export default function AccountSettingsPage() {
   }
 
   return (
-    <div>
-      <h1 className="kd-title mb-6">Account</h1>
+    <div className="space-y-4 w-full">
+      <h1 className="kd-title">Account</h1>
       <SettingsNav />
 
-      <div className="max-w-2xl space-y-10">
+      <div className="kd-two is-even">
 
         {/* ── Personal info ── */}
         <section>
-          <h2 className="field-label mb-4">Personal Info</h2>
-          <form onSubmit={handleSaveProfile} className="rounded-ui border border-hairline bg-page">
-            <div className="divide-y divide-hairline">
+          <form onSubmit={handleSaveProfile} className="kd-card">
+            <div className="kd-card-head"><h2>Personal info</h2></div>
+            <div>
 
               <div className="flex flex-col gap-1.5 px-6 py-4">
                 <label className="field-label text-ink">Display Name</label>
@@ -105,7 +105,7 @@ export default function AccountSettingsPage() {
               </div>
 
             </div>
-            <div className="border-t border-hairline px-6 py-4">
+            <div className="px-6 pb-6 pt-2">
               <Button type="submit" loading={savingProfile}>Save Profile</Button>
             </div>
           </form>
@@ -113,9 +113,9 @@ export default function AccountSettingsPage() {
 
         {/* ── Change password ── */}
         <section>
-          <h2 className="field-label mb-4">Change Password</h2>
-          <form onSubmit={handleChangePassword} className="rounded-ui border border-hairline bg-page">
-            <div className="divide-y divide-hairline">
+          <form onSubmit={handleChangePassword} className="kd-card">
+            <div className="kd-card-head"><h2>Change password</h2></div>
+            <div>
 
               <div className="px-6 py-4">
                 <PasswordInput label="Current Password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="Enter current password" />
@@ -130,7 +130,7 @@ export default function AccountSettingsPage() {
               </div>
 
             </div>
-            <div className="flex items-center gap-4 border-t border-hairline px-6 py-4">
+            <div className="flex items-center gap-4 px-6 pb-6 pt-2">
               <Button type="submit" loading={savingPw}>Change Password</Button>
             </div>
           </form>

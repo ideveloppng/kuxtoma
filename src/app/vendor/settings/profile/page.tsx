@@ -172,7 +172,7 @@ export default function SettingsProfilePage() {
     : null;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">
           {isFirstSetup ? 'Set Up Your Store' : 'Store Profile'}
@@ -195,7 +195,7 @@ export default function SettingsProfilePage() {
       )}
 
       {isFirstSetup && (
-        <div className="border border-hairline bg-page px-5 py-4">
+        <div className="rounded-ui border border-hairline bg-page px-5 py-4">
           <p className="field-label mb-1">How it works</p>
           <p className="text-sm text-muted">
             Fill in your store details below. Once you save, your store goes live instantly, no approval needed.
@@ -221,12 +221,12 @@ export default function SettingsProfilePage() {
                 onClick={() => isFirstSetup ? setStoreType(t.value) : handleChangeStoreType(t.value)}
                 className={`rounded-ui border-2 p-4 text-left transition-colors disabled:opacity-50 ${
                   storeType === t.value
-                    ? 'border-ink bg-ink text-page'
+                    ? 'is-picked'
                     : 'border-hairline bg-soft text-ink hover:border-ink'
                 }`}
               >
-                <p className={`field-label mb-1.5 ${storeType === t.value ? "text-page" : ""}`}>{t.label}</p>
-                <p className={`text-xs leading-relaxed ${storeType === t.value ? 'text-page/70' : 'text-muted'}`}>{t.desc}</p>
+                <p className={`field-label mb-1.5 ${''}`}>{t.label}</p>
+                <p className={`text-xs leading-relaxed ${storeType === t.value ? '' : 'text-muted'}`}>{t.desc}</p>
               </button>
             ))}
           </div>
@@ -238,7 +238,7 @@ export default function SettingsProfilePage() {
             {isFirstSetup ? 'Store Details' : 'Store Profile'}
           </p>
         </div>
-        <div className="space-y-4 px-6 py-5">
+        <div className="kd-fields px-6 py-5">
           {/* Logo */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             {store?.logoUrl ? (

@@ -70,12 +70,12 @@ export default function SalonAvailabilityPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Availability</h1>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="kd-two is-even">
 
         {/* Working hours per day */}
         <div className="rounded-ui border border-hairline bg-page">
@@ -87,15 +87,10 @@ export default function SalonAvailabilityPage() {
               const d = avail[day];
               return (
                 <div key={day} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
-                  <div className="w-24 flex-shrink-0">
+                  <div className="w-40 flex-shrink-0">
                     <label className="flex cursor-pointer items-center gap-2.5">
-                      <div
-                        className={`relative h-5 w-9 flex-shrink-0 rounded-full transition-colors ${d.open ? 'bg-ink' : 'bg-hairline'}`}
-                        onClick={() => updateDay(day, { open: !d.open })}
-                      >
-                        <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-page transition-transform ${d.open ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                      </div>
-                      <span className="text-[0.8125rem] font-medium capitalize text-ink">{day.slice(0, 3)}</span>
+                      <input type="checkbox" className="kd-switch" checked={d.open} onChange={(e) => updateDay(day, { open: e.target.checked })} />
+                      <span className="text-[0.8125rem] font-medium capitalize text-ink">{day}</span>
                     </label>
                   </div>
                   {d.open ? (
@@ -128,8 +123,8 @@ export default function SalonAvailabilityPage() {
           <div className="border-b border-hairline px-6 py-4">
             <p className="field-label text-ink">Booking Settings</p>
           </div>
-          <div className="px-6 py-5 space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 px-6 py-5">
+            <div className="contents">
               <div className="flex flex-col gap-1.5">
                 <label className="field-label text-ink">Slot Interval (minutes)</label>
                 <select
@@ -147,7 +142,7 @@ export default function SalonAvailabilityPage() {
                 onChange={(e) => setAvail(p => ({ ...p, bufferMinutes: Number(e.target.value) }))}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="contents">
               <Input
                 label="Deposit % (0 = pay at salon)"
                 type="number"
@@ -161,10 +156,9 @@ export default function SalonAvailabilityPage() {
                 onChange={(e) => setAvail(p => ({ ...p, maxAdvanceBookingDays: Number(e.target.value) }))}
               />
             </div>
+            <Button type="submit" loading={saving}>Save Availability</Button>
           </div>
         </div>
-
-        <Button type="submit" loading={saving}>Save Availability</Button>
       </form>
     </div>
   );

@@ -37,7 +37,7 @@ export default function SettingsSocialPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Social Links</h1>
       </div>

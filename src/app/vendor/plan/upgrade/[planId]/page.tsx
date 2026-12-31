@@ -1,5 +1,6 @@
 'use client';
 
+import { IconArrowLeft } from '../../../../../components/vendor/icons';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../../../context/AuthContext';
@@ -357,24 +358,21 @@ export default function VendorUpgradePage() {
   const hasBankConfig = config?.bankTransferEnabled && config.bankName && config.bankAccountNumber;
 
   return (
-    <div className="space-y-6 max-w-lg">
-      <div className="flex items-center gap-3">
-        <Link href="/vendor/plan" className="link-draw text-[0.8125rem] text-muted">
-          Plans
-        </Link>
-        <span className="text-muted">/</span>
-        <p className="field-label">Upgrade to {plan.name}</p>
+    <div className="kd-checkout">
+      <div>
+        <Link href="/vendor/plan" className="kd-crumb"><IconArrowLeft size={18} /> Plans</Link>
+        <h1 className="kd-title">Upgrade to {plan.name}</h1>
       </div>
 
       {/* Plan summary */}
-      <div className="flex items-center justify-between rounded-ui border border-hairline bg-page px-6 py-5">
+      <div className="kd-buying">
         <div>
           <p className="field-label mb-1">Upgrading to</p>
-          <p className="text-xl font-medium tracking-tight text-ink">{plan.name} Plan</p>
-          <p className="mt-0.5 text-[0.75rem] text-muted">{periodDisplayName(billingPeriodId)}</p>
+          <p className="text-xl font-medium tracking-tight">{plan.name} Plan</p>
+          <p>{periodDisplayName(billingPeriodId)}</p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-medium tracking-tight tnum text-ink">
+          <p className="text-2xl font-medium tracking-tight tnum">
             {pricing ? formatNaira(pricing.perMonth) : ''}
           </p>
           <p className="text-sm text-muted">{pricing?.period.billedSuffix}</p>
@@ -539,7 +537,7 @@ export default function VendorUpgradePage() {
               <p className="field-label text-ink">Bank Transfer</p>
               <p className="mt-0.5 text-[0.8125rem] text-muted">Transfer the exact amount to the account below, then upload your proof of payment.</p>
             </div>
-            <div className="px-6 py-5 space-y-3">
+            <div className="kd-list is-pay">
               {[
                 { label: 'Bank',           value: config!.bankName,                                                              copy: false },
                 { label: 'Account Number', value: config!.bankAccountNumber,                                                  copy: true  },

@@ -52,33 +52,12 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-4xl space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Settings</h1>
       </div>
 
-      {/* ── Support WhatsApp ──────────────────────────────────────────────────── */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-6 py-5">
-          <p className="field-label text-ink">Support WhatsApp</p>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            The number shown in the WhatsApp chat bubble on the homepage and vendor dashboard.
-          </p>
-        </div>
-        <div className="px-6 py-5">
-          <Input
-            label="WhatsApp Number"
-            placeholder="e.g. 2348012345678 (country code, no + or spaces)"
-            hint="Include country code. Digits only, no +, spaces, or dashes."
-            value={config.supportWhatsapp ?? ''}
-            onChange={(e) => set('supportWhatsapp', e.target.value.replace(/\D/g, ''))}
-          />
-        </div>
-        <div className="border-t border-hairline px-6 py-5">
-          <Button loading={saving} onClick={handleSave as never}>Save Settings</Button>
-        </div>
-      </div>
-
+      <div className="kd-two is-even">
       {/* ── Subscription payment methods ──────────────────────────────────────── */}
       <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
         <div className="border-b border-hairline px-6 py-5">
@@ -96,7 +75,7 @@ export default function AdminSettingsPage() {
                 type="checkbox"
                 checked={config.bankTransferEnabled}
                 onChange={(e) => set('bankTransferEnabled', e.target.checked)}
-                className="w-4 h-4 accent-ink"
+                className="kd-switch"
               />
               <div>
                 <p className="text-sm font-medium text-ink">Bank Transfer</p>
@@ -105,7 +84,7 @@ export default function AdminSettingsPage() {
             </label>
 
             {config.bankTransferEnabled && (
-              <div className="ml-7 space-y-4 border-l-2 border-hairline pl-5">
+              <div className="space-y-4">
                 <Input
                   label="Bank Name"
                   placeholder="e.g. First Bank"
@@ -137,7 +116,7 @@ export default function AdminSettingsPage() {
                 type="checkbox"
                 checked={config.paystackEnabled ?? false}
                 onChange={(e) => set('paystackEnabled', e.target.checked)}
-                className="h-4 w-4 accent-ink"
+                className="kd-switch"
               />
               <div>
                 <p className="text-sm font-medium text-ink">Online Payment (Paystack)</p>
@@ -145,7 +124,7 @@ export default function AdminSettingsPage() {
               </div>
             </label>
             {config.paystackEnabled && !process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && (
-              <p className="ml-7 text-[0.8125rem] text-warning-strong">
+              <p className="text-[0.8125rem] text-warning-strong">
                 NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY is not set in your environment, Paystack will not appear to vendors until it is configured.
               </p>
             )}
@@ -188,6 +167,28 @@ export default function AdminSettingsPage() {
         </div>
       </form>
 
+      {/* ── Support WhatsApp ──────────────────────────────────────────────────── */}
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="field-label text-ink">Support WhatsApp</p>
+          <p className="mt-1 text-[0.8125rem] text-muted">
+            The number shown in the WhatsApp chat bubble on the homepage and vendor dashboard.
+          </p>
+        </div>
+        <div className="px-6 py-5">
+          <Input
+            label="WhatsApp Number"
+            placeholder="e.g. 2348012345678 (country code, no + or spaces)"
+            hint="Include country code. Digits only, no +, spaces, or dashes."
+            value={config.supportWhatsapp ?? ''}
+            onChange={(e) => set('supportWhatsapp', e.target.value.replace(/\D/g, ''))}
+          />
+        </div>
+        <div className="border-t border-hairline px-6 py-5">
+          <Button loading={saving} onClick={handleSave as never}>Save Settings</Button>
+        </div>
+      </div>
+
       {/* ── Contact Information ─────────────────────────────────────────── */}
       <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
         <div className="border-b border-hairline px-6 py-5">
@@ -205,6 +206,7 @@ export default function AdminSettingsPage() {
           <Button type="submit" loading={saving}>Save Contact Info</Button>
         </div>
       </form>
+      </div>
     </div>
   );
 }

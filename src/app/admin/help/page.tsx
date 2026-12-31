@@ -139,9 +139,9 @@ export default function AdminHelpPage() {
         </div>
         <button
           onClick={openNew}
-          className="flex-shrink-0 whitespace-nowrap bg-ink text-page rounded-full px-5 py-2.5 text-[0.8125rem] font-medium transition-colors hover:opacity-90"
+          className="flex-shrink-0 whitespace-nowrap btn btn-primary btn-md"
         >
-          + New Article
+          <span className="btn-label">New article</span>
         </button>
       </div>
 

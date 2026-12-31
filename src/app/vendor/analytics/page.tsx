@@ -1,5 +1,6 @@
 'use client';
 
+import { IconBox, IconCart, IconEye, IconTrendingUp } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
@@ -217,10 +218,10 @@ export default function VendorAnalyticsPage() {
       {/* Summary cards */}
       <Stats
         items={[
-          { label: 'Store visits', value: totalVisits, sub: `Last ${days} days` },
-          { label: store?.storeType === 'restaurant' ? 'Menu views' : 'Product views', value: totalViews, sub: `Last ${days} days` },
-          { label: 'Added to cart', value: totalCartAdds, sub: `Last ${days} days` },
-          { label: 'Conversion rate', value: `${conversionRate}%`, sub: 'Visits that became orders' },
+          { label: 'Store visits', value: totalVisits, icon: <IconEye size={19} />, tone: 'blue', sub: `Last ${days} days` },
+          { label: store?.storeType === 'restaurant' ? 'Menu views' : 'Product views', value: totalViews, icon: <IconBox size={19} />, tone: 'violet', sub: `Last ${days} days` },
+          { label: 'Added to cart', value: totalCartAdds, icon: <IconCart size={19} />, tone: 'amber', sub: `Last ${days} days` },
+          { label: 'Conversion rate', value: `${conversionRate}%`, icon: <IconTrendingUp size={19} />, tone: 'green', sub: 'Visits that became orders' },
         ]}
       />
 

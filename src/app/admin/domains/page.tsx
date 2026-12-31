@@ -1,4 +1,6 @@
 'use client';
+import Stats from '../../../components/dash/Stats';
+import { IconCheck, IconClock, IconGlobe, IconSettings } from '../../../components/vendor/icons';
 import { useEffect, useState } from 'react';
 import { getStoresWithCustomDomains } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
@@ -86,12 +88,23 @@ export default function AdminDomainsPage() {
 
   if (loading) return <div className="text-sm text-muted">Loading…</div>;
 
+  const count = (status: string) => stores.filter((s) => (s.customDomainStatus ?? 'pending') === status).length;
+
   return (
-    <div className="w-full max-w-5xl space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Custom Domains</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Premium vendor domains, activate, monitor, and remove.</p>
       </div>
+
+      <Stats
+        items={[
+          { label: 'Domains', value: stores.length, sub: 'Asked for so far', icon: <IconGlobe size={19} />, tone: 'violet' },
+          { label: 'Live', value: count('active'), sub: 'Working now', icon: <IconCheck size={19} />, tone: 'green' },
+          { label: 'Waiting', value: count('pending'), sub: 'Need you to activate', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Being set up', value: count('configuring') + count('failed'), sub: count('failed') ? `${count('failed')} failed` : 'Not live yet', icon: <IconSettings size={19} />, tone: 'blue' },
+        ]}
+      />
 
       {stores.length === 0 ? (
         <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center">
@@ -100,7 +113,7 @@ export default function AdminDomainsPage() {
       ) : (
         <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
           {/* Header */}
-          <div className="hidden grid-cols-[1fr_180px_120px_120px_180px] gap-4 px-6 py-3 xl:grid">
+          <div className="hidden grid-cols-[1fr_1fr_110px_120px_230px] gap-4 px-6 py-3 xl:grid">
             <p className="field-label">Store / Vendor</p>
             <p className="field-label">Domain</p>
             <p className="field-label">Type</p>
@@ -115,7 +128,7 @@ export default function AdminDomainsPage() {
             const isSpecial   = store.customDomainRequestType === 'special';
 
             return (
-              <div key={store.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-6 py-4 xl:grid-cols-[1fr_180px_120px_120px_180px] xl:grid xl:gap-4">
+              <div key={store.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-6 py-4 xl:grid-cols-[1fr_1fr_110px_120px_230px] xl:grid xl:gap-4">
                 {/* Store info */}
                 <div className="w-full xl:w-auto">
                   <p className="text-sm font-medium text-ink">{store.name}</p>
@@ -123,7 +136,7 @@ export default function AdminDomainsPage() {
                 </div>
 
                 {/* Domain */}
-                <p className="w-full break-all font-mono text-[0.75rem] text-ink xl:w-auto">{store.customDomain}</p>
+                <p className="w-full break-all font-mono text-ink xl:w-auto">{store.customDomain}</p>
 
                 {/* Request type */}
                 <span className={`justify-self-start rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>
@@ -171,7 +184,7 @@ export default function AdminDomainsPage() {
                   <button
                     disabled={busy}
                     onClick={() => remove(store)}
-                    className="rounded-full px-3.5 py-1.5 text-[0.75rem] font-medium text-danger-strong hover:underline disabled:opacity-40"
+                    className="rounded-full border border-danger/30 px-3.5 py-1.5 text-[0.75rem] font-medium text-danger-strong disabled:opacity-40"
                   >
                     Remove
                   </button>

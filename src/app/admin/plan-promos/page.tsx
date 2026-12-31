@@ -1,5 +1,7 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
+import { IconClock, IconTag, IconUsers } from '../../../components/vendor/icons';
 import { useEffect, useState } from 'react';
 import {
   getPlanPromos, createPlanPromo, updatePlanPromo, deletePlanPromo,
@@ -219,7 +221,7 @@ export default function AdminPlanPromosPage() {
   }
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="kd-title">Plan Promo Codes</h1>
@@ -237,6 +239,16 @@ export default function AdminPlanPromosPage() {
         />
       )}
 
+      {promos.length > 0 && (
+        <Stats
+          items={[
+            { label: 'Active', value: promos.filter((p) => p.isActive).length, sub: `Of ${promos.length} in all`, icon: <IconTag size={19} />, tone: 'green' },
+            { label: 'Times used', value: promos.reduce((n, p) => n + p.usedCount, 0), sub: 'All codes together', icon: <IconUsers size={19} />, tone: 'blue' },
+            { label: 'Off', value: promos.filter((p) => !p.isActive).length, sub: 'Vendors cannot use these', icon: <IconClock size={19} />, tone: 'amber' },
+          ]}
+        />
+      )}
+
       {loading ? (
         <div className="rounded-ui border border-hairline bg-page px-5 py-12 text-center text-sm text-muted">Loading...</div>
       ) : promos.length === 0 ? (
@@ -244,54 +256,30 @@ export default function AdminPlanPromosPage() {
           <p className="text-sm text-muted">No promo codes yet. Create one to offer discounts on plan upgrades.</p>
         </div>
       ) : (
-        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
-          {promos.map((promo) => (
-            <div key={promo.id} className="flex items-start justify-between gap-4 px-5 py-4">
-              <div className="min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <p className="font-mono text-sm font-medium text-ink">{promo.code}</p>
-                  <Badge variant={promo.isActive ? 'active' : 'neutral'}>
-                    {promo.isActive ? 'Active' : 'Inactive'}
-                  </Badge>
+        <section className="kd-card">
+          <div className="kd-card-head"><h2>Codes</h2></div>
+          <ul className="kd-codes">
+            {promos.map((promo) => (
+              <li key={promo.id} className={promo.isActive ? '' : 'is-off'}>
+                <p className="kd-cut"><b>{promo.type === 'percentage' ? `${promo.value}%` : `₦${promo.value.toLocaleString()}`}</b>off</p>
+                <div>
+                  <h3>{promo.code} <Badge variant={promo.isActive ? 'active' : 'neutral'}>{promo.isActive ? 'Active' : 'Off'}</Badge></h3>
+                  {promo.description && <p>{promo.description}</p>}
+                  <p>
+                    <span className="capitalize">{promo.applicablePlans.length ? promo.applicablePlans.join(', ') : 'Any plan'}</span>
+                    {promo.expiresAt ? `, until ${formatDate(promo.expiresAt)}` : ''}
+                  </p>
+                  <p>Used {promo.usedCount}{promo.maxUses ? ` of ${promo.maxUses}` : ''} times</p>
+                  {!!promo.maxUses && <span className="kd-used"><span style={{ width: `${Math.min(100, (promo.usedCount / promo.maxUses) * 100)}%` }} /></span>}
                 </div>
-                {promo.description && (
-                  <p className="mb-1 text-[0.8125rem] text-muted">{promo.description}</p>
-                )}
-                <div className="field-label flex flex-wrap gap-x-4 gap-y-0.5">
-                  <span>
-                    {promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`}
-                  </span>
-                  <span>
-                    {promo.usedCount} used{promo.maxUses ? ` / ${promo.maxUses} max` : ''}
-                  </span>
-                  {promo.applicablePlans.length > 0 && (
-                    <span>{promo.applicablePlans.join(', ')}</span>
-                  )}
-                  {promo.expiresAt && (
-                    <span>Expires {formatDate(promo.expiresAt)}</span>
-                  )}
-                  <span className="text-muted">Created {formatDate(promo.createdAt)}</span>
+                <div className="kd-code-actions">
+                  <Button size="sm" variant="secondary" onClick={() => handleToggle(promo)} loading={togglingId === promo.id}>{promo.isActive ? 'Turn off' : 'Turn on'}</Button>
+                  <Button size="sm" variant="destructive" onClick={() => handleDelete(promo)} loading={deletingId === promo.id}>Delete</Button>
                 </div>
-              </div>
-              <div className="flex flex-shrink-0 items-center gap-3">
-                <button
-                  onClick={() => handleToggle(promo)}
-                  disabled={togglingId === promo.id}
-                  className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink disabled:opacity-40"
-                >
-                  {promo.isActive ? 'Deactivate' : 'Activate'}
-                </button>
-                <button
-                  onClick={() => handleDelete(promo)}
-                  disabled={deletingId === promo.id}
-                  className="text-[0.8125rem] font-medium text-danger-strong transition-colors hover:opacity-80 disabled:opacity-40"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

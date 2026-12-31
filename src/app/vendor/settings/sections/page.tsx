@@ -203,7 +203,7 @@ export default function SettingsSectionsPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">
           {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
@@ -223,7 +223,7 @@ export default function SettingsSectionsPage() {
               ? 'Curated service groups shown on your salon storefront homepage.'
               : isRestaurant
               ? 'Highlighted groups of dishes shown at the top of your menu, like Popular Items or Deals.'
-              : 'Curated product carousels shown on your store homepage. Drag to reorder.'}
+              : 'Curated product carousels shown on your store homepage. Use the arrows to reorder.'}
           </p>
         </div>
 
@@ -233,10 +233,10 @@ export default function SettingsSectionsPage() {
             <div className="divide-y divide-hairline rounded-ui border border-hairline">
               {sections.map((s, i) => (
                 <div key={s.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="flex flex-shrink-0 flex-col gap-0.5">
-                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0}
+                  <div className="kd-move">
+                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} aria-label="Move up"
                       className="text-[0.625rem] leading-none text-muted hover:text-ink disabled:opacity-20">▲</button>
-                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === sections.length - 1}
+                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === sections.length - 1} aria-label="Move down"
                       className="text-[0.625rem] leading-none text-muted hover:text-ink disabled:opacity-20">▼</button>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -246,7 +246,7 @@ export default function SettingsSectionsPage() {
                     </p>
                   </div>
                   <button type="button" onClick={() => removeSection(s.id)}
-                    className="flex-shrink-0 text-muted transition-colors hover:text-danger-strong">
+                    aria-label="Remove section" className="kd-bin">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
                       <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>

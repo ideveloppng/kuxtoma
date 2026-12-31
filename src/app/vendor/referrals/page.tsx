@@ -1,5 +1,6 @@
 'use client';
 
+import { IconTrendingUp, IconUsers, IconWallet } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
@@ -137,7 +138,7 @@ export default function VendorReferralsPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Referrals</h1>
         <p className="text-sm text-muted mt-1">
@@ -146,14 +147,15 @@ export default function VendorReferralsPage() {
       </div>
 
       {/* Stats */}
-      <Stats lead items={[
-          { label: 'Available Balance', value: formatCurrency(balance) },
-          { label: 'Total Earned',      value: formatCurrency(totalEarned) },
-          { label: 'Vendors Referred',  value: referrals.length },
+      <Stats items={[
+          { label: 'Available Balance', value: formatCurrency(balance), sub: 'Ready to use or withdraw', icon: <IconWallet size={19} />, tone: 'violet' },
+          { label: 'Total Earned',      value: formatCurrency(totalEarned), sub: 'From all referrals', icon: <IconTrendingUp size={19} />, tone: 'green' },
+          { label: 'Vendors Referred',  value: referrals.length, sub: 'Upgraded to a paid plan', icon: <IconUsers size={19} />, tone: 'blue' },
         ]} />
 
+      <div className="kd-two is-even">
       {/* Referral link */}
-      <div className="rounded-ui border border-hairline bg-page">
+      <div className="kd-violet">
         <div className="border-b border-hairline px-5 py-4">
           <p className="field-label text-ink">Your Referral Link</p>
         </div>
@@ -228,7 +230,7 @@ export default function VendorReferralsPage() {
           </div>
 
           {showWithdrawForm && (
-            <form onSubmit={handleWithdraw} className="mt-2 space-y-4 rounded-ui border border-hairline p-5">
+            <form onSubmit={handleWithdraw} className="mt-2 space-y-4 bg-soft rounded-ui border border-hairline p-5">
               <p className="field-label text-ink">Withdrawal Request</p>
               <Input
                 label="Amount (NGN)"
@@ -320,6 +322,7 @@ export default function VendorReferralsPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

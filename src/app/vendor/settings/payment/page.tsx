@@ -134,7 +134,7 @@ export default function SettingsPaymentPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Payment</h1>
       </div>
@@ -158,7 +158,7 @@ export default function SettingsPaymentPage() {
                   type="checkbox"
                   checked={paymentForm[key as 'enableBankTransfer' | 'enableOnlinePayments']}
                   onChange={(e) => setP(key, e.target.checked)}
-                  className="w-4 h-4 accent-ink"
+                  className="kd-switch"
                 />
                 <span className="text-sm text-ink">{label}</span>
               </label>
@@ -167,8 +167,8 @@ export default function SettingsPaymentPage() {
 
           {/* Bank transfer */}
           {paymentForm.enableBankTransfer && (
-            <div className="space-y-4">
-              <p className="field-label border-t border-hairline pt-4">
+            <div className="kd-fields is-odd">
+              <p className="kd-wide field-label border-t border-hairline pt-4">
                 Bank Transfer Details
               </p>
               <Input label="Bank Name" placeholder="e.g. First Bank" value={paymentForm.bankName} onChange={(e) => setP('bankName', e.target.value)} />
@@ -209,7 +209,7 @@ export default function SettingsPaymentPage() {
               )}
 
               {!connectedCode && (
-                <div className="space-y-4">
+                <div className="kd-fields">
                   <div className="flex flex-col gap-1.5">
                     <label className="field-label text-ink">Bank</label>
                     <select
@@ -265,6 +265,7 @@ export default function SettingsPaymentPage() {
                     onClick={connectPaystack}
                     loading={subConnecting}
                     disabled={!subAccountName || subResolving}
+                    className="justify-self-start"
                   >
                     Connect Account
                   </Button>

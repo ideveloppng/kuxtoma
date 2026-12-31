@@ -1,5 +1,6 @@
 'use client';
 
+import { IconCheck, IconClock, IconTrendingUp, IconUsers, IconWallet } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -254,7 +255,7 @@ export default function AdminInfluencersPage() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Influencer Partner Programme</h1>
       </div>
@@ -262,11 +263,11 @@ export default function AdminInfluencersPage() {
       {/* Stats */}
       {!infLoading && !commLoading && (
         <Stats items={[
-            { label: 'Influencers',   value: `${stats.activeInfluencers} / ${stats.totalInfluencers}`, sub: 'active / total' },
-            { label: 'Pending',       value: fmt(stats.pendingTotal),   sub: 'awaiting hold period' },
-            { label: 'Confirmed',     value: fmt(stats.confirmedTotal), sub: 'ready to pay out' },
-            { label: 'Paid Out',      value: fmt(stats.paidTotal),      sub: 'lifetime paid' },
-            { label: 'Comm. Rate',    value: pct(settings.commissionRate), sub: `${settings.holdPeriodDays}d hold` },
+            { label: 'Influencers',   value: `${stats.activeInfluencers} / ${stats.totalInfluencers}`, sub: 'active / total', icon: <IconUsers size={19} />, tone: 'violet' },
+            { label: 'Pending',       value: fmt(stats.pendingTotal),   sub: 'awaiting hold period', icon: <IconClock size={19} />, tone: 'amber' },
+            { label: 'Confirmed',     value: fmt(stats.confirmedTotal), sub: 'ready to pay out', icon: <IconCheck size={19} />, tone: 'blue' },
+            { label: 'Paid Out',      value: fmt(stats.paidTotal),      sub: 'lifetime paid', icon: <IconWallet size={19} />, tone: 'green' },
+            { label: 'Comm. Rate',    value: pct(settings.commissionRate), sub: `${settings.holdPeriodDays}d hold`, icon: <IconTrendingUp size={19} />, tone: 'violet' },
           ]} />
       )}
 
@@ -307,13 +308,13 @@ export default function AdminInfluencersPage() {
           )}
 
           {infLoading ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">Loading…</div>
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">Loading…</div>
           ) : influencers.length === 0 ? (
-            <div className="border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
+            <div className="rounded-ui border border-hairline bg-page px-6 py-10 text-center text-sm text-muted">
               No influencers yet. Add one above.
             </div>
           ) : (
-            <div className="border border-hairline bg-page divide-y divide-hairline">
+            <div className="rounded-ui border border-hairline bg-page divide-y divide-hairline">
               {influencers.map((inf) => (
                 <div key={inf.id} className="px-5 py-4 space-y-3">
                   {editId === inf.id ? (
@@ -325,6 +326,7 @@ export default function AdminInfluencersPage() {
                     />
                   ) : (
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <span className="kd-letter-tile">{inf.name.slice(0, 1)}</span>
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-medium text-ink">{inf.name}</p>

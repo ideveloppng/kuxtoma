@@ -1,5 +1,6 @@
 'use client';
 
+import { IconCheck, IconClock, IconWallet } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
@@ -55,9 +56,9 @@ export default function InfluencerCommissionsPage() {
       {/* Summary stats */}
       {!loading && commissions.length > 0 && (
         <Stats items={[
-            { label: 'Pending',   value: fmt(pending),   sub: 'In hold period' },
-            { label: 'Confirmed', value: fmt(confirmed), sub: 'Awaiting payout' },
-            { label: 'Paid',      value: fmt(paid),      sub: 'Lifetime earned' },
+            { label: 'Pending',   value: fmt(pending),   sub: 'In hold period', icon: <IconClock size={19} />, tone: 'amber' },
+            { label: 'Confirmed', value: fmt(confirmed), sub: 'Awaiting payout', icon: <IconCheck size={19} />, tone: 'blue' },
+            { label: 'Paid',      value: fmt(paid),      sub: 'Lifetime earned', icon: <IconWallet size={19} />, tone: 'green' },
           ]} />
       )}
 

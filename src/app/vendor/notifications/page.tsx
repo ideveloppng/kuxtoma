@@ -42,24 +42,23 @@ export default function VendorNotificationsPage() {
   }));
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Notifications</h1>
+        <p className="text-muted">{notifications.length ? `${notifications.length} thing${notifications.length > 1 ? 's' : ''} to look at.` : 'Orders and payments that need you show up here.'}</p>
       </div>
-      <div className="rounded-ui border border-hairline bg-page">
+      <div className="kd-card">
         {loading ? (
           <div className="px-5 py-8 text-sm text-center text-muted">Loading...</div>
         ) : notifications.length === 0 ? (
           <div className="px-5 py-8 text-sm text-center text-muted">You&apos;re all caught up, no pending notifications.</div>
         ) : (
-          <div className="divide-y divide-hairline">
+          <div className="kd-rows is-wrap">
             {notifications.map((n) => (
-              <Link key={n.id} href={n.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft">
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-soft text-ink">{n.icon}</span>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-ink">{n.title}</p>
-                  <p className="mt-0.5 text-[0.8125rem] text-muted">{n.subtitle}</p>
-                </div>
+              <Link key={n.id} href={n.href}>
+                <i>{n.icon}</i>
+                <span><b>{n.title}</b><small>{n.subtitle}</small></span>
+                <em className="is-main">Open</em>
               </Link>
             ))}
           </div>

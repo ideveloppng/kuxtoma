@@ -1,5 +1,6 @@
 'use client';
 
+import { IconClock, IconList, IconWallet } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
@@ -68,16 +69,16 @@ export default function AdminReferralsPage() {
   const FILTERS: Filter[] = ['all', 'pending', 'paid', 'rejected'];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Referral Withdrawals</h1>
       </div>
 
       {/* Stats strip */}
       <Stats items={[
-          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length },
-          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)) },
-          { label: 'Total Requests', value: withdrawals.length },
+          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length, sub: 'Waiting for you', icon: <IconClock size={19} />, tone: 'amber' },
+          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)), sub: 'Sent to vendors', icon: <IconWallet size={19} />, tone: 'green' },
+          { label: 'Total Requests', value: withdrawals.length, sub: 'Since the start', icon: <IconList size={19} />, tone: 'blue' },
         ]} />
 
       {/* Filter tabs */}
@@ -110,7 +111,7 @@ export default function AdminReferralsPage() {
           No {filter === 'all' ? '' : filter} withdrawal requests.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="kd-two is-even">
           {filtered.map((w) => (
             <div key={w.id} className="rounded-ui border border-hairline bg-page">
               <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
@@ -123,10 +124,10 @@ export default function AdminReferralsPage() {
                   </div>
                   <p className="text-[0.8125rem] text-muted">{w.vendorEmail} · Requested {formatDate(w.createdAt)}</p>
                 </div>
-                <p className="flex-shrink-0 text-lg font-medium tnum text-ink">{formatCurrency(w.amount)}</p>
+                <p className="flex-shrink-0 text-xl font-medium tnum text-ink">{formatCurrency(w.amount)}</p>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 border-b border-hairline px-5 py-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 kd-bank">
                 {[
                   { label: 'Bank',           value: w.bankName },
                   { label: 'Account Number', value: w.bankAccountNumber },
@@ -140,7 +141,7 @@ export default function AdminReferralsPage() {
               </div>
 
               {w.status === 'pending' && (
-                <div className="flex flex-col items-start gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                <div className="grid gap-3 px-5 pb-5">
                   <input
                     type="text"
                     placeholder="Optional note (e.g. transfer reference)"

@@ -117,7 +117,7 @@ export default function SettingsDeliveryPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full max-w-4xl">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Delivery</h1>
       </div>
@@ -158,11 +158,11 @@ export default function SettingsDeliveryPage() {
                 Current Zones ({deliveryZones.length})
               </p>
               {deliveryZones.map((zone) => (
-                <div key={zone.id} className="flex items-start justify-between gap-4 rounded-ui border border-hairline px-4 py-3">
+                <div key={zone.id} className="flex items-start justify-between gap-4 rounded-ui border border-hairline bg-soft px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex items-center gap-3">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-3">
                       <p className="text-sm font-medium text-ink">{zone.name}</p>
-                      <span className="rounded-full bg-soft px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted">
+                      <span className="rounded-full bg-page px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink">
                         {formatCurrency(zone.fee)}
                       </span>
                       {(zone.areas ?? []).length > 0 && (
@@ -181,7 +181,7 @@ export default function SettingsDeliveryPage() {
                     )}
                   </div>
                   <button type="button" onClick={() => removeZone(zone.id)}
-                    className="mt-0.5 flex-shrink-0 text-muted transition-colors hover:text-danger-strong">
+                    aria-label="Remove zone" className="kd-bin">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
                     </svg>

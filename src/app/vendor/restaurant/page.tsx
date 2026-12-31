@@ -18,7 +18,7 @@ function Toggle({ checked, onChange, label, hint, disabled }: {
       <input
         type="checkbox" checked={checked} disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 mt-0.5 accent-ink"
+        className="kd-switch"
       />
       <span>
         <span className="field-label block text-ink">{label}</span>
@@ -139,30 +139,25 @@ export default function RestaurantSettingsPage() {
   const statusColor = status.state === 'open' ? 'bg-success' : status.state === 'paused' ? 'bg-warning' : 'bg-danger';
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 w-full max-w-4xl">
-      <div>
+    <form onSubmit={handleSave} className="space-y-4 w-full">
+      <div className="flex items-end justify-between gap-4">
+        <div>
         <h1 className="kd-title">Hours &amp; Ordering</h1>
         <p className="mt-2 flex items-center gap-2 text-xs text-muted">
           <span className={`h-2 w-2 rounded-full ${statusColor}`} /> Right now: {status.label}
         </p>
+        </div>
+        <Button type="submit" loading={saving}>Save Settings</Button>
       </div>
 
-      <Card title="Accepting Orders">
-        <Toggle
-          checked={settings.acceptingOrders}
-          onChange={(v) => patch({ acceptingOrders: v })}
-          label="Accept orders"
-          hint="Turn off to pause everything immediately (kitchen overloaded, closing early). Customers can't order or schedule while paused."
-        />
-      </Card>
-
+      <div className="kd-two is-even">
       <Card title="Opening Hours">
         <div className="divide-y divide-hairline">
           {DAY_KEYS.map((k) => {
             const d = settings.hours[k];
             return (
               <div key={k} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-                <div className="w-28">
+                <div className="w-36">
                   <Toggle checked={d.isOpen} onChange={(v) => patchDay(k, { isOpen: v })} label={DAY_LABELS[k]} />
                 </div>
                 {d.isOpen ? (
@@ -183,17 +178,27 @@ export default function RestaurantSettingsPage() {
         </div>
         <button
           type="button" onClick={copyMondayToAll}
-          className="text-[0.8125rem] font-medium text-muted hover:text-ink"
+          className="rounded-full border border-hairline px-4 font-medium text-ink"
         >
           Copy Monday to all days
         </button>
         <p className="text-[0.8125rem] text-muted">Times are in {settings.timezone.replace('_', ' ')} time.</p>
       </Card>
 
+        <div className="space-y-3">
+      <Card title="Accepting Orders">
+        <Toggle
+          checked={settings.acceptingOrders}
+          onChange={(v) => patch({ acceptingOrders: v })}
+          label="Accept orders"
+          hint="Turn off to pause everything immediately (kitchen overloaded, closing early). Customers can't order or schedule while paused."
+        />
+      </Card>
+
       <Card title="Pickup & Delivery">
         <Toggle checked={settings.deliveryEnabled} onChange={(v) => patch({ deliveryEnabled: v })} label="Delivery" />
         <Toggle checked={settings.pickupEnabled} onChange={(v) => patch({ pickupEnabled: v })} label="Pickup" hint="Customers collect from your address on your store profile." />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+        <div className="kd-fields is-odd pt-1">
           <Input label="Minimum order (₦)" type="number" min="0" placeholder="0" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
           <Input label="Prep time (mins)" type="number" min="0" value={String(settings.prepTimeMins)} onChange={(e) => patch({ prepTimeMins: parseInt(e.target.value, 10) || 0 })} />
           <Input label="Delivery time (mins)" type="number" min="0" value={String(settings.deliveryTimeMins)} onChange={(e) => patch({ deliveryTimeMins: parseInt(e.target.value, 10) || 0 })} />
@@ -203,6 +208,7 @@ export default function RestaurantSettingsPage() {
         </p>
       </Card>
 
+        </div>
       <Card title="Scheduled Orders">
         <Toggle
           checked={settings.scheduling.enabled}
@@ -211,7 +217,7 @@ export default function RestaurantSettingsPage() {
           hint="Customers can pick a future time within your opening hours, even while you're closed."
         />
         {settings.scheduling.enabled && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="kd-fields is-three">
             <Input label="Minimum notice (mins)" type="number" min="0" value={String(settings.scheduling.minLeadMins)} onChange={(e) => patchSched({ minLeadMins: parseInt(e.target.value, 10) || 0 })} />
             <Input label="Book up to (days ahead)" type="number" min="1" max="30" value={String(settings.scheduling.maxDaysAhead)} onChange={(e) => patchSched({ maxDaysAhead: parseInt(e.target.value, 10) || 1 })} />
             <div className="flex flex-col gap-1.5">
@@ -228,7 +234,8 @@ export default function RestaurantSettingsPage() {
         )}
       </Card>
 
-      <Button type="submit" loading={saving}>Save Settings</Button>
+      </div>
+      <Button type="submit" loading={saving} className="w-full lg:hidden">Save Settings</Button>
     </form>
   );
 }

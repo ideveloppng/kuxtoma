@@ -216,7 +216,7 @@ export default function SettingsUrlPage() {
   };
 
   return (
-    <div className="space-y-6 w-full max-w-4xl">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Store URL</h1>
       </div>
@@ -508,8 +508,8 @@ export default function SettingsUrlPage() {
             </p>
           </div>
           <div className="border-t border-hairline px-6 py-4">
-            <a href="/vendor/plan" className="inline-block rounded-full bg-[#5A5BE0] px-4 py-2.5 text-[0.8125rem] font-medium text-white transition-opacity hover:opacity-90">
-              Upgrade to Premium
+            <a href="/vendor/plan" className="btn btn-primary btn-md">
+              <span className="btn-label">Upgrade to Premium</span>
             </a>
           </div>
         </div>

@@ -108,7 +108,7 @@ export default function VendorCategoriesPage() {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h1>
         <p className="mt-1 text-sm text-muted">
@@ -116,27 +116,7 @@ export default function VendorCategoriesPage() {
         </p>
       </div>
 
-      {/* Add category */}
-      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-5 py-4">
-          <p className="field-label text-ink">Add Category</p>
-        </div>
-        <div className="flex items-end gap-3 px-5 py-4">
-          <div className="flex-1">
-            <Input
-              ref={inputRef}
-              type="text"
-              placeholder={store?.storeType === 'restaurant' ? 'e.g. Starters, Rice Dishes, Grills, Drinks' : 'e.g. Dresses, Electronics, Skincare'}
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-            />
-          </div>
-          <Button type="submit" loading={adding} disabled={!newName.trim()}>
-            Add
-          </Button>
-        </div>
-      </form>
-
+      <div className="kd-two">
       {/* Category list */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
@@ -148,10 +128,10 @@ export default function VendorCategoriesPage() {
 
         {categories.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-sm text-muted">No categories yet. Add your first one above.</p>
+            <p className="text-sm text-muted">No categories yet. Add your first one with the form.</p>
           </div>
         ) : (
-          <div className="divide-y divide-hairline">
+          <div className="kd-names">
             {categories.map((cat) => (
               <div key={cat.id} className="px-5 py-3 flex items-center gap-2">
                 {editingId === cat.id ? (
@@ -175,8 +155,7 @@ export default function VendorCategoriesPage() {
                   </>
                 ) : (
                   <>
-                    {/* Drag handle placeholder */}
-                    <span className="cursor-grab select-none text-lg leading-none text-muted">⠿</span>
+                    <i>{cat.name.slice(0, 1)}</i>
                     <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{cat.name}</p>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       {/* Desktop text buttons */}
@@ -223,11 +202,30 @@ export default function VendorCategoriesPage() {
         )}
       </div>
 
-      <div className="rounded-ui border border-hairline bg-page px-5 py-4">
-        <p className="field-label mb-1">Note</p>
-        <p className="text-[0.8125rem] leading-relaxed text-muted">
-          Deleting a category does not remove it from existing products, those products keep their saved category value until manually edited.
+      {/* Add category */}
+      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label text-ink">Add Category</p>
+        </div>
+        <div className="flex items-end gap-3 px-5 pb-2 pt-4">
+          <div className="flex-1">
+            <Input
+              ref={inputRef}
+              type="text"
+              placeholder={store?.storeType === 'restaurant' ? 'e.g. Starters, Rice Dishes, Grills, Drinks' : 'e.g. Dresses, Electronics, Skincare'}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+          </div>
+          <Button type="submit" loading={adding} disabled={!newName.trim()}>
+            Add
+          </Button>
+        </div>
+        <p className="px-5 pb-5 pt-1 text-muted">
+          Deleting a category later does not remove it from products already using it.
         </p>
+      </form>
+
       </div>
     </div>
   );

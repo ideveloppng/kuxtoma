@@ -1,5 +1,6 @@
 'use client';
 
+import { IconChevronRight, IconHelpCircle, IconTrendingUp, IconWallet } from '../../../components/vendor/icons';
 import { useEffect, useState, FormEvent } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getInfluencer, updateInfluencer, getInfluencerCommissionsByInfluencer } from '../../../lib/firestore';
@@ -73,15 +74,16 @@ export default function InfluencerProfilePage() {
   const joinedYear = influencer?.createdAt ? new Date(influencer.createdAt.toDate()).getFullYear() : '—';
 
   return (
-    <div className="w-full max-w-lg space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Profile</h1>
       </div>
 
+      <div className="kd-two is-even">
       {/* ── Avatar + identity ── */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="flex items-center gap-5 px-5 py-6">
-          <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-accent">
+          <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-ui bg-accent">
             <span className="text-xl font-medium text-white">{initials}</span>
           </div>
           <div className="min-w-0">
@@ -121,7 +123,7 @@ export default function InfluencerProfilePage() {
           ))}
         </div>
 
-        <div className="border-t border-hairline px-5 py-4">
+        <div className="px-5 pb-5 pt-2">
           {!editing ? (
             <button
               onClick={() => { setEditing(true); setEditName(influencer?.name ?? ''); setEditPhone(influencer?.phone ?? ''); }}
@@ -135,11 +137,11 @@ export default function InfluencerProfilePage() {
 
       {/* ── Edit form ── */}
       {editing && (
-        <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
+        <form onSubmit={handleSave} className="kd-wide rounded-ui border border-hairline bg-page">
           <div className="border-b border-hairline px-5 py-4">
             <p className="field-label">Edit Profile</p>
           </div>
-          <div className="space-y-4 px-5 py-5">
+          <div className="kd-fields px-5 py-5">
             <div className="flex flex-col gap-1.5">
               <label className="field-label text-ink">Full Name</label>
               <input
@@ -194,22 +196,22 @@ export default function InfluencerProfilePage() {
       )}
 
       {/* ── Quick links ── */}
-      <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
+      <div className="kd-card">
+        <div className="kd-card-head"><h2>Go to</h2></div>
+        <div className="kd-rows is-wrap">
         {[
-          { href: '/influencer/settings', label: 'Payout Bank Details', desc: 'Manage where your commissions are sent' },
-          { href: '/influencer/commissions', label: 'Commission History', desc: 'View all your referral earnings' },
-          { href: '/influencer/support', label: 'Get Support', desc: 'Contact us with questions or issues' },
-        ].map(({ href, label, desc }) => (
-          <Link key={href} href={href} className="group flex items-center justify-between px-5 py-4 transition-colors hover:bg-soft">
-            <div>
-              <p className="text-sm font-medium text-ink">{label}</p>
-              <p className="mt-0.5 text-[0.75rem] text-muted">{desc}</p>
-            </div>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-muted transition-colors group-hover:text-ink">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
-          </Link>
+          { href: '/influencer/settings', label: 'Payout Bank Details', desc: 'Manage where your commissions are sent', Icon: IconWallet },
+          { href: '/influencer/commissions', label: 'Commission History', desc: 'View all your referral earnings', Icon: IconTrendingUp },
+          { href: '/influencer/support', label: 'Get Support', desc: 'Contact us with questions or issues', Icon: IconHelpCircle },
+        ].map(({ href, label, desc, Icon }) => (
+          <Link key={href} href={href}>
+              <i><Icon size={19} /></i>
+              <span><b>{label}</b><small>{desc}</small></span>
+              <IconChevronRight size={18} />
+            </Link>
         ))}
+        </div>
+      </div>
       </div>
     </div>
   );

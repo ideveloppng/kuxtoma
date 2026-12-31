@@ -136,7 +136,7 @@ export default function FashionTemplatePage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="kd-title">Measurement Templates</h1>
@@ -153,16 +153,17 @@ export default function FashionTemplatePage() {
           <Button onClick={openNew}>Create First Template</Button>
         </div>
       ) : (
-        <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
+        <div className="kd-two is-even">
           {templates.map((t) => (
-            <div key={t.id} className="flex items-center gap-4 px-6 py-4">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{t.name}</p>
+            <div key={t.id} className="kd-card flex flex-wrap items-center gap-2 p-5">
+              <div className="w-full pb-2">
+                <p className="text-lg font-medium text-ink">{t.name}</p>
                 <p className="mt-0.5 text-[0.75rem] text-muted">
                   {t.fields.length} measurement field{t.fields.length !== 1 ? 's' : ''}
                   {t.fabrics.length > 0 ? ` · ${t.fabrics.length} fabric option${t.fabrics.length !== 1 ? 's' : ''}` : ''}
                   {t.depositPercent > 0 ? ` · ${t.depositPercent}% deposit` : ''}
                 </p>
+                <ul className="kd-chips">{t.fields.map((f, i) => <li key={i}>{f.label}</li>)}</ul>
               </div>
               <button onClick={() => openEdit(t)} className="rounded-full border border-hairline px-3.5 py-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:text-ink">
                 Edit

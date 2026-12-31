@@ -1,4 +1,5 @@
 'use client';
+import { IconScissors } from '../../../../components/vendor/icons';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -169,15 +170,10 @@ export default function SalonServicesPage() {
     }
   }
 
-  const grouped = services.reduce<Record<string, SalonService[]>>((acc, s) => {
-    acc[s.category] = acc[s.category] ? [...acc[s.category], s] : [s];
-    return acc;
-  }, {});
-
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="kd-title">Services</h1>
@@ -298,19 +294,12 @@ export default function SalonServicesPage() {
           <Button onClick={openNew}>Add Your First Service</Button>
         </div>
       ) : (
-        <div className="space-y-6">
-          {Object.entries(grouped).map(([category, svcs]) => (
-            <div key={category}>
-              <p className="field-label mb-2">{category}</p>
-              <div className="space-y-2">
-                {svcs.map((svc) => (
-                  <div key={svc.id} className="flex flex-wrap items-center gap-4 rounded-ui border border-hairline bg-page p-4">
-                    {/* Thumbnail */}
-                    {(svc.imageUrls ?? []).length > 0 && (
-                      <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
-                        <Image src={svc.imageUrls![0]} alt={svc.name} fill className="object-cover" />
-                      </div>
-                    )}
+        <div className="kd-picks">
+          {services.map((svc) => (
+                                    <div key={svc.id} className="flex flex-wrap items-center gap-4 rounded-ui border border-hairline bg-page p-4">
+                    <div className="relative grid h-14 w-14 flex-shrink-0 place-items-center overflow-hidden rounded-ui bg-soft text-muted">
+                      {svc.imageUrls?.[0] ? <Image src={svc.imageUrls[0]} alt={svc.name} fill className="object-cover" /> : <IconScissors size={22} />}
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="mb-0.5 flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium text-ink">{svc.name}</p>
@@ -321,6 +310,7 @@ export default function SalonServicesPage() {
                           <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-[0.6875rem] font-medium text-warning-strong">Featured</span>
                         )}
                       </div>
+                      <p className="mb-1 text-xs text-muted">{svc.category}</p>
                       {svc.description && <p className="mb-1 truncate text-xs text-muted">{svc.description}</p>}
                       <p className="text-xs text-ink">
                         {svc.salePrice != null ? (
@@ -353,9 +343,6 @@ export default function SalonServicesPage() {
                       </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
           ))}
         </div>
       )}

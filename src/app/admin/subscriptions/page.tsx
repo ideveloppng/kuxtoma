@@ -1,5 +1,6 @@
 'use client';
 
+import { IconLayers, IconStorefront } from '../../../components/vendor/icons';
 import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
@@ -142,7 +143,7 @@ export default function AdminSubscriptionsPage() {
   }, {});
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Subscriptions</h1>
       </div>
@@ -150,8 +151,8 @@ export default function AdminSubscriptionsPage() {
       {/* Stats */}
       {!storesLoading && (
         <Stats items={[
-            { label: 'Total Vendors', value: stores.length },
-            ...DEFAULT_PLANS.map((p) => ({ label: p.name, value: planCounts[p.id] ?? 0 })),
+            { label: 'Total Vendors', value: stores.length, sub: 'With a live store', icon: <IconStorefront size={19} />, tone: 'violet' },
+            ...DEFAULT_PLANS.map((p, i) => ({ label: p.name, value: planCounts[p.id] ?? 0, sub: 'On this plan', icon: <IconLayers size={19} />, tone: (['blue', 'green', 'amber', 'violet'] as const)[i % 4] })),
           ]} />
       )}
 
@@ -197,7 +198,9 @@ export default function AdminSubscriptionsPage() {
           ) : (
             <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
               {filteredReqs.map((req) => (
-                <div key={req.id} className="space-y-3 px-5 py-4">
+                <div key={req.id} className="kd-said">
+                  <i>{req.storeName.slice(0, 1)}</i>
+                  <div className="space-y-3">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -271,6 +274,7 @@ export default function AdminSubscriptionsPage() {
                       />
                     </div>
                   )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -295,6 +299,7 @@ export default function AdminSubscriptionsPage() {
 
                 return (
                   <div key={store.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                    <span className="kd-letter-tile">{store.name.slice(0, 1)}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{store.name}</p>
                       <p className="text-[0.8125rem] text-muted">{store.vendorEmail}</p>

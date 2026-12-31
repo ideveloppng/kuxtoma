@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, FormEvent } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getInfluencer, updateInfluencer } from '../../../lib/firestore';
@@ -66,42 +67,12 @@ export default function InfluencerSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-lg space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="kd-title">Settings</h1>
       </div>
 
-      {/* Account info (read-only) */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-5 py-4">
-          <p className="field-label">Account</p>
-        </div>
-        <div className="space-y-3 px-5 py-4">
-          <div>
-            <p className="field-label mb-1">Name</p>
-            <p className="text-sm text-ink">{profile?.displayName ?? '—'}</p>
-          </div>
-          <div>
-            <p className="field-label mb-1">Email</p>
-            <p className="text-sm text-ink">{profile?.email ?? '—'}</p>
-          </div>
-          <div>
-            <p className="field-label mb-1">Referral Code</p>
-            <p className="font-mono text-sm font-medium text-ink">{influencer?.referralCode ?? '—'}</p>
-          </div>
-          <div>
-            <p className="field-label mb-1">Status</p>
-            <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${
-              influencer?.status === 'active'
-                ? 'bg-success/10 text-success-strong border-success/30'
-                : 'bg-soft text-muted border-hairline'
-            }`}>
-              {influencer?.status ?? '—'}
-            </span>
-          </div>
-        </div>
-      </div>
-
+      <div className="kd-two is-even">
       {/* Bank details form */}
       <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">
         <div className="border-b border-hairline px-5 py-4">
@@ -158,12 +129,40 @@ export default function InfluencerSettingsPage() {
         </div>
       </form>
 
-      {/* Help */}
-      <div className="rounded-ui border border-hairline bg-soft px-5 py-4">
-        <p className="field-label mb-2">Need Help?</p>
-        <p className="text-sm leading-relaxed text-muted">
-          Contact us if you have questions about your commissions or payout process.
-        </p>
+      {/* Account info (read-only) */}
+      <div className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4">
+          <p className="field-label">Account</p>
+        </div>
+        <div className="kd-list">
+          <div>
+            <p className="flex-1 text-muted">Name</p>
+            <p className="text-sm text-ink">{profile?.displayName ?? '—'}</p>
+          </div>
+          <div>
+            <p className="flex-1 text-muted">Email</p>
+            <p className="text-sm text-ink">{profile?.email ?? '—'}</p>
+          </div>
+          <div>
+            <p className="flex-1 text-muted">Referral Code</p>
+            <p className="font-mono text-sm font-medium text-ink">{influencer?.referralCode ?? '—'}</p>
+          </div>
+          <div>
+            <p className="flex-1 text-muted">Status</p>
+            <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${
+              influencer?.status === 'active'
+                ? 'bg-success/10 text-success-strong border-success/30'
+                : 'bg-soft text-muted border-hairline'
+            }`}>
+              {influencer?.status ?? '—'}
+            </span>
+          </div>
+          <p className="py-3 text-muted">
+            Questions about your commissions or payouts? <Link href="/influencer/support" className="link-draw text-ink">Get support</Link>
+          </p>
+        </div>
+      </div>
+
       </div>
     </div>
   );

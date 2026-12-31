@@ -89,34 +89,22 @@ export default function SalonCategoriesPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div>
         <h1 className="kd-title">Service Categories</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Organise your services and power category sections on your storefront.</p>
       </div>
 
-      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page px-6 py-5">
-        <p className="field-label mb-4 text-ink">Add Category</p>
-        <div className="flex gap-3">
-          <Input
-            label=""
-            placeholder="e.g. Hair, Nails, Skin, Lashes…"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            className="flex-1"
-          />
-          <Button type="submit" loading={adding}>Add</Button>
-        </div>
-      </form>
-
-      <div className="divide-y divide-hairline rounded-ui border border-hairline bg-page">
+      <div className="kd-two">
+      <div className="kd-card">
+        <div className="kd-card-head"><h2>Your categories</h2><span className="text-muted">{categories.length} in all</span></div>
         {categories.length === 0 ? (
           <div className="px-6 py-8 text-center">
-            <p className="text-sm text-muted">No categories yet. Add your first one above.</p>
+            <p className="text-sm text-muted">No categories yet. Add your first one with the form.</p>
           </div>
         ) : (
-          categories.map((cat) => (
-            <div key={cat.id} className="px-6 py-4 flex items-center gap-4">
+          <div className="kd-names">{categories.map((cat) => (
+            <div key={cat.id} className="flex items-center gap-2">
               {editingId === cat.id ? (
                 <>
                   <input
@@ -139,25 +127,41 @@ export default function SalonCategoriesPage() {
                 </>
               ) : (
                 <>
-                  <p className="flex-1 text-sm font-medium text-ink">{cat.name}</p>
+                  <i>{cat.name.slice(0, 1)}</i>
+                  <p className="min-w-0 flex-1 text-sm font-medium text-ink">{cat.name}</p>
                   <button
                     onClick={() => { setEditingId(cat.id); setEditName(cat.name); }}
-                    className="text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink"
+                    className="rounded-full border border-hairline px-4 font-medium text-ink"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(cat)}
                     disabled={deleting === cat.id}
-                    className="text-[0.8125rem] font-medium text-danger-strong transition-colors hover:opacity-80 disabled:opacity-40"
+                    className="rounded-full border border-danger/30 px-4 font-medium text-danger-strong disabled:opacity-40"
                   >
                     {deleting === cat.id ? '…' : 'Delete'}
                   </button>
                 </>
               )}
             </div>
-          ))
+          ))}</div>
         )}
+      </div>
+      <form onSubmit={handleAdd} className="rounded-ui border border-hairline bg-page">
+        <div className="border-b border-hairline px-5 py-4"><p className="field-label text-ink">Add Category</p></div>
+        <div className="flex items-end gap-3 px-5 pb-6 pt-4">
+          <Input
+            label=""
+            placeholder="e.g. Hair, Nails, Skin, Lashes…"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            className="flex-1"
+          />
+          <Button type="submit" loading={adding}>Add</Button>
+        </div>
+      </form>
+
       </div>
     </div>
   );

@@ -40,7 +40,7 @@ export default function AdminPricingPage() {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="kd-title">Pricing Plans</h1>
@@ -59,13 +59,11 @@ export default function AdminPricingPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan) => {
             const dark = plan.highlight;
-            const base = dark ? 'text-white' : 'text-ink';
             const muted = dark ? 'text-white' : 'text-muted';
-            const borderCol = dark ? 'border-white/60' : 'border-hairline';
-            const inputCls = `bg-transparent border-b focus:outline-none pb-1 w-full ${base} ${borderCol}`;
+            const inputCls = `kd-plan-field ${dark ? 'is-dark' : ''}`;
 
             return (
-              <div key={plan.id} className={`space-y-4 rounded-ui border p-5 ${dark ? 'border-transparent bg-[#5A5BE0]' : 'border-hairline bg-page'}`}>
+              <div key={plan.id} className={`kd-price-card space-y-4 rounded-ui border p-5 ${dark ? 'border-transparent bg-[#37319a]' : 'border-hairline bg-page'}`}>
                 <div className="flex items-center justify-between">
                   <p className={`text-[0.6875rem] font-medium uppercase tracking-[0.14em] ${muted}`}>{plan.id}</p>
                   <label className="flex cursor-pointer items-center gap-2">
@@ -73,7 +71,7 @@ export default function AdminPricingPage() {
                       type="checkbox"
                       checked={plan.isActive}
                       onChange={(e) => setPlanField(plan.id, 'isActive', e.target.checked)}
-                      className="accent-ink"
+                      className="kd-switch"
                     />
                     <span className={`text-[0.6875rem] font-medium uppercase tracking-[0.14em] ${muted}`}>Active</span>
                   </label>
@@ -82,21 +80,24 @@ export default function AdminPricingPage() {
                 <input
                   value={plan.name}
                   onChange={(e) => setPlanField(plan.id, 'name', e.target.value)}
-                  className={`text-lg font-medium ${inputCls}`}
+                  aria-label="Plan name"
+                  className={inputCls}
                   placeholder="Plan name"
                 />
 
-                <div className="flex items-baseline gap-2">
+                <div className="grid gap-2">
                   <input
                     value={plan.price}
                     onChange={(e) => setPlanField(plan.id, 'price', e.target.value)}
-                    className={`w-28 text-2xl font-medium tnum ${inputCls}`}
+                    aria-label="Price"
+                    className={`is-price ${inputCls}`}
                     placeholder="Price"
                   />
                   <input
                     value={plan.period}
                     onChange={(e) => setPlanField(plan.id, 'period', e.target.value)}
-                    className={`w-24 border-b bg-transparent pb-1 text-sm focus:outline-none ${dark ? 'text-white' : 'text-muted'} ${borderCol}`}
+                    aria-label="How often"
+                    className={inputCls}
                     placeholder="/ month"
                   />
                 </div>

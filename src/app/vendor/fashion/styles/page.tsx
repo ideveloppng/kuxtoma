@@ -178,7 +178,7 @@ export default function FashionStylesPage() {
   if (loading) return <div className="text-sm text-muted">Loading...</div>;
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="kd-title">Styles</h1>
@@ -299,7 +299,7 @@ export default function FashionStylesPage() {
           <Button onClick={openNew}>Add Your First Style</Button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="kd-picks">
           {styles.map((style) => (
             <div key={style.id} className="flex flex-wrap items-start gap-4 rounded-ui border border-hairline bg-page p-4">
               {style.imageUrls[0] ? (

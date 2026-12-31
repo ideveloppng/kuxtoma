@@ -149,18 +149,18 @@ export default function AdminPushNotificationsPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-10">
+    <div className="w-full space-y-4">
 
       <div>
         <h1 className="kd-title">Push Notifications</h1>
         <p className="mt-0.5 text-[0.8125rem] text-muted">Send notifications to vendor mobile apps</p>
       </div>
 
+      <div className="kd-two is-even">
       {/* ── Compose form ── */}
-      <section>
-        <h2 className="field-label mb-4">Compose</h2>
-        <form onSubmit={handleSend} className="rounded-ui border border-hairline bg-page">
-          <div className="divide-y divide-hairline">
+        <form onSubmit={handleSend} className="kd-card">
+          <div className="kd-card-head"><h2>New message</h2></div>
+          <div>
 
             {/* Target */}
             <div className="px-6 py-4 flex flex-col gap-2">
@@ -257,22 +257,7 @@ export default function AdminPushNotificationsPage() {
 
           </div>
 
-          {/* Preview */}
-          {(title || body) && (
-            <div className="border-t border-hairline bg-soft px-6 py-4">
-              <p className="field-label mb-2">Preview</p>
-              <div className="max-w-xs rounded-ui border border-hairline bg-page px-4 py-3 shadow-sm">
-                <div className="mb-1.5 flex items-center gap-2">
-                  <div className="h-5 w-5 flex-shrink-0 rounded-md bg-ink" />
-                  <span className="field-label">Kuxtoma</span>
-                </div>
-                <p className="text-sm font-medium leading-tight text-ink">{title || 'Title'}</p>
-                <p className="mt-0.5 text-xs leading-snug text-muted">{body || 'Message body'}</p>
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center gap-4 border-t border-hairline px-6 py-4">
+          <div className="flex flex-wrap items-center gap-4 px-6 pb-6 pt-2">
             <Button type="submit" loading={sending}>Send Notification</Button>
             <p className="text-[0.8125rem] text-muted">
               {target === 'all' ? 'All vendors with the app installed' :
@@ -281,11 +266,20 @@ export default function AdminPushNotificationsPage() {
             </p>
           </div>
         </form>
-      </section>
+
+        <section className="kd-card kd-phone" aria-label="Preview">
+          <div className="kd-card-head"><h2>On the phone</h2></div>
+          <div>
+            <p><i>K</i><b>Kuxtoma</b><span>now</span></p>
+            <p><b>{title || 'Your title'}</b></p>
+            <p>{body || 'Your message shows here as you type.'}</p>
+          </div>
+        </section>
+      </div>
 
       {/* ── History ── */}
       <section>
-        <h2 className="field-label mb-4">History</h2>
+        <h2 className="kd-over">Sent before</h2>
         {loadingLogs ? (
           <p className="text-sm text-muted">Loading…</p>
         ) : logs.length === 0 ? (
