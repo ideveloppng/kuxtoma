@@ -89,8 +89,7 @@ export default function AdminDomainsPage() {
   return (
     <div className="w-full max-w-5xl space-y-6">
       <div>
-        <p className="field-label mb-1">System</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Custom Domains</h2>
+        <h1 className="kd-title">Custom Domains</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Premium vendor domains, activate, monitor, and remove.</p>
       </div>
 
@@ -127,12 +126,12 @@ export default function AdminDomainsPage() {
                 <p className="break-all font-mono text-[0.75rem] text-ink">{store.customDomain}</p>
 
                 {/* Request type */}
-                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>
+                <span className={`justify-self-start rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${isSpecial ? 'bg-warning/10 text-warning-strong border-warning/30' : 'bg-soft text-muted border-hairline'}`}>
                   {isSpecial ? 'Special' : 'Standard'}
                 </span>
 
                 {/* Status badge */}
-                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${badge.cls}`}>
+                <span className={`justify-self-start rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium ${badge.cls}`}>
                   {badge.label}
                 </span>
 

@@ -141,8 +141,7 @@ export default function RestaurantSettingsPage() {
   return (
     <form onSubmit={handleSave} className="space-y-6 w-full max-w-4xl">
       <div>
-        <p className="field-label mb-1">Restaurant</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Hours &amp; Ordering</h2>
+        <h1 className="kd-title">Hours &amp; Ordering</h1>
         <p className="mt-2 flex items-center gap-2 text-xs text-muted">
           <span className={`h-2 w-2 rounded-full ${statusColor}`} /> Right now: {status.label}
         </p>

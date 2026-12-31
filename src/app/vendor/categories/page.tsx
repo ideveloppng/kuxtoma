@@ -110,8 +110,7 @@ export default function VendorCategoriesPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h2>
+        <h1 className="kd-title">{store?.storeType === 'restaurant' ? 'Menu Categories' : 'Product Categories'}</h1>
         <p className="mt-1 text-sm text-muted">
           Categories you create here appear in the {store?.storeType === 'restaurant' ? 'menu item' : 'product'} form dropdown.
         </p>

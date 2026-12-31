@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
   getAllStores,
@@ -143,27 +144,15 @@ export default function AdminSubscriptionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Admin</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Subscriptions</h2>
+        <h1 className="kd-title">Subscriptions</h1>
       </div>
 
       {/* Stats */}
       {!storesLoading && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {[
+        <Stats items={[
             { label: 'Total Vendors', value: stores.length },
             ...DEFAULT_PLANS.map((p) => ({ label: p.name, value: planCounts[p.id] ?? 0 })),
-          ].map((s) => (
-            <div key={s.label} className="rounded-ui border border-hairline bg-page">
-              <div className="border-b border-hairline px-4 py-3">
-                <p className="field-label">{s.label}</p>
-              </div>
-              <div className="px-4 py-4">
-                <p className="text-2xl font-medium tracking-tight tnum text-ink">{s.value}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+          ]} />
       )}
 
       {/* Tabs */}
@@ -221,7 +210,7 @@ export default function AdminSubscriptionsPage() {
                         {' → '}
                         <span className="font-medium capitalize text-ink">{req.requestedPlan}</span>
                         {req.billingPeriod && req.billingPeriod !== 'monthly' && (
-                          <span className="font-medium text-[#7C3AED]"> · {periodDisplayName(req.billingPeriod as Parameters<typeof periodDisplayName>[0])}</span>
+                          <span className="font-medium text-accent-strong"> · {periodDisplayName(req.billingPeriod as Parameters<typeof periodDisplayName>[0])}</span>
                         )}
                         {' · '}{req.amount}
                         {' · '}{formatDate(req.createdAt)}

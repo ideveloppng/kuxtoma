@@ -222,8 +222,7 @@ export default function AdminPlanPromosPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="field-label mb-1">Admin</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Plan Promo Codes</h2>
+          <h1 className="kd-title">Plan Promo Codes</h1>
           <p className="mt-1 text-sm text-muted">Create discount codes vendors can apply when upgrading their plan.</p>
         </div>
         {!showForm && (

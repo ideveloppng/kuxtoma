@@ -181,8 +181,7 @@ export default function FashionStylesPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
-          <p className="field-label mb-1">Fashion</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Styles</h2>
+          <h1 className="kd-title">Styles</h1>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/vendor/fashion/categories" className="btn btn-secondary btn-sm">

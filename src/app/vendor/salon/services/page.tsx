@@ -180,8 +180,7 @@ export default function SalonServicesPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
-          <p className="field-label mb-1">Salon</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Services</h2>
+          <h1 className="kd-title">Services</h1>
         </div>
         <Button onClick={openNew}>Add Service</Button>
       </div>

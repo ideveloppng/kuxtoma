@@ -177,8 +177,8 @@ export default function VendorSettingsIndex() {
   }
 
   return (
-    <div className="lg:hidden -mx-4 -mt-6">
-      <div className="border-b border-hairline bg-page px-5 pb-6 pt-6">
+    <div className="mx-auto max-w-2xl">
+      <div className="pb-6">
         <div className="flex items-center gap-3.5">
           <span className="flex h-[58px] w-[58px] flex-shrink-0 items-center justify-center rounded-full bg-accent text-lg font-medium text-white">
             {getInitials(displayName)}
@@ -196,7 +196,7 @@ export default function VendorSettingsIndex() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 bg-soft px-4 pb-6 pt-5">
+      <div className="flex flex-col gap-5 pb-6">
         {SECTIONS.map((section) => (
           <div key={section.title}>
             <p className="field-label mb-2 ml-1">{section.title}</p>

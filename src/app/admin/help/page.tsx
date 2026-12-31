@@ -134,7 +134,7 @@ export default function AdminHelpPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-lg font-medium tracking-tight text-ink">Help Articles</h1>
+          <h1 className="kd-title">Help Articles</h1>
           <p className="mt-0.5 text-[0.8125rem] text-muted">{articles.length} article{articles.length !== 1 ? 's' : ''} · shown to vendors in the Help Center</p>
         </div>
         <button

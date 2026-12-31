@@ -147,7 +147,7 @@ function VendorOrdersContent() {
             <p className="field-label mb-1">
               Order #{selected.id.slice(0, 10)}
             </p>
-            <h2 className="text-2xl font-medium tracking-tight text-ink">{selected.customerName}</h2>
+            <h1 className="kd-title">{selected.customerName}</h1>
             <p className="text-sm text-muted">{selected.customerEmail}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -363,8 +363,7 @@ function VendorOrdersContent() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Orders</h2>
+        <h1 className="kd-title">Orders</h1>
       </div>
 
       <div className="ui-round -mx-4 w-[calc(100%+2rem)] overflow-x-auto scrollbar-hide px-4 sm:mx-0 sm:w-fit sm:px-0">

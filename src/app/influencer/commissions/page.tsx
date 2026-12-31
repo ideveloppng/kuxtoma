@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getInfluencerCommissionsByInfluencer } from '../../../lib/firestore';
@@ -48,25 +49,16 @@ export default function InfluencerCommissionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Commissions</h2>
+        <h1 className="kd-title">Commissions</h1>
       </div>
 
       {/* Summary stats */}
       {!loading && commissions.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { label: 'Pending',   value: fmt(pending),   note: 'In hold period' },
-            { label: 'Confirmed', value: fmt(confirmed), note: 'Awaiting payout' },
-            { label: 'Paid',      value: fmt(paid),      note: 'Lifetime earned' },
-          ].map((s) => (
-            <div key={s.label} className="rounded-ui border border-hairline bg-page px-4 py-4">
-              <p className="field-label mb-2">{s.label}</p>
-              <p className="text-xl font-medium tracking-tight tnum text-ink">{s.value}</p>
-              <p className="mt-0.5 text-[0.75rem] text-muted">{s.note}</p>
-            </div>
-          ))}
-        </div>
+        <Stats items={[
+            { label: 'Pending',   value: fmt(pending),   sub: 'In hold period' },
+            { label: 'Confirmed', value: fmt(confirmed), sub: 'Awaiting payout' },
+            { label: 'Paid',      value: fmt(paid),      sub: 'Lifetime earned' },
+          ]} />
       )}
 
       {/* Filter tabs */}

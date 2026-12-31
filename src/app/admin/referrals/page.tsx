@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
   getReferralWithdrawals,
@@ -69,23 +70,15 @@ export default function AdminReferralsPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Admin</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Referral Withdrawals</h2>
+        <h1 className="kd-title">Referral Withdrawals</h1>
       </div>
 
       {/* Stats strip */}
-      <div className="grid grid-cols-3 gap-4">
-        {[
-          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length,  color: 'text-warning-strong' },
-          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)), color: 'text-success-strong' },
-          { label: 'Total Requests', value: withdrawals.length, color: 'text-ink' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-ui border border-hairline bg-page px-5 py-4">
-            <p className="field-label mb-1">{s.label}</p>
-            <p className={`text-xl font-medium tracking-tight tnum ${s.color}`}>{s.value}</p>
-          </div>
-        ))}
-      </div>
+      <Stats items={[
+          { label: 'Pending',  value: withdrawals.filter((w) => w.status === 'pending').length },
+          { label: 'Paid Out', value: formatCurrency(withdrawals.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amount, 0)) },
+          { label: 'Total Requests', value: withdrawals.length },
+        ]} />
 
       {/* Filter tabs */}
       <div role="tablist" aria-label="Withdrawal status" className="ui-round inline-flex w-fit flex-wrap gap-1 rounded-full bg-soft p-1">

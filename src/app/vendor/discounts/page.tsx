@@ -117,8 +117,7 @@ export default function VendorDiscountsPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Discount Codes</h2>
+        <h1 className="kd-title">Discount Codes</h1>
         <p className="mt-1 text-sm text-muted">
           Active codes appear on your storefront and can be applied at checkout.
         </p>

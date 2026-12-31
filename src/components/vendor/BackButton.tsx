@@ -4,34 +4,16 @@ import Link from 'next/link';
 import { IconArrowLeft } from './icons';
 
 type BackButtonProps = {
-  /** Desktop text, e.g. "Back to Customers". Desktop keeps the original text-link look. */
+  /** e.g. "Back to Customers" */
   label: string;
   onClick?: () => void;
   href?: string;
 };
 
 export default function BackButton({ label, onClick, href }: BackButtonProps) {
-  const mobile = href ? (
-    <Link href={href} aria-label="Back" className="lg:hidden w-9 h-9 rounded-full bg-ink flex items-center justify-center text-page flex-shrink-0">
-      <IconArrowLeft size={18} />
-    </Link>
-  ) : (
-    <button onClick={onClick} aria-label="Back" className="lg:hidden w-9 h-9 rounded-full bg-ink flex items-center justify-center text-page flex-shrink-0">
-      <IconArrowLeft size={18} />
-    </button>
-  );
-
-  const desktopClass = 'hidden lg:inline-flex text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors';
-  const desktop = href ? (
-    <Link href={href} className={desktopClass}>← {label}</Link>
-  ) : (
-    <button onClick={onClick} className={desktopClass}>← {label}</button>
-  );
-
-  return (
-    <>
-      {mobile}
-      {desktop}
-    </>
-  );
+  const className = 'inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink';
+  const content = <><IconArrowLeft size={18} /> {label}</>;
+  return href
+    ? <Link href={href} className={className}>{content}</Link>
+    : <button type="button" onClick={onClick} className={className}>{content}</button>;
 }

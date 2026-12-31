@@ -1,9 +1,7 @@
 'use client';
 
-import ThemedLogo from '../../components/ThemedLogo';
-import ThemeToggle from '../../components/ThemeToggle';
-import Link from 'next/link';
-import Image from 'next/image';
+import DashShell, { type NavGroup } from '../../components/dash/DashShell';
+import { IconHelpCircle, IconHome, IconSettings, IconUser, IconWallet } from '../../components/vendor/icons';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -11,19 +9,20 @@ import { getPlatformPaymentConfig } from '../../lib/firestore';
 import toast from 'react-hot-toast';
 import PageLoader from '../../components/PageLoader';
 
-const NAV = [
-  { href: '/influencer',             label: 'Dashboard' },
-  { href: '/influencer/commissions', label: 'Commissions' },
-  { href: '/influencer/profile',     label: 'Profile' },
-  { href: '/influencer/support',     label: 'Support' },
-  { href: '/influencer/settings',    label: 'Settings' },
-];
+const NAV: NavGroup[] = [{
+  items: [
+    { href: '/influencer', label: 'Dashboard', icon: <IconHome /> },
+    { href: '/influencer/commissions', label: 'Commissions', icon: <IconWallet /> },
+    { href: '/influencer/profile', label: 'Profile', icon: <IconUser /> },
+    { href: '/influencer/support', label: 'Support', icon: <IconHelpCircle /> },
+    { href: '/influencer/settings', label: 'Settings', icon: <IconSettings /> },
+  ],
+}];
 
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading, signOut } = useAuth();
   const pathname = usePathname();
   const router   = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [supportWhatsapp, setSupportWhatsapp] = useState('');
 
@@ -32,8 +31,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   }, []);
 
   const isRegisterPage = pathname === '/influencer/register';
-
-  useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
   useEffect(() => {
     if (loading || isRegisterPage) return;
@@ -75,112 +72,18 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     router.push('/');
   }
 
-  const currentLabel = NAV.find((n) => n.href === pathname)?.label ?? 'Partner Portal';
-
-  const initials = (profile.displayName ?? profile.email ?? '??').slice(0, 2).toUpperCase();
-
   return (
-    <div className="influencer-shell staff-ui flex h-screen bg-soft overflow-hidden">
-
-      {/* Mobile overlay */}
-      {sidebarOpen && (
-        <div
-          className="modal-scrim fixed inset-0 z-40 bg-deep/50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`
-          fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto
-          w-72 flex flex-col flex-shrink-0 border-r border-hairline bg-page
-          transition-transform duration-[220ms] ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        `}
-      >
-        <div className="flex min-h-[72px] flex-shrink-0 items-center justify-between border-b border-hairline px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-ui bg-soft">
-              <span className="text-[0.75rem] font-medium text-ink">{initials}</span>
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium leading-tight tracking-tight text-ink">
-                {profile.displayName}
-              </p>
-              <p className="field-label mt-0.5">
-                Partner Portal
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="flex-shrink-0 p-1 text-muted transition-colors hover:text-ink lg:hidden"
-            aria-label="Close menu"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
-          {NAV.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center rounded-ui px-4 py-2.5 text-[0.8125rem] font-medium transition-colors ${
-                  active ? 'bg-ink text-page' : 'text-muted hover:bg-soft hover:text-ink'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex-shrink-0 border-t border-hairline px-4 py-5">
-          <p className="mb-2 truncate px-4 text-[0.75rem] text-muted">{profile.email}</p>
-          <button
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="w-full rounded-ui px-4 py-2.5 text-left text-[0.8125rem] font-medium text-muted transition-colors hover:bg-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {signingOut ? 'Signing Out…' : 'Sign Out'}
-          </button>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="h-16 bg-page border-b border-hairline flex items-center justify-between px-4 sm:px-8 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
-              aria-label="Open menu"
-            >
-              <span className="block w-5 h-[1.5px] bg-ink" />
-              <span className="block w-5 h-[1.5px] bg-ink" />
-              <span className="block w-5 h-[1.5px] bg-ink" />
-            </button>
-            <h1 className="field-label">
-              {currentLabel}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/" className="lg:hidden"><ThemedLogo kind="icon" className="h-7 w-7 object-contain" /></Link>
-          </div>
-        </header>
-
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8">
-          {children}
-        </main>
-      </div>
+    <DashShell
+      area="influencer-shell"
+      home="/influencer"
+      name={profile.displayName ?? profile.email ?? 'Partner'}
+      portal="Partner"
+      groups={NAV}
+      email={profile.email}
+      onSignOut={handleSignOut}
+      signingOut={signingOut}
+    >
+      {children}
 
       {/* WhatsApp support float — only rendered when the admin has set a number */}
       {supportWhatsapp && (
@@ -188,7 +91,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           href={`https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(`Hi, I need support with my Kuxtoma influencer account. My name is ${profile.displayName ?? profile.email}.`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="group fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition-colors hover:bg-[#1ebe5d]"
+          className="group fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] transition-colors hover:bg-[#1ebe5d]"
           aria-label="Chat with support on WhatsApp"
         >
           <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
@@ -199,6 +102,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </span>
         </a>
       )}
-    </div>
+    </DashShell>
   );
 }

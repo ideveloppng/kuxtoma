@@ -152,7 +152,7 @@ export default function AdminPushNotificationsPage() {
     <div className="max-w-3xl space-y-10">
 
       <div>
-        <h1 className="text-lg font-medium tracking-tight text-ink">Push Notifications</h1>
+        <h1 className="kd-title">Push Notifications</h1>
         <p className="mt-0.5 text-[0.8125rem] text-muted">Send notifications to vendor mobile apps</p>
       </div>
 

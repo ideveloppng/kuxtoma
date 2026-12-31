@@ -89,8 +89,7 @@ export default function VendorCustomersPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Customers</h2>
+        <h1 className="kd-title">Customers</h1>
       </div>
 
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -158,7 +157,7 @@ function CustomerDetail({
           </span>
         </div>
         <div>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">{customer.displayName}</h2>
+          <h1 className="kd-title">{customer.displayName}</h1>
           <p className="text-sm text-muted">{customer.email}</p>
         </div>
       </div>

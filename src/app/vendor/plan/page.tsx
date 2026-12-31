@@ -132,8 +132,7 @@ export default function VendorPlanPage() {
   return (
     <div className="space-y-8 w-full">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Plan & Billing</h2>
+        <h1 className="kd-title">Plan & Billing</h1>
       </div>
 
       {/* Pending upgrade notice */}
@@ -141,7 +140,7 @@ export default function VendorPlanPage() {
         <div className="flex flex-col gap-3 rounded-ui border border-warning/60 bg-warning/10 px-5 py-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <span className="flex-shrink-0 mt-0.5">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
             </span>
@@ -237,11 +236,11 @@ export default function VendorPlanPage() {
                 key={plan.id}
                 className={`flex flex-col rounded-ui border ${
                   isCurrent ? 'border-accent ring-2 ring-accent ring-offset-2 bg-page' :
-                  dark       ? 'border-accent bg-accent text-white' :
+                  dark       ? 'border-transparent bg-[#5A5BE0] text-white' :
                                'border-hairline bg-page'
                 }`}
               >
-                <div className={`border-b px-6 py-5 ${dark ? 'border-white/10' : 'border-hairline'}`}>
+                <div className={`border-b px-6 py-5 ${dark ? 'border-white/20' : 'border-hairline'}`}>
                   <div className="mb-3 flex items-start justify-between gap-2">
                     <div>
                       {isCurrent && (
@@ -256,10 +255,10 @@ export default function VendorPlanPage() {
                       )}
                     </div>
                     {pricing && !isMonthly && pricing.period.savingsBadge && (
-                      <span className="whitespace-nowrap rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[0.6875rem] font-medium text-white">{pricing.period.savingsBadge}</span>
+                      <span className="whitespace-nowrap rounded-full bg-[#5A5BE0] px-2.5 py-0.5 text-[0.6875rem] font-medium text-white">{pricing.period.savingsBadge}</span>
                     )}
                   </div>
-                  <p className={`field-label mb-2 ${dark ? 'text-white/50' : ''}`}>
+                  <p className={`field-label mb-2 ${dark ? 'text-white' : ''}`}>
                     {plan.name}
                   </p>
                   {/* Period tabs for paid plans */}
@@ -275,7 +274,7 @@ export default function VendorPlanPage() {
                             onClick={() => setCardPeriods((prev) => ({ ...prev, [plan.id]: p.id }))}
                             className={`flex-1 whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-medium transition-colors ${
                               dark
-                                ? active ? 'bg-page text-accent' : 'text-white/50 hover:text-white'
+                                ? active ? 'bg-page text-accent' : 'text-white'
                                 : active ? 'bg-ink text-page' : 'text-muted hover:text-ink'
                             }`}
                           >
@@ -289,26 +288,26 @@ export default function VendorPlanPage() {
                     <span className={`text-2xl font-medium tracking-tight tnum ${dark ? 'text-white' : 'text-ink'}`}>
                       {pricing ? formatNaira(pricing.perMonth) : plan.price}
                     </span>
-                    <span className={`text-sm ${dark ? 'text-white/50' : 'text-muted'}`}>
+                    <span className={`text-sm ${dark ? 'text-white' : 'text-muted'}`}>
                       {pricing ? pricing.period.billedSuffix : plan.period}
                     </span>
                   </div>
                   {pricing && !isMonthly && (
-                    <p className={`mt-1 text-[0.75rem] tnum ${dark ? 'text-white/40' : 'text-muted'}`}>
+                    <p className={`mt-1 text-[0.75rem] tnum ${dark ? 'text-white' : 'text-muted'}`}>
                       {formatNaira(pricing.total)} {totalBilledLabel(selectedPeriodId)}
                     </p>
                   )}
                 </div>
 
                 {/* URL type callout */}
-                <div className={`border-b px-6 py-3 ${dark ? 'border-white/10 bg-white/5' : 'border-hairline bg-soft'}`}>
-                  <p className={`field-label mb-0.5 ${dark ? 'text-white/40' : ''}`}>
+                <div className={`border-b px-6 py-3 ${dark ? 'border-white/20 bg-white/5' : 'border-hairline bg-soft'}`}>
+                  <p className={`field-label mb-0.5 ${dark ? 'text-white' : ''}`}>
                     Store URL
                   </p>
-                  <p className={`text-[0.8125rem] font-medium ${dark ? 'text-white/80' : 'text-ink'}`}>
+                  <p className={`text-[0.8125rem] font-medium ${dark ? 'text-white' : 'text-ink'}`}>
                     {plan.urlType}
                   </p>
-                  <p className={`mt-0.5 font-mono text-[0.75rem] ${dark ? 'text-white/40' : 'text-muted'}`}>
+                  <p className={`mt-0.5 font-mono text-[0.75rem] ${dark ? 'text-white' : 'text-muted'}`}>
                     {plan.urlExample}
                   </p>
                 </div>
@@ -317,10 +316,10 @@ export default function VendorPlanPage() {
                   {plan.features.map((f) => (
                     <div key={f} className="flex items-start gap-2">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                        stroke={dark ? 'rgba(255,255,255,0.5)' : '#737373'} strokeWidth="2" className="mt-0.5 flex-shrink-0">
+                        stroke={dark ? '#fff' : '#737373'} strokeWidth="2" className="mt-0.5 flex-shrink-0">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
-                      <span className={`text-sm ${dark ? 'text-white/80' : 'text-muted'}`}>{f}</span>
+                      <span className={`text-sm ${dark ? 'text-white' : 'text-muted'}`}>{f}</span>
                     </div>
                   ))}
                 </div>
@@ -328,7 +327,7 @@ export default function VendorPlanPage() {
                 <div className="px-6 pb-6">
                   {isCurrent ? (
                     <div className={`w-full rounded-full border py-3 text-center text-[0.8125rem] font-medium ${
-                      dark ? 'border-white/20 text-white/40' : 'border-hairline text-muted'
+                      dark ? 'border-white/40 text-white' : 'border-hairline text-muted'
                     }`}>
                       Current Plan
                     </div>
@@ -348,7 +347,7 @@ export default function VendorPlanPage() {
                       </Link>
                   ) : (
                     <div className={`w-full rounded-full border py-3 text-center text-[0.8125rem] font-medium ${
-                      dark ? 'border-white/10 text-white/25' : 'border-hairline text-muted'
+                      dark ? 'border-white/40 text-white' : 'border-hairline text-muted'
                     }`}>
                       Downgrade
                     </div>

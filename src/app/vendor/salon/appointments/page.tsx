@@ -85,8 +85,7 @@ export default function SalonAppointmentsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Salon</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Appointments</h2>
+        <h1 className="kd-title">Appointments</h1>
       </div>
 
       {/* Filters */}

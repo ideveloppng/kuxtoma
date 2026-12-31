@@ -205,10 +205,9 @@ export default function SettingsSectionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">
+        <h1 className="kd-title">
           {isFashion ? 'Style Sections' : isSalon ? 'Service Sections' : isRestaurant ? 'Menu Sections' : 'Storefront Sections'}
-        </h2>
+        </h1>
       </div>
       <SettingsNav />
 

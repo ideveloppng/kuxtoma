@@ -473,9 +473,9 @@ function VendorProductsPageContent() {
       <div className="max-w-4xl space-y-6">
         <div className="flex items-center gap-4">
           <BackButton label="Back" onClick={() => setMode('list')} />
-          <h2 className="text-2xl font-medium tracking-tight text-ink">
+          <h1 className="kd-title">
             {mode === 'edit' ? `Edit ${noun}` : `New ${noun}`}
-          </h2>
+          </h1>
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-ui border border-hairline bg-page">
@@ -819,8 +819,7 @@ function VendorProductsPageContent() {
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
-          <p className="field-label mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">{isRestaurant ? 'Menu' : 'Products'}</h2>
+          <h1 className="kd-title">{isRestaurant ? 'Menu' : 'Products'}</h1>
         </div>
         <Button onClick={openNew} disabled={store?.status !== 'approved' || atLimit}>+ Add {noun}</Button>
       </div>

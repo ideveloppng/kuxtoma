@@ -139,8 +139,7 @@ export default function FashionTemplatePage() {
     <div className="space-y-6 w-full">
       <div className="flex items-start justify-between">
         <div>
-          <p className="field-label mb-1">Fashion</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Measurement Templates</h2>
+          <h1 className="kd-title">Measurement Templates</h1>
           <p className="mt-1 text-[0.8125rem] text-muted">Create named templates (e.g. &ldquo;Pant Trousers&rdquo;, &ldquo;Gown&rdquo;) and attach them to styles.</p>
         </div>
         <Button onClick={openNew}>+ New Template</Button>

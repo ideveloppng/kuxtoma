@@ -1,4 +1,5 @@
 'use client';
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import {
   getAllStores,
@@ -22,16 +23,6 @@ function pct(part: number, total: number) {
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
-  return (
-    <div className="rounded-ui border border-hairline bg-page px-5 py-5">
-      <p className="field-label mb-2">{label}</p>
-      <p className="text-2xl font-medium tracking-tight tnum text-ink">{value}</p>
-      {sub && <p className="mt-1 text-[0.8125rem] text-muted">{sub}</p>}
-    </div>
-  );
-}
 
 function SectionHeader({ title, sub }: { title: string; sub?: string }) {
   return (
@@ -90,8 +81,7 @@ export default function AdminAnalyticsPage() {
     return (
       <div className="space-y-6 max-w-6xl">
         <div>
-          <p className="field-label mb-1">Overview</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
+          <h1 className="kd-title">Analytics</h1>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -222,24 +212,25 @@ export default function AdminAnalyticsPage() {
 
       {/* Header */}
       <div>
-        <p className="field-label mb-1">Overview</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
+        <h1 className="kd-title">Analytics</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Platform-wide data across all vendors, orders, and activity.</p>
       </div>
 
       {/* ── KPI Cards ── */}
       <div>
         <SectionHeader title="Platform Overview" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <StatCard label="Total Vendors"    value={totalVendors}          sub={`${newVendorsThisMonth} new this month`} />
-          <StatCard label="Active Vendors"   value={approvedVendors}       sub={`${pendingVendors} pending review`} />
-          <StatCard label="Total Orders"     value={totalOrders.toLocaleString()} sub={`${newOrdersThisMonth} this month`} />
-          <StatCard label="Gross Revenue"    value={fmt(totalGMV)}         sub={`${deliveredOrders} orders delivered`} />
-          <StatCard label="Online Payments"  value={fmt(onlineRevenue)}    sub={`${onlineOrders} orders`} />
-          <StatCard label="Bank Transfers"   value={fmt(bankRevenue)}      sub={`${bankTransferOrders} orders`} />
-          <StatCard label="Influencers"      value={totalInfluencers}      sub={`${activeInfluencers} active`} />
-          <StatCard label="Custom Domains"   value={domainStores.length}   sub={`${domainActive} live`} />
-        </div>
+        <Stats
+          items={[
+            { label: 'Total Vendors', value: totalVendors, sub: `${newVendorsThisMonth} new this month` },
+            { label: 'Active Vendors', value: approvedVendors, sub: `${pendingVendors} pending review` },
+            { label: 'Total Orders', value: totalOrders.toLocaleString(), sub: `${newOrdersThisMonth} this month` },
+            { label: 'Gross Revenue', value: fmt(totalGMV), sub: `${deliveredOrders} orders delivered` },
+            { label: 'Online Payments', value: fmt(onlineRevenue), sub: `${onlineOrders} orders` },
+            { label: 'Bank Transfers', value: fmt(bankRevenue), sub: `${bankTransferOrders} orders` },
+            { label: 'Influencers', value: totalInfluencers, sub: `${activeInfluencers} active` },
+            { label: 'Custom Domains', value: domainStores.length, sub: `${domainActive} live` },
+          ]}
+        />
       </div>
 
       {/* ── Vendor Health + Plan Distribution ── */}
@@ -266,7 +257,7 @@ export default function AdminAnalyticsPage() {
           <div className="px-5 py-4 divide-y divide-hairline">
             <BarRow label="Starter"  count={planCounts['starter'] ?? 0}  total={totalVendors} color="bg-muted" />
             <BarRow label="Growth"   count={planCounts['growth'] ?? 0}   total={totalVendors} color="bg-accent" />
-            <BarRow label="Premium"  count={planCounts['premium'] ?? 0}  total={totalVendors} color="bg-[#7C3AED]" />
+            <BarRow label="Premium"  count={planCounts['premium'] ?? 0}  total={totalVendors} color="bg-ink" />
             {Object.entries(planCounts)
               .filter(([p]) => !['starter', 'growth', 'premium'].includes(p))
               .map(([p, c]) => <BarRow key={p} label={p} count={c} total={totalVendors} />)}
@@ -340,25 +331,25 @@ export default function AdminAnalyticsPage() {
         ) : (
           <div className="divide-y divide-hairline">
             {/* Table header */}
-            <div className="grid grid-cols-[1fr_100px_110px_80px] gap-4 px-5 py-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 sm:grid-cols-[1fr_110px_120px_80px] sm:gap-4 px-5 py-3">
               {['Store', 'Plan', 'Revenue', 'Orders'].map((h) => (
-                <p key={h} className="field-label">{h}</p>
+                <p key={h} className={`field-label ${h === 'Orders' ? 'hidden sm:block' : ''}`}>{h}</p>
               ))}
             </div>
             {topStores.map(({ storeId, store, total, count }) => (
-              <div key={storeId} className="grid grid-cols-[1fr_100px_110px_80px] gap-4 px-5 py-3 items-center">
+              <div key={storeId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 sm:grid-cols-[1fr_110px_120px_80px] sm:gap-4 px-5 py-3 items-center">
                 <div>
                   <p className="text-[0.8125rem] font-medium text-ink">{store?.name ?? storeId.slice(0, 10)}</p>
                   <p className="text-[11px] text-muted">{store?.vendorEmail ?? ''}</p>
                 </div>
-                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium capitalize
+                <span className={`justify-self-start rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium capitalize
                   ${store?.plan === 'premium' ? 'bg-accent/10 text-accent-strong border-accent/30' :
                     store?.plan === 'growth'  ? 'bg-accent/10 text-accent-strong border-accent/30' :
                     'bg-soft text-muted border-hairline'}`}>
                   {store?.plan ?? 'starter'}
                 </span>
                 <p className="text-[0.8125rem] font-medium tnum text-ink">{fmt(total)}</p>
-                <p className="text-[13px] text-muted">{count}</p>
+                <p className="hidden text-[13px] text-muted sm:block">{count}</p>
               </div>
             ))}
           </div>

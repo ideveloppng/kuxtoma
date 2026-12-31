@@ -8,6 +8,8 @@ import type { InfluencerCommission, Influencer } from '../../lib/types';
 import { formatDate } from '../../lib/firestore';
 import { sendEmail } from '../../lib/sendEmail';
 import toast from 'react-hot-toast';
+import Stats from '../../components/dash/Stats';
+import { ProgressBar } from '../../components/ProgressBar';
 import PageLoader from '../../components/PageLoader';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
@@ -40,10 +42,10 @@ function shortMonth(ym: string) {
 }
 
 function getTier(paid: number) {
-  if (paid >= 200000) return { label: 'Platinum', fg: 'text-violet-700', bg: 'bg-violet-50', border: 'border-violet-200', nextLabel: null,        nextAt: 0 };
-  if (paid >= 50000)  return { label: 'Gold',     fg: 'text-warning-strong',  bg: 'bg-warning/10',  border: 'border-warning/30',  nextLabel: 'Platinum', nextAt: 200000 };
-  if (paid >= 10000)  return { label: 'Silver',   fg: 'text-accent-strong',   bg: 'bg-accent/10',   border: 'border-accent/30',   nextLabel: 'Gold',     nextAt: 50000  };
-  return { label: 'Bronze', fg: 'text-warning-strong', bg: 'bg-warning/10', border: 'border-warning/30', nextLabel: 'Silver', nextAt: 10000 };
+  if (paid >= 200000) return { label: 'Platinum', nextLabel: null,       nextAt: 0 };
+  if (paid >= 50000)  return { label: 'Gold',     nextLabel: 'Platinum', nextAt: 200000 };
+  if (paid >= 10000)  return { label: 'Silver',   nextLabel: 'Gold',     nextAt: 50000 };
+  return { label: 'Bronze', nextLabel: 'Silver', nextAt: 10000 };
 }
 
 // ─── Share platforms ──────────────────────────────────────────────────────────
@@ -182,22 +184,6 @@ function CheckIcon() {
   );
 }
 
-// ─── StatCard ─────────────────────────────────────────────────────────────────
-
-function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-ui border border-hairline bg-page">
-      <div className="border-b border-hairline px-4 py-3">
-        <p className="field-label">{label}</p>
-      </div>
-      <div className="px-4 py-4">
-        <p className="text-2xl font-medium tracking-tight tnum text-ink">{value}</p>
-        {sub && <p className="mt-1 text-[0.75rem] text-muted">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function InfluencerDashboardPage() {
@@ -245,10 +231,6 @@ export default function InfluencerDashboardPage() {
 
   // Tier
   const tier = getTier(paid);
-  const tierProgress = tier.nextLabel
-    ? Math.min(100, (paid / tier.nextAt) * 100)
-    : 100;
-  const tierPrevAt = tier.label === 'Platinum' ? 200000 : tier.label === 'Gold' ? 50000 : tier.label === 'Silver' ? 10000 : 0;
 
   // Monthly chart
   const months = getLast6Months();
@@ -304,8 +286,7 @@ export default function InfluencerDashboardPage() {
 
       {/* ── Header ── */}
       <div>
-        <p className="field-label mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Dashboard</h2>
+        <h1 className="kd-title">Dashboard</h1>
       </div>
 
       {/* ── Email verification banner ── */}
@@ -343,46 +324,12 @@ export default function InfluencerDashboardPage() {
         </div>
       )}
 
-      {/* ── Tier badge ── */}
-      <div className={`rounded-ui border ${tier.border} ${tier.bg} flex items-center gap-4 px-5 py-4`}>
-        <div className="flex-1 min-w-0">
-          <div className="mb-1 flex items-center gap-2">
-            <span className={`field-label ${tier.fg}`}>{tier.label} Partner</span>
-            <span className={`inline-block h-2 w-2 rounded-full ${tier.bg} border-2 ${tier.border}`}/>
-          </div>
-          <p className="text-[0.75rem] text-muted">
-            {tier.nextLabel
-              ? `${fmt(paid)} earned, ${fmt(tier.nextAt - paid)} to ${tier.nextLabel}`
-              : `${fmt(paid)} total earned, top tier reached`}
-          </p>
-          {tier.nextLabel && (
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full border border-white/40 bg-white/60">
-              <div
-                className={`h-full ${tier.fg.replace('text-', 'bg-')} rounded-full transition-all`}
-                style={{ width: `${Math.max(2, tierProgress)}%` }}
-              />
-            </div>
-          )}
-        </div>
-        <div className={`text-2xl font-medium tracking-tight ${tier.fg}`}>
-          {tier.label === 'Platinum' ? '★' : tier.label === 'Gold' ? '◆' : tier.label === 'Silver' ? '●' : '○'}
-        </div>
-      </div>
-
-      {/* ── Stats ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Pending"        value={fmt(pending)}    sub="In hold period" />
-        <StatCard label="Confirmed"      value={fmt(confirmed)}  sub="Ready for payout" />
-        <StatCard label="Lifetime Paid"  value={fmt(paid)} />
-        <StatCard label="Referred Stores" value={String(uniqueStores)} sub="Subscribed vendors" />
-      </div>
-
       {/* ── Payout CTA ── */}
       {confirmed > 0 && (
-        <div className="flex flex-col gap-3 rounded-ui border border-hairline bg-page px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 kd-lead px-6 py-6 sm:flex-row sm:items-center sm:px-8 sm:py-8 sm:justify-between">
           <div>
             <p className="field-label mb-0.5">Ready for payout</p>
-            <p className="text-xl font-medium tracking-tight tnum text-ink">{fmt(confirmed)}</p>
+            <p className="text-[2.5rem] font-semibold leading-tight tracking-tight tnum">{fmt(confirmed)}</p>
             {!hasBankDetails && (
               <p className="mt-0.5 text-[0.75rem] text-warning-strong">
                 Add your bank details in{' '}
@@ -411,6 +358,33 @@ export default function InfluencerDashboardPage() {
           )}
         </div>
       )}
+
+      {/* ── Stats ── */}
+      <Stats
+        items={[
+          { label: 'Pending', value: fmt(pending), sub: 'In hold period' },
+          { label: 'Confirmed', value: fmt(confirmed), sub: 'Ready for payout' },
+          { label: 'Lifetime paid', value: fmt(paid) },
+          { label: 'Referred stores', value: uniqueStores, sub: 'Subscribed vendors' },
+        ]}
+      />
+
+      {/* ── Tier ── */}
+      <div className="rounded-ui border border-hairline bg-page px-6 py-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">{tier.label} partner</h2>
+          <p className="text-sm text-muted">
+            {tier.nextLabel
+              ? `${fmt(paid)} earned, ${fmt(tier.nextAt - paid)} to ${tier.nextLabel}`
+              : `${fmt(paid)} earned, top tier reached`}
+          </p>
+        </div>
+        {tier.nextLabel && (
+          <div className="mt-3">
+            <ProgressBar value={paid} max={tier.nextAt} tone="accent" label={`Progress to ${tier.nextLabel}`} />
+          </div>
+        )}
+      </div>
 
       {/* ── Referral tools ── */}
       <div className="rounded-ui border border-hairline bg-page">
@@ -469,25 +443,21 @@ export default function InfluencerDashboardPage() {
             <p className="field-label">Monthly Earnings</p>
           </div>
           <div className="px-5 py-5">
-            <div className="flex h-28 items-end gap-2">
+            <div className="flex items-end gap-2 sm:gap-4">
               {chartData.map(({ m, amt }) => (
                 <div key={m} className="group relative flex flex-1 flex-col items-center gap-1.5">
-                  {amt > 0 && (
-                    <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-ui bg-ink px-2 py-1 text-[0.6875rem] font-medium text-page opacity-0 transition-opacity group-hover:opacity-100">
-                      {fmt(amt)}
-                    </div>
-                  )}
-                  <div className="flex w-full items-end justify-center" style={{ height: '88px' }}>
+                  <div className="flex h-[148px] w-full flex-col items-center justify-end gap-1.5">
+                    {amt > 0 && <span className="text-[0.75rem] font-medium tnum text-ink">{fmt(amt)}</span>}
                     <div
-                      className="w-full rounded-sm bg-accent/70 transition-all hover:bg-accent"
-                      style={{ height: `${Math.max(amt > 0 ? 4 : 0, (amt / maxAmt) * 88)}px` }}
+                      className="w-full max-w-[7rem] rounded-ui bg-accent"
+                      style={{ height: `${Math.max(amt > 0 ? 4 : 0, (amt / maxAmt) * 116)}px` }}
                     />
                   </div>
                   <p className="text-[0.6875rem] font-medium text-muted">{shortMonth(m)}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[0.75rem] text-muted">Hover over a bar to see exact earnings. All commission statuses included.</p>
+            <p className="mt-3 text-[0.75rem] text-muted">All commission statuses are included.</p>
           </div>
         </div>
       )}

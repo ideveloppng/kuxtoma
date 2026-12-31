@@ -46,8 +46,7 @@ export default function VendorNotificationsPage() {
       {/* ── Desktop ── */}
       <div className="hidden lg:block space-y-6 w-full">
         <div>
-          <p className="field-label mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Notifications</h2>
+          <h1 className="kd-title">Notifications</h1>
         </div>
         <div className="rounded-ui border border-hairline bg-page">
           {loading ? (

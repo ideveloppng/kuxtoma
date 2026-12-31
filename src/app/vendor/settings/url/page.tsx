@@ -218,8 +218,7 @@ export default function SettingsUrlPage() {
   return (
     <div className="space-y-6 w-full max-w-4xl">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Store URL</h2>
+        <h1 className="kd-title">Store URL</h1>
       </div>
       <SettingsNav />
 
@@ -308,7 +307,7 @@ export default function SettingsUrlPage() {
         <div id="custom-domain" className="scroll-mt-6 rounded-ui border border-hairline bg-page">
           <div className="flex items-center gap-3 border-b border-hairline px-6 py-5">
             <p className="field-label text-ink">Custom Domain</p>
-            <span className="field-label rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-white">Premium</span>
+            <span className="field-label rounded-full bg-[#5A5BE0] px-2.5 py-0.5 text-white">Premium</span>
             {store.customDomainStatus && domainStatusBadge(store.customDomainStatus)}
           </div>
           <div className="space-y-5 px-6 py-5">
@@ -501,7 +500,7 @@ export default function SettingsUrlPage() {
         <div className="rounded-ui border border-hairline bg-page">
           <div className="flex items-center gap-3 border-b border-hairline px-6 py-5">
             <p className="field-label">Custom Domain</p>
-            <span className="field-label rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-white">Premium</span>
+            <span className="field-label rounded-full bg-[#5A5BE0] px-2.5 py-0.5 text-white">Premium</span>
           </div>
           <div className="px-6 py-5">
             <p className="text-[0.8125rem] leading-relaxed text-muted">
@@ -509,7 +508,7 @@ export default function SettingsUrlPage() {
             </p>
           </div>
           <div className="border-t border-hairline px-6 py-4">
-            <a href="/vendor/plan" className="inline-block rounded-full bg-[#7C3AED] px-4 py-2.5 text-[0.8125rem] font-medium text-white transition-opacity hover:opacity-90">
+            <a href="/vendor/plan" className="inline-block rounded-full bg-[#5A5BE0] px-4 py-2.5 text-[0.8125rem] font-medium text-white transition-opacity hover:opacity-90">
               Upgrade to Premium
             </a>
           </div>

@@ -48,8 +48,7 @@ export default function InfluencerSupportPage() {
   return (
     <div className="w-full max-w-lg space-y-6">
       <div>
-        <p className="field-label mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Support</h2>
+        <h1 className="kd-title">Support</h1>
       </div>
 
       {/* ── Contact options ── */}

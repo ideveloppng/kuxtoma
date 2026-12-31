@@ -43,8 +43,7 @@ export default function AdminPricingPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="field-label mb-1">Admin</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Pricing Plans</h2>
+          <h1 className="kd-title">Pricing Plans</h1>
           <p className="mt-1 text-sm text-muted">Edit plan names, prices, and features. Changes are reflected on the homepage and vendor portal.</p>
         </div>
         <Button onClick={handleSave} loading={saving}>Save Plans</Button>
@@ -61,12 +60,12 @@ export default function AdminPricingPage() {
           {plans.map((plan) => {
             const dark = plan.highlight;
             const base = dark ? 'text-white' : 'text-ink';
-            const muted = dark ? 'text-white/50' : 'text-muted';
-            const borderCol = dark ? 'border-white/20' : 'border-hairline';
+            const muted = dark ? 'text-white' : 'text-muted';
+            const borderCol = dark ? 'border-white/60' : 'border-hairline';
             const inputCls = `bg-transparent border-b focus:outline-none pb-1 w-full ${base} ${borderCol}`;
 
             return (
-              <div key={plan.id} className={`space-y-4 rounded-ui border p-5 ${dark ? 'border-accent bg-accent' : 'border-hairline bg-page'}`}>
+              <div key={plan.id} className={`space-y-4 rounded-ui border p-5 ${dark ? 'border-transparent bg-[#5A5BE0]' : 'border-hairline bg-page'}`}>
                 <div className="flex items-center justify-between">
                   <p className={`text-[0.6875rem] font-medium uppercase tracking-[0.14em] ${muted}`}>{plan.id}</p>
                   <label className="flex cursor-pointer items-center gap-2">
@@ -97,7 +96,7 @@ export default function AdminPricingPage() {
                   <input
                     value={plan.period}
                     onChange={(e) => setPlanField(plan.id, 'period', e.target.value)}
-                    className={`w-24 border-b bg-transparent pb-1 text-sm focus:outline-none ${dark ? 'text-white/50' : 'text-muted'} ${borderCol}`}
+                    className={`w-24 border-b bg-transparent pb-1 text-sm focus:outline-none ${dark ? 'text-white' : 'text-muted'} ${borderCol}`}
                     placeholder="/ month"
                   />
                 </div>
@@ -108,7 +107,7 @@ export default function AdminPricingPage() {
                     value={plan.features.join('\n')}
                     onChange={(e) => setPlanField(plan.id, 'features', e.target.value.split('\n'))}
                     rows={7}
-                    className={`w-full resize-none rounded-ui border bg-transparent p-2 text-sm focus:outline-none ${dark ? 'text-white/80 border-white/20' : 'text-muted border-hairline'}`}
+                    className={`w-full resize-none rounded-ui border p-3 text-sm focus:outline-none ${dark ? 'border-transparent' : 'text-muted border-hairline'}`}
                   />
                 </div>
               </div>

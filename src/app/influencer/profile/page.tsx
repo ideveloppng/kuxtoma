@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import PageLoader from '../../../components/PageLoader';
 
 function getTier(paid: number) {
-  if (paid >= 200000) return { label: 'Platinum', fg: 'text-violet-700', bg: 'bg-violet-50', border: 'border-violet-200' };
+  if (paid >= 200000) return { label: 'Platinum', fg: 'text-accent-strong', bg: 'bg-accent/10', border: 'border-accent/30' };
   if (paid >= 50000)  return { label: 'Gold',     fg: 'text-warning-strong',  bg: 'bg-warning/10',  border: 'border-warning/30' };
   if (paid >= 10000)  return { label: 'Silver',   fg: 'text-accent-strong',   bg: 'bg-accent/10',   border: 'border-accent/30' };
   return { label: 'Bronze', fg: 'text-warning-strong', bg: 'bg-warning/10', border: 'border-warning/30' };
@@ -75,8 +75,7 @@ export default function InfluencerProfilePage() {
   return (
     <div className="w-full max-w-lg space-y-6">
       <div>
-        <p className="field-label mb-1">Partner Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Profile</h2>
+        <h1 className="kd-title">Profile</h1>
       </div>
 
       {/* ── Avatar + identity ── */}

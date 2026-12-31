@@ -66,6 +66,7 @@ export default function AccountSettingsPage() {
 
   return (
     <div>
+      <h1 className="kd-title mb-6">Account</h1>
       <SettingsNav />
 
       <div className="max-w-2xl space-y-10">

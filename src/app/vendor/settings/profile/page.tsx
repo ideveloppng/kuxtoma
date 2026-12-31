@@ -174,10 +174,9 @@ export default function SettingsProfilePage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">
+        <h1 className="kd-title">
           {isFirstSetup ? 'Set Up Your Store' : 'Store Profile'}
-        </h2>
+        </h1>
       </div>
 
       {!isFirstSetup && <SettingsNav />}

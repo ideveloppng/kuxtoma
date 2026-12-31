@@ -171,8 +171,7 @@ export default function SettingsPromotionsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Promotions</h2>
+        <h1 className="kd-title">Promotions</h1>
       </div>
       <SettingsNav />
 

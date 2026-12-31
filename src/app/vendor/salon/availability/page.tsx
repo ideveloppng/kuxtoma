@@ -72,8 +72,7 @@ export default function SalonAvailabilityPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Salon</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Availability</h2>
+        <h1 className="kd-title">Availability</h1>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">

@@ -12,7 +12,7 @@ interface JoinShellProps {
   headline: string;
   sub?: string;
   trust?: string;
-  side?: 'vendor' | 'partner';
+  side?: 'vendor' | 'partner' | 'admin';
 }
 
 const PHOTOS: [string, string, string][] = [
@@ -23,19 +23,20 @@ const PHOTOS: [string, string, string][] = [
 
 /** Frame for the public sign-up and sign-in pages: the form, beside a picture panel that is hidden on phones. */
 export default function JoinShell({ children, headline, sub, trust, side = 'vendor' }: JoinShellProps) {
-  const partner = side === 'partner';
   return (
     <div className={`kx ui-round k-join ${display.variable}`}>
       <header className="k-join-head">
         <Link href="/" aria-label="Kuxtoma home" className="k-logo"><Image src="/logo-white.png" alt="Kuxtoma" width={256} height={56} priority /></Link>
         <ThemeToggle tone="light" />
       </header>
-      <aside className={partner ? 'is-partner' : ''}>
+      <aside>
         <div>
           <p className="k-join-say">{headline}</p>
           {sub && <p className="k-lede">{sub}</p>}
         </div>
-        {partner ? (
+        {side === 'admin' ? (
+          <Image src="/icon-white.png" alt="" width={220} height={220} />
+        ) : side === 'partner' ? (
           <div className="k-join-earn" aria-hidden="true">
             <b>30%</b>
             <span className="k-note">A vendor used your link</span>

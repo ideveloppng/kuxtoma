@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState, useCallback } from 'react';
 import {
   getAllInfluencers,
@@ -255,31 +256,18 @@ export default function AdminInfluencersPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Admin</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Influencer Partner Programme</h2>
+        <h1 className="kd-title">Influencer Partner Programme</h1>
       </div>
 
       {/* Stats */}
       {!infLoading && !commLoading && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {[
+        <Stats items={[
             { label: 'Influencers',   value: `${stats.activeInfluencers} / ${stats.totalInfluencers}`, sub: 'active / total' },
             { label: 'Pending',       value: fmt(stats.pendingTotal),   sub: 'awaiting hold period' },
             { label: 'Confirmed',     value: fmt(stats.confirmedTotal), sub: 'ready to pay out' },
             { label: 'Paid Out',      value: fmt(stats.paidTotal),      sub: 'lifetime paid' },
             { label: 'Comm. Rate',    value: pct(settings.commissionRate), sub: `${settings.holdPeriodDays}d hold` },
-          ].map((s) => (
-            <div key={s.label} className="rounded-ui border border-hairline bg-page">
-              <div className="border-b border-hairline px-4 py-3">
-                <p className="field-label">{s.label}</p>
-              </div>
-              <div className="px-4 py-4">
-                <p className="truncate text-lg font-medium tracking-tight tnum text-ink">{s.value}</p>
-                <p className="mt-0.5 text-[0.75rem] text-muted">{s.sub}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+          ]} />
       )}
 
       {/* Tabs */}

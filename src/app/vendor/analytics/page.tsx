@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getAnalytics, getOrdersForStore } from '../../../lib/firestore';
@@ -92,22 +93,6 @@ function shortDate(dateStr: string) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-// ─── Stat card ────────────────────────────────────────────────────────────────
-
-function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
-  return (
-    <div className="rounded-ui border border-hairline bg-page">
-      <div className="border-b border-hairline px-5 py-3">
-        <p className="field-label">{label}</p>
-      </div>
-      <div className="px-5 py-4">
-        <p className="text-3xl font-medium tracking-tight text-ink tnum">{value}</p>
-        {sub && <p className="mt-1 text-[0.75rem] text-muted">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
 // ─── Bar chart ────────────────────────────────────────────────────────────────
 
 function BarChart({ data, label }: { data: { date: string; value: number }[]; label: string }) {
@@ -120,17 +105,17 @@ function BarChart({ data, label }: { data: { date: string; value: number }[]; la
         <p className="text-[0.75rem] text-muted">Last 14 days</p>
       </div>
       <div className="px-5 py-5">
-        <div className="flex items-end gap-1 h-32">
+        <div className="flex h-40 items-end gap-1 sm:gap-2">
           {data.map((d) => (
             <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group">
               <div className="relative w-full flex justify-center">
                 {d.value > 0 && (
-                  <span className="absolute -top-5 whitespace-nowrap text-[0.6875rem] font-medium text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="absolute -top-5 whitespace-nowrap text-[0.6875rem] font-medium text-ink">
                     {d.value}
                   </span>
                 )}
                 <div
-                  className="w-full bg-accent transition-all"
+                  className="w-full rounded-ui bg-accent transition-all"
                   style={{ height: `${Math.max((d.value / max) * 112, d.value > 0 ? 4 : 0)}px` }}
                 />
               </div>
@@ -209,8 +194,7 @@ export default function VendorAnalyticsPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <p className="field-label mb-1">Vendor Portal</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Analytics</h2>
+          <h1 className="kd-title">Analytics</h1>
         </div>
         {/* Period toggle */}
         <div role="tablist" aria-label="Time period" className="ui-round inline-flex gap-2">
@@ -231,12 +215,14 @@ export default function VendorAnalyticsPage() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Store Visits"     value={totalVisits}   sub={`Last ${days} days`} />
-        <StatCard label={store?.storeType === 'restaurant' ? 'Menu Views' : 'Product Views'}    value={totalViews}    sub={`Last ${days} days`} />
-        <StatCard label="Add to Cart"      value={totalCartAdds} sub={`Last ${days} days`} />
-        <StatCard label="Conversion Rate"  value={`${conversionRate}%`} sub="Store visits → Completed orders" />
-      </div>
+      <Stats
+        items={[
+          { label: 'Store visits', value: totalVisits, sub: `Last ${days} days` },
+          { label: store?.storeType === 'restaurant' ? 'Menu views' : 'Product views', value: totalViews, sub: `Last ${days} days` },
+          { label: 'Added to cart', value: totalCartAdds, sub: `Last ${days} days` },
+          { label: 'Conversion rate', value: `${conversionRate}%`, sub: 'Visits that became orders' },
+        ]}
+      />
 
       {/* Store visits chart */}
       <BarChart
@@ -277,7 +263,7 @@ export default function VendorAnalyticsPage() {
                     <td className="px-5 py-3 text-sm text-ink">{p.unitsSold}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 max-w-[80px] h-1.5 bg-soft">
+                        <div className="flex-1 max-w-[80px] h-1.5 overflow-hidden rounded-full bg-soft">
                           <div
                             className="h-full bg-accent"
                             style={{ width: `${Math.min(p.conversion, 100)}%` }}

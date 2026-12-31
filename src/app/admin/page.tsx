@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { getAllStores, getAllOrders, getSubscriptionRequests } from '../../lib/firestore';
 import type { Store, Order, SubscriptionRequest } from '../../lib/types';
@@ -37,33 +38,21 @@ export default function AdminDashboard() {
   const recentPlanPayments = subscriptions.slice(0, 8); // all statuses, sorted by date desc
 
   const stats = [
-    { label: 'Total Vendors',     value: loading ? '—' : stores.length },
-    { label: 'Pending Approval',  value: loading ? '—' : pendingVendors.length },
-    { label: 'Active Vendors',    value: loading ? '—' : approvedVendors.length },
-    { label: 'Total Orders',      value: loading ? '—' : orders.length },
-    { label: 'Platform Revenue',  value: loading ? '—' : formatCurrency(platformRevenue) },
+    { label: 'Platform revenue', value: loading ? '—' : formatCurrency(platformRevenue) },
+    { label: 'Total vendors',    value: loading ? '—' : stores.length },
+    { label: 'Active vendors',   value: loading ? '—' : approvedVendors.length },
+    { label: 'Pending approval', value: loading ? '—' : pendingVendors.length },
+    { label: 'Total orders',     value: loading ? '—' : orders.length },
   ];
 
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Overview</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Platform Dashboard</h2>
+        <h1 className="kd-title">Platform Dashboard</h1>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label">{s.label}</p>
-            </div>
-            <div className="px-5 py-5">
-              <p className="text-2xl font-medium tracking-tight text-ink tnum">{s.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <Stats lead items={stats} />
 
       {/* Pending Approvals */}
       {pendingVendors.length > 0 && (

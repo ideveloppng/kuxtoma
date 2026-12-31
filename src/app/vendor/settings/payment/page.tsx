@@ -139,8 +139,7 @@ export default function SettingsPaymentPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Payment</h2>
+        <h1 className="kd-title">Payment</h1>
       </div>
       <SettingsNav />
 

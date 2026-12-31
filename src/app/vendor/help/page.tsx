@@ -37,7 +37,7 @@ export default function VendorHelpPage() {
     <div className="w-full space-y-8">
 
       <div>
-        <h1 className="text-lg font-medium tracking-tight text-ink">Help Center</h1>
+        <h1 className="kd-title">Help Center</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Answers to common questions about running your store.</p>
       </div>
 

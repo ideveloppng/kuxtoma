@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import {
@@ -57,28 +58,16 @@ export default function VendorReviewsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Reviews & Ratings</h2>
+        <h1 className="kd-title">Reviews & Ratings</h1>
       </div>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
+      <Stats items={[
           { label: store?.storeType === 'restaurant' ? 'Dish Reviews' : 'Product Reviews',  value: productReviews.length },
           { label: store?.storeType === 'restaurant' ? 'Avg Dish Rating' : 'Avg Product Rating', value: avgProductRating > 0 ? avgProductRating.toFixed(1) + ' ★' : '—' },
           { label: 'Order Ratings',    value: ratedOrders.length },
           { label: 'Avg Order Rating', value: avgOrderRating > 0 ? avgOrderRating.toFixed(1) + ' ★' : '—' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-4 py-3">
-              <p className="field-label">{s.label}</p>
-            </div>
-            <div className="px-4 py-4">
-              <p className="text-2xl font-medium tracking-tight text-ink tnum">{s.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+        ]} />
 
       {/* Tabs */}
       <div className="flex border-b border-hairline">

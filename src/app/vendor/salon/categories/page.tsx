@@ -91,8 +91,7 @@ export default function SalonCategoriesPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Salon</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Service Categories</h2>
+        <h1 className="kd-title">Service Categories</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Organise your services and power category sections on your storefront.</p>
       </div>
 

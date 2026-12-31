@@ -39,8 +39,7 @@ export default function SettingsSocialPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Social Links</h2>
+        <h1 className="kd-title">Social Links</h1>
       </div>
       <SettingsNav />
       <form onSubmit={handleSave} className="rounded-ui border border-hairline bg-page">

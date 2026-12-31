@@ -179,8 +179,7 @@ export default function VendorReturnsPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="field-label mb-1">Store</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Return Requests</h2>
+          <h1 className="kd-title">Return Requests</h1>
         </div>
         {openCount > 0 && (
           <span className="field-label rounded-full border border-warning/45 bg-warning/10 px-3.5 py-1.5 text-warning-strong">

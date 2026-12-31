@@ -82,8 +82,7 @@ export default function CustomOrdersPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Fashion</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Custom Orders</h2>
+        <h1 className="kd-title">Custom Orders</h1>
       </div>
 
       {/* Status filter */}

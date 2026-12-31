@@ -77,8 +77,7 @@ export default function BlockedDatesPage() {
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
         <div>
-          <p className="field-label mb-1">Salon</p>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">Blocked Dates</h2>
+          <h1 className="kd-title">Blocked Dates</h1>
         </div>
         <Button onClick={() => setShowForm(true)}>Block Date</Button>
       </div>

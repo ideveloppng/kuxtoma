@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore } from '../../lib/firestore';
@@ -12,85 +11,75 @@ import toast from 'react-hot-toast';
 import WhatsAppWidget from '../../components/WhatsAppWidget';
 import PageLoader from '../../components/PageLoader';
 import TabBar, { tabRoutes } from '../../components/vendor/TabBar';
-import MobileHeader from '../../components/vendor/MobileHeader';
 import NotificationBell from '../../components/vendor/NotificationBell';
-import ThemeToggle from '../../components/ThemeToggle';
-
-type NavGroup = { label: string; items: { href: string; label: string }[] };
+import DashShell, { type NavGroup } from '../../components/dash/DashShell';
+import {
+  IconBan, IconBarChart, IconBox, IconCalendar, IconClock, IconCreditCard, IconGrid, IconHelpCircle, IconHome, IconOrders,
+  IconPalette, IconRotateLeft, IconScissors, IconSettings, IconShare, IconStar, IconTag, IconUsers, IconUtensils,
+} from '../../components/vendor/icons';
 
 function buildNavGroups(storeType?: string): NavGroup[] {
   const storeGroup: NavGroup = storeType === 'fashion'
     ? {
         label: 'Fashion',
         items: [
-          { href: '/vendor',                   label: 'Dashboard' },
-          { href: '/vendor/fashion/styles',     label: 'Styles' },
-          { href: '/vendor/fashion/categories', label: 'Categories' },
-          { href: '/vendor/fashion/template',   label: 'Fabrics & Measurements' },
-          { href: '/vendor/fashion/orders',     label: 'Custom Orders' },
-          { href: '/vendor/customers',         label: 'Customers' },
+          { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
+          { href: '/vendor/fashion/styles', label: 'Styles', icon: <IconPalette /> },
+          { href: '/vendor/fashion/categories', label: 'Categories', icon: <IconGrid /> },
+          { href: '/vendor/fashion/template', label: 'Fabrics & Measurements', icon: <IconScissors /> },
+          { href: '/vendor/fashion/orders', label: 'Custom Orders', icon: <IconOrders /> },
+          { href: '/vendor/customers', label: 'Customers', icon: <IconUsers /> },
         ],
       }
     : storeType === 'salon'
     ? {
         label: 'Salon',
         items: [
-          { href: '/vendor',                       label: 'Dashboard' },
-          { href: '/vendor/salon/services',        label: 'Services' },
-          { href: '/vendor/salon/categories',      label: 'Categories' },
-          { href: '/vendor/salon/availability',    label: 'Availability' },
-          { href: '/vendor/salon/blocked',         label: 'Blocked Dates' },
-          { href: '/vendor/salon/appointments',    label: 'Appointments' },
-          { href: '/vendor/customers',             label: 'Customers' },
+          { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
+          { href: '/vendor/salon/services', label: 'Services', icon: <IconScissors /> },
+          { href: '/vendor/salon/categories', label: 'Categories', icon: <IconGrid /> },
+          { href: '/vendor/salon/availability', label: 'Availability', icon: <IconClock /> },
+          { href: '/vendor/salon/blocked', label: 'Blocked Dates', icon: <IconBan /> },
+          { href: '/vendor/salon/appointments', label: 'Appointments', icon: <IconCalendar /> },
+          { href: '/vendor/customers', label: 'Customers', icon: <IconUsers /> },
         ],
       }
     : storeType === 'restaurant'
     ? {
         label: 'Restaurant',
         items: [
-          { href: '/vendor',              label: 'Dashboard' },
-          { href: '/vendor/products',     label: 'Menu' },
-          { href: '/vendor/categories',   label: 'Categories' },
-          { href: '/vendor/restaurant',   label: 'Hours & Ordering' },
+          { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
+          { href: '/vendor/products', label: 'Menu', icon: <IconUtensils /> },
+          { href: '/vendor/categories', label: 'Categories', icon: <IconGrid /> },
+          { href: '/vendor/restaurant', label: 'Hours & Ordering', icon: <IconClock /> },
         ],
       }
     : {
         label: 'Store',
         items: [
-          { href: '/vendor',            label: 'Dashboard' },
-          { href: '/vendor/products',   label: 'Products' },
-          { href: '/vendor/categories', label: 'Categories' },
+          { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
+          { href: '/vendor/products', label: 'Products', icon: <IconBox /> },
+          { href: '/vendor/categories', label: 'Categories', icon: <IconGrid /> },
         ],
       };
 
   const commerceGroup: NavGroup = storeType === 'fashion' || storeType === 'salon'
-    ? { label: 'Commerce', items: [{ href: '/vendor/reviews', label: 'Reviews' }, { href: '/vendor/discounts', label: 'Discounts' }] }
+    ? { label: 'Commerce', items: [{ href: '/vendor/reviews', label: 'Reviews', icon: <IconStar /> }, { href: '/vendor/discounts', label: 'Discounts', icon: <IconTag /> }] }
     : { label: 'Commerce', items: [
-        { href: '/vendor/orders',    label: 'Orders' },
-        ...(storeType === 'restaurant' ? [] : [{ href: '/vendor/returns', label: 'Returns' }]),
-        { href: '/vendor/customers', label: 'Customers' },
-        { href: '/vendor/reviews',   label: 'Reviews' },
-        { href: '/vendor/discounts', label: 'Discounts' },
+        { href: '/vendor/orders', label: 'Orders', icon: <IconOrders /> },
+        ...(storeType === 'restaurant' ? [] : [{ href: '/vendor/returns', label: 'Returns', icon: <IconRotateLeft /> }]),
+        { href: '/vendor/customers', label: 'Customers', icon: <IconUsers /> },
+        { href: '/vendor/reviews', label: 'Reviews', icon: <IconStar /> },
+        { href: '/vendor/discounts', label: 'Discounts', icon: <IconTag /> },
       ]};
 
   return [
     storeGroup,
     commerceGroup,
-    { label: 'Growth', items: [{ href: '/vendor/analytics', label: 'Analytics' }, { href: '/vendor/referrals', label: 'Referrals' }] },
-    { label: 'Account', items: [{ href: '/vendor/plan', label: 'Plan & Billing' }, { href: '/vendor/help', label: 'Help Center' }] },
+    { label: 'Growth', items: [{ href: '/vendor/analytics', label: 'Analytics', icon: <IconBarChart /> }, { href: '/vendor/referrals', label: 'Referrals', icon: <IconShare /> }] },
+    { label: 'Account', items: [{ href: '/vendor/plan', label: 'Plan & Billing', icon: <IconCreditCard />, under: '/vendor/plan' }, { href: '/vendor/help', label: 'Help Center', icon: <IconHelpCircle /> }, { href: '/vendor/settings/profile', label: 'Settings', icon: <IconSettings />, under: '/vendor/settings' }] },
   ];
 }
-
-const SETTINGS_SUB = [
-  { href: '/vendor/settings/account',    label: 'Account' },
-  { href: '/vendor/settings/profile',    label: 'Profile' },
-  { href: '/vendor/settings/social',     label: 'Social' },
-  { href: '/vendor/settings/url',        label: 'Store URL' },
-  { href: '/vendor/settings/promotions', label: 'Promotions' },
-  { href: '/vendor/settings/sections',   label: 'Sections' },
-  { href: '/vendor/settings/payment',    label: 'Payment' },
-  { href: '/vendor/settings/delivery',   label: 'Delivery' },
-];
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading, signOut, refreshProfile } = useAuth();
@@ -208,125 +197,24 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
   const storeType = store?.storeType ?? 'storefront';
   const navGroups = buildNavGroups(storeType);
-  const navFlat = navGroups.flatMap((g) => g.items);
-  const currentLabel = isSettingsOpen
-    ? 'Settings'
-    : pathname === '/vendor/notifications'
-    ? 'Notifications'
-    : navFlat.find((n) => n.href === pathname)?.label ?? 'Vendor Portal';
-
   const isTabRoute = tabRoutes(storeType).some((r) => r.href === pathname);
   const mobileBackHref = isSettingsOpen ? '/vendor/settings' : '/vendor';
 
   return (
-    <div className="vendor-shell staff-ui flex h-screen bg-soft overflow-hidden">
-
-      {/* Sidebar — desktop only; mobile uses the bottom tab bar / mobile header instead */}
-      <aside className="hidden lg:flex relative z-auto w-72 flex-col flex-shrink-0 border-r border-hairline bg-page">
-        <div className="flex min-h-[72px] flex-shrink-0 items-center justify-between border-b border-hairline px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-ui bg-soft">
-              {store?.logoUrl ? (
-                <Image src={store.logoUrl} alt={store.name} fill className="object-cover" />
-              ) : (
-                <span className="absolute inset-0 flex items-center justify-center text-[0.75rem] font-medium text-ink">
-                  {(store?.name ?? profile.displayName ?? '??').slice(0, 2).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium leading-tight tracking-tight text-ink">
-                {store?.name ?? profile.displayName}
-              </p>
-              <p className="field-label mt-0.5">
-                Vendor Portal
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto py-3">
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <p className="field-label px-4 pb-1 pt-4">{group.label}</p>
-              {group.items.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`mx-2 flex items-center rounded-ui px-4 py-2.5 text-[0.8125rem] font-medium transition-colors ${
-                      active ? 'bg-ink text-page' : 'text-muted hover:bg-soft hover:text-ink'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-
-          {/* Settings — expandable */}
-          <div>
-            <p className="field-label px-4 pb-1 pt-4">Account</p>
-            <Link
-              href="/vendor/settings/profile"
-              className={`mx-2 flex items-center justify-between rounded-ui px-4 py-2.5 text-[0.8125rem] font-medium transition-colors ${
-                isSettingsOpen ? 'bg-ink text-page' : 'text-muted hover:bg-soft hover:text-ink'
-              }`}
-            >
-              <span>Settings</span>
-              <span className="text-[0.75rem]">{isSettingsOpen ? '▾' : '▸'}</span>
-            </Link>
-            {isSettingsOpen && (
-              <div className="mb-1 mt-0.5">
-                {SETTINGS_SUB.map((sub) => {
-                  const active = pathname === sub.href;
-                  return (
-                    <Link
-                      key={sub.href}
-                      href={sub.href}
-                      className={`mx-2 flex items-center rounded-ui py-2 pl-8 pr-4 text-[0.75rem] font-medium transition-colors ${
-                        active ? 'bg-ink text-page' : 'text-muted hover:bg-soft hover:text-ink'
-                      }`}
-                    >
-                      {sub.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </nav>
-
-        <div className="flex-shrink-0 border-t border-hairline px-4 py-5">
-          <p className="mb-2 truncate px-4 text-[0.75rem] text-muted">{profile.email}</p>
-          <button
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="w-full rounded-ui px-4 py-2.5 text-left text-[0.8125rem] font-medium text-muted transition-colors hover:bg-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {signingOut ? 'Signing Out…' : 'Sign Out'}
-          </button>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        {/* Desktop-only top bar */}
-        <header className="hidden lg:flex h-16 bg-page border-b border-hairline items-center justify-between px-8 flex-shrink-0">
-          <h1 className="field-label">
-            {currentLabel}
-          </h1>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <NotificationBell hasNew={hasNotifications} variant="light" />
-          </div>
-        </header>
-
-        {/* Mobile-only top bar — stack pages only; tab pages render their own hero */}
-        {!isTabRoute && <MobileHeader title={currentLabel} backHref={mobileBackHref} />}
-
+    <DashShell
+      area="vendor-shell"
+      home="/vendor"
+      name={store?.name ?? profile.displayName ?? 'Your store'}
+      portal="Vendor"
+      picture={store?.logoUrl}
+      groups={navGroups}
+      email={profile.email}
+      onSignOut={handleSignOut}
+      signingOut={signingOut}
+      extra={<NotificationBell hasNew={hasNotifications} />}
+      tabBar={isTabRoute ? <TabBar storeType={storeType} /> : undefined}
+      back={isTabRoute ? undefined : mobileBackHref}
+    >
         {/* Store-not-set-up popup */}
         {storeLoaded && !store && showStorePopup && (
           <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -375,7 +263,6 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           </div>
         )}
 
-        <main className={`flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8 ${isTabRoute ? 'pb-28 lg:pb-8' : 'pb-8'}`}>
           {profile && !profile.emailVerified && (
             <div className="mb-6 flex flex-col gap-3 rounded-ui border border-warning/30 bg-warning/10 px-4 py-3">
               <div className="flex items-start gap-3">
@@ -416,16 +303,8 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
               </form>
             </div>
           )}
-          {children}
-          <WhatsAppWidget liftForMobileTabBar={isTabRoute} />
-        </main>
-
-        {isTabRoute && (
-          <div className="lg:hidden">
-            <TabBar storeType={storeType} />
-          </div>
-        )}
-      </div>
-    </div>
+      {children}
+      <WhatsAppWidget liftForMobileTabBar={isTabRoute} />
+    </DashShell>
   );
 }

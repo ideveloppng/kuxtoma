@@ -119,8 +119,7 @@ export default function SettingsDeliveryPage() {
   return (
     <div className="space-y-6 w-full max-w-4xl">
       <div>
-        <p className="field-label mb-1">Settings</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Delivery</h2>
+        <h1 className="kd-title">Delivery</h1>
       </div>
       <SettingsNav />
 

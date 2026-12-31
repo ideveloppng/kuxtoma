@@ -1,5 +1,6 @@
 'use client';
 
+import Stats from '../../../components/dash/Stats';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import {
@@ -138,32 +139,18 @@ export default function VendorReferralsPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Vendor Portal</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Referrals</h2>
+        <h1 className="kd-title">Referrals</h1>
         <p className="text-sm text-muted mt-1">
           Earn {Math.round(COMMISSION_RATE * 100)}% commission every time a vendor you refer upgrades to Growth or Premium.
         </p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        {[
-          { label: 'Available Balance', value: formatCurrency(balance), highlight: true },
+      <Stats lead items={[
+          { label: 'Available Balance', value: formatCurrency(balance) },
           { label: 'Total Earned',      value: formatCurrency(totalEarned) },
           { label: 'Vendors Referred',  value: referrals.length },
-        ].map((s) => (
-          <div key={s.label} className={`rounded-ui border bg-page ${s.highlight ? 'border-ink' : 'border-hairline'}`}>
-            <div className={`border-b px-5 py-3 ${s.highlight ? 'border-ink' : 'border-hairline'}`}>
-              <p className="field-label">{s.label}</p>
-            </div>
-            <div className="px-5 py-4">
-              <p className="text-xl font-medium tracking-tight text-ink tnum">
-                {s.value}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
+        ]} />
 
       {/* Referral link */}
       <div className="rounded-ui border border-hairline bg-page">

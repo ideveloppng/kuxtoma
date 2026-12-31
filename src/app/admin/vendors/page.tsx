@@ -77,9 +77,9 @@ function VendorDetail({
           >
             Back to Vendors
           </button>
-          <h2 className="text-2xl font-medium tracking-tight text-ink">
+          <h1 className="kd-title">
             {store.name}
-          </h2>
+          </h1>
           <p className="mt-0.5 text-sm text-muted">{store.vendorEmail}</p>
         </div>
         <Badge variant={storeStatusBadge(store.status)} className="self-start sm:self-auto">
@@ -353,8 +353,7 @@ export default function AdminVendorsPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Admin</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Vendor Management</h2>
+        <h1 className="kd-title">Vendor Management</h1>
       </div>
 
       {/* Filter tabs */}

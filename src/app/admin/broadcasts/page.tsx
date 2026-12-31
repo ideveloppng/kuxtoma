@@ -53,8 +53,7 @@ export default function BroadcastsPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <p className="field-label mb-1">Marketing</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Vendor Email System</h2>
+        <h1 className="kd-title">Vendor Email System</h1>
         <p className="mt-1 text-sm text-muted">
           Select a pre-written template, preview it personalised for any vendor, then broadcast to a segment or individuals.
         </p>

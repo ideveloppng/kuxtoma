@@ -91,8 +91,7 @@ export default function FashionCategoriesPage() {
   return (
     <div className="space-y-6 w-full">
       <div>
-        <p className="field-label mb-1">Fashion</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">Style Categories</h2>
+        <h1 className="kd-title">Style Categories</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Organise your styles and power category sections on your storefront.</p>
       </div>
 

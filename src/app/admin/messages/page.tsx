@@ -74,12 +74,11 @@ export default function AdminMessagesPage() {
   return (
     <div className="w-full max-w-4xl space-y-6">
       <div>
-        <p className="field-label mb-1">Admin</p>
-        <h2 className="text-2xl font-medium tracking-tight text-ink">
+        <h1 className="kd-title">
           Messages{unreadCount > 0 && (
             <span className="ml-2 rounded-full bg-accent px-2.5 py-0.5 text-sm font-normal text-white">{unreadCount} unread</span>
           )}
-        </h2>
+        </h1>
       </div>
 
       {messages.length === 0 ? (
