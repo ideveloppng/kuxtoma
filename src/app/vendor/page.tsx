@@ -7,10 +7,11 @@ import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSu
 import type { Store, Order, Product, SubscriptionRequest, PlanPromo } from '../../lib/types';
 import Badge, { orderStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
+import { stockState, type StockState } from '../../lib/stock';
 import Link from 'next/link';
 import Stats from '../../components/dash/Stats';
 import {
-  IconBan, IconCalendar, IconClock, IconCreditCard, IconOrders, IconPlus, IconScissors, IconShare, IconTag, IconTruck, IconUsers,
+  IconBan, IconCalendar, IconChevronRight, IconClock, IconCreditCard, IconOrders, IconPlus, IconScissors, IconShare, IconTag, IconTruck, IconUsers,
 } from '../../components/vendor/icons';
 
 const DISCOUNT = { href: '/vendor/discounts', label: 'Discounts', icon: IconTag };
@@ -21,7 +22,7 @@ const ORDERS = { href: '/vendor/orders', label: 'Orders', icon: IconOrders };
 
 /** Shortcuts on the home page, by type of store. The first one is highlighted. */
 const QUICK_ACTIONS: Record<string, { href: string; label: string; icon: typeof IconPlus }[]> = {
-  retail: [{ href: '/vendor/products?new=1', label: 'Add product', icon: IconPlus }, ORDERS, DISCOUNT, CUSTOMERS, DELIVERY, PAYMENTS],
+  storefront: [{ href: '/vendor/products?new=1', label: 'Add product', icon: IconPlus }, ORDERS, DISCOUNT, CUSTOMERS, DELIVERY, PAYMENTS],
   restaurant: [
     { href: '/vendor/products?new=1', label: 'Add menu item', icon: IconPlus }, ORDERS,
     { href: '/vendor/restaurant', label: 'Opening hours', icon: IconClock }, DISCOUNT, CUSTOMERS, DELIVERY,
@@ -144,7 +145,13 @@ export default function VendorDashboard() {
   const recentOrders = orders.slice(0, 6);
   const plan = store?.plan ?? 'starter';
   const live = store?.status === 'approved';
-  const actions = QUICK_ACTIONS[store?.storeType ?? 'retail'] ?? QUICK_ACTIONS.retail;
+  const inStock = (state: StockState) => products.filter((p) => stockState(p) === state);
+  const sellsProducts = store?.storeType !== 'salon' && store?.storeType !== 'fashion';
+  const stockCards = [
+    ...(store?.storeType === 'restaurant' ? [] : [{ state: 'low', label: 'Low stock', items: inStock('low') }]),
+    { state: 'out', label: store?.storeType === 'restaurant' ? 'Sold out' : 'Out of stock', items: inStock('out') },
+  ];
+  const actions = QUICK_ACTIONS[store?.storeType ?? 'storefront'] ?? QUICK_ACTIONS.storefront;
   const promoValue = promo && (promo.type === 'percentage' ? `${promo.value}% off` : `₦${promo.value.toLocaleString()} off`);
 
   return (
@@ -188,15 +195,6 @@ export default function VendorDashboard() {
         </div>
       )}
 
-      <nav aria-label="Quick actions" className="kd-quick">
-        {actions.map(({ href, label, icon: ActionIcon }) => (
-          <Link key={href} href={href}>
-            <ActionIcon size={21} />
-            {label}
-          </Link>
-        ))}
-      </nav>
-
       <div className="kd-money">
         <section className="kd-sales" aria-label="Sales">
           <div>
@@ -221,6 +219,28 @@ export default function VendorDashboard() {
           ]}
         />
       </div>
+
+      {sellsProducts && products.length > 0 && (
+        <div className="kd-stock">
+          {stockCards.map(({ state, label, items }) => (
+            <Link key={state} href={`/vendor/products?stock=${state}`} className={items.length ? `is-${state}` : ''}>
+              <span>{label}</span>
+              <b>{items.length}</b>
+              <small>{items.length ? items.map((p) => p.name).join(', ') : 'Nothing to restock'}</small>
+              <IconChevronRight size={20} />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <nav aria-label="Quick actions" className="kd-quick">
+        {actions.map(({ href, label, icon: ActionIcon }) => (
+          <Link key={href} href={href}>
+            <ActionIcon size={21} />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       <div className="kd-two">
         <section className="kd-card">

@@ -12,6 +12,7 @@ import {
   getCategories,
 } from '../../../lib/firestore';
 import type { Store, Product, Category, ProductVariantOption, ProductVariant, ModifierGroup, DietaryTag } from '../../../lib/types';
+import { LOW_STOCK, optionsOut, stockState } from '../../../lib/stock';
 import { DIETARY_TAGS, normalizeModifierGroups } from '../../../lib/restaurant';
 import ModifierGroupsEditor from '../../../components/vendor/ModifierGroupsEditor';
 import Table from '../../../components/Table';
@@ -35,6 +36,8 @@ const emptyForm = {
 
 // Menu items don't track stock; a large placeholder keeps legacy screens that read `stock` from showing "out of stock".
 const MENU_STOCK = 9999;
+
+type StockFilter = 'all' | 'low' | 'out';
 
 interface OptionDraft { name: string; values: string; }
 
@@ -82,6 +85,7 @@ function VendorProductsPageContent() {
   // Variant state
   const [hasVariants, setHasVariants] = useState(false);
   const [optionDrafts, setOptionDrafts] = useState<OptionDraft[]>([{ name: '', values: '' }]);
+  const [stockFilter, setStockFilter] = useState<StockFilter>('all');
   const [variantStock, setVariantStock] = useState<Record<string, number>>({});
   const [variantPrice, setVariantPrice] = useState<Record<string, string>>({});
 
@@ -165,6 +169,12 @@ function VendorProductsPageContent() {
     setDietaryTags([]);
     setMode('new');
   }
+
+  // The stock cards on the dashboard open this page with ?stock=low or ?stock=out
+  useEffect(() => {
+    const wanted = searchParams.get('stock');
+    setStockFilter(wanted === 'low' || wanted === 'out' ? wanted : 'all');
+  }, [searchParams]);
 
   // Deep link from the dashboard's "New Product" quick action (/vendor/products?new=1)
   useEffect(() => {
@@ -401,8 +411,8 @@ function VendorProductsPageContent() {
           key: 'stock',
           header: 'Stock',
           render: (p: Product) => (
-            <Badge variant={p.stock === 0 ? 'error' : p.stock < 5 ? 'warning' : 'neutral'}>
-              {p.stock} left
+            <Badge variant={p.stock <= 0 ? 'error' : p.stock <= LOW_STOCK || optionsOut(p) > 0 ? 'warning' : 'neutral'}>
+              {p.stock} left{p.stock > 0 && optionsOut(p) > 0 ? `, ${optionsOut(p)} option${optionsOut(p) > 1 ? 's' : ''} out` : ''}
             </Badge>
           ),
         },
@@ -815,6 +825,16 @@ function VendorProductsPageContent() {
     );
   }
 
+  const stockTabs = ([
+    { id: 'all', label: 'All', count: products.length },
+    { id: 'low', label: 'Low stock', count: products.filter((p) => stockState(p) === 'low').length },
+    { id: 'out', label: isRestaurant ? 'Sold out' : 'Out of stock', count: products.filter((p) => stockState(p) === 'out').length },
+  ] as { id: StockFilter; label: string; count: number }[]).filter((t) => !isRestaurant || t.id !== 'low');
+  const shown = stockFilter === 'all' ? products : products.filter((p) => stockState(p) === stockFilter);
+  const emptyMessage = stockFilter !== 'all'
+    ? 'Nothing to restock here.'
+    : isRestaurant ? 'Your menu is empty. Add your first menu item.' : 'No products yet. Add your first product.';
+
   return (
     <div className="space-y-6 w-full">
       <div className="flex items-center justify-between">
@@ -841,7 +861,26 @@ function VendorProductsPageContent() {
         </div>
       )}
 
-      <Table columns={columns} data={products} loading={loading} emptyMessage={isRestaurant ? 'Your menu is empty. Add your first menu item.' : 'No products yet. Add your first product.'} size="relaxed" />
+      {products.length > 0 && (
+        <div role="tablist" aria-label="Filter by stock" className="ui-round inline-flex w-fit gap-1 rounded-full bg-soft p-1">
+          {stockTabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={stockFilter === t.id}
+              onClick={() => setStockFilter(t.id)}
+              className={`rounded-full px-4 py-1.5 text-[0.75rem] font-medium transition-colors ${
+                stockFilter === t.id ? 'bg-ink text-page' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {t.label} ({t.count})
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Table columns={columns} data={shown} loading={loading} emptyMessage={emptyMessage} size="relaxed" />
     </div>
   );
 }
