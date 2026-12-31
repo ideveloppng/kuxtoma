@@ -92,8 +92,8 @@ export default function SettingsTemplatePage() {
                     <h2>{t.name}{on && <span>In use</span>}</h2>
                     <p>{t.desc} Best for: {t.bestFor.toLowerCase()}.</p>
                     <div>
-                      <button type="button" className="use" disabled={on || saving !== null} aria-busy={saving === t.id} onClick={() => use(t.id, t.name)}>
-                        {on ? 'In use' : saving === t.id ? 'Saving...' : `Use ${t.name}`}
+                      <button type="button" className="use" aria-label={on ? undefined : `Use ${t.name}`} disabled={on || saving !== null} aria-busy={saving === t.id} onClick={() => use(t.id, t.name)}>
+                        {on ? 'In use' : saving === t.id ? 'Saving...' : 'Use this'}
                       </button>
                       <a href={`/${store.slug}?template=${t.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Preview ${t.name} in a new tab`}>Preview</a>
                     </div>
