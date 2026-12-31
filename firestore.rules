@@ -35,12 +35,31 @@ service cloud.firestore {
         && !diff.changedKeys().hasAny(secretKeyFields());
     }
 
+    // Set by the server (Admin SDK) or an admin, never by the vendor.
+    function domainFields() {
+      return ['customDomain', 'customDomainStatus', 'customDomainRequestType'];
+    }
+
+    function changesNone(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Every new store starts on the free plan.
+    function startsOnFreePlan() {
+      return request.resource.data.get('plan', 'starter') == 'starter'
+        && request.resource.data.get('planStatus', 'active') == 'active'
+        && !request.resource.data.keys().hasAny(domainFields());
+    }
+
     // ─── vendors ──────────────────────────────────────────────────────────────
 
     match /vendors/{uid} {
       allow read:   if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid);
-      allow update: if isOwner(uid) || isAdmin();
+      // referralBalance is money: only the server or an admin sets it
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny(['referralBalance']);
+      allow update: if isAdmin()
+        || (isOwner(uid) && changesNone(['referralBalance']));
       allow delete: if isAdmin();
     }
 
@@ -204,12 +223,15 @@ service cloud.firestore {
 
       allow create: if isSignedIn()
         && request.resource.data.vendorId == request.auth.uid
-        && !request.resource.data.keys().hasAny(secretKeyFields());
+        && !request.resource.data.keys().hasAny(secretKeyFields())
+        && startsOnFreePlan();
 
       allow update: if addsNoSecretKey() && (
         (isSignedIn()
           && resource.data.vendorId == request.auth.uid
-          && request.resource.data.status == resource.data.status)
+          && request.resource.data.status == resource.data.status
+          && changesNone(['plan', 'planStatus'])
+          && changesNone(domainFields()))
         || isAdmin());
 
       allow delete: if isAdmin();
