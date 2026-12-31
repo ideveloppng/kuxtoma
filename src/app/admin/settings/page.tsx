@@ -5,6 +5,7 @@ import { getPlatformPaymentConfig, savePlatformPaymentConfig } from '../../../li
 import type { PlatformPaymentConfig } from '../../../lib/types';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
+import AlertEmailCard from './_components/AlertEmailCard';
 import toast from 'react-hot-toast';
 
 const DEFAULT_CONFIG: PlatformPaymentConfig = {
@@ -56,6 +57,8 @@ export default function AdminSettingsPage() {
       <div>
         <h1 className="kd-title">Settings</h1>
       </div>
+
+      <AlertEmailCard />
 
       <div className="kd-two is-even">
       {/* ── Subscription payment methods ──────────────────────────────────────── */}

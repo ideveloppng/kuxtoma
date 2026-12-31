@@ -4,7 +4,6 @@ import { verifyFirebaseToken } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
 
 export async function POST(req: NextRequest) {
   const callerUid = await verifyFirebaseToken(req);
@@ -68,7 +67,6 @@ export async function POST(req: NextRequest) {
         vendorEmail: store.vendorEmail,
         domain:      cleanDomain,
         requestType,
-        adminEmail:  ADMIN_EMAIL,
       },
     }),
   }).catch(() => {});

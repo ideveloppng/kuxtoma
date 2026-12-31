@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getClientIp } from '@/lib/api-auth';
+import { getAlertEmail } from '@/lib/alertEmail';
 import { allowProtectedEmail, escapeForHtml } from '@/lib/emailAccess';
 import { getAdminDb } from '../../../../config/firebase-admin';
 import { rateLimit } from '@/lib/rate-limit';
@@ -9,7 +10,6 @@ import { toWhatsAppNumber } from '@/lib/whatsapp';
 let resend: Resend;
 
 const FROM     = process.env.RESEND_FROM_EMAIL ?? 'Kuxtoma <onboarding@resend.dev>';
-const ADMIN    = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 
 // ─── Currency helper ──────────────────────────────────────────────────────────
@@ -789,14 +789,14 @@ async function dispatch(type: string, data: Record<string, unknown>) {
 
     case 'admin_new_vendor':
       return resend.emails.send({
-        from: FROM, to: ADMIN,
+        from: FROM, to: await getAlertEmail(),
         subject: `${data.live ? 'New shop opened' : 'New shop waiting for approval'}: ${(data as { storeName: string }).storeName}`,
         html: adminNewVendorHtml(safe as Parameters<typeof adminNewVendorHtml>[0]),
       });
 
     case 'admin_plan_upgrade':
       return resend.emails.send({
-        from: FROM, to: ADMIN,
+        from: FROM, to: await getAlertEmail(),
         subject: `${data.alreadyActive ? 'Plan upgraded' : 'Plan upgrade request'}: ${(data as { storeName: string }).storeName}`,
         html: adminPlanUpgradeHtml(safe as Parameters<typeof adminPlanUpgradeHtml>[0]),
       });
@@ -824,7 +824,7 @@ async function dispatch(type: string, data: Record<string, unknown>) {
 
     case 'admin_new_influencer':
       return resend.emails.send({
-        from: FROM, to: ADMIN,
+        from: FROM, to: await getAlertEmail(),
         subject: `New influencer signup: ${(data as { influencerName: string }).influencerName}`,
         html: adminNewInfluencerHtml(safe as Parameters<typeof adminNewInfluencerHtml>[0]),
       });
@@ -838,14 +838,14 @@ async function dispatch(type: string, data: Record<string, unknown>) {
 
     case 'influencer_payout_request':
       return resend.emails.send({
-        from: FROM, to: ADMIN,
+        from: FROM, to: await getAlertEmail(),
         subject: `Payout request: ${(data as { influencerName: string }).influencerName} — ${fmt(Number((data as { confirmedAmount: number }).confirmedAmount))}`,
         html: influencerPayoutRequestHtml(safe as Parameters<typeof influencerPayoutRequestHtml>[0]),
       });
 
     case 'admin_custom_domain_request':
       return resend.emails.send({
-        from: FROM, to: ADMIN,
+        from: FROM, to: await getAlertEmail(),
         subject: `Custom domain request: ${(data as { domain: string }).domain} — ${(data as { storeName: string }).storeName}`,
         html: adminCustomDomainRequestHtml(safe as Parameters<typeof adminCustomDomainRequestHtml>[0]),
       });
