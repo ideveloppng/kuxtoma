@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { signedHeaders } from '../../../lib/signedHeaders';
 
 interface ContactMessage {
   id: string;
@@ -20,7 +21,8 @@ export default function AdminMessagesPage() {
   const [markingReadIds, setMarkingReadIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    fetch('/api/admin/messages')
+    signedHeaders()
+      .then((headers) => fetch('/api/admin/messages', { headers }))
       .then((r) => r.json())
       .then((data) => {
         if (data.messages) setMessages(data.messages);
@@ -35,12 +37,12 @@ export default function AdminMessagesPage() {
     if (msg.status === 'unread' && !markingReadIds.has(msg.id)) {
       setMarkingReadIds((prev) => new Set(prev).add(msg.id));
       try {
-        await fetch('/api/admin/messages', {
+        const res = await fetch('/api/admin/messages', {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await signedHeaders(),
           body: JSON.stringify({ id: msg.id }),
         });
-        setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, status: 'read' } : m));
+        if (res.ok) setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, status: 'read' } : m));
       } finally {
         setMarkingReadIds((prev) => { const next = new Set(prev); next.delete(msg.id); return next; });
       }

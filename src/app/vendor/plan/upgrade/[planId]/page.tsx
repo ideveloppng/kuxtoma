@@ -19,6 +19,7 @@ import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { sendEmail } from '../../../../../lib/sendEmail';
+import { signedHeaders } from '../../../../../lib/signedHeaders';
 import BackButton from '../../../../../components/vendor/BackButton';
 import Button from '../../../../../components/Button';
 
@@ -200,7 +201,7 @@ export default function VendorUpgradePage() {
             try {
               const res = await fetch('/api/paystack/verify-plan', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: await signedHeaders(),
                 body: JSON.stringify({
                   reference:   response.reference,
                   storeId:     store.id,
@@ -212,7 +213,7 @@ export default function VendorUpgradePage() {
 
               if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
-                toast.error(body.error ?? 'Payment verification failed. Contact support.');
+                toast.error(`${body.error ?? 'We could not confirm your payment.'} Do not pay again. Send support this reference: ${response.reference}`, { duration: 20000 });
                 setSubmitting(false);
                 return;
               }
@@ -227,7 +228,7 @@ export default function VendorUpgradePage() {
                 amount:        pricing ? `${formatNaira(pricing.total)} (${periodDisplayName(billingPeriodId)})` : '',
               });
             } catch {
-              toast.error('Payment verification failed. Contact support.');
+              toast.error(`We could not confirm your payment. Do not pay again. Send support this reference: ${response.reference}`, { duration: 20000 });
               setSubmitting(false);
             }
           })();

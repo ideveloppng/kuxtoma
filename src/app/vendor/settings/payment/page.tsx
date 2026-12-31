@@ -5,6 +5,7 @@ import { getStoreByVendorId, updateStore } from '../../../../lib/firestore';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../../../../config/firebase';
 import type { Store } from '../../../../lib/types';
+import { signedHeaders } from '../../../../lib/signedHeaders';
 import { Input } from '../../../../components/Input';
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
@@ -91,7 +92,7 @@ export default function SettingsPaymentPage() {
     try {
       const res = await fetch('/api/paystack/subaccount', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await signedHeaders(),
         body: JSON.stringify({
           bankCode:      subBankCode,
           accountNumber: subAccountNo,

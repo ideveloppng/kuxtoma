@@ -3,6 +3,19 @@ import { getAdminDb } from '../../../../../config/firebase-admin';
 import { verifyFirebaseToken } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
+type PaystackPayment = {
+  status: string; amount: number; currency?: string; metadata?: unknown;
+  subaccount?: { subaccount_code?: string } | null;
+};
+
+/** What the payment was started for. Paystack can hand this back as an object or as text. */
+function paidFor(metadata: unknown): { storeId?: string; planId?: string } {
+  try {
+    const m = typeof metadata === 'string' ? JSON.parse(metadata) : metadata;
+    return m && typeof m === 'object' ? m : {};
+  } catch { return {}; }
+}
+
 const PLAN_AMOUNTS: Record<string, number> = {
   growth: 8999,
   premium: 15999,
@@ -28,6 +41,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
+  // Only the characters Paystack allows in a reference
+  if (typeof reference !== 'string' || !/^[A-Za-z0-9._=-]{1,200}$/.test(reference)) {
+    return NextResponse.json({ error: 'Invalid payment reference' }, { status: 400 });
+  }
+
   // The authenticated user must be the vendor they claim to be
   if (callerUid !== vendorId) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -39,7 +57,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Verify with Paystack
-  let paystackData: { status: boolean; data?: { status: string; amount: number } };
+  let paystackData: { status: boolean; data?: PaystackPayment };
   try {
     const paystackRes = await fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
@@ -55,10 +73,28 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Payment not confirmed by Paystack.' }, { status: 402 });
   }
 
-  const paidKobo = paystackData.data!.amount;
+  const payment  = paystackData.data!;
+  const paidKobo = payment.amount;
+  const meant    = paidFor(payment.metadata);
+
+  // The payment must be for this shop and this plan, in naira, and paid to Kuxtoma rather than to a vendor
+  if (meant.storeId !== storeId || meant.planId !== planId || payment.subaccount?.subaccount_code
+    || (payment.currency && payment.currency !== 'NGN')) {
+    console.error(`[paystack/verify-plan] Payment ${reference} was not made for this plan`);
+    return NextResponse.json({ error: 'This payment was not made for this plan.' }, { status: 409 });
+  }
 
   try {
     const db = getAdminDb();
+
+    // One payment switches on one plan, once
+    const usedAlready = (used: FirebaseFirestore.DocumentData | undefined) =>
+      used?.storeId === storeId && used?.requestedPlan === planId
+        ? NextResponse.json({ ok: true })
+        : NextResponse.json({ error: 'This payment has already been used.' }, { status: 409 });
+    const requestRef = db.collection('subscriptionRequests').doc(`paystack_${reference}`);
+    const earlier = await db.collection('subscriptionRequests').where('paymentReference', '==', reference).limit(1).get();
+    if (!earlier.empty) return usedAlready(earlier.docs[0].data());
 
     // ── Resolve promo discount server-side ────────────────────────────────────
     let discountedAmount = baseAmount;
@@ -106,9 +142,12 @@ export async function POST(req: NextRequest) {
     }
 
     const store       = storeSnap.data()!;
+    if (store.vendorId !== callerUid) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const amountLabel = `₦${Math.round(discountedAmount).toLocaleString('en-NG')}`;
 
-    await db.collection('subscriptionRequests').add({
+    // Saved together: `create` fails if this payment was used a moment ago, and then nothing changes
+    const batch = db.batch();
+    batch.create(requestRef, {
       storeId,
       storeName:        store.name,
       vendorEmail:      store.vendorEmail,
@@ -124,11 +163,18 @@ export async function POST(req: NextRequest) {
       updatedAt:        FieldValue.serverTimestamp(),
     });
 
-    await storeRef.update({
+    batch.update(storeRef, {
       plan:       planId,
       planStatus: 'active',
       updatedAt:  FieldValue.serverTimestamp(),
     });
+    try {
+      await batch.commit();
+    } catch (err) {
+      const used = await requestRef.get();
+      if (used.exists) return usedAlready(used.data());
+      throw err;
+    }
 
     // Increment promo usage after everything else succeeds
     if (promoSnap) {

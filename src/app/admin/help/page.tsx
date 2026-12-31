@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getHelpArticles, createHelpArticle, updateHelpArticle, deleteHelpArticle } from '../../../lib/firestore';
 import type { HelpArticle } from '../../../lib/types';
+import { signedHeaders } from '../../../lib/signedHeaders';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
 
@@ -116,7 +117,7 @@ export default function AdminHelpPage() {
   async function handleSeed() {
     setSeeding(true);
     try {
-      const res = await fetch('/api/admin/seed-help', { method: 'POST' });
+      const res = await fetch('/api/admin/seed-help', { method: 'POST', headers: await signedHeaders() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       toast.success(data.message);
