@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../config/firebase-admin';
+import { verifyFirebaseToken } from '@/lib/api-auth';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'contact.codecraftdevelopers@gmail.com';
 
 export async function POST(req: NextRequest) {
+  const callerUid = await verifyFirebaseToken(req);
+  if (!callerUid) return NextResponse.json({ error: 'Please sign in again' }, { status: 401 });
+
   let storeId: string, vendorId: string, domain: string, requestType: 'standard' | 'special';
   try {
     ({ storeId, vendorId, domain, requestType } = await req.json());
@@ -33,7 +37,8 @@ export async function POST(req: NextRequest) {
   if (!snap.exists) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
   const store = snap.data()!;
-  if (store.vendorId !== vendorId) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  // The signed-in person must own the store. The ids in the request are public, so they prove nothing.
+  if (store.vendorId !== callerUid || vendorId !== callerUid) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   if (store.plan !== 'premium')    return NextResponse.json({ error: 'Custom domains require the Premium plan' }, { status: 403 });
 
   // Check domain isn't taken by another store

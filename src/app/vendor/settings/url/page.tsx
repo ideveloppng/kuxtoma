@@ -142,7 +142,7 @@ export default function SettingsUrlPage() {
     try {
       const res = await fetch('/api/domain/request', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
         body:    JSON.stringify({ storeId: store.id, vendorId: user.uid, domain, requestType: 'standard' }),
       });
       const json = await res.json() as { success?: boolean; domain?: string; error?: string };
@@ -178,7 +178,7 @@ export default function SettingsUrlPage() {
     try {
       const res = await fetch('/api/domain/request', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
         body:    JSON.stringify({ storeId: store.id, vendorId: user.uid, domain: specialDomainInput.trim(), requestType: 'special' }),
       });
       const json = await res.json() as { success?: boolean; domain?: string; error?: string };
@@ -194,7 +194,7 @@ export default function SettingsUrlPage() {
     try {
       const res = await fetch('/api/domain/remove', {
         method:  'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
         body:    JSON.stringify({ storeId: store.id, vendorId: user.uid }),
       });
       const json = await res.json() as { success?: boolean; error?: string };

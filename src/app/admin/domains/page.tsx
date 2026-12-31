@@ -6,6 +6,7 @@ import { getStoresWithCustomDomains } from '../../../lib/firestore';
 import type { Store } from '../../../lib/types';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
+import { auth } from '../../../../config/firebase';
 
 type DomainStatus = Store['customDomainStatus'];
 
@@ -15,6 +16,11 @@ const STATUS_BADGE: Record<NonNullable<DomainStatus>, { label: string; cls: stri
   active:       { label: 'Active',       cls: 'bg-success/15 text-success-strong border-success/30' },
   failed:       { label: 'Failed',       cls: 'bg-danger/15 text-danger-strong border-danger/30' },
 };
+
+/** The server only answers a signed-in admin, so every request carries the sign-in. */
+async function signedHeaders() {
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser?.getIdToken() ?? ''}` };
+}
 
 export default function AdminDomainsPage() {
   const [stores, setStores]     = useState<Store[]>([]);
@@ -35,7 +41,7 @@ export default function AdminDomainsPage() {
     try {
       const res = await fetch('/api/admin/domain/activate', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await signedHeaders(),
         body:    JSON.stringify({ storeId: store.id }),
       });
       const json = await res.json() as { success?: boolean; error?: string };
@@ -50,7 +56,7 @@ export default function AdminDomainsPage() {
     try {
       const res = await fetch('/api/admin/domain/check', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await signedHeaders(),
         body:    JSON.stringify({ storeId: store.id }),
       });
       const json = await res.json() as { success?: boolean; verified?: boolean; status?: string; error?: string };
@@ -76,7 +82,7 @@ export default function AdminDomainsPage() {
     try {
       const res = await fetch('/api/domain/remove', {
         method:  'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await signedHeaders(),
         body:    JSON.stringify({ storeId: store.id, isAdmin: true }),
       });
       const json = await res.json() as { success?: boolean; error?: string };
