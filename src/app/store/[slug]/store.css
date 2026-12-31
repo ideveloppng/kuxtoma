@@ -289,3 +289,11 @@
 .kt-market .kt-shop-search { display: none; }
 .kt-inner-foot .kt-foot { margin-top: 0; }
 .kt .text-\[\#737373\]:not(:hover) { color: var(--k-mute); }
+
+/* ---- Rows that slide (components/dash/useSlidingRows.ts): the tabs fade on the side that has more ---- */
+.kt [data-more]:not([data-more=""]) { cursor: grab; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.kt [data-dragging] { cursor: grabbing !important; scroll-snap-type: none; user-select: none; }
+.kt [data-dragging] a { cursor: grabbing; }
+.kt :is(.kt-tabs, .kt-rounds) > [data-more="right"] { -webkit-mask-image: linear-gradient(to left, transparent, #000 56px); mask-image: linear-gradient(to left, transparent, #000 56px); }
+.kt :is(.kt-tabs, .kt-rounds) > [data-more="left"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px); mask-image: linear-gradient(to right, transparent, #000 56px); }
+.kt :is(.kt-tabs, .kt-rounds) > [data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); }

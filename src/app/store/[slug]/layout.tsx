@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode, Suspense } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, ReactNode, Suspense } from 'react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import CategoryNav from './CategoryNav';
 import StoreHeader from './StoreHeader';
@@ -11,6 +11,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { formatCurrency } from '../../../lib/firestore';
 import WhatsAppWidget from '../../../components/WhatsAppWidget';
 import toast from 'react-hot-toast';
+import useSlidingRows from '../../../components/dash/useSlidingRows';
 import { display } from '../../../components/home/font';
 import { getStoreTemplates, resolveTemplate } from '../../../lib/storeTemplates';
 import './store.css';
@@ -80,13 +81,17 @@ export function useCategories() { return useContext(CategoriesContext); }
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
   const params = useParams();
-  const isCheckout = usePathname()?.endsWith('/checkout') ?? false;
+  const pathname = usePathname() ?? '';
+  const isCheckout = pathname.endsWith('/checkout');
   const slug = params.slug as string;
   const { user, profile, signOut } = useAuth();
   const router = useRouter();
 
   const [store, setStore] = useState<Store | null>(null);
   const [storeLoading, setStoreLoading] = useState(true);
+  // Category tabs and product rows: swipe with a finger or drag with a mouse, in every template
+  const shell = useRef<HTMLDivElement>(null);
+  useSlidingRows(shell, `${pathname}${store ? '' : ' loading'}`);
   // ?template=studio shows that design without saving it. ?frame hides the note, for the small pictures on the vendor's page.
   const [previewing, setPreviewing] = useState<{ id: string; framed: boolean } | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
@@ -227,7 +232,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       <WishlistContext.Provider value={{ wishlist, toggle: toggleWishlist, isWishlisted: (id) => wishlist.includes(id), isPending: (id) => pendingWishlistIds.has(id) }}>
       <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count }}>
       <CategoriesContext.Provider value={{ categories, setCategories }}>
-        <div className={`store-shell kt kt-${template} ${display.variable} min-h-screen`}>
+        <div ref={shell} className={`store-shell kt kt-${template} ${display.variable} min-h-screen`}>
           {/* Store header */}
           <StoreHeader store={store} slug={slug} template={template} signedIn={!!user} saved={wishlist.length} count={count} onCart={() => setCartOpen(true)} />
 

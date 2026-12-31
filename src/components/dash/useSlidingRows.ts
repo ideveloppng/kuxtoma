@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow';
+const ROWS = '[role="tablist"], .overflow-x-auto, .table-wrap, .kd-tabrow, .kt-tabs > div, .kt-rounds > div, .kt-rail, .kt-row';
 
 /**
  * Rows too wide for the screen (tabs, filters, tables): drag them with a mouse as well as a finger,
@@ -25,7 +25,7 @@ export default function useSlidingRows(ref: RefObject<HTMLElement>, page: string
       frame = 0;
       root!.querySelectorAll<HTMLElement>(ROWS).forEach((el) => {
         if (slides(el)) {
-          const chosen = el.querySelector<HTMLElement>('[aria-selected="true"]');
+          const chosen = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-current="page"]');
           if (chosen && seen.get(el) !== chosen) {
             const row = el.getBoundingClientRect();
             const tab = chosen.getBoundingClientRect();
@@ -77,7 +77,7 @@ export default function useSlidingRows(ref: RefObject<HTMLElement>, page: string
     const noGhost = (e: DragEvent) => { if (row) e.preventDefault(); };
 
     const changes = new MutationObserver(queue);
-    changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-current'] });
     const size = new ResizeObserver(queue);
     size.observe(root);
     root.addEventListener('pointerdown', down);
