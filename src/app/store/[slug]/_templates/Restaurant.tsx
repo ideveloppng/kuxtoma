@@ -15,7 +15,7 @@ import MenuItem, { Tags } from './MenuItem';
 import { money, StoreFooter } from './parts';
 import { clock, joinHours, Nothing, Visit, Waiting, type Hours } from './trade';
 
-/** The opening area of Table and Street already shows the popular dishes, so the list does not repeat them. */
+/** Table and Street show the popular dishes in their own row, so the menu below does not repeat them. */
 const once = (parts: Part[]) => (parts.length > 1 ? parts.filter((s) => s.key !== '__popular__') : parts);
 
 interface Part { key: string; label: string; items: Product[] }
@@ -30,7 +30,6 @@ interface Menu {
 
 const cost = (p: Product) => unitPriceWithModifiers(p, []);
 const hasOptions = (p: Product) => (p.modifierGroups?.length ?? 0) > 0;
-const spot = (key: string) => `menu-${encodeURIComponent(key)}`;
 
 function DishPrice({ p }: { p: Product }) {
   const now = cost(p);
@@ -39,6 +38,25 @@ function DishPrice({ p }: { p: Product }) {
 function AddButton({ p, menu, children }: { p: Product; menu: Menu; children?: React.ReactNode }) {
   if (p.isSoldOut) return <span className="out">Sold out</span>;
   return <button type="button" className="add" onClick={() => menu.add(p)} aria-label={hasOptions(p) ? `Choose options for ${p.name}` : `Add ${p.name}`}>{children ?? '+'}</button>;
+}
+/** The popular dishes in one row that slides by hand (see useSlidingRows). Each template dresses it its own way. */
+function Popular({ menu, className }: { menu: Menu; className: string }) {
+  const part = menu.parts.length > 1 ? menu.parts.find((s) => s.key === '__popular__') : undefined;
+  if (!part || menu.q) return null;
+  return (
+    <section className={className === 'kc-pop' ? className : `kt-wrap ${className}`}>
+    <h2>{part.label}</h2>
+    <ul className="kt-slip kt-loved" data-look={className}>
+      {part.items.map((d) => (
+        <li key={d.id} data-out={d.isSoldOut || undefined}>
+          <span className="shot">{d.imageUrls[0] && <Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 62vw, 300px" draggable={false} />}</span>
+          <h3><button type="button" onClick={() => menu.open(d)} disabled={d.isSoldOut}>{d.name}</button></h3>
+          <div className="end"><DishPrice p={d} /><AddButton p={d} menu={menu} /></div>
+        </li>
+      ))}
+    </ul>
+    </section>
+  );
 }
 function Search({ menu }: { menu: Menu }) {
   return (
@@ -70,6 +88,48 @@ function ClosedNote({ menu }: { menu: Menu }) {
   );
 }
 const NoMatch = ({ menu }: { menu: Menu }) => (menu.parts.length ? null : <p className="kt-none">No dishes match &ldquo;{menu.q.trim()}&rdquo;.</p>);
+
+/** The menu all three designs share: picture blocks to pick a category, then photo cards. Each template dresses it its own way. */
+function Blocks({ menu, wrap = 'kt-wrap', columns }: { menu: Menu; wrap?: string; columns?: number[] }) {
+  const [key, setKey] = useState('');
+  const parts = once(menu.parts);
+  const chosen = parts.filter((s) => s.key === key);
+  const shown = !menu.q && chosen.length ? chosen : parts;
+  return (
+    <>
+      {!menu.q && parts.length > 1 && (
+        <div className={`${wrap} ks-cats`} role="group" aria-label="Menu sections" data-n={Math.min(parts.length, 8)}>
+          {parts.slice(0, 8).map((s) => {
+            const pic = s.items.find((d) => d.imageUrls[0])?.imageUrls[0];
+            return (
+              <button key={s.key} type="button" aria-pressed={key === s.key} onClick={() => setKey(key === s.key ? '' : s.key)}>
+                <span>{s.label}</span>
+                {pic && <span className="shot"><Image src={pic} alt="" fill className="object-cover" sizes="140px" /></span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className={`${wrap} ks-find`}><Search menu={menu} />{key && !menu.q && <button type="button" onClick={() => setKey('')}>Show the whole menu</button>}</div>
+      <NoMatch menu={menu} />
+      {shown.map((s) => (
+        <section key={s.key} className={`${wrap} ks-part`}>
+          <h2>{s.label}</h2>
+          <div className="kt-set ks-tiles" {...fit(s.items.length, columns)}>
+            {s.items.map((d) => (
+              <article key={d.id} data-out={d.isSoldOut || undefined}>
+                {d.imageUrls[0] && <span className="shot"><Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 50vw, 25vw" /></span>}
+                <h3><button type="button" onClick={() => menu.open(d)} disabled={d.isSoldOut}>{d.name}</button></h3>
+                <Tags product={d} />
+                <div className="end"><DishPrice p={d} /><AddButton p={d} menu={menu} /></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
 
 /* ── Counter: an ordering screen. Sections on the left, dishes in the middle, the order on the right. ── */
 
@@ -126,51 +186,14 @@ function Basket({ menu }: { menu: Menu }) {
 
 function Counter({ menu }: { menu: Menu }) {
   const { count, total, openCart } = useCart();
-  const [at, setAt] = useState('');
-  const keys = menu.parts.map((p) => p.key).join('|');
-
-  // The section being read is the last one whose heading has gone past the top third of the screen
-  useEffect(() => {
-    const read = () => {
-      const past = Array.from(document.querySelectorAll<HTMLElement>('.kc-part')).filter((el) => el.getBoundingClientRect().top < window.innerHeight * 0.3);
-      setAt(past[past.length - 1]?.dataset.key ?? '');
-    };
-    read();
-    window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
-  }, [keys]);
-  const go = (key: string) => document.getElementById(spot(key))?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-
   return (
     <>
       <CounterHero menu={menu} />
       <div className="kt-wrap"><ClosedNote menu={menu} /></div>
       <div className="kt-wrap kc-body">
-        <div className="side">
-          <Search menu={menu} />
-          <nav aria-label="Menu sections" className="kt-slip">
-            {menu.parts.map((s, i) => <button key={s.key} type="button" onClick={() => go(s.key)} aria-current={(at ? at === s.key : i === 0) ? 'true' : undefined}>{s.label}<span className="tnum">{s.items.length}</span></button>)}
-          </nav>
-        </div>
         <div className="list">
-          <NoMatch menu={menu} />
-          {menu.parts.map((s) => (
-            <section key={s.key} id={spot(s.key)} data-key={s.key} className="kc-part">
-              <h2>{s.label}</h2>
-              {s.items.map((p) => (
-                <article key={p.id} data-out={p.isSoldOut || undefined}>
-                  <span className="shot">{p.imageUrls[0] && <Image src={p.imageUrls[0]} alt="" fill className="object-cover" sizes="112px" />}</span>
-                  <div>
-                    <h3><button type="button" onClick={() => menu.open(p)} disabled={p.isSoldOut}>{p.name}</button></h3>
-                    {p.description && <p>{p.description}</p>}
-                    <Tags product={p} />
-                    <DishPrice p={p} />
-                  </div>
-                  <AddButton p={p} menu={menu} />
-                </article>
-              ))}
-            </section>
-          ))}
+          <Popular menu={menu} className="kc-pop" />
+          <Blocks menu={menu} wrap="kc-block" columns={[3, 4]} />
         </div>
         <Basket menu={menu} />
       </div>
@@ -179,14 +202,12 @@ function Counter({ menu }: { menu: Menu }) {
   );
 }
 
-/* ── Table: evening dining. A dark page, one dish filling the screen, then the menu set like a printed card. ── */
+/* ── Table: evening dining. A dark page, one dish filling the screen, then the dishes as tall dark cards. ── */
 
 function Table({ menu }: { menu: Menu }) {
   const items = menu.hero.slice(0, 4);
   const { at, was, auto } = useTurns(items.length);
   const p = items[at];
-  const dishes = menu.products.filter((d) => d.imageUrls[0] && !d.isSoldOut);
-  const signature = [...dishes.filter((d) => d.isFeatured), ...dishes.filter((d) => !d.isFeatured)].slice(0, 3);
   return (
     <>
       <section className="kn-hero" data-pic={p ? '' : undefined} {...auto.area}>
@@ -204,38 +225,9 @@ function Table({ menu }: { menu: Menu }) {
       </section>
       {menu.store.description && <p className="kt-wrap kn-say">{menu.store.description}</p>}
       <div className="kt-wrap"><ClosedNote menu={menu} /></div>
-      {signature.length === 3 && !menu.q && (
-        <section className="kt-wrap kn-three" aria-label="From the kitchen">
-          {signature.map((d) => (
-            <button key={d.id} type="button" onClick={() => menu.open(d)}>
-              <span className="shot"><Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 100vw, 33vw" /></span>
-              <span className="cap"><span>{d.name}</span><DishPrice p={d} /></span>
-            </button>
-          ))}
-        </section>
-      )}
-      <section id="menu" className="kt-wrap kn-menu">
-        <div className="top"><h2>The menu</h2><Search menu={menu} /></div>
-        <NoMatch menu={menu} />
-        <div className="cols">
-          {once(menu.parts).map((s) => (
-            <section key={s.key}>
-              <h3>{s.label}</h3>
-              <ul>
-                {s.items.map((d) => (
-                  <li key={d.id} data-out={d.isSoldOut || undefined}>
-                    <button type="button" onClick={() => menu.open(d)} disabled={d.isSoldOut} aria-label={`${d.name}, ${money(cost(d))}${d.isSoldOut ? ', sold out' : ''}`}>
-                      <span className="row"><span className="name">{d.name}</span><i aria-hidden="true" />{d.isSoldOut ? <span className="out">Sold out</span> : <DishPrice p={d} />}</span>
-                      {d.description && <span className="desc">{d.description}</span>}
-                      <Tags product={d} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </section>
+      <Popular menu={menu} className="kn-pop" />
+      <h2 id="menu" className="kt-wrap kn-title">The menu</h2>
+      <Blocks menu={menu} />
       <Visit store={menu.store} hours={menu.hours} title="Find your table" />
     </>
   );
@@ -279,45 +271,13 @@ function StreetPoster({ menu }: { menu: Menu }) {
 }
 
 function Street({ menu }: { menu: Menu }) {
-  const [key, setKey] = useState('');
-  const parts = once(menu.parts);
-  const chosen = parts.filter((s) => s.key === key);
-  const shown = !menu.q && chosen.length ? chosen : parts;
   return (
     <>
       <StreetPoster menu={menu} />
       <ul className="ks-facts">{facts(menu.settings).map(([k, v]) => <li key={k}>{k}: <b className="tnum">{v}</b></li>)}</ul>
       <div className="kt-wrap"><ClosedNote menu={menu} /></div>
-      {!menu.q && parts.length > 1 && (
-        <div className="kt-wrap ks-cats" role="group" aria-label="Menu sections" data-n={Math.min(parts.length, 8)}>
-          {parts.slice(0, 8).map((s) => {
-            const pic = s.items.find((d) => d.imageUrls[0])?.imageUrls[0];
-            return (
-              <button key={s.key} type="button" aria-pressed={key === s.key} onClick={() => setKey(key === s.key ? '' : s.key)}>
-                <span>{s.label}</span>
-                {pic && <span className="shot"><Image src={pic} alt="" fill className="object-cover" sizes="140px" /></span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <div className="kt-wrap ks-find"><Search menu={menu} />{key && !menu.q && <button type="button" onClick={() => setKey('')}>Show the whole menu</button>}</div>
-      <NoMatch menu={menu} />
-      {shown.map((s) => (
-        <section key={s.key} className="kt-wrap ks-part">
-          <h2>{s.label}</h2>
-          <div className="kt-set ks-tiles" {...fit(s.items.length)}>
-            {s.items.map((d) => (
-              <article key={d.id} data-out={d.isSoldOut || undefined}>
-                {d.imageUrls[0] && <span className="shot"><Image src={d.imageUrls[0]} alt="" fill className="object-cover" sizes="(max-width: 639px) 50vw, 25vw" /></span>}
-                <h3><button type="button" onClick={() => menu.open(d)} disabled={d.isSoldOut}>{d.name}</button></h3>
-                <Tags product={d} />
-                <div className="end"><DishPrice p={d} /><AddButton p={d} menu={menu} /></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+      <Popular menu={menu} className="ks-pop" />
+      <Blocks menu={menu} />
       <Visit store={menu.store} hours={menu.hours} title="Come and eat" />
     </>
   );

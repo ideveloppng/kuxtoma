@@ -17,8 +17,8 @@ export const STORE_TEMPLATES: Partial<Record<StoreType, StoreTemplate[]>> = {
     { id: 'market',  name: 'Market',  desc: 'Search first, with more products on every screen.', bestFor: 'Large catalogues' },
   ],
   restaurant: [
-    { id: 'counter', name: 'Counter', desc: 'The menu, the dishes and the order on one screen.', bestFor: 'Delivery and takeaway' },
-    { id: 'table',   name: 'Table',   desc: 'A dark page with the menu set like a printed card.', bestFor: 'Evening dining' },
+    { id: 'counter', name: 'Counter', desc: 'Photo cards with the order always in view.', bestFor: 'Delivery and takeaway' },
+    { id: 'table',   name: 'Table',   desc: 'A dark page with tall photos and elegant lettering.', bestFor: 'Evening dining' },
     { id: 'street',  name: 'Street',  desc: 'Poster lettering and big blocks to tap.', bestFor: 'Burgers, grills and quick food' },
   ],
   salon: [

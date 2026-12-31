@@ -70,6 +70,8 @@ export function brandVars(branding: StoreBranding | null | undefined, template: 
     const p = solid(rgb(b.primary));
     v['--k-fill'] = hex(p);
     v['--k-on'] = hex(textOn(p));
+    // Cards on a page in the main colour: a step away from the text, so it stays easy to read
+    v['--k-fill-card'] = hex(mix(textOn(p)[0] > 127 ? [0, 0, 0] : [255, 255, 255], p, 0.16));
     v['--k-on-soft'] = hex(quietOn(p));
     v['--k-on-line'] = hex(mix(textOn(p), p, 0.24));
   }

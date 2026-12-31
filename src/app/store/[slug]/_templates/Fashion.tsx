@@ -14,7 +14,14 @@ const HOW: [string, string][] = [
   ['Send your measurements', 'We tell you which ones we need and how to take them.'],
   ['Wear it', 'We cut and sew it for you, then deliver it to your door.'],
 ];
-const num = (n: number) => String(n).padStart(2, '0');
+
+/** How big the shop name can be. Long names go on two or three lines so they stay large. */
+function fitName(name: string, least: number) {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  const lines = name.length > 24 ? 3 : name.length > 12 ? 2 : 1;
+  const len = lines === 1 ? name.length : Math.max(longest, Math.ceil(name.length / lines) + 2);
+  return { style: { '--len': Math.max(least, len) } as React.CSSProperties, 'data-long': lines > 1 || undefined };
+}
 
 function Custom({ t }: { t: Trade }) {
   return (
@@ -46,10 +53,9 @@ function Atelier({ t }: { t: Trade }) {
               <div className="pic kt-stack" {...auto.swipe}><Stack items={items} on={now.id} was={items[was]?.id} sizes="(max-width: 767px) 100vw, 45vw" priority /></div>
               <div className="ticket">
                 <div key={now.id} className="in">
-                  <h2>{now.name}</h2>
+                  <h2><Link href={now.href}>{now.name}</Link></h2>
+                  <p className="cost"><Cost item={now} from /></p>
                   <dl>
-                    {now.category && <div><dt>Style</dt><dd>{now.category}</dd></div>}
-                    <div><dt>Price</dt><dd><Cost item={now} from /></dd></div>
                     <div><dt>Making time</dt><dd className="tnum">{now.time.replace('Ready in ', '')}</dd></div>
                     <div><dt>Fit</dt><dd>To your measurements</dd></div>
                   </dl>
@@ -77,30 +83,33 @@ function Atelier({ t }: { t: Trade }) {
   );
 }
 
-/* ── Runway: numbered looks. The line-up on the right walks through them one by one. ── */
+/* ── Runway: numbered looks. Each comes as a full photo with a close-up of the cloth beside it. ── */
 
 function Runway({ t }: { t: Trade }) {
   const items = t.hero;
-  const { at, was, go, auto } = useTurns(items.length);
+  const { at, was, auto } = useTurns(items.length);
   const now = items[at];
   const parts = homeGroups(t);
   return (
     <>
       <section className="kw-hero" data-pic={now ? '' : undefined} {...auto.area}>
-        <h1 style={{ '--len': Math.max(5, t.store.name.length) } as React.CSSProperties}>{t.store.name}</h1>
+        <h1 {...fitName(t.store.name, 5)}>{t.store.name}</h1>
         {now && (
-          <div className="kt-wrap">
-            <div className="no"><span key={now.id} className="tnum">{num(at + 1)}</span><Link href={now.href}>{now.name}<Cost item={now} from /></Link></div>
-            <Link href={now.href} className="look kt-stack" tabIndex={-1} aria-hidden="true" {...auto.swipe}><Stack items={items} on={now.id} was={items[was]?.id} sizes="(max-width: 767px) 80vw, 34vw" alt={false} priority /></Link>
-            <div className="up">
-              <ol>
-                {items.map((s, i) => (
-                  <li key={s.id}><button type="button" onClick={() => go(i)} aria-pressed={i === at} aria-label={s.name}><span className="tnum">{num(i + 1)}</span><span className="name">{s.name}</span><span className="line">{i === at && <Tick auto={auto} id={s.id} />}</span></button></li>
-                ))}
-              </ol>
-              <PauseButton auto={auto} />
+          <>
+            <Link href={now.href} className="look kt-stack" tabIndex={-1} aria-hidden="true" {...auto.swipe}><Stack items={items} on={now.id} was={items[was]?.id} sizes="(max-width: 767px) 100vw, 46vw" alt={false} priority /></Link>
+            <div className="side">
+              <span className="near kt-stack" aria-hidden="true"><Stack items={items} on={now.id} was={items[was]?.id} sizes="(max-width: 767px) 100vw, 46vw" alt={false} /></span>
+              <div className="tell">
+                <div key={now.id} className="in">
+                  <p className="tnum">Look {at + 1} of {items.length}</p>
+                  <h2>{now.name}</h2>
+                  <Cost item={now} from />
+                </div>
+                <div className="go"><Link href={now.href} className="kt-btn">See this look</Link><PauseButton auto={auto} /></div>
+              </div>
+              {auto.auto && <span className="line"><Tick auto={auto} id={now.id} /></span>}
             </div>
-          </div>
+          </>
         )}
       </section>
       {t.store.description && <p className="kt-wrap kw-say">{t.store.description}</p>}
@@ -127,7 +136,6 @@ function Spread({ t }: { t: Trade }) {
   const auto = useAuto(items.length > 2 ? 2 : 1, step);
   return (
     <section className="kf-hero" data-n={halves.length} {...auto.area}>
-      <h1 style={{ '--len': Math.max(6, t.store.name.length) } as React.CSSProperties}>{t.store.name}</h1>
       <div className="pages" {...auto.swipe}>
         {halves.map((h, side) => {
           const done = Math.floor((turn + 1 - side) / 2);
@@ -141,7 +149,14 @@ function Spread({ t }: { t: Trade }) {
           );
         })}
       </div>
-      {auto.auto && <div className="kt-wrap foot"><span className="line"><Tick auto={auto} id={turn} /></span><PauseButton auto={auto} /></div>}
+      <div className="mast">
+        {auto.auto && <span className="line"><Tick auto={auto} id={turn} /></span>}
+        <div className="kt-wrap">
+          <h1 {...fitName(t.store.name, 6)}>{t.store.name}</h1>
+          {t.store.description && <p>{t.store.description}</p>}
+          <PauseButton auto={auto} />
+        </div>
+      </div>
     </section>
   );
 }
@@ -150,7 +165,6 @@ function Folio({ t }: { t: Trade }) {
   return (
     <>
       <Spread t={t} />
-      {t.store.description && <p className="kt-wrap kf-say">{t.store.description}</p>}
       {homeGroups(t).map((g, i) => (
         <section key={g.id} className="kf-part" data-flip={i % 2 || undefined}>
           <div className="kt-wrap">

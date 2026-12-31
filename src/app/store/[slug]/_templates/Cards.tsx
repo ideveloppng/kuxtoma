@@ -8,7 +8,9 @@ import { Cost, type Item } from './trade';
 /** Columns that leave no hole: the fewest empty places, and the first cards grow to take those. */
 export function fit(n: number, columns = [3, 4, 5]) {
   const holes = (c: number) => (c - (n % c)) % c;
-  const wide = n < 3 ? n : columns.reduce((best, c) => (holes(c) < holes(best) ? c : best));
+  // Three columns with one card left over cannot be filled evenly, so another width is used
+  const cost = (c: number) => (c === 3 && holes(c) === 2 ? 9 : holes(c));
+  const wide = n < 3 ? n : columns.reduce((best, c) => (cost(c) < cost(best) ? c : best));
   const mid = n < 3 || n === 4 ? Math.min(n, 2) : 3;
   return { 'data-n': n, 'data-h': holes(wide) || undefined, style: { '--wide': wide, '--mid': mid, '--first': 1 + holes(mid) } as React.CSSProperties };
 }
@@ -36,10 +38,11 @@ export const ParlourCards = ({ items }: Set) => (
 
 /** Ritual: a price list. */
 export const RitualRows = ({ items }: Set) => (
-  <ul className="kr-rows">
+  <ul className="kr-rows" data-pics={items.some((s) => s.imageUrls[0]) || undefined}>
     {items.map((s) => (
       <li key={s.id}>
         <Link href={s.href}>
+          <span className="shot">{s.imageUrls[0] && <Image src={s.imageUrls[0]} alt="" fill className="object-cover" sizes="80px" />}</span>
           <span className="name">{s.name}</span><Cost item={s} />
           <span className="desc">{s.description}</span><span className="time tnum">{s.time}</span>
         </Link>
