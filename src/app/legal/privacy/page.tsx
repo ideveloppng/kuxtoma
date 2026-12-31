@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import SiteHeader from '../../../components/SiteHeader';
+import LegalPage from '../../../components/home/LegalPage';
 
 export const metadata = { title: 'Privacy Policy | Kuxtoma' };
 
@@ -73,48 +72,15 @@ const SECTIONS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-soft flex flex-col">
-      <SiteHeader lightBg />
-
-      <div className="max-w-3xl mx-auto w-full px-8 lg:px-0 pt-12 sm:pt-16 pb-16">
-        {/* Header */}
-        <div className="mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Legal</p>
-          <h1 className="text-4xl font-bold tracking-tighter text-ink mb-4">Privacy Policy</h1>
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-muted">Effective date: 1 June 2025</p>
-            <span className="text-muted">·</span>
-            <p className="text-sm text-muted">Last updated: 1 July 2026</p>
-          </div>
-        </div>
-
-        <div className="border border-hairline bg-page px-8 py-8 mb-6">
-          <p className="text-sm text-muted leading-relaxed">
-            Kuxtoma (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) is committed to protecting your privacy. This policy explains what personal data we collect, how we use it, and your rights as a user of our multi-vendor commerce platform.
-          </p>
-        </div>
-
-        <div className="space-y-0 border border-hairline">
-          {SECTIONS.map((section, i) => (
-            <div key={i} className={`px-8 py-8 ${i !== SECTIONS.length - 1 ? 'border-b border-hairline' : ''}`}>
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">{section.title}</h2>
-              <div className="space-y-3">
-                {section.body.map((para, j) => (
-                  <p key={j} className="text-sm text-muted leading-relaxed">{para}</p>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 border border-hairline bg-page px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-muted">Questions? Contact us at <strong className="text-ink">privacy@kuxtoma.com</strong></p>
-          <div className="flex items-center gap-4">
-            <Link href="/legal/terms" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">Terms →</Link>
-            <Link href="/legal/cookies" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">Cookies →</Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LegalPage
+      here="/legal/privacy"
+      title="Privacy Policy"
+      effective="1 June 2025"
+      updated="1 July 2026"
+      intro={'Kuxtoma ("we", "our", or "us") is committed to protecting your privacy. This policy explains what personal data we collect, how we use it, and your rights as a user of our multi-vendor commerce platform.'}
+      sections={SECTIONS}
+      email="privacy@kuxtoma.com"
+      links={[['Terms of Service', '/legal/terms'], ['Cookie Policy', '/legal/cookies']]}
+    />
   );
 }

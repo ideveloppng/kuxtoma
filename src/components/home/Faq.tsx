@@ -7,13 +7,13 @@ const FAQS: [string, string][] = [
   ['Can I use my own logo and banner?', 'Yes. Upload both in Store Settings. They show on your store right away.'],
 ];
 
-export default function Faq() {
+export default function Faq({ title = 'Good questions.', items = FAQS }: { title?: string; items?: [string, string][] }) {
   return (
     <section id="faq" className="k-section">
       <div className="k-wrap k-faq">
-        <h2 className="k-h2" data-reveal>Good questions.</h2>
+        <h2 className="k-h2" data-reveal>{title}</h2>
         <div data-reveal>
-          {FAQS.map(([q, a]) => (
+          {items.map(([q, a]) => (
             <details key={q}><summary>{q}<i aria-hidden="true" /></summary><p>{a}</p></details>
           ))}
         </div>

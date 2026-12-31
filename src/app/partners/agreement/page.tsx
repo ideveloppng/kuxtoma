@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import SiteHeader from '../../../components/SiteHeader';
+import LegalPage from '../../../components/home/LegalPage';
 
 export const metadata = { title: 'Partner Agreement | Kuxtoma' };
 
@@ -151,62 +150,15 @@ const SECTIONS = [
 
 export default function PartnerAgreementPage() {
   return (
-    <div className="min-h-screen bg-soft flex flex-col">
-      <SiteHeader lightBg />
-
-      <div className="max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-0 pt-12 sm:pt-16 pb-16">
-
-        {/* Header */}
-        <div className="mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Legal</p>
-          <h1 className="text-4xl font-bold tracking-tighter text-ink mb-4">Partner Agreement</h1>
-          <div className="flex items-center gap-4 flex-wrap">
-            <p className="text-sm text-muted">Effective date: 16 June 2026</p>
-            <span className="text-muted">·</span>
-            <p className="text-sm text-muted">Last updated: 1 July 2026</p>
-          </div>
-        </div>
-
-        {/* Intro box */}
-        <div className="border border-hairline bg-page px-8 py-8 mb-6">
-          <p className="text-sm text-muted leading-relaxed">
-            This Partner Agreement (&ldquo;Agreement&rdquo;) sets out the terms and conditions under which you participate in the Kuxtoma Partner Programme. By registering as a Partner you confirm that you have read and agreed to this Agreement in its entirety. Please read it carefully before signing up.
-          </p>
-        </div>
-
-        {/* Sections */}
-        <div className="space-y-0 border border-hairline">
-          {SECTIONS.map((section, i) => (
-            <div key={i} className={`px-8 py-8 bg-page ${i !== SECTIONS.length - 1 ? 'border-b border-hairline' : ''}`}>
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">{section.title}</h2>
-              <div className="space-y-3">
-                {section.body.map((para, j) => (
-                  <p key={j} className="text-sm text-muted leading-relaxed">{para}</p>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer links */}
-        <div className="mt-8 border border-hairline bg-page px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-muted">
-            Questions? Contact us at{' '}
-            <strong className="text-ink">legal@kuxtoma.com</strong>
-          </p>
-          <div className="flex items-center gap-4 flex-wrap">
-            <Link href="/partners" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
-              Partner Programme
-            </Link>
-            <Link href="/influencer/register" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
-              Sign up
-            </Link>
-            <Link href="/legal/terms" className="link-draw text-[0.8125rem] font-medium text-muted hover:text-ink">
-              Terms of Service
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LegalPage
+      here="/partners/agreement"
+      title="Partner Agreement"
+      effective="16 June 2026"
+      updated="1 July 2026"
+      intro={'This Partner Agreement (“Agreement”) sets out the terms and conditions under which you participate in the Kuxtoma Partner Programme. By registering as a Partner you confirm that you have read and agreed to this Agreement in its entirety. Please read it carefully before signing up.'}
+      sections={SECTIONS}
+      email="legal@kuxtoma.com"
+      links={[['Partner Programme', '/partners'], ['Sign up', '/influencer/register'], ['Terms of Service', '/legal/terms']]}
+    />
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import PasswordInput from '../../../components/PasswordInput';
-import AuthShell from '../../../components/AuthShell';
+import JoinShell from '../../../components/home/JoinShell';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
@@ -287,13 +287,11 @@ function VendorRegisterPageInner() {
 
   if (verifyStep) {
     return (
-      <AuthShell
+      <JoinShell
         headline="Almost there."
         sub="Confirm your email to activate your store."
-        bannerHeadline="Verify your email"
       >
-        <p className="field-label mb-3">Vendor Portal</p>
-        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+        <h1 className="k-h2">
           {isRecovery ? 'Complete your registration' : 'Check your inbox'}
         </h1>
         <form onSubmit={handleVerify} className="space-y-6">
@@ -337,20 +335,18 @@ function VendorRegisterPageInner() {
             </p>
           )}
         </form>
-      </AuthShell>
+      </JoinShell>
     );
   }
 
   return (
     <>
-      <AuthShell
+      <JoinShell
         headline="The platform for ambitious vendors."
-        sub="Join thousands of vendors already selling across Nigeria. Set up your store, accept payments, and manage orders from one dashboard."
+        sub="Set up your store, accept payments, and manage orders from one dashboard."
         trust="Zero commission. Payments built in from day one."
-        bannerHeadline={tab === 'register' ? 'Open your store' : 'Welcome back'}
       >
-        <p className="field-label mb-3">Vendor Portal</p>
-        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+        <h1 className="k-h2">
           {tab === 'register' ? 'Open your store' : 'Welcome back'}
         </h1>
 
@@ -506,7 +502,7 @@ function VendorRegisterPageInner() {
           <Link href="/legal/privacy" className="link-draw text-[0.8125rem] text-muted">Privacy</Link>
           <Link href="/contact" className="link-draw text-[0.8125rem] text-muted">Help</Link>
         </div>
-      </AuthShell>
+      </JoinShell>
 
       {/* Google account-linking prompt */}
       {linkPrompt && (

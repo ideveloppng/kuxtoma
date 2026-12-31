@@ -1,35 +1,18 @@
 'use client';
 
-import localFont from 'next/font/local';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { getPlatformPaymentConfig } from '../../lib/firestore';
 import type { HomeStores } from '../../lib/homeStoresPick';
-import type { PlatformPaymentConfig } from '../../lib/types';
-import ScrollToTop from '../ScrollToTop';
-import WhatsAppWidget from '../WhatsAppWidget';
 import Fan from './Fan';
 import Faq from './Faq';
-import HomeHeader from './HomeHeader';
 import Icon from './Icon';
 import NameShop from './NameShop';
 import Partners from './Partners';
 import Pricing from './Pricing';
+import SiteFrame from './SiteFrame';
 import Slider from './Slider';
 import Story from './Story';
 import Tour from './Tour';
-import { useHomeMotion } from './motion';
-import './home.css';
-
-const display = localFont({
-  src: [
-    { path: '../../fonts/host-grotesk-500.woff2', weight: '500' },
-    { path: '../../fonts/host-grotesk-600.woff2', weight: '600' },
-  ],
-  variable: '--font-display',
-  display: 'swap',
-});
 
 const KINDS: { title: string; text: string; photo: string; at: string }[] = [
   { title: 'Online stores', text: 'Sell products, count stock and send orders out for delivery.', photo: '/hero-background2.jpg', at: '72% 30%' },
@@ -51,29 +34,9 @@ const QUOTES: [string, string, string, string][] = [
   ['My customers trust the receipts upload flow. No more chasing payments on WhatsApp. It is all in the dashboard now.', 'Fatima M.', 'Home Goods Vendor, Kano', 'lilac'],
 ];
 
-const FOOTER: [string, [string, string][]][] = [
-  ['Platform', [['Open a store', '/vendor/register'], ['Vendor login', '/vendor'], ['Partner programme', '/partners'], ['Become a partner', '/influencer/register'], ['Partner login', '/influencer']]],
-  ['Product', [['Features', '#features'], ['How it works', '#how-it-works'], ['Pricing', '#pricing'], ['Questions', '#faq'], ['Contact', '/contact']]],
-  ['Legal', [['Privacy policy', '/legal/privacy'], ['Terms of service', '/legal/terms'], ['Cookie policy', '/legal/cookies']]],
-];
-
-const SOCIALS: [keyof PlatformPaymentConfig, string][] = [
-  ['socialInstagram', 'Instagram'], ['socialTiktok', 'TikTok'], ['socialTwitter', 'X'], ['socialFacebook', 'Facebook'], ['socialYoutube', 'YouTube'], ['socialLinkedin', 'LinkedIn'],
-];
-
 export default function HomePage({ stores, start }: { stores: HomeStores; start: number }) {
-  const root = useHomeMotion();
-  const [config, setConfig] = useState<PlatformPaymentConfig | null>(null);
-
-  useEffect(() => { getPlatformPaymentConfig().then(setConfig).catch(() => {}); }, []);
-
-  const socials = SOCIALS.filter(([key]) => config?.[key]);
-
   return (
-    // `ui-round` keeps the rounded corners: globals.css squares off everything outside it.
-    <div ref={root} className={`kx ui-round ${display.variable}`}>
-      <HomeHeader />
-      <main>
+    <SiteFrame here="/">
         <section className="k-night k-hero">
           <div className="k-wrap k-hero-text">
             <h1 className="k-h1"><span>Your business is bigger</span> <span>than your DMs.</span></h1>
@@ -153,29 +116,6 @@ export default function HomePage({ stores, start }: { stores: HomeStores; start:
             <Link href="/vendor/register" className="k-btn k-btn-purple">Open a store for free <Icon name="arrow" size={18} /></Link>
           </div>
         </section>
-      </main>
-
-      <footer className="k-night k-foot">
-        <div className="k-wrap">
-          <div className="k-foot-grid">
-            <p className="k-foot-say">The multi-vendor commerce platform built for modern African businesses.</p>
-            {FOOTER.map(([title, links]) => (
-              <nav key={title} aria-label={title}>
-                <p>{title}</p>
-                <ul>{links.map(([label, href]) => <li key={label}>{href.startsWith('#') ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>)}</ul>
-              </nav>
-            ))}
-          </div>
-          <Image src="/logo-white.png" alt="" width={1280} height={282} className="k-foot-mark" sizes="(min-width: 80rem) 1280px, 92vw" />
-          <div className="k-foot-end">
-            <p>© {new Date().getFullYear()} Kuxtoma. All rights reserved.</p>
-            {socials.length > 0 && <p>{socials.map(([key, label]) => <a key={key} href={config?.[key] as string} target="_blank" rel="noopener noreferrer">{label}</a>)}</p>}
-          </div>
-        </div>
-      </footer>
-
-      <WhatsAppWidget />
-      <ScrollToTop />
-    </div>
+    </SiteFrame>
   );
 }

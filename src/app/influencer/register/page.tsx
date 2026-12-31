@@ -1,7 +1,7 @@
 'use client';
 
 import PasswordInput from '../../../components/PasswordInput';
-import AuthShell from '../../../components/AuthShell';
+import JoinShell from '../../../components/home/JoinShell';
 import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -189,13 +189,12 @@ export default function InfluencerRegisterPage() {
 
   if (verifyStep) {
     return (
-      <AuthShell
+      <JoinShell
+      side="partner"
         headline="Almost there."
         sub="Confirm your email to activate your partner account."
-        bannerHeadline="Verify your email"
       >
-        <p className="field-label mb-3">Partner Portal</p>
-        <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">Check your inbox</h1>
+        <h1 className="k-h2">Check your inbox</h1>
         <form onSubmit={handleVerify} className="space-y-6">
           <p className="text-[0.9375rem] leading-relaxed text-muted">
             We sent a 6-digit code to <strong className="text-ink">{verifyEmail}</strong>. Enter it below to verify your account. The code expires in 10 minutes.
@@ -225,19 +224,18 @@ export default function InfluencerRegisterPage() {
             Resend code
           </button>
         </form>
-      </AuthShell>
+      </JoinShell>
     );
   }
 
   return (
-    <AuthShell
+    <JoinShell
+      side="partner"
       headline="Earn by referring vendors to Kuxtoma."
       sub="Join our partner programme and get paid every time a vendor you refer subscribes to a paid plan. No cap on earnings."
-      trust="30% commission. Paid monthly to your bank account."
-      bannerHeadline={tab === 'register' ? 'Join the programme' : 'Welcome back'}
+      trust="30% commission. Paid to your bank account."
     >
-      <p className="field-label mb-3">Partner Portal</p>
-      <h1 className="mb-8 text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+      <h1 className="k-h2">
         {tab === 'register' ? 'Join the programme' : 'Welcome back'}
       </h1>
 
@@ -354,6 +352,6 @@ export default function InfluencerRegisterPage() {
           )}
         </div>
       )}
-    </AuthShell>
+    </JoinShell>
   );
 }

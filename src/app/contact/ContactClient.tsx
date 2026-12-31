@@ -1,16 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Input, Textarea } from '../../components/Input';
 import Button from '../../components/Button';
-import SiteHeader from '../../components/SiteHeader';
+import Icon from '../../components/home/Icon';
+import SiteFrame from '../../components/home/SiteFrame';
 import toast from 'react-hot-toast';
 import { getPlatformPaymentConfig } from '../../lib/firestore';
 import type { PlatformPaymentConfig } from '../../lib/types';
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const SUBJECTS = [
   'General Enquiry',
@@ -32,10 +30,10 @@ export default function ContactClient() {
   }, []);
 
   const contactItems = [
-    config?.contactEmail && { label: 'Email', value: config.contactEmail },
-    config?.contactPhone && { label: 'Phone', value: config.contactPhone },
+    config?.contactEmail && { label: 'Email', value: config.contactEmail, href: `mailto:${config.contactEmail}` },
+    config?.contactPhone && { label: 'Phone', value: config.contactPhone, href: `tel:${config.contactPhone.replace(/[^+\d]/g, '')}` },
     config?.contactAddress && { label: 'Location', value: config.contactAddress },
-  ].filter(Boolean) as { label: string; value: string }[];
+  ].filter(Boolean) as { label: string; value: string; href?: string }[];
 
   function set(field: string, value: string) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -65,149 +63,56 @@ export default function ContactClient() {
   }
 
   return (
-    <div className="min-h-screen bg-soft flex flex-col">
-      {/* Nav */}
-      <SiteHeader lightBg />
-
-      <div className="flex-1 max-w-6xl mx-auto w-full px-8 lg:px-16 pt-12 sm:pt-16 pb-16">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="mb-14"
-        >
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Contact</p>
-          <h1 className="text-4xl lg:text-5xl font-bold tracking-tighter text-ink">
-            Get in touch.
-          </h1>
-          <p className="text-sm text-muted mt-4 max-w-md leading-relaxed">
-            Have a question about the platform, vendor onboarding, or a technical issue? We typically respond within 24 hours.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-hairline">
-          {/* Left: Contact info */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-            className="bg-accent text-white px-8 py-10 flex flex-col justify-between"
-          >
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-8">Contact Information</p>
-              {contactItems.length > 0 ? (
-                <div className="space-y-6">
-                  {contactItems.map((item) => (
-                    <div key={item.label}>
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-1">{item.label}</p>
-                      <p className="text-sm text-white/80">{item.value}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-white/50 leading-relaxed">
-                  We&apos;re available Monday to Friday. Send us a message and we&apos;ll get back to you within 24 hours.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-12 border-t border-white/10 pt-8 space-y-3">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-4">Resources</p>
-              {[['Vendor Registration', '/vendor/register'], ['Platform FAQ', '/#faq'], ['Terms of Service', '/legal/terms']].map(([label, href]) => (
-                <Link
-                  key={label}
-                  href={href}
-                  className="flex items-center justify-between py-2 border-b border-white/10 text-[10px] font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors group"
-                >
-                  {label}
-                  <svg aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </Link>
+    <SiteFrame here="/contact">
+      <section className="k-night k-contact">
+        <div className="k-wrap k-contact-grid">
+          <div>
+            <h1 className="k-h1">Get in touch.</h1>
+            <p className="k-lede">Have a question about the platform, vendor onboarding, or a technical issue? We typically respond within 24 hours.</p>
+            {contactItems.length > 0 && (
+              <dl className="k-contact-list">
+                {contactItems.map((item) => (
+                  <div key={item.label}><dt>{item.label}</dt><dd>{item.href ? <a href={item.href}>{item.value}</a> : item.value}</dd></div>
+                ))}
+              </dl>
+            )}
+            <ul className="k-contact-links">
+              {[['Open a store', '/vendor/register'], ['Common questions', '/#faq'], ['Terms of Service', '/legal/terms']].map(([label, href]) => (
+                <li key={label}><Link href={href}>{label} <Icon name="arrow" size={18} /></Link></li>
               ))}
-            </div>
-          </motion.div>
+            </ul>
+          </div>
 
-          {/* Right: Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
-            className="bg-page lg:col-span-2"
-          >
+          <div className="k-card-form">
             {sent ? (
-              <div className="h-full flex flex-col items-center justify-center px-10 py-16 text-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                  className="w-14 h-14 bg-accent flex items-center justify-center mx-auto mb-6"
-                >
-                  <span className="text-white text-xl">✓</span>
-                </motion.div>
-                <h2 className="text-2xl font-bold tracking-tighter text-ink mb-3">Message received.</h2>
-                <p className="text-sm text-muted max-w-sm leading-relaxed mb-8">
-                  Thanks for reaching out. A member of our team will respond to <strong>{form.email}</strong> within 24 hours.
-                </p>
-                <button
-                  onClick={() => { setSent(false); setForm({ name: '', email: '', subject: '', message: '' }); }}
-                  className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors"
-                >
-                  Send another message
-                </button>
+              <div className="k-sent" role="status">
+                <span><Icon name="check" size={34} width={2.2} /></span>
+                <h2 className="k-h2">Message received.</h2>
+                <p>Thanks for reaching out. A member of our team will respond to <strong>{form.email}</strong> within 24 hours.</p>
+                <button type="button" className="k-btn k-btn-line" onClick={() => { setSent(false); setForm({ name: '', email: '', subject: '', message: '' }); }}>Send another message</button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="px-8 py-6 border-b border-hairline">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-ink">Send a Message</p>
+              <form onSubmit={handleSubmit} className="k-form">
+                <h2 className="k-h3">Send a message</h2>
+                <div className="k-form-pair">
+                  <Input label="Full name" required placeholder="Jane Doe" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} />
+                  <Input label="Email address" type="email" required placeholder="you@example.com" autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
                 </div>
-                <div className="px-8 py-6 space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Input
-                      label="Full Name *"
-                      placeholder="Jane Doe"
-                      value={form.name}
-                      onChange={(e) => set('name', e.target.value)}
-                    />
-                    <Input
-                      label="Email Address *"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={form.email}
-                      onChange={(e) => set('email', e.target.value)}
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-ink">Subject</label>
-                    <select
-                      value={form.subject}
-                      onChange={(e) => set('subject', e.target.value)}
-                      className="w-full border border-hairline px-4 py-3 text-sm bg-soft text-ink focus:outline-none focus:border-ink"
-                    >
-                      <option value="">Select a subject</option>
-                      {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                  </div>
-
-                  <Textarea
-                    label="Message *"
-                    placeholder="Describe your question or issue in detail..."
-                    value={form.message}
-                    onChange={(e) => set('message', e.target.value)}
-                    rows={6}
-                  />
+                <div className="field flex flex-col gap-1.5">
+                  <label htmlFor="contact-subject" className="field-label">Subject</label>
+                  <select id="contact-subject" className="field-input" value={form.subject} onChange={(e) => set('subject', e.target.value)}>
+                    <option value="">Select a subject</option>
+                    {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
                 </div>
-                <div className="px-8 py-6 border-t border-hairline flex items-center justify-between">
-                  <p className="text-[11px] text-muted">We respond within 24 hours, Monday to Friday.</p>
-                  <Button type="submit" loading={sending}>
-                    Send Message
-                  </Button>
-                </div>
+                <Textarea label="Message" required placeholder="Describe your question or issue" value={form.message} onChange={(e) => set('message', e.target.value)} rows={5} />
+                <Button type="submit" size="lg" loading={sending} arrow className="w-full">Send message</Button>
+                <p className="k-form-small">We respond within 24 hours, Monday to Friday.</p>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </SiteFrame>
   );
 }

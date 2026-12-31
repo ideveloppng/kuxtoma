@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import SiteHeader from '../../../components/SiteHeader';
+import LegalPage from '../../../components/home/LegalPage';
 
 export const metadata = { title: 'Terms of Service | Kuxtoma' };
 
@@ -104,47 +103,15 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-soft flex flex-col">
-      <SiteHeader lightBg />
-
-      <div className="max-w-3xl mx-auto w-full px-8 lg:px-0 pt-12 sm:pt-16 pb-16">
-        <div className="mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-3">Legal</p>
-          <h1 className="text-4xl font-bold tracking-tighter text-ink mb-4">Terms of Service</h1>
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-muted">Effective date: 1 June 2025</p>
-            <span className="text-muted">·</span>
-            <p className="text-sm text-muted">Last updated: 1 July 2026</p>
-          </div>
-        </div>
-
-        <div className="border border-hairline bg-page px-8 py-8 mb-6">
-          <p className="text-sm text-muted leading-relaxed">
-            These Terms of Service govern your use of the Kuxtoma platform. Please read them carefully before registering as a vendor, creating a customer account, or otherwise using the service.
-          </p>
-        </div>
-
-        <div className="space-y-0 border border-hairline">
-          {SECTIONS.map((section, i) => (
-            <div key={i} className={`px-8 py-8 ${i !== SECTIONS.length - 1 ? 'border-b border-hairline' : ''}`}>
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-ink mb-4">{section.title}</h2>
-              <div className="space-y-3">
-                {section.body.map((para, j) => (
-                  <p key={j} className="text-sm text-muted leading-relaxed">{para}</p>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 border border-hairline bg-page px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-muted">Questions? Contact us at <strong className="text-ink">legal@kuxtoma.com</strong></p>
-          <div className="flex items-center gap-4">
-            <Link href="/legal/privacy" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">Privacy →</Link>
-            <Link href="/legal/cookies" className="text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink transition-colors">Cookies →</Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LegalPage
+      here="/legal/terms"
+      title="Terms of Service"
+      effective="1 June 2025"
+      updated="1 July 2026"
+      intro={'These Terms of Service govern your use of the Kuxtoma platform. Please read them carefully before registering as a vendor, creating a customer account, or otherwise using the service.'}
+      sections={SECTIONS}
+      email="legal@kuxtoma.com"
+      links={[['Privacy Policy', '/legal/privacy'], ['Cookie Policy', '/legal/cookies']]}
+    />
   );
 }

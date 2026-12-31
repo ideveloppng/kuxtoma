@@ -21,9 +21,6 @@ const ABOUT = [
   },
 ];
 
-// Made again at most once an hour, so new stores appear without a new release.
-export const revalidate = 3600;
-
 export default async function Page() {
   const stores = await getHomeStores();
   // A different store opens in the middle each day, so everyone gets a turn.

@@ -23,15 +23,21 @@ async function read(): Promise<HomeStores> {
   return pickHomeStores(raw);
 }
 
-// Kept for an hour, so a visit does not mean a trip to the database.
-const cached = unstable_cache(read, ['home-stores'], { revalidate: 3600 });
+// Kept for an hour, so a visit does not mean a trip to the database. The root layout is force-dynamic, which can make
+// Next skip its own cache, so the list is also remembered here.
+const HOUR = 3600;
+const cached = unstable_cache(read, ['home-stores'], { revalidate: HOUR });
+let kept: { at: number; stores: HomeStores } | null = null;
 
 export async function getHomeStores(): Promise<HomeStores> {
+  if (kept && Date.now() - kept.at < HOUR * 1000) return kept.stores;
   try {
-    return await cached();
+    const stores = await cached();
+    kept = { at: Date.now(), stores };
+    return stores;
   } catch (e) {
     // The page still works without the cards. Nothing made up is shown in their place.
     console.error('[getHomeStores]', e);
-    return { cards: [], names: [] };
+    return kept?.stores ?? { cards: [], names: [] };
   }
 }
