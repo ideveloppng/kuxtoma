@@ -1,11 +1,12 @@
 'use client';
-import { IconCreditCard, IconGlobe, IconLayers, IconMegaphone, IconShare, IconStorefront, IconTruck, IconUser } from '../../../../components/vendor/icons';
+import { IconCreditCard, IconGlobe, IconLayers, IconMegaphone, IconPalette, IconShare, IconStorefront, IconTruck, IconUser } from '../../../../components/vendor/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const SETTINGS_TABS = [
   { href: '/vendor/settings/account',    label: 'Account', Icon: IconUser },
   { href: '/vendor/settings/profile',    label: 'Profile', Icon: IconStorefront },
+  { href: '/vendor/settings/template',   label: 'Template', Icon: IconPalette },
   { href: '/vendor/settings/social',     label: 'Social', Icon: IconShare },
   { href: '/vendor/settings/url',        label: 'Store URL', Icon: IconGlobe },
   { href: '/vendor/settings/promotions', label: 'Promotions', Icon: IconMegaphone },

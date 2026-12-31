@@ -134,6 +134,7 @@ export default function VendorSettingsIndex() {
         { label: 'Payment Methods', href: '/vendor/settings/payment', icon: <IconWallet size={18} /> },
         { label: 'Delivery Zones', href: '/vendor/settings/delivery', icon: <IconTruck size={18} /> },
         { label: 'Promotions', href: '/vendor/settings/promotions', icon: <IconMegaphone size={18} /> },
+        { label: 'Website Template', href: '/vendor/settings/template', icon: <IconPalette size={18} /> },
         { label: 'Store Sections', href: '/vendor/settings/sections', icon: <IconLayers size={18} /> },
         { label: 'Social Links', href: '/vendor/settings/social', icon: <IconInstagram size={18} /> },
         { label: 'Help Center', href: '/vendor/help', icon: <IconHelpCircle size={18} /> },

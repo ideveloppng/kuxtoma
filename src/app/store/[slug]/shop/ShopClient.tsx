@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { getProductsForStore, formatCurrency } from '../../../../lib/firestore';
 import type { Product } from '../../../../lib/types';
 import { useStore, useCart, useCategories } from '../layout';
 import ProductCard from '../ProductCard';
+import { StoreFooter } from '../_templates/parts';
 import Link from 'next/link';
 
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
@@ -178,16 +179,14 @@ export default function ShopClient() {
   const [inStock, setInStock]       = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Read URL params on mount
+  // Follow the address, so category links and the header search also work from this page
+  const searchParams = useSearchParams();
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    const q   = p.get('search')   ?? '';
-    const cat = p.get('category') ?? '';
-    const s   = p.get('sort')     ?? '';
-    if (q)   setSearch(q);
-    if (cat) setCategory(cat);
+    setSearch(searchParams.get('search') ?? '');
+    setCategory(searchParams.get('category') ?? '');
+    const s = searchParams.get('sort') ?? '';
     if (s && Object.keys(SORT_LABELS).includes(s)) setSort(s as SortKey);
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!store) return;
@@ -262,7 +261,7 @@ export default function ShopClient() {
         </Link>
 
         {/* ── Top bar ───────────────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-medium tracking-tight text-[#0A0A0A]">
               {category || 'All Products'}
@@ -298,7 +297,7 @@ export default function ShopClient() {
         </div>
 
         {/* ── Search bar (full width) ───────────────────────────────────────────── */}
-        <div className="relative mb-8">
+        <div className="kt-shop-search relative mb-8">
           <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
             width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -352,7 +351,7 @@ export default function ShopClient() {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+              <div className="kt-grid kt-grid-shop">
                 {filtered.map((p) => (
                   <ProductCard key={p.id} product={p} onAdd={() => handleAdd(p)}
                     href={`/${slug}/product/${p.id}`} />
@@ -362,6 +361,8 @@ export default function ShopClient() {
           </div>
         </div>
       </div>
+
+      {store && <StoreFooter store={store} slug={slug} />}
 
       {/* ── Mobile filter drawer ──────────────────────────────────────────────── */}
       {mobileFiltersOpen && (

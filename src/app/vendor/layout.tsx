@@ -84,6 +84,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
 const SETTINGS_PAGES = [
   { href: '/vendor/settings/account', label: 'Account and password' },
   { href: '/vendor/settings/profile', label: 'Store profile' },
+  { href: '/vendor/settings/template', label: 'Website template' },
   { href: '/vendor/settings/social', label: 'Social links' },
   { href: '/vendor/settings/url', label: 'Store URL and domain' },
   { href: '/vendor/settings/promotions', label: 'Promotions and banners' },

@@ -137,6 +137,8 @@ export interface Store {
   freeDeliveryAbove?: number;
   // Restaurant (storeType === 'restaurant')
   restaurant?: RestaurantSettings;
+  // Website design the vendor picked on the web dashboard. Empty means the first one for the store type.
+  template?: string;
   // Storefront sections & social
   sections?: StoreSection[];
   socialLinks?: {

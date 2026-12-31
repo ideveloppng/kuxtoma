@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import ShopClient from './ShopClient';
 import { getAdminDb } from '../../../../../config/firebase-admin';
@@ -30,5 +31,5 @@ export async function generateMetadata(
 }
 
 export default function ShopPage() {
-  return <ShopClient />;
+  return <Suspense fallback={null}><ShopClient /></Suspense>;
 }
