@@ -321,3 +321,19 @@ export function IconGlobe({ size = 20, className }: IconProps) {
     </svg>
   );
 }
+
+export function IconSearch({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="11" cy="11" r="7" /><path d="M16.500 16.500L21 21" />
+    </svg>
+  );
+}
+
+export function IconSidebar({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
+    </svg>
+  );
+}

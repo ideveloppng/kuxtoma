@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import ThemeToggle from '../ThemeToggle';
 import Icon from '../home/Icon';
 import { display } from '../home/font';
-import { IconArrowLeft, IconLogOut } from '../vendor/icons';
+import { IconArrowLeft, IconLogOut, IconSidebar } from '../vendor/icons';
+import PageFinder, { type FinderPage } from './PageFinder';
 import useSlidingRows from './useSlidingRows';
 import './dash.css';
 
@@ -17,6 +18,8 @@ export interface NavItem {
   icon: React.ReactNode;
   /** Also mark this item as current on every page below this path. */
   under?: string;
+  /** Number waiting for attention. */
+  count?: number;
 }
 export interface NavGroup {
   label?: string;
@@ -42,13 +45,28 @@ interface DashShellProps {
   tabBar?: React.ReactNode;
   /** Phones: show a back arrow to this page. */
   back?: string;
+  /** Pages that are not in the menu but can be found by name. */
+  morePages?: FinderPage[];
   children: React.ReactNode;
 }
 
+const PINNED = 'kuxtoma-menu-open';
+
 /** Frame shared by the vendor, partner and admin dashboards. */
-export default function DashShell({ area, home, name, portal, picture, logo = false, groups, email, onSignOut, signingOut, extra, tabBar, back, children }: DashShellProps) {
+export default function DashShell({ area, home, name, portal, picture, logo = false, groups, email, onSignOut, signingOut, extra, tabBar, back, morePages = [], children }: DashShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    try { setPinned(localStorage.getItem(PINNED) === '1'); } catch { /* storage blocked */ }
+  }, []);
+
+  function togglePinned() {
+    const next = !pinned;
+    setPinned(next);
+    try { localStorage.setItem(PINNED, next ? '1' : '0'); } catch { /* storage blocked */ }
+  }
+
   const mainRef = useRef<HTMLElement>(null);
   useSlidingRows(mainRef, pathname);
 
@@ -73,13 +91,14 @@ export default function DashShell({ area, home, name, portal, picture, logo = fa
 
   const menu = groups.map((group, i) => (
     <div key={group.label ?? i} className="kd-group">
-      {group.label && <p>{group.label}</p>}
+      {group.label && <p><span>{group.label}</span></p>}
       {group.items.map((item) => {
         const current = pathname === item.href || (item.under !== undefined && pathname.startsWith(item.under));
         return (
           <Link key={item.href} href={item.href} aria-current={current ? 'page' : undefined} onClick={() => setOpen(false)}>
             {item.icon}
-            {item.label}
+            <span>{item.label}</span>
+            {!!item.count && <b aria-label={`${item.count} waiting`}>{item.count}</b>}
           </Link>
         );
       })}
@@ -89,22 +108,29 @@ export default function DashShell({ area, home, name, portal, picture, logo = fa
   const signOut = (
     <button type="button" onClick={onSignOut} disabled={signingOut} className="kd-out">
       <IconLogOut size={19} />
-      {signingOut ? 'Signing out…' : 'Sign out'}
+      <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
     </button>
   );
 
   return (
     <div className={`${area} staff-ui kd ${display.variable}`}>
-      <aside className="kd-side">
-        {brand}
-        <nav aria-label="Dashboard">{menu}</nav>
-        <div className="kd-foot">
-          <div>
-            {email && <p title={email}>{email}</p>}
-            <ThemeToggle tone="light" />
-            {extra}
+      <aside className={`kd-side ${pinned ? 'is-pinned' : ''}`}>
+        <div className="kd-panel">
+          {brand}
+          <nav aria-label="Dashboard">{menu}</nav>
+          <div className="kd-foot">
+            <button type="button" onClick={togglePinned} aria-pressed={pinned} className="kd-out kd-pin">
+              <IconSidebar size={19} />
+              <span>{pinned ? 'Fold the menu' : 'Keep menu open'}</span>
+            </button>
+            {signOut}
+            {email && (
+              <p title={email}>
+                <i>{email.slice(0, 1).toUpperCase()}</i>
+                <span><b>{logo ? 'Signed in' : name}</b><small>{email}</small></span>
+              </p>
+            )}
           </div>
-          {signOut}
         </div>
       </aside>
 
@@ -129,7 +155,15 @@ export default function DashShell({ area, home, name, portal, picture, logo = fa
           )}
         </header>
         <main ref={mainRef} className={tabBar ? 'has-tabs' : ''}>
-          <div className="kd-page">{children}</div>
+          <div className="kd-page">
+            <div className="kd-top">
+              <p suppressHydrationWarning>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+              <PageFinder pages={[...groups.flatMap((g) => g.items), ...morePages]} />
+              <ThemeToggle />
+              {extra}
+            </div>
+            {children}
+          </div>
         </main>
         {tabBar}
       </div>

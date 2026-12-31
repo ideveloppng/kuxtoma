@@ -81,6 +81,17 @@ function buildNavGroups(storeType?: string): NavGroup[] {
   ];
 }
 
+const SETTINGS_PAGES = [
+  { href: '/vendor/settings/account', label: 'Account and password' },
+  { href: '/vendor/settings/profile', label: 'Store profile' },
+  { href: '/vendor/settings/social', label: 'Social links' },
+  { href: '/vendor/settings/url', label: 'Store URL and domain' },
+  { href: '/vendor/settings/promotions', label: 'Promotions and banners' },
+  { href: '/vendor/settings/sections', label: 'Storefront sections' },
+  { href: '/vendor/settings/payment', label: 'Payment settings' },
+  { href: '/vendor/settings/delivery', label: 'Delivery fees' },
+];
+
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading, signOut, refreshProfile } = useAuth();
   const pathname = usePathname();
@@ -91,7 +102,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const [resendingVerification, setResendingVerification] = useState(false);
   const [verifyCode, setVerifyCode] = useState('');
   const [verifyingCode, setVerifyingCode] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(false);
+  const [waiting, setWaiting] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
@@ -105,7 +116,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (!store) return;
     getOrdersForStore(store.id)
-      .then((orders) => setHasNotifications(orders.some((o) => o.status === 'pending_payment')))
+      .then((orders) => setWaiting(orders.filter((o) => o.status === 'pending_payment').length))
       .catch(() => {});
   }, [store]);
 
@@ -207,11 +218,15 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
       name={store?.name ?? profile.displayName ?? 'Your store'}
       portal="Vendor"
       picture={store?.logoUrl}
-      groups={navGroups}
+      groups={navGroups.map((group) => ({
+        ...group,
+        items: group.items.map((item) => (item.href === '/vendor/orders' ? { ...item, count: waiting } : item)),
+      }))}
+      morePages={SETTINGS_PAGES}
       email={profile.email}
       onSignOut={handleSignOut}
       signingOut={signingOut}
-      extra={<NotificationBell hasNew={hasNotifications} />}
+      extra={<NotificationBell hasNew={waiting > 0} />}
       tabBar={isTabRoute ? <TabBar storeType={storeType} /> : undefined}
       back={isTabRoute ? undefined : mobileBackHref}
     >

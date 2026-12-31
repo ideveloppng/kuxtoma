@@ -8,8 +8,10 @@ import type { InfluencerCommission, Influencer } from '../../lib/types';
 import { formatDate } from '../../lib/firestore';
 import { sendEmail } from '../../lib/sendEmail';
 import toast from 'react-hot-toast';
-import Stats from '../../components/dash/Stats';
-import { ProgressBar } from '../../components/ProgressBar';
+import Bars from '../../components/dash/Bars';
+import Hero from '../../components/dash/Hero';
+import Ring from '../../components/dash/Ring';
+import { IconClock, IconStorefront, IconWallet } from '../../components/vendor/icons';
 import PageLoader from '../../components/PageLoader';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
@@ -243,7 +245,6 @@ export default function InfluencerDashboardPage() {
     } catch { /* ignore invalid timestamps */ }
   });
   const chartData = months.map((m) => ({ m, amt: byMonth[m] ?? 0 }));
-  const maxAmt = Math.max(...chartData.map((d) => d.amt), 1);
 
   // Share platforms
   const shareText = `Join me on Kuxtoma, Nigeria's fastest-growing multi-vendor marketplace. Sign up as a vendor using my link:`;
@@ -282,7 +283,7 @@ export default function InfluencerDashboardPage() {
   const hasBankDetails = !!(influencer?.bankAccountNumber);
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4">
 
       {/* ── Header ── */}
       <div>
@@ -324,68 +325,24 @@ export default function InfluencerDashboardPage() {
         </div>
       )}
 
-      {/* ── Payout CTA ── */}
-      {confirmed > 0 && (
-        <div className="flex flex-col gap-3 kd-lead px-6 py-6 sm:flex-row sm:items-center sm:px-8 sm:py-8 sm:justify-between">
-          <div>
-            <p className="field-label mb-0.5">Ready for payout</p>
-            <p className="text-[2.5rem] font-semibold leading-tight tracking-tight tnum">{fmt(confirmed)}</p>
-            {!hasBankDetails && (
-              <p className="mt-0.5 text-[0.75rem] text-warning-strong">
-                Add your bank details in{' '}
-                <Link href="/influencer/settings" className="link-draw font-medium">Settings</Link>{' '}
-                to request a payout.
-              </p>
-            )}
-          </div>
-          {hasBankDetails ? (
-            payoutDone ? (
-              <div className="flex items-center gap-2 text-success-strong">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-                <span className="field-label">Request sent</span>
-              </div>
-            ) : (
-              <button onClick={() => setPayoutOpen(true)} className="btn btn-primary btn-md flex-shrink-0">
-                <span className="btn-label">Request Payout</span>
-              </button>
-            )
-          ) : (
-            <Link href="/influencer/settings" className="btn btn-secondary btn-md flex-shrink-0">
-              <span className="btn-label">Add Bank Details</span>
-            </Link>
-          )}
-        </div>
-      )}
-
-      {/* ── Stats ── */}
-      <Stats
-        items={[
-          { label: 'Pending', value: fmt(pending), sub: 'In hold period' },
-          { label: 'Confirmed', value: fmt(confirmed), sub: 'Ready for payout' },
-          { label: 'Lifetime paid', value: fmt(paid) },
-          { label: 'Referred stores', value: uniqueStores, sub: 'Subscribed vendors' },
+      <Hero
+        eyebrow={`${tier.label} partner`}
+        lead={confirmed > 0 ? `${fmt(confirmed)} ready for payout.` : 'Nothing to pay out yet.'}
+        strong={tier.nextLabel ? `${fmt(tier.nextAt - paid)} more to reach ${tier.nextLabel}.` : 'You are at the top tier.'}
+        tiles={[
+          { href: '/influencer/commissions', icon: <IconClock size={19} />, title: `${fmt(pending)} pending`, sub: 'In the hold period', tone: pending > 0 ? 'low' : undefined },
+          { href: '/influencer/commissions', icon: <IconWallet size={19} />, title: `${fmt(paid)} paid`, sub: 'Paid to you so far' },
+          { href: '/influencer/commissions', icon: <IconStorefront size={19} />, title: `${uniqueStores} store${uniqueStores === 1 ? '' : 's'} referred`, sub: 'Vendors on a paid plan' },
         ]}
+        action={confirmed > 0 && (
+          !hasBankDetails ? <Link href="/influencer/settings" className="kd-hero-btn">Add bank details</Link>
+          : payoutDone ? <p className="kd-hero-done">Request sent</p>
+          : <button type="button" onClick={() => setPayoutOpen(true)} className="kd-hero-btn">Request Payout</button>
+        )}
       />
 
-      {/* ── Tier ── */}
-      <div className="rounded-ui border border-hairline bg-page px-6 py-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">{tier.label} partner</h2>
-          <p className="text-sm text-muted">
-            {tier.nextLabel
-              ? `${fmt(paid)} earned, ${fmt(tier.nextAt - paid)} to ${tier.nextLabel}`
-              : `${fmt(paid)} earned, top tier reached`}
-          </p>
-        </div>
-        {tier.nextLabel && (
-          <div className="mt-3">
-            <ProgressBar value={paid} max={tier.nextAt} tone="accent" label={`Progress to ${tier.nextLabel}`} />
-          </div>
-        )}
-      </div>
-
+      <div className="kd-two">
+        <div className="kd-col">
       {/* ── Referral tools ── */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
@@ -436,32 +393,6 @@ export default function InfluencerDashboardPage() {
         </div>
       </div>
 
-      {/* ── Monthly earnings chart ── */}
-      {commissions.length > 0 && (
-        <div className="rounded-ui border border-hairline bg-page">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="field-label">Monthly Earnings</p>
-          </div>
-          <div className="px-5 py-5">
-            <div className="flex items-end gap-2 sm:gap-4">
-              {chartData.map(({ m, amt }) => (
-                <div key={m} className="group relative flex flex-1 flex-col items-center gap-1.5">
-                  <div className="flex h-[148px] w-full flex-col items-center justify-end gap-1.5">
-                    {amt > 0 && <span className="text-[0.75rem] font-medium tnum text-ink">{fmt(amt)}</span>}
-                    <div
-                      className="w-full max-w-[7rem] rounded-ui bg-accent"
-                      style={{ height: `${Math.max(amt > 0 ? 4 : 0, (amt / maxAmt) * 116)}px` }}
-                    />
-                  </div>
-                  <p className="text-[0.6875rem] font-medium text-muted">{shortMonth(m)}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-[0.75rem] text-muted">All commission statuses are included.</p>
-          </div>
-        </div>
-      )}
-
       {/* ── Recent commissions ── */}
       <div className="rounded-ui border border-hairline bg-page">
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
@@ -495,6 +426,29 @@ export default function InfluencerDashboardPage() {
             ))}
           </div>
         )}
+      </div>
+
+        </div>
+        <div className="kd-col">
+          {tier.nextLabel && (
+            <Ring
+              title={`On the way to ${tier.nextLabel}`}
+              value={`${Math.min(100, Math.round((paid / tier.nextAt) * 100))}%`}
+              caption="there"
+              parts={[
+                { label: 'Paid so far', value: paid, color: '#6b6cf4', text: fmt(paid) },
+                { label: 'Still to go', value: tier.nextAt - paid, color: '#cfcfe6', text: fmt(tier.nextAt - paid) },
+              ]}
+            />
+          )}
+          {commissions.length > 0 && (
+            <Bars
+              title="Earned, last 6 months"
+              total={fmt(chartData.reduce((sum, d) => sum + d.amt, 0))}
+              data={chartData.map(({ m, amt }) => ({ label: shortMonth(m), value: amt, text: fmt(amt) }))}
+            />
+          )}
+        </div>
       </div>
 
       {/* ── How it works (empty state) ── */}
