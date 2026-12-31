@@ -141,7 +141,7 @@ export default function SalonAppointmentsPage() {
               </div>
               <div className="space-y-2">
                 {grouped[date].sort((a, b) => a.startTime.localeCompare(b.startTime)).map((apt) => (
-                  <div key={apt.id} className="flex items-start gap-4 rounded-ui border border-hairline bg-page px-4 py-4">
+                  <div key={apt.id} className="flex flex-wrap items-start gap-4 rounded-ui border border-hairline bg-page px-4 py-4 sm:flex-nowrap">
                     <div className="min-w-[52px] flex-shrink-0 text-center">
                       <p className="text-lg font-medium leading-none text-ink tnum">{apt.startTime}</p>
                       <p className="text-[0.75rem] tnum text-muted">{apt.endTime}</p>
@@ -168,7 +168,7 @@ export default function SalonAppointmentsPage() {
                       </div>
                     </div>
                     {STATUS_NEXT[apt.status].length > 0 && (
-                      <div className="flex flex-shrink-0 flex-col gap-1.5">
+                      <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:max-w-[16rem] sm:justify-end">
                         {STATUS_NEXT[apt.status].map((nextStatus) => (
                           <button
                             key={nextStatus}

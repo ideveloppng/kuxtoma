@@ -10,6 +10,7 @@ import Button from '../../../components/Button';
 import { formatDate } from '../../../lib/firestore';
 import { sendEmail } from '../../../lib/sendEmail';
 import toast from 'react-hot-toast';
+import { CallButton, Facts, MailButton, ViewHead } from '../../../components/dash/View';
 import { useConfirm } from '../../../components/ConfirmProvider';
 
 type Filter = 'all' | 'pending' | 'approved' | 'suspended' | 'rejected';
@@ -48,182 +49,55 @@ function VendorDetail({
     await onAction(store.id, action);
   }
 
-  const INFO_ROWS = [
-    { label: 'Store Name',    value: store.name },
-    { label: 'Category',      value: store.category },
-    { label: 'Description',   value: store.description || '—' },
-    { label: 'Contact Email', value: store.contactEmail },
-    { label: 'Contact Phone', value: store.contactPhone || '—' },
-    { label: 'Address',       value: store.address || '—' },
-    { label: 'Tax ID / RC',   value: store.taxId || '—' },
-    { label: 'Applied',       value: formatDate(store.createdAt) },
-    { label: 'Last Updated',  value: formatDate(store.updatedAt) },
-  ];
-
-  const VENDOR_ROWS = [
-    { label: 'Full Name',  value: vendor?.displayName ?? '—' },
-    { label: 'Email',      value: store.vendorEmail },
-    { label: 'Vendor UID', value: store.vendorId },
-  ];
-
   return (
-    <div className="max-w-4xl space-y-6">
-      {/* Back + heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <button
-            onClick={onBack}
-            className="link-draw mb-3 text-[0.8125rem] text-muted"
-          >
-            Back to Vendors
-          </button>
-          <h1 className="kd-title">
-            {store.name}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted">{store.vendorEmail}</p>
-        </div>
-        <Badge variant={storeStatusBadge(store.status)} className="self-start sm:self-auto">
-          {store.status}
-        </Badge>
-      </div>
-
-      {/* Logo + banner preview */}
-      {(store.logoUrl || store.bannerUrl) && (
-        <div className="border border-hairline bg-page overflow-hidden">
-          {store.bannerUrl && (
-            <div className="relative h-32 w-full bg-soft">
-              <Image src={store.bannerUrl} alt="Banner" fill className="object-cover" />
-            </div>
-          )}
-          {store.logoUrl && (
-            <div className="flex items-center gap-3 border-t border-hairline px-5 py-4">
-              <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-ui border border-hairline">
-                <Image src={store.logoUrl} alt="Logo" fill className="object-cover" />
-              </div>
-              <p className="field-label">Store Logo</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Store info */}
-        <div className="rounded-ui border border-hairline bg-page">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="field-label text-ink">Store Details</p>
-          </div>
-          <div className="divide-y divide-hairline">
-            {INFO_ROWS.map(({ label, value }) => (
-              <div key={label} className="flex items-start justify-between gap-4 px-5 py-3">
-                <p className="field-label mt-0.5 flex-shrink-0">
-                  {label}
-                </p>
-                <p className="break-all text-right text-sm text-ink">{value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Vendor info + docs */}
-        <div className="space-y-4">
-          <div className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label text-ink">Vendor Details</p>
-            </div>
-            <div className="divide-y divide-hairline">
-              {VENDOR_ROWS.map(({ label, value }) => (
-                <div key={label} className="flex items-start justify-between gap-4 px-5 py-3">
-                  <p className="field-label mt-0.5 flex-shrink-0">
-                    {label}
-                  </p>
-                  <p className="break-all text-right text-sm text-ink">{value}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Registration document */}
-          {store.registrationDocUrl && (
-            <div className="border border-hairline bg-page">
-              <div className="px-5 py-4 border-b border-hairline">
-                <p className="field-label text-ink">Registration Document</p>
-              </div>
-              <div className="px-5 py-4">
-                <a href={store.registrationDocUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                  </svg>
-                  <span className="btn-label">View Document</span>
-                </a>
-              </div>
-            </div>
-          )}
-
-          {/* Payment config summary */}
-          <div className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label text-ink">Payment Methods</p>
-            </div>
-            <div className="px-5 py-4 flex items-center gap-3">
-              {store.enableBankTransfer && (
-                <Badge variant="neutral">Bank Transfer</Badge>
-              )}
-              {store.enableOnlinePayments && (
-                <Badge variant="neutral">Online Payments</Badge>
-              )}
-              {!store.enableBankTransfer && !store.enableOnlinePayments && (
-                <p className="text-sm text-muted">None configured</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Action bar */}
-      <div className="rounded-ui border border-hairline bg-page px-5 py-5">
-        <p className="field-label mb-4">Actions</p>
-        <div className="flex flex-wrap items-center gap-3">
-          {store.status === 'pending' && (
-            <Button onClick={() => confirm('approved')} loading={actionLoading}>
-              Approve Store
-            </Button>
-          )}
-
-          {store.status === 'approved' && (
-            <Button variant="destructive" onClick={() => confirm('suspended')} loading={actionLoading}>
-              Suspend Store
-            </Button>
-          )}
-
-          {store.status === 'suspended' && (
-            <Button onClick={() => confirm('reinstated')} loading={actionLoading}>
-              Reinstate Store
-            </Button>
-          )}
-
-          <Button
-            variant="destructive"
-            onClick={() => confirm('deleted')}
-            loading={actionLoading}
-            className="ml-auto"
-          >
-            Delete Store
-          </Button>
-        </div>
-
-        {store.status === 'approved' && store.id && (
-          <p className="mt-4 text-[0.8125rem] text-muted">
-            Store is live at{' '}
-            <a
-              href={`/${store.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-ink hover:underline"
-            >
-              /{store.slug}
-            </a>
-          </p>
+    <div className="space-y-4">
+      <ViewHead
+        back="Vendors"
+        onBack={onBack}
+        eyebrow={`Applied ${formatDate(store.createdAt)}`}
+        title={store.name}
+        sub={store.vendorEmail}
+        picture={store.logoUrl}
+        cover={store.bannerUrl}
+        tags={<Badge variant={storeStatusBadge(store.status)}>{store.status}</Badge>}
+      >
+        {store.status === 'pending' && <Button onClick={() => confirm('approved')} loading={actionLoading}>Approve Store</Button>}
+        {store.status === 'suspended' && <Button onClick={() => confirm('reinstated')} loading={actionLoading}>Reinstate Store</Button>}
+        {store.status === 'approved' && (
+          <a href={`/${store.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-md"><span className="btn-label">Visit store</span></a>
         )}
+        <MailButton email={store.vendorEmail} />
+        <CallButton phone={store.contactPhone} />
+        {store.registrationDocUrl && (
+          <a href={store.registrationDocUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-md"><span className="btn-label">View Document</span></a>
+        )}
+        {store.status === 'approved' && <Button variant="destructive" onClick={() => confirm('suspended')} loading={actionLoading}>Suspend Store</Button>}
+        <Button variant="destructive" onClick={() => confirm('deleted')} loading={actionLoading}>Delete Store</Button>
+      </ViewHead>
+
+      <div className="kd-two">
+        <Facts
+          title="Store"
+          rows={[
+            ['Category', store.category],
+            ['About', store.description || 'Not given'],
+            ['Email', store.contactEmail],
+            ['Phone', store.contactPhone || 'Not given'],
+            ['Address', store.address || 'Not given'],
+            ['Tax ID / RC', store.taxId || 'Not given'],
+            ['Last changed', formatDate(store.updatedAt)],
+          ]}
+        />
+        <Facts
+          title="Vendor"
+          rows={[
+            ['Name', vendor?.displayName ?? 'Not given'],
+            ['Email', store.vendorEmail],
+            ['Vendor UID', store.vendorId],
+            ['Payments', [store.enableBankTransfer && 'Bank transfer', store.enableOnlinePayments && 'Online'].filter(Boolean).join(', ') || 'None set up'],
+            ['Document', store.registrationDocUrl ? 'Sent' : 'Not sent'],
+          ]}
+        />
       </div>
     </div>
   );

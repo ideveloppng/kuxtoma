@@ -26,6 +26,7 @@ import { storage } from '../../../../config/firebase';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
 import Image from 'next/image';
+import Link from 'next/link';
 
 type Mode = 'list' | 'new' | 'edit';
 
@@ -229,6 +230,16 @@ function VendorProductsPageContent() {
     setMode('edit');
   }
 
+  // The Edit button on a product's own page opens this page with ?edit=<id>
+  useEffect(() => {
+    const wanted = searchParams.get('edit');
+    if (loading || !wanted) return;
+    const product = products.find((p) => p.id === wanted);
+    if (product) openEdit(product);
+    router.replace('/vendor/products');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, searchParams]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!store) return;
@@ -360,7 +371,7 @@ function VendorProductsPageContent() {
       key: 'product',
       header: isRestaurant ? 'Item' : 'Product',
       render: (p: Product) => (
-        <div className="flex items-center gap-2">
+        <Link href={`/vendor/products/${p.id}`} className="kd-open flex items-center gap-2">
           {p.imageUrls[0] ? (
             <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-ui border border-hairline ">
               <Image src={p.imageUrls[0]} alt={p.name} fill className="object-cover" />
@@ -382,7 +393,7 @@ function VendorProductsPageContent() {
               </p>
             )}
           </div>
-        </div>
+        </Link>
       ),
     },
     {
@@ -462,7 +473,9 @@ function VendorProductsPageContent() {
               </svg>
             )}
           </button>
+          <Link href={`/vendor/products/${p.id}`} className="flex items-center rounded-full border border-hairline px-4 font-medium transition-colors hover:border-ink sm:hidden">View</Link>
           {/* Text buttons on sm+ */}
+          <Link href={`/vendor/products/${p.id}`} className="btn btn-secondary btn-sm hidden xl:inline-flex"><span className="btn-label">View</span></Link>
           <Button size="sm" variant="secondary" onClick={() => openEdit(p)} className="hidden sm:inline-flex">Edit</Button>
           <Button
             size="sm"

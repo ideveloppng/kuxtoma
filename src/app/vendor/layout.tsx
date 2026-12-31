@@ -49,7 +49,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
         label: 'Restaurant',
         items: [
           { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
-          { href: '/vendor/products', label: 'Menu', icon: <IconUtensils /> },
+          { href: '/vendor/products', label: 'Menu', icon: <IconUtensils />, under: '/vendor/products/' },
           { href: '/vendor/categories', label: 'Categories', icon: <IconGrid /> },
           { href: '/vendor/restaurant', label: 'Hours & Ordering', icon: <IconClock /> },
         ],
@@ -58,7 +58,7 @@ function buildNavGroups(storeType?: string): NavGroup[] {
         label: 'Store',
         items: [
           { href: '/vendor', label: 'Dashboard', icon: <IconHome /> },
-          { href: '/vendor/products', label: 'Products', icon: <IconBox /> },
+          { href: '/vendor/products', label: 'Products', icon: <IconBox />, under: '/vendor/products/' },
           { href: '/vendor/categories', label: 'Categories', icon: <IconGrid /> },
         ],
       };
@@ -209,7 +209,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const storeType = store?.storeType ?? 'storefront';
   const navGroups = buildNavGroups(storeType);
   const isTabRoute = tabRoutes(storeType).some((r) => r.href === pathname);
-  const mobileBackHref = isSettingsOpen ? '/vendor/settings' : '/vendor';
+  const mobileBackHref = isSettingsOpen ? '/vendor/settings' : pathname.startsWith('/vendor/products/') ? '/vendor/products' : '/vendor';
 
   return (
     <DashShell

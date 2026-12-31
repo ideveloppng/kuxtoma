@@ -12,7 +12,11 @@ import {
 import type { Store, UserProfile, Order } from '../../../lib/types';
 import Table from '../../../components/Table';
 import Badge, { orderStatusBadge } from '../../../components/Badge';
-import BackButton from '../../../components/vendor/BackButton';
+import Image from 'next/image';
+import Link from 'next/link';
+import Stats from '../../../components/dash/Stats';
+import { CallButton, Facts, MailButton, ViewHead } from '../../../components/dash/View';
+import { IconBarChart, IconClock, IconOrders, IconWallet } from '../../../components/vendor/icons';
 
 export default function VendorCustomersPage() {
   const { user } = useAuth();
@@ -138,111 +142,51 @@ function CustomerDetail({
     }).catch(() => setLoadingOrders(false));
   }, [storeId, customer.uid]);
 
-  const totalSpent = orders
-    .filter((o) => !['cancelled', 'pending_payment'].includes(o.status))
-    .reduce((s, o) => s + o.total, 0);
+  const paid = orders.filter((o) => !['cancelled', 'pending_payment'].includes(o.status));
+  const totalSpent = paid.reduce((s, o) => s + o.total, 0);
 
   const c = customer as UserProfile & { phone?: string; address?: string };
 
   return (
-    <div className="w-full space-y-6">
-      <BackButton label="Back to Customers" onClick={onBack} />
+    <div className="space-y-4">
+      <ViewHead back="Customers" onBack={onBack} eyebrow={`Customer since ${formatDate(customer.createdAt)}`} title={customer.displayName ?? customer.email ?? 'Customer'} sub={customer.email}>
+        {customer.email && <MailButton email={customer.email} />}
+        <CallButton phone={c.phone} />
+      </ViewHead>
 
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-accent">
-          <span className="text-[0.8125rem] font-medium text-white">
-            {(customer.displayName ?? customer.email ?? 'U')
-              .split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-          </span>
-        </div>
-        <div>
-          <h1 className="kd-title">{customer.displayName}</h1>
-          <p className="text-sm text-muted">{customer.email}</p>
-        </div>
-      </div>
+      <Stats
+        items={[
+          { label: 'Orders', value: loadingOrders ? '—' : orders.length, sub: loadingOrders ? undefined : orders[0] ? `Last on ${formatDate(orders[0].createdAt)}` : 'None yet', icon: <IconOrders size={19} />, tone: 'blue' },
+          { label: 'Spent', value: loadingOrders ? '—' : formatCurrency(totalSpent), sub: 'Paid orders only', icon: <IconWallet size={19} />, tone: 'violet' },
+          { label: 'Usual order', value: loadingOrders ? '—' : formatCurrency(paid.length ? totalSpent / paid.length : 0), sub: 'On average', icon: <IconBarChart size={19} />, tone: 'green' },
+          { label: 'Waiting to pay', value: loadingOrders ? '—' : orders.filter((o) => o.status === 'pending_payment').length, sub: 'Not paid yet', icon: <IconClock size={19} />, tone: 'amber' },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-        {/* Contact info */}
-        <div className="rounded-ui border border-hairline bg-page">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="field-label text-ink">Contact Details</p>
-          </div>
-          <div className="px-5 py-4 space-y-3">
-            <div>
-              <p className="field-label mb-0.5">Email</p>
-              <p className="text-sm text-ink">{customer.email}</p>
+      <div className="kd-two">
+        <section className="kd-card">
+          <div className="kd-card-head"><h2>Order history</h2></div>
+          {loadingOrders || orders.length === 0 ? (
+            <p className="px-6 pb-10 pt-6 text-muted">{loadingOrders ? 'Loading…' : 'No orders yet.'}</p>
+          ) : (
+            <div className="kd-rows">
+              {orders.map((order) => (
+                <Link key={order.id} href={`/vendor/orders?id=${order.id}`}>
+                  <i>{order.items[0]?.imageUrl ? <Image src={order.items[0].imageUrl} alt="" fill sizes="44px" /> : order.items.length}</i>
+                  <span>
+                    <b>{order.items[0]?.productName ?? 'Order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}</b>
+                    <small>#{order.id.slice(0, 10)}, {formatDate(order.createdAt)}</small>
+                  </span>
+                  <span>
+                    <b>{formatCurrency(order.total)}</b>
+                    <Badge variant={orderStatusBadge(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                  </span>
+                </Link>
+              ))}
             </div>
-            <div>
-              <p className="field-label mb-0.5">Phone</p>
-              <p className="text-sm text-ink">{c.phone ?? '—'}</p>
-            </div>
-            <div>
-              <p className="field-label mb-0.5">Address</p>
-              <p className="text-sm text-ink">{c.address ?? '—'}</p>
-            </div>
-            <div>
-              <p className="field-label mb-0.5">Customer Since</p>
-              <p className="text-sm text-ink">{formatDate(customer.createdAt)}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Order stats */}
-        <div className="rounded-ui border border-hairline bg-page">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="field-label text-ink">Order Summary</p>
-          </div>
-          <div className="px-5 py-4 space-y-3">
-            {[
-              { label: 'Total Orders',  value: loadingOrders ? '—' : String(orders.length) },
-              { label: 'Total Spent',   value: loadingOrders ? '—' : formatCurrency(totalSpent) },
-              { label: 'Pending',       value: loadingOrders ? '—' : String(orders.filter((o) => o.status === 'pending_payment').length) },
-              { label: 'Last Order',    value: loadingOrders ? '—' : (orders[0] ? formatDate(orders[0].createdAt) : '—') },
-            ].map((s) => (
-              <div key={s.label} className="flex items-center justify-between">
-                <p className="field-label">{s.label}</p>
-                <p className="text-sm font-medium tnum text-ink">{s.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Order history */}
-      <div className="rounded-ui border border-hairline bg-page">
-        <div className="border-b border-hairline px-5 py-4">
-          <p className="field-label text-ink">Order History</p>
-        </div>
-        {loadingOrders ? (
-          <div className="flex items-center justify-center px-5 py-8">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent" />
-          </div>
-        ) : orders.length === 0 ? (
-          <div className="px-5 py-8 text-center">
-            <p className="text-sm text-muted">No orders yet.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-hairline">
-            {orders.map((o) => (
-              <div key={o.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-ink">#{o.id.slice(0, 12)}</p>
-                  <p className="text-[0.8125rem] text-muted">
-                    {formatDate(o.createdAt)} · {o.items.length} item{o.items.length !== 1 ? 's' : ''}
-                  </p>
-                </div>
-                <div className="flex flex-shrink-0 items-center gap-3">
-                  <p className="text-sm font-medium tnum text-ink">{formatCurrency(o.total)}</p>
-                  <Badge variant={orderStatusBadge(o.status)}>
-                    {o.status.replace('_', ' ')}
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+          )}
+        </section>
+        <Facts title="Contact" rows={[['Email', customer.email], ['Phone', c.phone ?? 'Not given'], ['Address', c.address ?? 'Not given']]} />
       </div>
     </div>
   );

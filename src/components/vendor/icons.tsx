@@ -345,3 +345,19 @@ export function IconCheck({ size = 20, className }: IconProps) {
     </svg>
   );
 }
+
+export function IconCart({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <circle cx="9" cy="20" r="1.200" /><circle cx="17" cy="20" r="1.200" /><path d="M3 4h2.500l2.200 11.500h9.800L20 8H6.300" />
+    </svg>
+  );
+}
+
+export function IconEye({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}

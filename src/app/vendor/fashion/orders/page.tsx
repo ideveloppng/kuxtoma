@@ -86,12 +86,14 @@ export default function CustomOrdersPage() {
       </div>
 
       {/* Status filter */}
-      <div className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Order status" className="scrollbar-hide flex gap-2 overflow-x-auto">
         {(['all', ...STATUS_FLOW, 'cancelled'] as (CustomOrderStatus | 'all')[]).map((s) => (
           <button
             key={s}
+            role="tab"
+            aria-selected={statusFilter === s}
             onClick={() => setStatusFilter(s)}
-            className={`rounded-full border px-3.5 py-1.5 text-[0.75rem] font-medium transition-colors ${
+            className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[0.75rem] font-medium transition-colors ${
               statusFilter === s ? 'border-ink bg-ink text-page' : 'border-hairline text-muted hover:border-ink hover:text-ink'
             }`}
           >
@@ -113,7 +115,7 @@ export default function CustomOrdersPage() {
               <div key={order.id} className="rounded-ui border border-hairline bg-page">
                 {/* Summary row */}
                 <button
-                  className="flex w-full items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-soft"
+                  className="flex w-full items-start gap-4 rounded-[24px] px-4 py-4 text-left transition-colors hover:bg-soft"
                   onClick={() => setExpanded(isExpanded ? '' : order.id)}
                 >
                   {order.styleImageUrl ? (
@@ -144,7 +146,7 @@ export default function CustomOrdersPage() {
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-hairline px-4 py-4 space-y-4">
+                  <div className="kd-opened">
                     {/* Measurements */}
                     <div>
                       <p className="field-label mb-2">Measurements</p>
@@ -167,27 +169,17 @@ export default function CustomOrdersPage() {
                     )}
 
                     {/* Payment summary */}
-                    <div className="flex flex-wrap gap-4 text-xs">
-                      <div>
-                        <p className="mb-0.5 text-muted">Base</p>
-                        <p className="font-medium tnum">₦{order.basePrice.toLocaleString()}</p>
-                      </div>
-                      {order.fabricExtra > 0 && (
+                    <div>
+                      <p className="field-label mb-2">Payment</p>
+                      <dl className="kd-sum">
+                        <div><dt>Base</dt><dd>₦{order.basePrice.toLocaleString()}</dd></div>
+                        {order.fabricExtra > 0 && <div><dt>Fabric extra</dt><dd>+₦{order.fabricExtra.toLocaleString()}</dd></div>}
                         <div>
-                          <p className="mb-0.5 text-muted">Fabric extra</p>
-                          <p className="font-medium tnum">+₦{order.fabricExtra.toLocaleString()}</p>
+                          <dt>Deposit</dt>
+                          <dd className={order.depositPaid ? 'text-success-strong' : 'text-warning-strong'}>₦{order.depositAmount.toLocaleString()} {order.depositPaid ? '✓ Paid' : 'Unpaid'}</dd>
                         </div>
-                      )}
-                      <div>
-                        <p className="mb-0.5 text-muted">Total</p>
-                        <p className="font-medium tnum">₦{order.totalPrice.toLocaleString()}</p>
-                      </div>
-                      <div>
-                        <p className="mb-0.5 text-muted">Deposit</p>
-                        <p className={`font-medium tnum ${order.depositPaid ? 'text-success-strong' : 'text-warning-strong'}`}>
-                          ₦{order.depositAmount.toLocaleString()} {order.depositPaid ? '✓ Paid' : 'Unpaid'}
-                        </p>
-                      </div>
+                        <div><dt>Total</dt><dd>₦{order.totalPrice.toLocaleString()}</dd></div>
+                      </dl>
                     </div>
 
                     {/* Designer note */}

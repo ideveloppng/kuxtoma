@@ -14,13 +14,15 @@ import toast from 'react-hot-toast';
 import { sendEmail } from '../../../lib/sendEmail';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import BackButton from '../../../components/vendor/BackButton';
+import { useConfirm } from '../../../components/ConfirmProvider';
+import { CallButton, Facts, MailButton, Steps, ViewHead } from '../../../components/dash/View';
 import { restaurantStatusLabel, restaurantStatusFlow, formatScheduledTime } from '../../../lib/restaurant';
 
 const STATUS_OPTIONS: OrderStatus[] = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 function VendorOrdersContent() {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const searchParams = useSearchParams();
   const deepLinkId = searchParams.get('id');
 
@@ -137,164 +139,133 @@ function VendorOrdersContent() {
 
   const filtered = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
 
+  // Any move other than the next step is confirmed first: the customer is emailed about it.
+  async function pickStatus(order: Order, status: OrderStatus) {
+    const label = isRestaurant ? restaurantStatusLabel(status, order.fulfillmentType) : status.replace('_', ' ');
+    const ok = await confirmDialog({
+      title: status === 'cancelled' ? 'Cancel this order?' : `Move to ${label}?`,
+      message: status === 'pending_payment' ? 'The order goes back to waiting for payment.' : `${order.customerName} will get an email about it.`,
+      confirmLabel: status === 'cancelled' ? 'Cancel order' : 'Move it',
+      cancelLabel: status === 'cancelled' ? 'Keep order' : undefined,
+      destructive: status === 'cancelled',
+    });
+    if (ok) await handleStatusChange(order.id, status);
+  }
+
   if (selected) {
+    const pickup = isRestaurant && selected.fulfillmentType === 'pickup';
+    const flow = (isRestaurant ? ['pending_payment', ...restaurantStatusFlow(selected.fulfillmentType)] : STATUS_OPTIONS.filter((s) => s !== 'cancelled')) as OrderStatus[];
+    const next = flow[flow.indexOf(selected.status) + 1];
+    const awaitingTransfer = selected.paymentMethod === 'bank_transfer' && selected.status === 'pending_payment';
+    const label = (s: OrderStatus) => (isRestaurant ? restaurantStatusLabel(s, selected.fulfillmentType) : s.replace('_', ' '));
+    const to = selected.shippingAddress;
+    const extras: [string, number][] = [
+      ['Items', selected.subtotal],
+      ['Delivery', selected.shippingFee],
+      [selected.discountCode ? `Discount (${selected.discountCode})` : 'Discount', -(selected.discountAmount ?? 0)],
+    ];
+
     return (
-      <div className="w-full max-w-4xl space-y-6">
-        <BackButton label="Back to Orders" onClick={() => setSelected(null)} />
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="field-label mb-1">
-              Order #{selected.id.slice(0, 10)}
-            </p>
-            <h1 className="kd-title">{selected.customerName}</h1>
-            <p className="text-sm text-muted">{selected.customerEmail}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {isRestaurant && <Badge variant="neutral">{selected.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}</Badge>}
+      <div className="space-y-4">
+        <ViewHead
+          back="Orders"
+          onBack={() => setSelected(null)}
+          eyebrow={`Order #${selected.id.slice(0, 10)}, ${formatDate(selected.createdAt)}`}
+          title={selected.customerName}
+          sub={selected.customerEmail}
+          amount={{ label: 'Total', value: formatCurrency(selected.total) }}
+          tags={<>
             <Badge variant={orderStatusBadge(selected.status)}>{statusText(selected)}</Badge>
-          </div>
-        </div>
+            {isRestaurant && <Badge variant="neutral">{pickup ? 'Pickup' : 'Delivery'}</Badge>}
+          </>}
+        >
+          <MailButton email={selected.customerEmail} subject={`Your order #${selected.id.slice(0, 10)}`} />
+          <CallButton phone={to?.phone} />
+        </ViewHead>
 
-        {isRestaurant && (scheduledText(selected) || selected.orderNote) && (
-          <div className="space-y-2 rounded-ui border border-hairline bg-page px-5 py-4">
-            {scheduledText(selected) && (
-              <p className="text-sm text-ink">
-                <span className="field-label mr-2">Scheduled for</span>
-                <strong className="font-medium">{scheduledText(selected)}</strong>
-              </p>
+        {awaitingTransfer && (
+          <section className="kd-card kd-transfer">
+            {selected.receiptUrl && (
+              <a href={selected.receiptUrl} target="_blank" rel="noopener noreferrer" aria-label="Open the receipt">
+                <Image src={selected.receiptUrl} alt="Receipt" fill sizes="160px" />
+              </a>
             )}
-            {selected.orderNote && (
-              <p className="text-sm text-ink">
-                <span className="field-label mr-2">Customer note</span>
-                {selected.orderNote}
+            <div>
+              <h2>Check this bank transfer</h2>
+              <p>
+                {selected.receiptUrl
+                  ? <>The customer sent a receipt for <b>{formatCurrency(selected.total)}</b>. Open it, make sure the money is in your account, then confirm.</>
+                  : <>No receipt yet. Confirm only when <b>{formatCurrency(selected.total)}</b> is in your account.</>}
               </p>
-            )}
-          </div>
-        )}
-
-        {/* Bank transfer verification panel */}
-        {selected.paymentMethod === 'bank_transfer' && selected.status === 'pending_payment' && (
-          <div className="rounded-ui border border-warning/60 bg-warning/10">
-            <div className="border-b border-warning/60 px-5 py-4">
-              <p className="field-label text-warning-strong">
-                Bank Transfer Pending Verification
-              </p>
-            </div>
-            <div className="space-y-4 px-5 py-5">
-              <p className="text-sm text-warning-strong">
-                The customer has submitted a payment for this order via bank transfer. Review the receipt below and confirm when you have verified the funds in your account.
-              </p>
-              {selected.receiptUrl ? (
-                <div>
-                  <p className="field-label mb-2">Receipt</p>
-                  <a href={selected.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
-                    <div className="relative h-52 w-40 overflow-hidden rounded-ui border border-warning/45">
-                      <Image src={selected.receiptUrl} alt="Receipt" fill className="object-cover" />
-                    </div>
-                    <p className="mt-1 text-[0.8125rem] text-warning-strong">Click to view full size</p>
-                  </a>
-                </div>
-              ) : (
-                <p className="text-sm italic text-warning-strong">No receipt uploaded yet.</p>
-              )}
-              <Button
-                onClick={() => confirmBankTransfer(selected)}
-                loading={updatingId === selected.id}
-              >
+              <Button onClick={() => confirmBankTransfer(selected)} loading={updatingId === selected.id}>
                 Confirm Payment Received
               </Button>
             </div>
-          </div>
+          </section>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Order Items */}
-          <div className="rounded-ui border border-hairline bg-page sm:col-span-2">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label text-ink">Items</p>
-            </div>
-            <div className="divide-y divide-hairline">
+        {selected.status === 'cancelled' ? (
+          <div className="kd-notice is-bad">
+            <p><b>This order was cancelled</b>You can open it again if that was a mistake.</p>
+            <Button disabled={updatingId === selected.id} onClick={() => pickStatus(selected, 'processing')}>Open again</Button>
+          </div>
+        ) : (
+          <Steps
+            title="Progress"
+            steps={flow.map((s) => ({ id: s, label: label(s) }))}
+            current={selected.status}
+            busy={updatingId === selected.id}
+            onPick={(s) => pickStatus(selected, s as OrderStatus)}
+          >
+            {next && !awaitingTransfer && (
+              <Button onClick={() => handleStatusChange(selected.id, next)} loading={updatingId === selected.id}>
+                Mark as {label(next)}
+              </Button>
+            )}
+            {selected.status !== 'delivered' && (
+              <Button variant="destructive" disabled={updatingId === selected.id} onClick={() => pickStatus(selected, 'cancelled')}>Cancel order</Button>
+            )}
+          </Steps>
+        )}
+
+        <div className="kd-two">
+          <section className="kd-card">
+            <div className="kd-card-head"><h2>Items</h2><span className="text-muted">{selected.items.reduce((sum, item) => sum + item.quantity, 0)} in all</span></div>
+            <ul className="kd-items">
               {selected.items.map((item, idx) => (
-                <div key={`${item.productId}-${idx}`} className="flex items-center justify-between px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    {item.imageUrl ? (
-                      <div className="relative h-10 w-10 overflow-hidden rounded-ui border border-hairline">
-                        <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
-                      </div>
-                    ) : (
-                      <div className="h-10 w-10 rounded-ui border border-hairline bg-soft" />
-                    )}
-                    <div>
-                      <p className="text-sm font-medium text-ink">{item.productName}</p>
-                      <p className="text-[0.8125rem] text-muted">Qty: {item.quantity}</p>
-                      {item.modifiers?.map((m, i) => (
-                        <p key={i} className="text-[0.8125rem] text-muted">
-                          + {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}
-                        </p>
-                      ))}
-                      {item.note && <p className="text-[0.8125rem] italic text-muted">&ldquo;{item.note}&rdquo;</p>}
-                    </div>
+                <li key={`${item.productId}-${idx}`}>
+                  <i>{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="56px" />}</i>
+                  <div>
+                    <p><b>{item.productName}</b></p>
+                    <p>{item.quantity} x {formatCurrency(item.price)}{item.variantLabel ? `, ${item.variantLabel}` : ''}</p>
+                    {item.modifiers?.map((m, i) => (
+                      <p key={i}>+ {m.optionName}{m.price > 0 ? ` (${formatCurrency(m.price)})` : ''}</p>
+                    ))}
+                    {item.note && <p>&ldquo;{item.note}&rdquo;</p>}
                   </div>
-                  <p className="text-sm font-medium tnum">{formatCurrency(item.price * item.quantity)}</p>
-                </div>
+                  <b>{formatCurrency(item.price * item.quantity)}</b>
+                </li>
               ))}
-              <div className="flex items-center justify-between bg-soft px-5 py-3">
-                <p className="text-sm font-medium text-ink">Total</p>
-                <p className="text-sm font-medium tnum">{formatCurrency(selected.total)}</p>
-              </div>
-            </div>
-          </div>
+            </ul>
+            <dl className="kd-sum">
+              {extras.filter(([, n]) => n).map(([name, n]) => <div key={name}><dt>{name}</dt><dd>{formatCurrency(n)}</dd></div>)}
+              <div><dt>Total</dt><dd>{formatCurrency(selected.total)}</dd></div>
+            </dl>
+          </section>
 
-          {/* Shipping */}
-          <div className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label text-ink">
-                {isRestaurant && selected.fulfillmentType === 'pickup' ? 'Pickup, Customer' : isRestaurant ? 'Delivery Address' : 'Shipping Address'}
-              </p>
-            </div>
-            <div className="space-y-1 px-5 py-4">
-              {(isRestaurant && selected.fulfillmentType === 'pickup'
-                ? [selected.shippingAddress.fullName, selected.shippingAddress.phone]
-                : [
-                    selected.shippingAddress.fullName,
-                    selected.shippingAddress.address,
-                    `${selected.shippingAddress.city}, ${selected.shippingAddress.state}`,
-                    selected.shippingAddress.postalCode,
-                    selected.shippingAddress.country,
-                    selected.shippingAddress.phone,
-                  ]
-              ).map((line, i) => (
-                <p key={i} className="text-sm text-muted">{line}</p>
-              ))}
-            </div>
-          </div>
-
-          {/* Update Status */}
-          <div className="rounded-ui border border-hairline bg-page">
-            <div className="border-b border-hairline px-5 py-4">
-              <p className="field-label text-ink">Update Status</p>
-            </div>
-            <div className="space-y-2 px-5 py-4">
-              {(isRestaurant
-                ? ['pending_payment', ...restaurantStatusFlow(selected.fulfillmentType), 'cancelled'] as OrderStatus[]
-                : STATUS_OPTIONS
-              ).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => handleStatusChange(selected.id, s)}
-                  disabled={selected.status === s || updatingId === selected.id}
-                  className={`w-full rounded-full border px-3.5 py-2 text-left text-[0.8125rem] font-medium capitalize transition-colors disabled:opacity-40 ${
-                    selected.status === s
-                      ? 'border-ink bg-ink text-page'
-                      : 'border-hairline text-muted hover:border-ink hover:text-ink'
-                  }`}
-                >
-                  {isRestaurant ? restaurantStatusLabel(s, selected.fulfillmentType) : s.replace('_', ' ')}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Facts
+            title={pickup ? 'Pickup' : 'Delivery'}
+            rows={[
+              ['Name', to?.fullName],
+              ['Phone', to?.phone],
+              ['Address', pickup ? undefined : [to?.address, to?.city, to?.state, to?.postalCode, to?.country].filter(Boolean).join(', ')],
+              ['Wanted for', isRestaurant ? scheduledText(selected) : undefined],
+              ['Note', selected.orderNote],
+              ['Paid by', selected.paymentMethod === 'bank_transfer' ? 'Bank transfer' : 'Online'],
+              ['Reference', selected.paymentReference],
+              ['Receipt', selected.receiptUrl && <a href={selected.receiptUrl} target="_blank" rel="noopener noreferrer" className="link-draw">Open</a>],
+            ]}
+          />
         </div>
       </div>
     );

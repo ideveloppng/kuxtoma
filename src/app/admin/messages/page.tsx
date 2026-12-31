@@ -72,7 +72,7 @@ export default function AdminMessagesPage() {
   }
 
   return (
-    <div className="w-full max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="kd-title">
           Messages{unreadCount > 0 && (
@@ -86,15 +86,15 @@ export default function AdminMessagesPage() {
           <p className="text-sm text-muted">No messages yet.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-ui bg-hairline lg:grid-cols-2">
+        <div className="kd-inbox">
           {/* List */}
-          <div className="max-h-[600px] divide-y divide-hairline overflow-y-auto bg-page">
+          <div className="kd-card">
             {messages.map((msg) => (
               <button
                 key={msg.id}
                 type="button"
                 onClick={() => handleSelect(msg)}
-                className={`w-full px-5 py-4 text-left transition-colors hover:bg-soft ${selected?.id === msg.id ? 'bg-soft' : ''}`}
+                className={`${selected?.id === msg.id ? 'is-open' : ''}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -115,35 +115,23 @@ export default function AdminMessagesPage() {
           </div>
 
           {/* Detail */}
-          <div className="bg-page">
+          <div className="kd-card">
             {selected ? (
-              <div className="space-y-4 px-6 py-6">
-                <div>
-                  <p className="field-label mb-3">Message Detail</p>
-                  <p className="text-lg font-medium tracking-tight text-ink">{selected.name}</p>
-                  <p className="text-sm text-muted">{selected.email}</p>
-                </div>
-                {selected.subject && (
-                  <div>
-                    <p className="field-label mb-1">Subject</p>
-                    <p className="text-sm text-ink">{selected.subject}</p>
-                  </div>
-                )}
-                <div>
-                  <p className="field-label mb-1">Date</p>
-                  <p className="text-sm text-muted">{formatDateTime(selected.createdAt)}</p>
-                </div>
-                <div>
-                  <p className="field-label mb-2">Message</p>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{selected.message}</p>
-                </div>
+              <article className="kd-letter">
+                <header>
+                  <i>{selected.name.slice(0, 1)}</i>
+                  <div><h2>{selected.name}</h2><p>{selected.email}</p></div>
+                  <time>{formatDateTime(selected.createdAt)}</time>
+                </header>
+                {selected.subject && <h3>{selected.subject}</h3>}
+                <p>{selected.message}</p>
                 <a
                   href={`mailto:${selected.email}?subject=Re: ${selected.subject ?? 'Your message'}`}
-                  className="btn btn-primary btn-sm mt-2"
+                  className="btn btn-primary btn-md"
                 >
                   <span className="btn-label">Reply via Email</span>
                 </a>
-              </div>
+              </article>
             ) : (
               <div className="flex h-full items-center justify-center px-6 py-16 text-center">
                 <p className="text-sm text-muted">Select a message to read it.</p>

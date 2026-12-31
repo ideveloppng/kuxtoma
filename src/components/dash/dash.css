@@ -385,3 +385,129 @@
 .kd main [data-more="left"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
 .kd main [data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
 .kd main [data-dragging], .kd main [data-dragging] * { cursor: grabbing !important; user-select: none; }
+
+/* ---- One product ---- */
+.kd-crumb { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; color: rgb(var(--muted)); font-weight: 500; }
+.kd-crumb:hover { color: rgb(var(--ink)); }
+.kd-product { display: grid; gap: 1.25rem; padding: 12px; }
+.kd-photos { display: grid; min-width: 0; align-content: start; gap: 10px; }
+.kd-photos > div { position: relative; display: grid; aspect-ratio: 1; place-items: center; overflow: hidden; border-radius: 18px; background: rgb(var(--soft)); color: rgb(var(--muted)); }
+.kd-photos img { object-fit: cover; }
+.kd-photos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+.kd-photos button { position: relative; display: block; width: 100%; max-width: 84px; aspect-ratio: 1; overflow: hidden; border: 3px solid transparent; border-radius: 14px; }
+.kd-photos [aria-pressed="true"] { border-color: var(--purple); }
+.kd-about { display: grid; min-width: 0; align-content: center; gap: 1rem; padding: 4px 8px 12px; }
+.kd-about .kd-title { overflow-wrap: anywhere; }
+.kd-about .kd-title + .kd-price { max-width: none; margin-top: 0 !important; line-height: 1.2; }
+.kd-about .kd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 1.875rem !important; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.kd-price s { color: rgb(var(--muted)); font-size: 1.125rem; font-weight: 400; letter-spacing: 0; }
+.kd-words { max-width: 38rem; color: rgb(var(--muted)); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.kd-list { padding: 4px 1.5rem 1rem; }
+.kd-list > * { display: flex; min-height: 50px; align-items: center; gap: 12px; border-top: 1px solid rgb(var(--hairline)); }
+.kd-list > :first-child { border-top: 0; }
+.kd-list span:first-child { min-width: 0; flex: 1; }
+.kd-list dt { flex: none; color: rgb(var(--muted)); }
+.kd-list dd { min-width: 0; margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+.kd-list b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.kd-reviews { display: grid; gap: 1.125rem; padding: .5rem 1.5rem 1.5rem; line-height: 1.5; }
+.kd-reviews p:first-child { display: flex; justify-content: space-between; gap: 1rem; }
+.kd-reviews b { font-weight: 600; }
+.kd-reviews :is(span, small) { color: rgb(var(--muted)); font-size: .9375rem; }
+.kd-open:hover p:first-child { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 48rem) { .kd-product { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1.75rem; padding: 14px; } }
+@media (min-width: 64rem) { .kd-product { grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 2.5rem; } }
+
+/* ---- Pages that show one thing (components/dash/View.tsx) ---- */
+.kd-crumb { margin-bottom: -4px; }
+.kd-view { overflow: hidden; border-radius: 28px; background: radial-gradient(38% 130% at 100% 0%, #8f5fd6, transparent 78%), linear-gradient(105deg, #2b2580, #37319a 60%, #5a4fce); color: #fff; }
+.kd-cover { position: relative; height: 120px; }
+.kd-cover img { object-fit: cover; }
+.kd-view-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.5rem; }
+.kd-view-main > i { position: relative; display: grid; width: 60px; height: 60px; place-items: center; overflow: hidden; border-radius: 18px; background: #fff; color: #37319a; font-size: 1.25rem; font-style: normal; font-weight: 600; text-transform: uppercase; }
+.kd-view-main > i img { object-fit: cover; }
+.kd-view-main > div:nth-child(2) > p { color: #dcd9ff; line-height: 1.5; overflow-wrap: anywhere; }
+.kd-view .kd-title { max-width: none; font-size: clamp(1.625rem, 2.6vw, 2.25rem); overflow-wrap: anywhere; }
+.kd-view .kd-title + p { margin-top: 4px !important; font-size: 1rem !important; }
+.kd-view-side { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+.kd-view-side:empty { display: none; }
+.kd-view-side > p { display: grid; line-height: 1.25; }
+.kd-view-side > p span { color: #fff; }
+.kd-view-side > p b { font-size: 1.875rem; font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.kd-view-side > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.kd-view-side > div > span { background: #fff !important; color: #231f6b !important; }
+.kd-view > .kd-actions { padding: 0 1.5rem 1.5rem; }
+.kd main .kd-view .btn { border-color: rgb(255 255 255 / .32); background: rgb(27 24 82 / .55); color: #fff; }
+.kd main .kd-view .btn::before { background: #17144a; }
+.kd main .kd-view .btn-primary { border-color: #fff; background: #fff; color: #231f6b; }
+.kd main .kd-view .btn-destructive { color: #ffd0ca; }
+.kd main .kd-view .btn:hover:not(:disabled):not([aria-busy="true"]) { color: #fff; }
+
+/* Progress of an order */
+.kd-progress ol { display: grid; padding: 1rem .75rem 1.25rem; }
+.kd-progress li { position: relative; }
+.kd-progress li + li::before { position: absolute; top: 19px; right: 50%; left: -50%; height: 4px; background: rgb(var(--hairline)); content: ""; }
+.kd-progress li:is(.is-done, .is-now)::before { background: var(--purple); }
+.kd-progress ol button { position: relative; z-index: 1; display: grid; width: 100%; justify-items: center; gap: 8px; border-radius: 16px; font-size: .9375rem; line-height: 1.25; text-align: center; }
+.kd-progress ol button i { display: grid; width: 42px; height: 42px; place-items: center; border: 3px solid rgb(var(--hairline)); border-radius: 50%; background: rgb(var(--page)); color: rgb(var(--muted)); font-style: normal; font-weight: 600; transition: border-color .2s; }
+.kd-progress ol button:not(:disabled):hover i { border-color: var(--purple); }
+.kd-progress ol button span { color: rgb(var(--muted)); }
+.kd-progress ol button span::first-letter { text-transform: uppercase; }
+.kd-progress .is-done i { border-color: var(--purple); background: var(--purple); color: #fff; }
+.kd-progress .is-now i { border-color: var(--purple); background: var(--lilac); color: #231f6b; box-shadow: 0 0 0 5px rgb(var(--accent) / .2); }
+.kd-progress .is-now span { color: rgb(var(--ink)); font-weight: 600; }
+.kd-progress > .kd-actions { padding: 0 1.5rem 1.5rem; }
+
+/* Things bought, then the sum */
+.kd-items { padding: 4px 1.5rem .75rem; }
+.kd-items li { display: flex; align-items: center; gap: 14px; padding: .75rem 0; line-height: 1.4; }
+.kd-items i { position: relative; width: 56px; height: 56px; flex: none; overflow: hidden; border-radius: 15px; background: rgb(var(--soft)); }
+.kd-items img { object-fit: cover; }
+.kd-items li > div { min-width: 0; flex: 1; }
+.kd-items p { color: rgb(var(--muted)); overflow-wrap: anywhere; }
+.kd-items b { color: rgb(var(--ink)); font-weight: 500; font-variant-numeric: tabular-nums; }
+.kd-sum { margin: 0 .75rem .75rem; padding: .5rem .875rem; border-radius: 18px; background: rgb(var(--soft)); }
+.kd-sum > div { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.kd-sum dt { color: rgb(var(--muted)); }
+.kd-sum > div:last-child, .kd-sum > div:last-child dt { color: rgb(var(--ink)); font-size: 1.125rem; font-weight: 600; }
+.kd-list > div { padding-block: .625rem; line-height: 1.45; }
+.kd-quote { padding: .75rem 1.5rem 1.75rem; font-size: 1.1875rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.kd-opened { display: grid; gap: 1.25rem; padding: .5rem 1.25rem 1.25rem; }
+.kd-opened .kd-sum { margin: 0; }
+
+.kd-transfer { display: grid; gap: 1.25rem; padding: 1.25rem; box-shadow: inset 0 0 0 2px rgb(var(--warning)) !important; }
+.kd-transfer > a { position: relative; display: block; width: 100%; height: 190px; overflow: hidden; border-radius: 16px; background: rgb(var(--soft)); }
+.kd-transfer img { object-fit: cover; }
+.kd-transfer > div { display: grid; align-content: center; justify-items: start; gap: .75rem; }
+.kd-transfer h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.03em; }
+.kd-transfer p { max-width: 38rem; color: rgb(var(--muted)); line-height: 1.55; }
+.kd-transfer b { color: rgb(var(--ink)); font-weight: 600; }
+
+/* Messages */
+.kd-inbox { display: grid; gap: 12px; align-items: start; }
+.kd-inbox > div { min-width: 0; }
+.kd-inbox > div:first-child { padding: 8px; }
+.kd-inbox > div:first-child > button { width: 100%; padding: .875rem 1rem; border-radius: 18px; text-align: left; transition: background-color .2s; }
+.kd-inbox > div:first-child > button:is(:hover, .is-open) { background: rgb(var(--soft)); }
+.kd-letter { display: grid; justify-items: start; gap: 1.25rem; padding: 1.5rem; }
+.kd-letter header { display: flex; width: 100%; flex-wrap: wrap; align-items: center; gap: 14px; }
+.kd-letter header i { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: var(--lilac); color: #231f6b; font-style: normal; font-weight: 600; }
+.kd-letter header div { min-width: 0; flex: 1; }
+.kd-letter h2 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.02em; }
+.kd-letter :is(header p, time) { color: rgb(var(--muted)); font-size: .9375rem; overflow-wrap: anywhere; }
+.kd-letter h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.03em; }
+.kd-letter > p { font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (min-width: 48rem) {
+  .kd-view-main { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem; padding: 1.75rem; }
+  .kd-view-main > i { width: 72px; height: 72px; border-radius: 22px; }
+  .kd-view-side { grid-column: auto; flex-direction: column; align-items: end; text-align: right; }
+  .kd-view > .kd-actions { padding: 0 1.75rem 1.75rem; }
+}
+@media (min-width: 64rem) { .kd-inbox { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 14px; } }
+@media (min-width: 40rem) { .kd-transfer { grid-template-columns: 160px minmax(0, 1fr); } .kd-transfer > div:only-child { grid-column: 1 / -1; } }
+@media (max-width: 30rem) {
+  .kd-letter time { width: 100%; }
+  .kd-progress ol button { font-size: .8125rem; }
+  .kd-progress ol button i { width: 36px; height: 36px; }
+  .kd-progress li + li::before { top: 16px; }
+}
