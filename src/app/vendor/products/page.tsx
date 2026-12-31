@@ -15,6 +15,8 @@ import {
   getCategories,
 } from '../../../lib/firestore';
 import type { Store, Product, Category, ProductVariantOption, ProductVariant, ModifierGroup, DietaryTag } from '../../../lib/types';
+import { STARTER_PRODUCT_LIMIT, planAllows } from '../../../lib/planAccess';
+import { useSubscriptions } from '../../../lib/useSubscriptions';
 import { LOW_STOCK, optionsOut, stockState } from '../../../lib/stock';
 import { DIETARY_TAGS, normalizeModifierGroups } from '../../../lib/restaurant';
 import ModifierGroupsEditor from '../../../components/vendor/ModifierGroupsEditor';
@@ -149,15 +151,14 @@ function VendorProductsPageContent() {
     setForm((p) => ({ ...p, [field]: value }));
   }
 
-  const STARTER_LIMIT = 20;
-  const isStarter     = !store?.plan || store.plan === 'starter';
-  const atLimit       = isStarter && products.length >= STARTER_LIMIT;
+  const subscriptionsOn = useSubscriptions();
+  const atLimit       = !planAllows(store?.plan, 'unlimitedProducts', subscriptionsOn) && products.length >= STARTER_PRODUCT_LIMIT;
   const isRestaurant  = store?.storeType === 'restaurant';
   const noun          = isRestaurant ? 'Menu Item' : 'Product';
 
   function openNew() {
     if (atLimit) {
-      toast.error(`Starter plan is limited to ${STARTER_LIMIT} ${isRestaurant ? 'menu items' : 'products'}. Upgrade to add more.`);
+      toast.error(`Starter plan is limited to ${STARTER_PRODUCT_LIMIT} ${isRestaurant ? 'menu items' : 'products'}. Upgrade to add more.`);
       return;
     }
     setForm(emptyForm);
@@ -764,7 +765,7 @@ function VendorProductsPageContent() {
         </div>
       )}
 
-      {atLimit && (
+      {atLimit && subscriptionsOn && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-ui border border-warning/60 bg-warning/10 px-5 py-3">
           <p className="text-sm text-warning-strong">
             You&apos;ve reached the <strong>20-{isRestaurant ? 'item' : 'product'} limit</strong> on the Starter plan.

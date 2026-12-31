@@ -19,6 +19,7 @@ import { storage } from '../../../../../../config/firebase';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { sendEmail } from '../../../../../lib/sendEmail';
+import { useSubscriptions } from '../../../../../lib/useSubscriptions';
 import { signedHeaders } from '../../../../../lib/signedHeaders';
 import BackButton from '../../../../../components/vendor/BackButton';
 import Button from '../../../../../components/Button';
@@ -88,6 +89,7 @@ export default function VendorUpgradePage() {
   const [referralBalance, setReferralBalance] = useState(0);
   const [redeemingCredit, setRedeemingCredit] = useState(false);
   const [loading, setLoading]       = useState(true);
+  const subscriptionsOn = useSubscriptions();
 
   // Payment method tab
   const [method, setMethod] = useState<PaymentMethod>('paystack');
@@ -324,8 +326,18 @@ export default function VendorUpgradePage() {
     );
   }
 
-  if (loading) {
+  if (loading || subscriptionsOn === null) {
     return <div className="text-sm text-muted">Loading...</div>;
+  }
+
+  // A payment made just before the switch still shows its result below
+  if (!subscriptionsOn && !submitted) {
+    return (
+      <div className="max-w-lg space-y-4">
+        <p className="text-sm text-muted">Everything is free right now, so there is no plan to buy.</p>
+        <BackButton label="Back" href="/vendor/plan" />
+      </div>
+    );
   }
 
   if (submitted) {

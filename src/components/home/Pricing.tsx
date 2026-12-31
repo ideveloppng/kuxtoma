@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, periodDisplayName, totalBilledLabel } from '../../lib/billingPeriods';
+import { useSubscriptions } from '../../lib/useSubscriptions';
 import Icon from './Icon';
 import Slider from './Slider';
 
@@ -14,7 +15,23 @@ const PLANS = [
 
 export default function Pricing() {
   const [period, setPeriod] = useState<BillingPeriodId>('monthly');
+  const subscriptionsOn = useSubscriptions();
   const now = BILLING_PERIODS.find((p) => p.id === period)!;
+
+  // No data-reveal here: this replaces the prices after the page has set up its fade-ins
+  if (subscriptionsOn === false) {
+    return (
+      <section id="pricing" className="k-section">
+        <div className="k-wrap">
+          <h2 className="k-h2">Everything is free right now.</h2>
+          <div className="k-enterprise">
+            <div><h3 className="k-h3">Every feature, no monthly fee</h3><p>Unlimited products, online payments, order management, analytics, your own kuxtoma.com address and your own domain.</p></div>
+            <Link href="/vendor/register" className="k-btn k-btn-line">Start free</Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="pricing" className="k-section">

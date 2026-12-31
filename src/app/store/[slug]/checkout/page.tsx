@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart, useStore } from '../layout';
+import { useSubscriptions } from '../../../../lib/useSubscriptions';
+import { planAllows } from '../../../../lib/planAccess';
 import { useAuth } from '../../../../context/AuthContext';
 import { createOrderAtomic, getUser, getStore, validateDiscountCode, incrementDiscountCodeUsage } from '../../../../lib/firestore';
 import { Timestamp } from 'firebase/firestore';
@@ -52,6 +54,7 @@ export default function CheckoutPage() {
   const params = useParams();
   const slug = params.slug as string;
   const { store } = useStore();
+  const subscriptionsOn = useSubscriptions();
   const { items, total, clearCart } = useCart();
   const { user, profile } = useAuth();
   const router = useRouter();
@@ -313,7 +316,7 @@ export default function CheckoutPage() {
       setSubmitting(false);
       return;
     }
-    if (!store.plan || store.plan === 'starter') {
+    if (!planAllows(store.plan, 'onlinePayments', subscriptionsOn)) {
       toast.error('Online payments are not available for this store. Please use bank transfer.');
       setPaymentMethod('bank_transfer');
       orderInProgress.current = false;
@@ -831,7 +834,7 @@ export default function CheckoutPage() {
                 )}
 
                 {/* Online payment option — hidden for starter/free plan vendors */}
-                {store?.enableOnlinePayments && store.plan && store.plan !== 'starter' && (
+                {store?.enableOnlinePayments && planAllows(store.plan, 'onlinePayments', subscriptionsOn) && (
                   <label className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${paymentMethod === 'online' ? 'border-black' : 'border-[#E5E5E5] hover:border-black'}`}>
                     <input
                       type="radio" name="payment" value="online"

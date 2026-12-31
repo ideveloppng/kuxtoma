@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { CUSTOM_DOMAIN_PLANS } from './lib/planAccess';
 
 const ROOT_DOMAIN = 'kuxtoma.com';
 const PROJECT_ID  = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '';
-const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
+const DOCUMENTS_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+const FIRESTORE_URL = `${DOCUMENTS_URL}:runQuery`;
 
 type FirestoreDoc = { document?: { fields?: Record<string, { stringValue?: string }> } };
 
@@ -21,6 +23,14 @@ async function queryStore(filters: object[]): Promise<FirestoreDoc[]> {
     }),
   });
   return res.json() as Promise<FirestoreDoc[]>;
+}
+
+/** Has an admin switched subscriptions off? Then every shop may use its own domain. */
+async function subscriptionsOff(): Promise<boolean> {
+  const res = await fetch(`${DOCUMENTS_URL}/platformConfig/subscriptions`, { cache: 'no-store' });
+  if (!res.ok) return false; // never set, so subscriptions are on
+  const doc = await res.json() as { fields?: { enabled?: { booleanValue?: boolean } } };
+  return doc.fields?.enabled?.booleanValue === false;
 }
 
 export async function middleware(req: NextRequest) {
@@ -73,10 +83,18 @@ export async function middleware(req: NextRequest) {
 
   let slug: string | null = null;
   try {
-    const data = await queryStore([
-      { field: { fieldPath: 'customDomain' }, op: 'EQUAL', value: { stringValue: bare } },
-      { field: { fieldPath: 'plan' },         op: 'EQUAL', value: { stringValue: 'premium' } },
+    const domain = { field: { fieldPath: 'customDomain' }, op: 'EQUAL', value: { stringValue: bare } };
+    let data = await queryStore([
+      domain,
+      { field: { fieldPath: 'plan' }, op: 'IN', value: { arrayValue: { values: CUSTOM_DOMAIN_PLANS.map((p) => ({ stringValue: p })) } } },
     ]);
+    // A shop on a paid plan always wins the address; the rest only count while subscriptions are off
+    if (!data[0]?.document && await subscriptionsOff()) {
+      data = await queryStore([
+        domain,
+        { field: { fieldPath: 'customDomainStatus' }, op: 'EQUAL', value: { stringValue: 'active' } },
+      ]);
+    }
     slug = data[0]?.document?.fields?.slug?.stringValue ?? null;
   } catch { /* fall through */ }
 

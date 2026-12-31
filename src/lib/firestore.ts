@@ -471,6 +471,16 @@ export async function savePlatformPaymentConfig(config: PlatformPaymentConfig) {
   await setDoc(doc(db, 'platformConfig', 'paymentConfig'), config);
 }
 
+/** Kept in its own document because saving the payment settings rewrites theirs. */
+export async function getSubscriptionsOn(): Promise<boolean> {
+  const snap = await getDoc(doc(db, 'platformConfig', 'subscriptions'));
+  return snap.data()?.enabled !== false;
+}
+
+export async function saveSubscriptionsOn(enabled: boolean): Promise<void> {
+  await setDoc(doc(db, 'platformConfig', 'subscriptions'), { enabled, updatedAt: serverTimestamp() });
+}
+
 export async function createSubscriptionRequest(
   data: Omit<SubscriptionRequest, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<string> {

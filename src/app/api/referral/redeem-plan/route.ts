@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '../../../../../config/firebase-admin';
+import { subscriptionsOnServer } from '@/lib/subscriptionsServer';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const PLAN_AMOUNTS: Record<string, number> = { growth: 8999, premium: 15999 };
@@ -29,6 +30,10 @@ export async function POST(req: NextRequest) {
 
   const planAmount = PLAN_AMOUNTS[planId];
   if (!planAmount) return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
+
+  if (!(await subscriptionsOnServer())) {
+    return NextResponse.json({ error: 'Everything is free right now, so there is no plan to buy' }, { status: 409 });
+  }
 
   const db = getAdminDb();
   const vendorRef = db.doc(`vendors/${vendorId}`);

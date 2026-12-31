@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../config/firebase-admin';
 import { verifyFirebaseToken } from '@/lib/api-auth';
+import { planAllows } from '@/lib/planAccess';
+import { subscriptionsOnServer } from '@/lib/subscriptionsServer';
 import { FieldValue } from 'firebase-admin/firestore';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://kuxtoma.com';
@@ -38,7 +40,7 @@ export async function POST(req: NextRequest) {
   const store = snap.data()!;
   // The signed-in person must own the store. The ids in the request are public, so they prove nothing.
   if (store.vendorId !== callerUid || vendorId !== callerUid) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  if (store.plan !== 'premium')    return NextResponse.json({ error: 'Custom domains require the Premium plan' }, { status: 403 });
+  if (!planAllows(store.plan, 'customDomain', await subscriptionsOnServer())) return NextResponse.json({ error: 'Custom domains require the Premium plan' }, { status: 403 });
 
   // Check domain isn't taken by another store
   const existing = await db.collection('stores').where('customDomain', '==', cleanDomain).limit(1).get();

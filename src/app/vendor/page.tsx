@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { getStoreByVendorId, getOrdersForStore, getProductsForStore, getVendorSubscriptionRequests, getActivePromosForPlan } from '../../lib/firestore';
+import { useSubscriptions } from '../../lib/useSubscriptions';
 import type { Store, Order, Product, SubscriptionRequest, PlanPromo } from '../../lib/types';
 import Badge, { orderStatusBadge } from '../../components/Badge';
 import { formatDate, formatCurrency } from '../../lib/firestore';
@@ -52,6 +53,7 @@ export default function VendorDashboard() {
   const [orders, setOrders]     = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading]   = useState(true);
+  const subscriptionsOn = useSubscriptions();
   const [pendingUpgrade, setPendingUpgrade] = useState<SubscriptionRequest | null>(null);
   const [promo, setPromo]       = useState<PlanPromo | null>(null);
   const [nextPlan, setNextPlan] = useState('');
@@ -280,7 +282,16 @@ export default function VendorDashboard() {
           />
         )}
         {sellsProducts && salesChart}
-        {store && (
+        {store && subscriptionsOn === false && (
+          <section className="kd-plan">
+            <div>
+              <p>Your plan</p>
+              <h2>All features</h2>
+            </div>
+            <p>Everything on Kuxtoma is free right now: unlimited products, online payments and your own domain.</p>
+          </section>
+        )}
+        {store && subscriptionsOn && (
           <section className="kd-plan">
             <div>
               <p>Your plan{!pendingUpgrade && store.planStatus && store.planStatus !== 'active' ? ` (${store.planStatus})` : ''}</p>

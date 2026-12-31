@@ -16,6 +16,7 @@ import { formatDate, formatCurrency } from '../../../lib/firestore';
 import { Input } from '../../../components/Input';
 import Button from '../../../components/Button';
 import toast from 'react-hot-toast';
+import { useSubscriptions } from '../../../lib/useSubscriptions';
 import Link from 'next/link';
 
 const MIN_WITHDRAWAL = 10000;
@@ -61,6 +62,7 @@ export default function VendorReferralsPage() {
   const [withdrawals, setWithdrawals] = useState<ReferralWithdrawal[]>([]);
   const [balance, setBalance]         = useState(0);
   const [loading, setLoading]         = useState(true);
+  const subscriptionsOn = useSubscriptions();
 
   const [showWithdrawForm, setShowWithdrawForm] = useState(false);
   const [withdrawForm, setWithdrawForm] = useState({
@@ -224,9 +226,9 @@ export default function VendorReferralsPage() {
             >
               <span className="btn-label">Withdraw Cash</span>
             </button>
-            <Link href="/vendor/plan" className="btn btn-primary btn-md flex-1">
+            {subscriptionsOn && <Link href="/vendor/plan" className="btn btn-primary btn-md flex-1">
               <span className="btn-label">Use for Plan Upgrade</span>
-            </Link>
+            </Link>}
           </div>
 
           {showWithdrawForm && (

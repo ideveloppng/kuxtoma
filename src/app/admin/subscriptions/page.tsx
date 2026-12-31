@@ -13,6 +13,7 @@ import {
 } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
 import { periodDisplayName } from '../../../lib/billingPeriods';
+import SubscriptionSwitch from './SubscriptionSwitch';
 import { DEFAULT_PLANS } from '../../../lib/planDefaults';
 import { sendEmail } from '../../../lib/sendEmail';
 import Badge, { storeStatusBadge } from '../../../components/Badge';
@@ -147,6 +148,8 @@ export default function AdminSubscriptionsPage() {
       <div>
         <h1 className="kd-title">Subscriptions</h1>
       </div>
+
+      <SubscriptionSwitch />
 
       {/* Stats */}
       {!storesLoading && (

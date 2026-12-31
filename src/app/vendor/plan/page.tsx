@@ -5,6 +5,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId, getVendorSubscriptionRequests } from '../../../lib/firestore';
 import type { Store, SubscriptionRequest } from '../../../lib/types';
 import { BILLING_PERIODS, type BillingPeriodId, calcPrice, formatNaira, totalBilledLabel } from '../../../lib/billingPeriods';
+import { useSubscriptions } from '../../../lib/useSubscriptions';
 import Link from 'next/link';
 
 // ─── Plan definitions ─────────────────────────────────────────────────────────
@@ -104,6 +105,7 @@ export default function VendorPlanPage() {
   const [store, setStore]           = useState<Store | null>(null);
   const [pendingRequest, setPendingRequest] = useState<SubscriptionRequest | null>(null);
   const [loading, setLoading]       = useState(true);
+  const subscriptionsOn = useSubscriptions();
 
   useEffect(() => {
     if (!user) return;
@@ -125,8 +127,41 @@ export default function VendorPlanPage() {
 
   function planRank(id: string) { return PLANS.findIndex((p) => p.id === id); }
 
-  if (loading) {
+  if (loading || subscriptionsOn === null) {
     return <div className="text-sm text-muted">Loading...</div>;
+  }
+
+  if (!subscriptionsOn) {
+    return (
+      <div className="w-full space-y-4">
+        <h1 className="kd-title">Plan & Billing</h1>
+        <div className="rounded-ui border border-hairline bg-page px-6 py-6">
+          <h2 className="text-xl font-medium tracking-tight text-ink">Everything is free right now</h2>
+          <p className="mt-1 text-sm text-muted">Your shop has every feature. There is nothing to pay.</p>
+          <ul className="mt-5 grid gap-3 text-sm text-ink sm:grid-cols-2">
+            {[
+              ['Unlimited products', null],
+              ['Online payments', '/vendor/settings/payment'],
+              ['Your own kuxtoma.com address', '/vendor/settings/url#subdomain'],
+              ['Your own domain', '/vendor/settings/url#custom-domain'],
+            ].map(([name, href]) => (
+              <li key={name} className="flex items-center justify-between gap-3 rounded-ui bg-soft px-4 py-3">
+                {name}
+                {href && <Link href={href} className="link-draw text-[0.8125rem] text-accent-strong">Set up</Link>}
+              </li>
+            ))}
+          </ul>
+          {pendingRequest && (
+            <p className="mt-5 text-sm text-warning-strong">
+              Your earlier request for the <span className="capitalize">{pendingRequest.requestedPlan}</span> plan is still being reviewed.
+            </p>
+          )}
+          {currentPlanId !== 'starter' && (
+            <p className="mt-5 text-sm text-muted">Your {currentPlan.name} plan is kept for when plans return.</p>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (

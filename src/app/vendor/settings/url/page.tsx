@@ -5,12 +5,15 @@ import { getStoreByVendorId, updateStore, checkSlugAvailable, checkSubdomainAvai
 import type { Store } from '../../../../lib/types';
 import Button from '../../../../components/Button';
 import toast from 'react-hot-toast';
+import { useSubscriptions } from '../../../../lib/useSubscriptions';
+import { planAllows } from '../../../../lib/planAccess';
 import SettingsNav from '../_components/SettingsNav';
 
 export default function SettingsUrlPage() {
   const { user } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
+  const subscriptionsOn = useSubscriptions();
 
   // Slug
   const [slugInput, setSlugInput] = useState('');
@@ -254,11 +257,11 @@ export default function SettingsUrlPage() {
       </div>
 
       {/* Subdomain — Growth/Premium only */}
-      {store && ['growth', 'premium'].includes(store.plan ?? '') && (
+      {store && planAllows(store.plan, 'subdomain', subscriptionsOn) && (
         <div id="subdomain" className="scroll-mt-6 rounded-ui border border-hairline bg-page">
           <div className="flex items-center gap-3 border-b border-hairline px-6 py-5">
             <p className="field-label text-ink">Custom Subdomain</p>
-            <span className="field-label rounded-full bg-ink px-2.5 py-0.5 text-page">Growth</span>
+            {subscriptionsOn && <span className="field-label rounded-full bg-ink px-2.5 py-0.5 text-page">Growth</span>}
           </div>
           <div className="space-y-3 px-6 py-5">
             <p className="text-[0.8125rem] leading-relaxed text-muted">
@@ -303,11 +306,11 @@ export default function SettingsUrlPage() {
       )}
 
       {/* Custom Domain — Premium only */}
-      {store?.plan === 'premium' && (
+      {store && planAllows(store.plan, 'customDomain', subscriptionsOn) && (
         <div id="custom-domain" className="scroll-mt-6 rounded-ui border border-hairline bg-page">
           <div className="flex items-center gap-3 border-b border-hairline px-6 py-5">
             <p className="field-label text-ink">Custom Domain</p>
-            <span className="field-label rounded-full bg-[#5A5BE0] px-2.5 py-0.5 text-white">Premium</span>
+            {subscriptionsOn && <span className="field-label rounded-full bg-[#5A5BE0] px-2.5 py-0.5 text-white">Premium</span>}
             {store.customDomainStatus && domainStatusBadge(store.customDomainStatus)}
           </div>
           <div className="space-y-5 px-6 py-5">
@@ -496,7 +499,7 @@ export default function SettingsUrlPage() {
       )}
 
       {/* Upgrade prompt for non-Premium */}
-      {store && store.plan !== 'premium' && (
+      {store && subscriptionsOn && !planAllows(store.plan, 'customDomain', subscriptionsOn) && (
         <div className="rounded-ui border border-hairline bg-page">
           <div className="flex items-center gap-3 border-b border-hairline px-6 py-5">
             <p className="field-label">Custom Domain</p>

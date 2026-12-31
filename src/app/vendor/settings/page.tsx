@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../context/AuthContext';
 import { getStoreByVendorId } from '../../../lib/firestore';
+import { useSubscriptions } from '../../../lib/useSubscriptions';
 import type { Store } from '../../../lib/types';
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../../components/ConfirmProvider';
@@ -48,6 +49,7 @@ export default function VendorSettingsIndex() {
   const router = useRouter();
   const { user, profile, signOut } = useAuth();
   const confirmDialog = useConfirm();
+  const subscriptionsOn = useSubscriptions();
   const [store, setStore] = useState<Store | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -65,7 +67,7 @@ export default function VendorSettingsIndex() {
 
   const displayName = profile?.displayName ?? 'Vendor';
   const plan = store?.plan ?? 'starter';
-  const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
+  const planLabel = subscriptionsOn === false ? 'All features' : plan.charAt(0).toUpperCase() + plan.slice(1);
   const planColor = PLAN_COLOR[plan] ?? '#8E8E93';
   const storeType = store?.storeType ?? 'storefront';
 
